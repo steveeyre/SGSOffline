@@ -18,7 +18,7 @@ import { getActiveGeneral, getAttackRange, isSlashLikeCard, zhangteHasMostCatego
 import { qiaomengBlocksCard } from './game-actions/qiaomeng-predicates'
 import { isBlackCard, longnuConvertedSlash } from './card-utils'
 import { currentPhaseKey, expansionCardUseBlocked, gezhiBlocksCard, hasSkill, hasWeimu, huanggaiZhaxiangFreeCard, luansuoCardAsIronChain, slashIgnoresQuota, slashQuota, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenNoLimit } from './game-actions/base'
-import { caozhenSpSidiBlocksCard, handCardGateReason, jileiLocksCard, slashConversionFor, yuanhuanQushuBlocksBasic, zhangbaoLocksCard } from './game-actions/legal-gates'
+import { caozhenSpSidiBlocksCard, handCardGateReason, jileiLocksCard, pangjiBiguoBlocksCard, slashConversionFor, xiaojueRestrictsCard, yuanhuanQushuBlocksBasic, zhangbaoLocksCard } from './game-actions/legal-gates'
 import { isDamageCard } from './game-actions/generals-shared'
 import { runLegalTargetGuards, runRangeFreeHooks } from './game-actions/legal-target-hooks'
 import { wumouBlocked } from './fanxin-predicates'
@@ -108,6 +108,8 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     }
     if (jileiLocksCard(active, card)) return '【鸡肋】：本回合不能使用此类手牌'
     if (zhangbaoLocksCard(active, card)) return '【授符】：不能使用与“箓”同类型的牌'
+    if (pangjiBiguoBlocksCard(active, card, state)) return '【愎果】：本回合不能使用此类牌'
+    if (xiaojueRestrictsCard(state, active, card)) return '【骁决】：本回合只能使用或打出重铸获得的牌'
     // 诱进（闪陆逊）：本回合不能使用或打出点数小于拼点牌的手牌。
     // 结算层（card-use.ts / dodge-response.ts）已按同一条判据拒绝，候选层不跟上的话，
     // 「待劳」会认为手里还有能用的牌而拒绝发动——拼点赢成 J、手里全是小牌时正撞这一条。

@@ -688,7 +688,7 @@
 | 强峙（zhenghun_qiangzhi） | zhenghun | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 樵拾（xiahoushi_qiaoshi） | xiahoushi | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 趫猛（gongsunzan_sp_qiaomeng） | gongsunzan_sp | 1 | · | · | · | · | · | · | · | · | · | 1 |
-| 巧变（zhanghe_jing_qiaobian） | zhanghe_jie | · | · | · | · | · | · | · | · | · | · | 0 |
+| 巧变（zhanghe_jie_qiaobian） | zhanghe_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 巧对（huangquan_mou_qiaodui） | huangquan_mou | 1 | 1 | · | · | · | · | · | · | · | · | 2 |
 | 巧计（diaochan_jie_qiaoji） | diaochan_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 巧说（jianyong_qiaoshuo） | jianyong | · | · | · | · | · | · | · | 1 | · | · | 1 |

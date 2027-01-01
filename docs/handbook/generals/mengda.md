@@ -3,7 +3,7 @@ schema: 3
 id: mengda
 name: 孟达
 status: auto-draft
-sourceHash: 9ef6c52ef2d35c0e46a133de37868a38c953a0313e61c6749ddd1644e818f872
+sourceHash: 8bb59f831aa44cbee8e622fa2ec0b35c003d19c33de0d7019e9d4bcd8e1dac86
 guideCovers: ["转化优先级·苟得","代价取舍·苟得"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·苟得","代价取舍·苟得"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`9ef6c52ef2d3`
+- 本文件源哈希：`8bb59f831aa4`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["转化优先级·苟得","代价取舍·苟得"]
 
 - 孟达（mengda） · `mengda_goude`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：一名角色的回合结束时，若与你势力相同的角色于本回合执行过摸牌、弃置一名角色的手牌、视为使用【杀】、变更势力中的任意项，你可以选择一个未被执行过的项并执行。
-  - 引用：实现 6 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/base.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-79.ts`×2、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-14.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/skill-core.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/base.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-79.ts`×2、`checks/engine/_checks-skills-2.ts`×2、`checks/engine/_checks-spec-optional-14.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

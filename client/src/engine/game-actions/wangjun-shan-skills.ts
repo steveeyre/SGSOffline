@@ -8,8 +8,8 @@
  * 舰楼——①当你使用装备牌时，你可以摸一张牌；
  *   ②每回合每个副类别限一次，当一张装备牌进入弃牌堆时，你可以获得之；
  *   若不为本回合第一次，你弃置一张牌；然后若此牌对应的装备栏中没有牌，你使用之。
- *   ②用「本回合进入弃牌堆且未被舰楼看过」的懒检测结算：在出牌阶段结束与回合结束时各扫一次，
- *   副类别按装备槽位（武器/防具/+1马/-1马）区分。
+ *   ②用「进入弃牌堆当刻」的即时钩子结算：装备牌一进入弃牌堆就询问，
+ *   副类别按装备槽位（武器/防具/+1马/-1马）区分；不再等出牌阶段/回合结束懒扫描。
  */
 import {
     Card, CardCategory, GameState, GeneralInstance, ResponseType, TurnPhase,
@@ -25,14 +25,22 @@ import {
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
 import { engineDeps } from './generals-shared'
+import { registerCardEnterDiscardFlushHook, registerCardEnterDiscardHook } from './card-loss-hooks'
 
 export const CHENGLIU = 'wangjun_shan_chengliu'
 export const JIANLOU = 'wangjun_shan_jianlou'
 
+/** 是否装备牌：转化牌可能改写 category/name，需同时认原类别、原牌名与装备槽 */
+function isEquipCard(card: Card): boolean {
+    return card.category === CardCategory.EQUIPMENT
+        || card.originalCategory === CardCategory.EQUIPMENT
+        || !!card.equipSlot
+}
+
 /** 装备牌的副类别（按槽位） */
 function equipSlotOf(card: Card): string | undefined {
     if (card.equipSlot) return String(card.equipSlot)
-    const name = String(card.name)
+    const name = String(card.originalName ?? card.name)
     if (name.includes('马')) return name.includes('+') || name.includes('＋') ? 'plus_horse' : 'minus_horse'
     if (['八卦阵', '仁王盾', '藤甲', '白银狮子', '护心镜', '明光铠'].includes(name)) return 'armor'
     return 'weapon'
@@ -206,24 +214,42 @@ function continueChengliu(state: GameState, general: GeneralInstance): void {
 
 // ── 舰楼 ────────────────────────────────────────────────────
 
-/** ①使用装备牌时摸一张牌 */
+/** ①使用装备牌时，可以先确认是否摸一张牌（人工确认窗口） */
+export const JIANLOU_EQUIP_ASK = 'wangjun_shan_jianlou_equip_confirm'
+
 export function maybeJianlouEquipUse(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, JIANLOU)) return
-    const drawn = drawForGeneral(state, general, 1)
-    general.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(general)}】【舰楼】使用装备牌，摸${drawn.length}张牌`)
+    if (!state.generals.includes(general)) return
+    askSkill(state, general, JIANLOU_EQUIP_ASK, '舰楼', '是否发动【舰楼】摸一张牌？', {
+        options: [
+            { action: 'confirm', label: '摸一张牌' },
+            { action: 'decline', label: '不发动' },
+        ],
+    }, true)
 }
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIANLOU_EQUIP_ASK, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') === 'confirm' && general?.alive && hasSkill(general, JIANLOU)) {
+        const drawn = drawForGeneral(state, general, 1)
+        general.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【舰楼】使用装备牌，摸${drawn.length}张牌`)
+    }
+    maybeJianlouGain(state)
+}) as ResponseHandler)
 
 const JIANLOU_GAIN_ASK = 'wangjun_shan_jianlou_gain_confirm'
 const JIANLOU_GAIN_DISCARD = 'wangjun_shan_jianlou_discard'
 
 /**
- * ②本回合进入弃牌堆的装备牌：每个副类别限一次，可获得之。
- * 用懒检测（未被舰楼看过的牌）在出牌阶段结束 / 回合结束时各扫一次；
+ * ②装备牌进入弃牌堆时立即询问：每个副类别限一次，可确认获得之。
  * 每次只向技能拥有者发一个「是否获得」的人工确认窗口，确认结算若需弃牌再开选牌窗口，
  * 不自动获得装备、不自动替玩家弃牌。
  */
 export function maybeJianlouGain(state: GameState): void {
+    // 已有待响应窗口时先不排队，等该窗口结算完后由对应响应处理继续调用本函数
+    if (state.pendingResponseQueue.length > 0) return
+    const turn = state.turnSerial ?? 0
     for (const general of state.generals) {
         if (!general.alive || !hasSkill(general, JIANLOU)) continue
         if (general.jianlouTurn !== state.turnSerial) {
@@ -238,8 +264,8 @@ export function maybeJianlouGain(state: GameState): void {
                 && Number(c.wangjun_shan_jianlou_owner ?? -1) === owner
         })
         if (alreadyAsked) continue
-        const fresh = getCentralCards(state).filter((c) => !c.jianlouSeen
-            && c.category === CardCategory.EQUIPMENT)
+        const fresh = state.discard.filter((c) => !c.jianlouSeen && isEquipCard(c)
+            && (c.centralTurn === turn || c.jianlouDiscardTurn === turn))
         for (const card of fresh) {
             card.jianlouSeen = true
             const slot = equipSlotOf(card)
@@ -265,7 +291,7 @@ export function maybeJianlouGain(state: GameState): void {
     }
 }
 
-/** 获得装备牌后：该装备栏为空则使用之（同样触发舰楼①摸牌），并继续扫描后续候选 */
+/** 获得装备牌后：该装备栏为空则使用之（再触发舰楼①确认摸牌），并继续扫描后续候选 */
 function finishJianlouGain(state: GameState, general: GeneralInstance, cardId: string, slot: string): void {
     const card = general.hand.find((c) => c.id === cardId)
     if (!card) return
@@ -274,11 +300,9 @@ function finishJianlouGain(state: GameState, general: GeneralInstance, cardId: s
         general.hand = general.hand.filter((c) => c.id !== card.id)
         general.equip[key] = card
         addLog(state, `【${getGeneralName(general)}】【舰楼】该装备栏没有牌，使用之`)
+        maybeJianlouEquipUse(state, general)
+        return
     }
-    // 使用装备牌同样触发舰楼①（沿用既有结算：获得后给一次摸牌）
-    const bonus = drawForGeneral(state, general, 1)
-    general.hand.push(...bonus)
-    addLog(state, `【${getGeneralName(general)}】【舰楼】使用装备牌，摸${bonus.length}张牌`)
     maybeJianlouGain(state)
 }
 
@@ -345,3 +369,16 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, JIANLOU_GAIN_DISCARD, ((stat
     }
     finishJianlouGain(state, owner, cardId, slot)
 }) as ResponseHandler)
+
+// ②即时触发：任何装备牌进入弃牌堆的当刻就给舰楼拥有者挂确认窗口（不再等阶段结束扫描）
+registerCardEnterDiscardHook((state, cards) => {
+    const equips = cards.filter(isEquipCard)
+    if (equips.length === 0) return
+    for (const c of equips) c.jianlouDiscardTurn = state.turnSerial
+    maybeJianlouGain(state)
+})
+
+// 入弃牌堆当刻若正有其它响应待处理，延迟到统一出口队列空闲时补问，避免漏触发
+registerCardEnterDiscardFlushHook((state) => {
+    maybeJianlouGain(state)
+})

@@ -1,3 +1,4 @@
+import { enterDiscardPile, flushCardEnterDiscardHooks } from './card-loss-hooks'
 /**
  * 技能结算：各武将技能的结算流程、虚拟牌使用与结算细则。
  * 依赖下层模块，不反向引用 index.ts。
@@ -356,6 +357,7 @@ export function handleUseCard(
     }
     maybeLiyanDuliangFailure(state)
     syncCardState(state, activeBefore)
+    if (!result) flushCardEnterDiscardHooks(state)
     return result
 }
 
@@ -1650,7 +1652,7 @@ export function resolveMingdian(state: GameState, owner: GeneralInstance, cardId
     for (const card of picked) {
         const idx = owner.hand.indexOf(card)
         if (idx >= 0) owner.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     owner.mingdianNames = [...(owner.mingdianNames ?? []), ...picked.map(c => String(c.name))]
     const drawn = drawForGeneral(state, owner, picked.length)
@@ -2022,7 +2024,7 @@ export function useGaoshiCard(
     if (outcome && 'error' in outcome) {
         const hi = general.hand.findIndex(c => c.id === cardId)
         if (hi >= 0) general.hand.splice(hi, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(general)}】【高视】无法使用${cardFullName(card)}，置入弃牌堆`)
         return 'failed'
     }
@@ -2030,7 +2032,7 @@ export function useGaoshiCard(
     const left = general.hand.findIndex(c => c.id === cardId)
     if (left >= 0) {
         general.hand.splice(left, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     general.gaoshiUsedCount = (general.gaoshiUsedCount ?? 0) + 1
     addLog(state, `【${getGeneralName(general)}】【高视】使用了亮出的${cardFullName(card)}`)
@@ -2050,7 +2052,7 @@ export function resolveGaoshi(state: GameState, general: GeneralInstance, limit:
         if (usedNames.includes(String(c.name))) break
     }
     if (revealed.length === 0) return
-    state.discard.push(...revealed)
+    enterDiscardPile(state, ...revealed)
     general.gaoshiRevealedCount = revealed.length
     general.gaoshiUsedCount = 0
     general.gaoshiPendingIds = revealed.map(c => c.id)
@@ -2471,7 +2473,7 @@ export function resolveLilunRecast(state: GameState, owner: GeneralInstance, ids
         // 离论可从装备区重铸：走统一离区入口，触发枭姬/旋/连营等失去牌/装备技能
         const removed = detachCardFromHandOrEquip(state, owner, card.id)
         if ('error' in removed) return removed
-        state.discard.push(removed)
+        enterDiscardPile(state, removed)
     }
     owner.lilunNames = [...(owner.lilunNames ?? []), String(first.name)]
     const drawn = drawForGeneral(state, owner, 2)
@@ -2541,7 +2543,7 @@ export function useLilunCard(state: GameState, owner: GeneralInstance, cardId: s
         if (hi >= 0) owner.hand.splice(hi, 1)
         // 最后一次失败的 dispatchCardUse 可能已经把它推进弃牌堆了，
         // 无条件再 push 会让同一张牌在弃牌堆里出现两份（同 id 重复，违反牌池唯一性）。
-        if (!state.discard.includes(card)) state.discard.push(card)
+        if (!state.discard.includes(card)) enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(owner)}】【离论】未能使用${cardFullName(card)}，置入弃牌堆`)
         return
     }

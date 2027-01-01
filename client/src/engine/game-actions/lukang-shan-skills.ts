@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 闪陆抗：筑围 / 匡谏。
  *
@@ -289,7 +290,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUANGJIAN}_name`, 
     if (!card) return
     // 装备牌离开手牌进入弃牌堆（之后若目标为其他角色则由其使用这张牌）
     general.hand = general.hand.filter((c) => c.id !== card.id)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     markCentralCard(state, card)
 
     if (name === BasicCardName.PEACH) {
@@ -352,7 +353,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUANGJIAN}_target`, (
         if (slot) {
             const old = target.equip[slot]
             if (old) {
-                state.discard.push(old)
+                enterDiscardPile(state, old)
                 markCentralCard(state, old)
             }
             target.equip[slot] = card

@@ -142,14 +142,30 @@
 .peek-count {
     align-self: flex-end;
     font-family: var(--font-ui);
-    /* 10px：四个字宽 ~32，塞得进两卡之间的让位（44），不会压到邻卡 */
-    font-size: var(--text-num);
+    /* 12px 粗体墨色垫一层半透明纸底：手牌数是读对手状态的第一眼信息，
+       原来 10px 灰字压在浅纸案面上对比度不足（对齐 OL 用手牌堆角标读数的口径） */
+    font-size: var(--text-12);
+    font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0;
-    /* 牌桌是浅纸色：这一行用墨色，纸色在这里读不出来 */
-    color: var(--ink-500);
+    color: var(--ink-800);
     white-space: nowrap;
-    text-shadow: 0 1px 0 rgba(255, 248, 230, 0.55);
+    padding: 0 4px;
+    border-radius: 2px;
+    background: rgba(250, 243, 227, 0.72);
+    box-shadow: 0 0 0 1px rgba(95, 79, 46, 0.22);
+}
+
+/* 席位间距收到 40px 的窄屏：放大后的字数会压到邻卡，退回 10px 但保持粗体墨色，
+   牌摞与卡之间让出的 10px 也收 2px，给计数条腾出整条间隙 */
+@container game-page (max-width: 1240px) {
+    .peek-count {
+        font-size: var(--text-num);
+        padding: 0;
+    }
+    .hand-peek.peek-absolute {
+        margin-right: 8px;
+    }
 }
 
 /* 一列 5 张、每张 26 高，摆满就往左边再起一列（direction: rtl 让新增的列向左长，不压卡面）。
@@ -273,8 +289,8 @@
    改法：按钮回到 28px / 14px 字，工具行定高 30px 且不换行，
    排不下时压缩引导语（省略号），而不是把行高撑起来。 */
 .hand-tools {
-    height: 30px;
-    min-height: 30px;
+    height: 34px;
+    min-height: 34px;
     flex-wrap: nowrap;
     align-items: center;
     margin-bottom: 2px;
@@ -299,9 +315,10 @@
 }
 
 .hand-tools .action-btns.action-dock .btn {
-    /* 与「整理手牌」同一档，比它高一号找得到，又不至于占掉一行 */
-    min-height: 28px;
-    padding: 0 14px;
+    /* 与「整理手牌」同一档，比它高一号找得到，又不至于占掉一行：
+       30 → 34 高（底边带同步加高一档），点击靶与「出牌」的可读性对齐 OL 的主按钮 */
+    min-height: 32px;
+    padding: 0 16px;
     font-size: var(--text-14);
     letter-spacing: 1px;
 }
@@ -917,18 +934,21 @@
     box-shadow: inset 0 0 0 1px rgba(255, 222, 148, 0.75);
 }
 
-/* ── 手牌上限 / 弃牌阶段提示：贴在手牌工具行右端 ── */
+/* ── 手牌上限 / 弃牌阶段提示：贴在手牌工具行左端 ── */
 .hand-limit-pill,
 .hand-discard-pill {
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    padding: 1px 8px;
+    gap: 5px;
+    min-height: 28px;
+    padding: 2px 11px;
     border-radius: 999px;
     font-family: var(--font-ui);
-    font-size: var(--text-12);
-    line-height: 18px;
+    /* 与操作坞按钮同为 14px：这是「还要弃几张」的唯一读数，不能比按钮小一号变成脚注 */
+    font-size: var(--text-14);
+    font-weight: 600;
+    line-height: 1.2;
     white-space: nowrap;
     user-select: none;
 }
@@ -946,14 +966,15 @@
 }
 .hand-limit-pill.over b { color: var(--tone-damage-fg); }
 .hand-discard-pill {
-    color: var(--tone-awaken-fg);
-    background: rgba(96, 64, 16, 0.72);
-    border: 1px solid rgba(230, 162, 60, 0.7);
+    color: var(--ink-800);
+    background: linear-gradient(180deg, var(--gold-100) 0%, var(--gold-300) 100%);
+    border: 1px solid var(--gold-500);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 .hand-discard-pill.ready {
-    color: var(--mint-200);
-    border-color: rgba(110, 200, 120, 0.85);
-    background: rgba(24, 78, 36, 0.72);
+    color: var(--ink-800);
+    border-color: rgba(110, 200, 120, 0.9);
+    background: linear-gradient(180deg, var(--mint-200) 0%, rgba(110, 200, 120, 0.9) 100%);
 }
 .hand-discard-pill b { font-variant-numeric: tabular-nums; }
 .hand-cards.over-limit {
@@ -965,7 +986,7 @@
     background: linear-gradient(to top, rgba(230, 162, 60, 0.1), transparent 55%);
 }
 @media (max-width: 1440px) {
-    .hand-discard-pill:not(.ready) { display: none; }
+    /* 弃牌提示在 1366 / 1280 也常驻：窄屏把「需弃 N · 已选 M」藏掉只剩一颗置灰按钮，玩家不知道还差几张 */
     .hand-keys-hint { display: none; }
 }
 
@@ -1347,7 +1368,9 @@ html[data-fx="1"] .play-feed-item {
 .hand-limit-pill,
 .hand-discard-pill {
     gap: 5px;
-    padding: 1px 7px;
+}
+/* 手牌上限胶囊保持低对比的常驻读数；弃牌提示另走金色高亮（见上） */
+.hand-limit-pill {
     background: rgba(16, 13, 10, 0.5);
     border-color: rgba(255, 240, 210, 0.2);
 }
@@ -1738,28 +1761,31 @@ html[data-fx="1"] .play-feed-item {
     z-index: 5;
     width: max-content;
     max-width: calc(100% - 12px);
-    padding: clamp(3px, calc(var(--cp-card-h) * 0.04), 6px) clamp(8px, calc(var(--cp-card-h) * 0.09), 14px);
-    border-radius: 6px;
-    background: rgba(8, 6, 4, 0.46);
-    color: rgba(255, 232, 180, 0.92);
+    padding: clamp(4px, calc(var(--cp-card-h) * 0.05), 8px) clamp(12px, calc(var(--cp-card-h) * 0.11), 20px);
+    border-radius: 8px;
+    border: 1px solid rgba(232, 192, 90, 0.82);
+    background: linear-gradient(180deg, rgba(36, 26, 14, 0.86) 0%, rgba(14, 10, 6, 0.9) 100%);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 180, 0.18);
+    color: rgba(255, 236, 190, 1);
     font-family: var(--font-ui);
-    font-size: clamp(10px, calc(var(--cp-card-h) * 0.115), 16px);
+    font-size: clamp(12px, calc(var(--cp-card-h) * 0.13), 20px);
     font-weight: 700;
     line-height: 1.2;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
     text-align: center;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.75);
-    opacity: 0.86;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    opacity: 1;
     pointer-events: none;
     animation: centerPromptBreath var(--t8) ease-in-out infinite;
 }
 .center-play-prompt.dying-alert {
     color: var(--tone-damage-fg);
-    background: rgba(120, 18, 14, 0.5);
+    border-color: rgba(255, 150, 140, 0.85);
+    background: linear-gradient(180deg, rgba(120, 18, 14, 0.88) 0%, rgba(70, 10, 8, 0.92) 100%);
 }
 @keyframes centerPromptBreath {
-    0%, 100% { opacity: 0.86; }
-    50% { opacity: 0.62; }
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.86; }
 }
 
 @container game-page (max-height: 720px) {

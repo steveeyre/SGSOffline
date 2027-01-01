@@ -9,13 +9,13 @@
  * - 鹰视（simayi_shan_yingshi）：排列分支按下家阵营取舍——队友置顶留好牌，敌人置顶塞废牌。
  * - 至柔（xufuren_zhiro）：出牌阶段把【闪】转成【杀】/【桃】/【无中生有】，按局面收益报价。
  */
-import { BasicCardName, CardSuit, Faction, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, Faction, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { respondSkillActivateConfirm, respondSkillInteractions } from '../../src/engine/ai-respond-branches'
 import { aiPlayOne } from '../../src/engine/local-ai-play'
 import { aiState } from '../../src/engine/local-ai-state'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
 import { canUseGuojiaSpLunshiAsNegate } from '../../src/engine/card-utils'
-import { XUFUREN_ZHIRU } from '../../src/engine/game-actions/zaozhi-skills'
+import { XUFUREN_DONGGANG, XUFUREN_ZHIRU } from '../../src/engine/game-actions/zaozhi-skills'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
 console.log('[第一百一十二批：论世 / 藏器 / 鹰视 / 至柔 AI]')
@@ -198,6 +198,42 @@ function zhiruOption(s: any, asName: string): any | undefined {
     s4.generals[0].xufurenDisableSkill = XUFUREN_ZHIRU
     s4.generals[0].xufurenDisableRemaining = 1
     check('至柔 AI：技能被封死时不报价', zhiruOptions(s4).length === 0)
+}
+
+// ── 至柔扩展（作者新口径）：补齐酒/决斗/拆顺/借刀等转化出口；失效技能按局面选择而非固定动刚 ──
+{
+    const s = prep(150134, ['xufuren', 'liubei', 'zhangfei'])
+    s.generals[0].hp = 3; s.generals[0].maxHp = 3
+    s.generals[0].hand = [dodge('zr-x-dodge'), slash('zr-x-slash')]
+    s.attackUsedThisTurn = 0
+    s.generals[3].hp = 2; s.generals[3].hand = [slash('zr-x-f3')]
+    s.generals[3].equip = { weapon: card('zr-x-w3', '青釭剑' as any, CardSuit.SPADE, 6, CardCategory.EQUIPMENT, { equipSlot: 'weapon' }) } as any
+    s.generals[4].hp = 4; s.generals[4].hand = [slash('zr-x-f4')]
+    s.generals[5].hp = 2; s.generals[5].hand = [slash('zr-x-f5'), slash('zr-x-f5b')]
+    const w = zhiruOption(s, BasicCardName.WINE)
+    check('至柔 AI：有额外【杀】且敌人残血时报价【酒】', !!w,
+        zhiruOptions(s).map((o: any) => `${o.key}:${JSON.stringify(o.act?.extra)}`))
+    check('至柔 AI：补齐【决斗】转化报价并指向敌方', !!zhiruOption(s, TrickCardName.DUEL)
+        && zhiruOption(s, TrickCardName.DUEL)!.act.targetIndices?.[0] >= 3, zhiruOption(s, TrickCardName.DUEL)?.act)
+    check('至柔 AI：补齐【过河拆桥】转化报价并指向有牌敌方', !!zhiruOption(s, TrickCardName.DISMANTLE)
+        && zhiruOption(s, TrickCardName.DISMANTLE)!.act.targetIndices?.[0] >= 3, zhiruOption(s, TrickCardName.DISMANTLE)?.act)
+    check('至柔 AI：补齐【顺手牵羊】转化报价并指向距离 1 敌方', !!zhiruOption(s, TrickCardName.STEAL)
+        && zhiruOption(s, TrickCardName.STEAL)!.act.targetIndices?.[0] === 5, zhiruOption(s, TrickCardName.STEAL)?.act)
+    const bw = zhiruOption(s, TrickCardName.BORROW_SWORD)
+    check('至柔 AI：补齐【借刀杀人】转化报价并选带武器敌方 + 另一敌人',
+        !!bw && bw.act.targetIndices?.[0] === 3 && bw.act.targetIndices?.length === 2 && bw.act.targetIndices?.[1] !== 3, bw?.act)
+    check('至柔 AI：牌堆顶无可用牌时失效对象选【动刚】而非固定口径',
+        !!w && w.act.extra?.xufurenDisableSkill === XUFUREN_DONGGANG, w?.act.extra)
+
+    // 牌堆顶是【桃】（动刚有用）且手里没有第二张【闪】：失效对象改选【至柔】，保留动刚
+    const s2 = prep(150135, ['xufuren', 'liubei', 'zhangfei'])
+    s2.generals[0].hp = 3; s2.generals[0].maxHp = 3
+    s2.generals[0].hand = [dodge('zr-y-dodge')]
+    s2.attackUsedThisTurn = 99
+    s2.discard = [peach('zr-y-top-peach')]
+    const o2 = zhiruOption(s2, TrickCardName.DRAW_TWO)
+    check('至柔 AI：牌堆顶【桃】可用且有动刚价值时，失效对象按局面改选【至柔】',
+        !!o2 && o2.act.extra?.xufurenDisableSkill === XUFUREN_ZHIRU, o2?.act.extra)
 }
 
 finishChecks('第一百一十二批：论世 / 藏器 / 鹰视 / 至柔 AI 检查')

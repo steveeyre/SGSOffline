@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现。
  *
@@ -193,7 +194,7 @@ const confirmHuanjieJianliUse: ResponseHandler = (state, general, pending, data)
         const card = general.hand.find(c => c.id === cardId)
         if (card) {
             general.hand.splice(general.hand.indexOf(card), 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             const candidates = otherAlive(state, general, g => g !== owner
                 && getAttackRange(general, g, state.generals).inRange)
             const victim = candidates.sort((a, b) => a.hp - b.hp)[0]
@@ -254,7 +255,7 @@ const confirmHuanjieQingzheng: ResponseHandler = (state, general, pending, data)
             if (i >= 0) state.deck.splice(i, 1)
             const slot = c.equipSlot as keyof GeneralInstance['equip'] | undefined
             if (slot) general.equip[slot] = c
-            else state.discard.push(c)
+            else enterDiscardPile(state, c)
         }
         general.qingzhengItems = [...used, 3]
         addLog(state, `【${getGeneralName(general)}】【清政】将${equips.length}张装备牌置入装备区`)
@@ -417,7 +418,7 @@ const pickYangqiuSaojian: ResponseHandler = (state, general, pending, data) => {
     while (discarded < 5 && target.hand.length > 0) {
         const card = target.hand[0]
         target.hand.splice(0, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         discarded += 1
         if (card.id === chosenId) break
     }
@@ -448,7 +449,7 @@ const runChendengZhouxuan: SkillHandler = (state, general, data) => {
     if (!cardId) return { error: '请弃置一张牌' }
     const detached = detachCardFromHandOrEquip(state, general, cardId)
     if ('error' in detached) return detached
-    state.discard.push(detached)
+    enterDiscardPile(state, detached)
     general.skillsUsedThisTurn.push('chendeng_zhouxuan')
     general.zhouxuanTargetIndex = targetIdx
     general.zhouxuanTurn = state.turnSerial
@@ -621,6 +622,7 @@ const pushCuxiChoice = (state: GameState, owner: GeneralInstance, targetIdx: num
             skillId: 'zhangliao_shen_cuxi_choice',
             skillName: '猝袭',
             description: '选择一项：①跳过本回合的摸牌阶段②受到1点伤害',
+            mandatory: true,
             zhangliao_shen_cuxi_ownerIndex: indexOfGeneral(state, owner),
             options: [
                 { action: 'cuxi_skip', label: '①跳过摸牌阶段' },
@@ -656,7 +658,7 @@ const payZhangliaoShenCuxi: ResponseHandler = (state, general, pending, data) =>
     state.pendingResponseQueue.shift()
     const detached = detachCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in detached) return detached
-    state.discard.push(detached)
+    enterDiscardPile(state, detached)
     const targetIdx = Number(ctx.zhangliao_shen_cuxi_targetIndex)
     addLog(state, `【${getGeneralName(general)}】【猝袭】弃置${cardFullName(detached)}，令【${getGeneralName(state.generals[targetIdx])}】选择一项`)
     pushCuxiChoice(state, general, targetIdx)
@@ -739,7 +741,7 @@ const confirmZhangliaoShenDuorui: ResponseHandler = (state, general, pending, da
     const oldEquip = target.equip[slot]
     if (oldEquip) {
         clearEquipSlot(state, target, slot)
-        state.discard.push(oldEquip)
+        enterDiscardPile(state, oldEquip)
         triggerXiaoji(state, target)
         triggerNishou(state, target, oldEquip)
         addLog(state, `【${getGeneralName(target)}】的${DUORUI_SLOT_NAMES[slot]}被废除，${cardFullName(oldEquip)}进入弃牌堆`)
@@ -828,7 +830,7 @@ const confirmWenpinShouyu: ResponseHandler = (state, general, pending, data) => 
     if (!cheapest) return
     const detached = detachCardFromHandOrEquip(state, general, cheapest.id)
     if ('error' in detached) return
-    state.discard.push(detached)
+    enterDiscardPile(state, detached)
     const action = String(data.action ?? 'nullify')
     if (action === 'transfer') {
         draw(state, general, 1)

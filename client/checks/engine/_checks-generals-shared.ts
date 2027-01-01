@@ -76,7 +76,8 @@ console.log('[焰靖：火焰伤害 + 双方阶段跳过]')
     check('焰靖：目标那笔不在本回合生效', target.yanjingSkipAt === 2, target.yanjingSkipAt)
     s.turnSerial = 2
     const targetSkips = yanjingPhaseSkips(s, target)
-    check('焰靖：目标下回合跳过摸牌阶段', targetSkips.draw && !targetSkips.action, JSON.stringify(targetSkips))
+    check('焰靖：目标下回合只跳过第 2 个阶段（摸牌），不连带跳过判定',
+        targetSkips.draw && !targetSkips.judge && !targetSkips.action, JSON.stringify(targetSkips))
 }
 
 console.log('[奋钺：本回合受伤后阳面摸两张并转阴]')
@@ -114,6 +115,55 @@ console.log('[连诛：交黑牌 → 目标令董白摸两张]')
     handleRespond(s, AI_PLAYER_ID, { action: 'draw' } as any)
     check('连诛：目标选择令董白摸两张（交出一张、摸两张）', db.hand.length === before + 1, db.hand.map((c) => c.id).join(','))
     check('连诛：本回合目标记录', (db.lianzhuTargets ?? []).includes(0), JSON.stringify(db.lianzhuTargets))
+}
+
+console.log('[连诛选项②：目标自己选牌弃置；不足两张强制全弃]')
+{
+    const s = build(['dongbai', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 1706)
+    const db = s.generals[3]
+    const target = s.generals[0]
+    fillDeck(s, 10)
+    s.turnPhase = TurnPhase.ACTION
+    db.hand = [card('lz2-black', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    target.hand = [
+        card('lz2-a', BasicCardName.ATTACK, CardSuit.CLUB, 1),
+        card('lz2-b', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('lz2-c', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: LIANZHU } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lz2-black'] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    handleRespond(s, AI_PLAYER_ID, { action: 'discard' } as any)
+    const pick = findPending(s, 'dongbai_lianzhu_discard')
+    check('连诛选项②：目标自己弃两张时弹出目标选牌窗口（不再由引擎自动挑牌）',
+        !!pick && pick.targetGeneralIndex === 0 && Number((pick.context as any).count) === 2, queue(s))
+    if (pick) {
+        s.pendingResponseQueue = [pick]
+        handleRespond(s, AI_PLAYER_ID, { cardIds: ['lz2-b', 'lz2-c'] } as any)
+    }
+    check('连诛选项②：目标弃置的是自己选的那两张牌（保留未选牌与收到的黑牌）',
+        target.hand.length === 2 && target.hand.some((c) => c.id === 'lz2-a')
+        && target.hand.some((c) => c.id === 'lz2-black')
+        && !target.hand.some((c) => c.id === 'lz2-b' || c.id === 'lz2-c'),
+        target.hand.map((c) => c.id))
+}
+{
+    const s = build(['dongbai', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 1707)
+    const db = s.generals[3]
+    const target = s.generals[0]
+    fillDeck(s, 10)
+    s.turnPhase = TurnPhase.ACTION
+    db.hand = [card('lz3-black', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    target.hand = [card('lz3-only', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: LIANZHU } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['lz3-black'] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    const modeAsk = findPending(s, LIANZHU)
+    handleRespond(s, AI_PLAYER_ID, { action: 'discard' } as any)
+    check('连诛选项②：不足两张时强制弃完可弃牌且不再多问选牌（黠慧黑牌保留）',
+        !!modeAsk && target.hand.length === 1 && target.hand[0].id === 'lz3-black'
+        && !findPending(s, 'dongbai_lianzhu_discard'),
+        { queue: queue(s), hadMode: !!modeAsk, hand: target.hand.map((c) => c.id) })
 }
 
 console.log('[黠慧：黑色牌不计手牌上限 + 体力未减时锁定]')
@@ -201,10 +251,12 @@ console.log('[击虚：观看并交换后摸两张]')
         card('jx-own', BasicCardName.PEACH, CardSuit.HEART, 3),
     ]
     target.hand = [card('jx-dodge', BasicCardName.DODGE, CardSuit.DIAMOND, 6)]
-    const use = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: JIXU } as any)
-    check('击虚：出牌阶段可发动', !use, use)
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jx-slash'] } as any)
+    // 使用伤害牌时被拦截：先看目标手牌、再交换
+    const use = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jx-slash', targetIndices: [0] })
+    check('击虚：使用伤害牌时进入选目标', !use && !!findPending(s, `${JIXU}_target`),
+        use ?? findPending(s, `${JIXU}_target`)?.type)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    check('击虚：看牌后进入交换选自己的牌', !!findPending(s, `${JIXU}_swap`), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jx-own'] } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jx-dodge'] } as any)
     check('击虚：换到了目标的【闪】', mh.hand.some((c) => c.id === 'jx-dodge'), mh.hand.map((c) => c.id).join(','))
@@ -225,9 +277,9 @@ console.log('[击虚：群体伤害牌（南蛮入侵）按全体结算，不因
         card('jx-own2', BasicCardName.PEACH, CardSuit.HEART, 3),
     ]
     target.hand = [card('jx-slash2', BasicCardName.ATTACK, CardSuit.CLUB, 6)]
-    const use = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: JIXU } as any)
-    check('击虚·南蛮：出牌阶段可发动', !use, use)
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jx-aoe'] } as any)
+    const use = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jx-aoe', targetIndices: [] })
+    check('击虚·南蛮：使用群体伤害牌时进入选目标', !use && !!findPending(s, `${JIXU}_target`),
+        use ?? queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jx-own2'] } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jx-slash2'] } as any)
@@ -659,6 +711,26 @@ console.log('[定措：每回合限一次 / 受到他人伤害也触发 / 自伤
     yy.hp = 3
     dealDamage(s, yy, yy, 1)
     check('定措：自己对自己的伤害不触发', !findPending(s, DINGCUO), queue(s))
+}
+
+console.log('[狂骨（魏延）：每点伤害各触发一次]')
+{
+    const s = build(['weiyan', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 1710)
+    const wy = s.generals[3]
+    const victim = s.generals[4]
+    victim.hp = 4; victim.maxHp = 4
+    dealDamage(s, wy, victim, 3)
+    const kg = s.pendingResponseQueue.filter((q: any) => q.type === ResponseType.SKILL_KUANGGU_CHOICE).length
+    check('狂骨：一次造成 3 点伤害应依次触发 3 次（每点伤害各一次）', kg === 3, kg)
+}
+{
+    const s = build(['weiyan', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 1711)
+    const wy = s.generals[3]
+    const victim = s.generals[4]
+    victim.hp = 4; victim.maxHp = 4
+    dealDamage(s, wy, victim, 1)
+    const kg = s.pendingResponseQueue.filter((q: any) => q.type === ResponseType.SKILL_KUANGGU_CHOICE).length
+    check('狂骨：1 点伤害只触发 1 次', kg === 1, kg)
 }
 
 finishChecks('皇甫嵩 / 董白 / 谋孟获 / 高定 / 孙资刘放 / 李异谢旌 / 留赞 / 杨仪检查')

@@ -72,7 +72,7 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'simayi_jing_cangqi', 'simayi_jing_jiaozhao',
     'xuchu_jie_luoyi',
     'xushao_jie_yingmen',
-    'zhanghe_jing_qiaobian',
+    'zhanghe_jie_qiaobian',
     // 殿军 / 亢锐是 SP张翼独有（本体张翼是执义），id 不再带 _jing 中缀，无需登记
     'wuguotai_jie_ganlu', 'wuguotai_jie_buyi',
     'wolong_jie_cangzhuo',

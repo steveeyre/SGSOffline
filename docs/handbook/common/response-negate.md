@@ -3,7 +3,7 @@ schema: 3
 id: response-negate
 title: 响应与无懈
 status: auto-draft
-sourceHash: 223115d3ce126fc024bb0f7b4d8fb76139076d29c0ac8059680262ecd8b0966a
+sourceHash: 7866f2b4f6bcb8c1bad08bfb782abb039553e900a3e323e2cfae3a693b81c16c
 ---
 
 # 通用操作逻辑：响应与无懈
@@ -66,6 +66,7 @@ sourceHash: 223115d3ce126fc024bb0f7b4d8fb76139076d29c0ac8059680262ecd8b0966a
 - [谋关羽（guanyu_mou）](../generals/guanyu_mou.md)
 - [SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
 - [SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
+- [郭图（guotu）](../generals/guotu.md)
 - [界郭图逢纪（guotu_jie）](../generals/guotu_jie.md)
 - [花鬘（huaman）](../generals/huaman.md)
 - [界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
@@ -108,6 +109,7 @@ sourceHash: 223115d3ce126fc024bb0f7b4d8fb76139076d29c0ac8059680262ecd8b0966a
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
 - [庞淯（pang_yu）](../generals/pang_yu.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
+- [逄纪（pangji）](../generals/pangji.md)
 - [彭羕（pengyang）](../generals/pengyang.md)
 - [秦宓（qinmi）](../generals/qinmi.md)
 - [界全琮（quancong）](../generals/quancong.md)
@@ -120,6 +122,7 @@ sourceHash: 223115d3ce126fc024bb0f7b4d8fb76139076d29c0ac8059680262ecd8b0966a
 - [孙鲁育（sunluyu）](../generals/sunluyu.md)
 - [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [王异 / 界王异（wangyi）](../generals/wangyi&wangyi_jie.md)
 - [王越（wangyue）](../generals/wangyue.md)
@@ -136,8 +139,10 @@ sourceHash: 223115d3ce126fc024bb0f7b4d8fb76139076d29c0ac8059680262ecd8b0966a
 - [徐夫人（xufuren）](../generals/xufuren.md)
 - [族荀采（xuncai_zu）](../generals/xuncai_zu.md)
 - [SP荀彧（xunyu_sp）](../generals/xunyu_sp.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [族杨赐（yangci_zu）](../generals/yangci_zu.md)
+- [谋杨奉（yangfeng_mou）](../generals/yangfeng_mou.md)
 - [杨婉（yangwan）](../generals/yangwan.md)
 - [杨修（yangxiu）](../generals/yangxiu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)

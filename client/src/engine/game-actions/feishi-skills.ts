@@ -3,11 +3,14 @@
  *
  * 口径与差异（与 generals.ts 的文本一一对应）：
  *
- * 攒和（出牌阶段）：本实现做成主动技——依次与「手牌数与当前相差 1 / 2 / 3」的其他角色各交换一次手牌，
- *   凑满三次后视为使用一张基本牌（受伤优先【桃】，否则【杀】，目标取合法敌人）；
- *   三次交换后手牌数没有减少，则本技能本轮失效（`feishiZanheRound` 记轮次）。
- *   【差异】文本是「当你需要使用基本牌时」——引擎里没有「需求基本牌」的通用询问入口，
- *   因此落成玩家主动点技能；不足三次时不视为使用，只交换手牌。
+ * 攒和——当你需要使用基本牌时，可依次与你手牌数相差一、二、三的其他角色交换手牌，
+ *   若因此交换了三次，你视为使用之；若你手牌数未减少，此技能本轮失效。
+ *   挂在两条「需要基本牌」的链路上：
+ *     ① 出牌阶段使用基本牌：card-use-intercept 拦截，链式交换走完后续跑原基本牌；
+ *     ② 响应链（被【杀】求【闪】、决斗求【杀】、濒死求【桃】）：`action: 'zanhe'` 进入，
+ *        链式交换走完后注入一张虚拟所需基本牌并交回原响应结算。
+ *   交换是整手交换；每一跳的目标由玩家/AI 在合法候选中选择。不足三次不视为使用相应牌。
+ *   链式交换结束后手牌数未减少（≥交换前基线），本轮失效（`feishiZanheRound` 记轮次）。
  *
  * 按祚（限定技）：出牌阶段选一名角色，加 1 点体力上限，并标记其「按祚」后续两项：
  *   ① 首次失去所有手牌后回复 1 点体力（`registerCardLostHook`）；
@@ -17,150 +20,221 @@
 import {
     BasicCardName,
     Card,
+    CardCategory,
     CardSuit,
     GameState,
     GeneralInstance,
+    IntentRespond,
+    PendingResponse,
     ResponseType,
     TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral } from '../game-state'
+import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { currentRound, indexOfGeneral, recoverHp, registerHpChangeHook } from './base'
+import { currentRound, hasSkill, indexOfGeneral, recoverHp, registerHpChangeHook } from './base'
 import { registerCardLostHook } from './card-loss-hooks'
 import { pendingCtx } from '../pending-context'
+import { registerCardUseInterceptHook } from './card-use-intercept'
+import { engineDeps } from './generals-shared'
+import { zhenshanRequiredBasic } from './respond-tail'
+import { handleDodgeResponse } from './dodge-response'
+import { handleDuelResponse } from './duel-response'
+import { respondPeachSaveAsk } from './respond-confirm'
+import { askChooseTarget } from './damage'
 
 export const ZANHE = 'feishi_zanhe'
 export const ANZUO = 'feishi_anzuo'
 
-interface FeishiDeps {
-    askChooseTarget: (
-        state: GameState,
-        general: GeneralInstance,
-        skillId: string,
-        skillName: string,
-        description: string,
-        candidateIndices: number[],
-        extra?: Record<string, unknown>,
-    ) => void
-    /** 攒和第三次交换后的「视为使用基本牌」 */
-    handleBasicCard: (
-        state: GameState,
-        general: GeneralInstance,
-        card: Card,
-        handIdx: number,
-        targets: GeneralInstance[],
-    ) => { error: string } | void
-    slashTargetIndices: (state: GameState, general: GeneralInstance) => number[]
-}
-
-let deps: FeishiDeps
-
-export function initFeishiSkills(injected: FeishiDeps): void {
-    deps = injected
+export function initFeishiSkills(_injected?: unknown): void {
+    // 通用询问原语已直接从 './damage' 引入，无注入依赖
 }
 
 // ═════════════════════════════════════
 // 费诗：攒和
 // ═════════════════════════════════════
 
-registerSkillHandler(ZANHE, (state, general) => {
-    if (state.turnPhase !== TurnPhase.ACTION || getActiveGeneral(state) !== general) {
-        return { error: '只能在你的出牌阶段发动' }
-    }
-    const round = currentRound(state)
-    if (general.feishiZanheRound !== undefined && general.feishiZanheRound === round) {
-        return { error: '【攒和】本轮已失效' }
-    }
-    if (general.hand.length === 0) return { error: '没有手牌可交换' }
-    const swaps = performSwaps(state, general)
-    // 一次都没换成（差值链在「不换更少的手牌」这条口径下断掉）：什么都不做，
-    // 也不能让它变成「发动了但没生效，于是可以无限重发」——直接报错就此打住。
-    if (swaps === 0) return { error: '没有可以交换手牌的角色' }
-    if (swaps < 3) {
-        addLog(state, `【${getGeneralName(general)}】【攒和】只交换了 ${swaps} 次，不视为使用基本牌`)
+const ZANHE_RESUME = '__zanheResume'
+
+function zanheEligible(state: GameState, general: GeneralInstance): boolean {
+    if (!hasSkill(general, ZANHE)) return false
+    if (general.feishiZanheRound === currentRound(state)) return false
+    if (general.hand.length === 0) return false
+    return true
+}
+
+/** 某一跳的合法候选：手牌数与当前相差正好等于当前差值的存活其他角色 */
+function zanheCandidates(state: GameState, general: GeneralInstance, delta: number): number[] {
+    const selfIdx = indexOfGeneral(state, general)
+    const size = general.hand.length
+    return state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => i !== selfIdx && g.alive && Math.abs(g.hand.length - size) === delta)
+        .map(({ i }) => i)
+}
+
+/** 链式交换：把当前差值这一跳的选目标询问推到队首 */
+function pushZanheStageAsk(state: GameState, general: GeneralInstance): void {
+    const delta = general.feishiZanheStage ?? 1
+    const candidates = zanheCandidates(state, general, delta)
+    if (candidates.length === 0) {
+        finishZanheChain(state, general)
         return
     }
-    // 三次交换后手牌没有减少 ⇒ 本轮失效
-    if (general.hand.length >= (general.feishiZanheBaseline ?? general.hand.length)) {
+    askChooseTarget(state, general, `${ZANHE}_target`, '攒和',
+        `选择一名手牌数与你相差 ${delta} 的角色交换手牌`, candidates, {}, true)
+}
+
+/** 出牌阶段使用基本牌时的拦截：进入攒和链式交换 */
+registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => {
+    if (extra?.[ZANHE_RESUME]) return false
+    if (state.turnPhase !== TurnPhase.ACTION || getActiveGeneral(state) !== general) return false
+    if (card.category !== CardCategory.BASIC) return false
+    if (!zanheEligible(state, general)) return false
+    if (cardIdx < 0 || general.hand[cardIdx]?.id !== card.id) return false
+    general.feishiZanheBaseline = general.hand.length
+    general.feishiZanheSwaps = 0
+    general.feishiZanheStage = 1
+    general.feishiZanheResume = {
+        source: 'action',
+        cardName: String(card.name),
+        targetIdxs: targets.map((t) => indexOfGeneral(state, t)),
+        extra: extra ?? {},
+    }
+    addLog(state, `【${getGeneralName(general)}】可发动【攒和】`)
+    pushZanheStageAsk(state, general)
+    return true
+})
+
+/** 响应链入口：被求【闪】/【杀】/【桃】时主动选择发动攒和 */
+export function applyZanheResponse(
+    state: GameState,
+    general: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+): { error: string } | void {
+    void data
+    if (!zanheEligible(state, general)) return { error: '当前不能发动【攒和】' }
+    const required = zhenshanRequiredBasic(pending)
+    if (!required) return { error: '当前不是需要使用或打出基本牌的时机' }
+    general.feishiZanheBaseline = general.hand.length
+    general.feishiZanheSwaps = 0
+    general.feishiZanheStage = 1
+    general.feishiZanheResume = {
+        source: 'response',
+        pendingType: pending.type,
+        required: String(required),
+        pendingRef: pending,
+    }
+    addLog(state, `【${getGeneralName(general)}】发动【攒和】，准备交换手牌视为使用【${String(required)}】`)
+    pushZanheStageAsk(state, general)
+}
+
+/** 每一跳选定目标：整手交换后推进下一跳；三跳走完或中途断掉即结算整条链 */
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZANHE}_target`, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const candidates = ctx.candidateIndices ?? []
+    const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
+    const declined = data.action === 'decline' || data.action === 'cancel' || idx === undefined || !candidates.includes(idx)
+    state.pendingResponseQueue.shift()
+    if (declined) {
+        finishZanheChain(state, general)
+        return
+    }
+    const other = state.generals[idx]
+    if (!other?.alive) {
+        finishZanheChain(state, general)
+        return
+    }
+    const mine = general.hand
+    general.hand = other.hand
+    other.hand = mine
+    const swaps = (general.feishiZanheSwaps ?? 0) + 1
+    general.feishiZanheSwaps = swaps
+    addLog(state, `【${getGeneralName(general)}】【攒和】与【${getGeneralName(other)}】交换手牌（第 ${swaps} 次）`)
+    if (swaps >= 3) {
+        finishZanheChain(state, general)
+        return
+    }
+    general.feishiZanheStage = swaps + 1
+    pushZanheStageAsk(state, general)
+}) as ResponseHandler)
+
+/** 整条链结算：判本轮失效，再按来源续跑原基本牌/响应 */
+function finishZanheChain(state: GameState, general: GeneralInstance): void {
+    const round = currentRound(state)
+    const baseline = general.feishiZanheBaseline
+    const swaps = general.feishiZanheSwaps ?? 0
+    const success = swaps >= 3
+    // 交换结束后手牌数未减少 ⇒ 本轮失效
+    if (baseline !== undefined && general.hand.length >= baseline) {
         general.feishiZanheRound = round
         addLog(state, `【${getGeneralName(general)}】【攒和】手牌数未减少，本轮失效`)
     }
+    const resume = general.feishiZanheResume
+    general.feishiZanheStage = undefined
+    general.feishiZanheSwaps = undefined
+    general.feishiZanheResume = undefined
     general.feishiZanheBaseline = undefined
-    // 视为使用基本牌：受伤补【桃】，否则【杀】
-    const wantPeach = general.hp < general.maxHp
-    const source: Card = {
-        id: `zanhe-${round}`,
-        name: wantPeach ? BasicCardName.PEACH : BasicCardName.ATTACK,
-        category: 'basic' as any,
-        suit: CardSuit.NONE,
-        value: 1,
-        virtual: true,
-    } as Card
-    if (wantPeach) {
-        general.hand.push(source)
-        deps.handleBasicCard(state, general, source, general.hand.length - 1, [general])
+    if (!resume) return
+    if (!success) {
+        addLog(state, `【${getGeneralName(general)}】【攒和】未凑满三次交换，不视为使用相应基本牌`)
         return
     }
-    const cands = deps.slashTargetIndices(state, general)
-    if (cands.length === 0) {
-        addLog(state, `【${getGeneralName(general)}】【攒和】没有合法的【杀】目标`)
+    if (resume.source === 'action') {
+        const cardName = String(resume.cardName ?? BasicCardName.ATTACK) as BasicCardName
+        const selfIdx = indexOfGeneral(state, general)
+        const virtualId = `zanhe-virt-${round}-${selfIdx}-${state.log.length}`
+        const virt: Card = {
+            id: virtualId,
+            name: cardName,
+            suit: CardSuit.NONE,
+            value: 1,
+            category: CardCategory.BASIC,
+            virtual: true,
+        } as Card
+        general.hand.push(virt)
+        const targetIdxs = (resume.targetIdxs as number[] | undefined) ?? []
+        const targets = targetIdxs.map((i) => state.generals[i]).filter((g): g is GeneralInstance => !!g?.alive)
+        const dispatch = engineDeps().dispatchCardUse as unknown as (
+            s: GameState,
+            g: GeneralInstance,
+            c: Card,
+            idx: number,
+            t: GeneralInstance[],
+            e?: Record<string, unknown>,
+        ) => { error: string } | void
+        const outcome = dispatch(state, general, virt, general.hand.length - 1, targets, {
+            ...(resume.extra as Record<string, unknown> | undefined),
+            [ZANHE_RESUME]: true,
+        })
+        if (outcome && 'error' in outcome) addLog(state, `【${getGeneralName(general)}】【攒和】续跑${cardFullName(virt)}未成立：${outcome.error}`)
         return
     }
-    deps.askChooseTarget(state, general, `${ZANHE}_target`, '攒和', '选择【杀】的目标', cands)
-    return
-})
-
-registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZANHE}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
-    state.pendingResponseQueue.shift()
-    const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
-    if (!target?.alive) return
-    const source: Card = {
-        id: `zanhe-slash-${currentRound(state)}`,
-        name: BasicCardName.ATTACK,
-        category: 'basic' as any,
-        suit: CardSuit.NONE,
-        value: 1,
-        virtual: true,
-    } as Card
-    general.hand.push(source)
-    deps.handleBasicCard(state, general, source, general.hand.length - 1, [target])
-}) as ResponseHandler)
-
-/** 依次与差值 1/2/3 的角色交换手牌，返回实际交换次数 */
-function performSwaps(state: GameState, general: GeneralInstance): number {
-    general.feishiZanheBaseline = general.feishiZanheBaseline ?? general.hand.length
-    let swaps = 0
+    // 响应链：注入虚拟所需基本牌，交回原响应结算
+    const requiredName = String(resume.required ?? BasicCardName.DODGE) as BasicCardName
     const selfIdx = indexOfGeneral(state, general)
-    const swapped = new Set<number>()
-    for (const delta of [1, 2, 3]) {
-        const size = general.hand.length
-        // 同一差值常有多个候选。按座位顺序取第一个，等于把交换对象交给座位决定；
-        // 交换是「换成对方那手牌」，所以该挑同差值里手牌最多的那位——多换几张才是真收益，
-        // 并列时先挑敌人（他从我们这里换走的是较少的那手牌）。
-        const cand = state.generals
-            .map((g, i) => ({ g, i }))
-            .filter(({ g, i }) => i !== selfIdx && !swapped.has(i) && g.alive
-                // 换到比自己少的手牌等于自减手牌（差 3 的空手牌角色最常见），
-                // 手牌减少会触发「本轮失效」的代价，所以只跟手牌不少于自己的角色换。
-                && g.hand.length >= size
-                && Math.abs(g.hand.length - size) === delta)
-            .sort((a, b) => (b.g.hand.length - a.g.hand.length)
-                || (Number(b.g.faction !== general.faction) - Number(a.g.faction !== general.faction))
-                || (a.i - b.i))[0]
-        if (!cand) continue
-        swapped.add(cand.i)
-        const other = cand.g
-        const mine = general.hand
-        general.hand = other.hand
-        other.hand = mine
-        swaps++
-        addLog(state, `【${getGeneralName(general)}】【攒和】与【${getGeneralName(other)}】交换手牌（差值 ${delta}）`)
-    }
-    return swaps
+    const virtualId = `zanhe-${round}-${selfIdx}-${state.log.length}`
+    general.hand.push({
+        id: virtualId,
+        name: requiredName,
+        suit: CardSuit.NONE,
+        value: 1,
+        category: CardCategory.BASIC,
+        virtual: true,
+    } as Card)
+    addLog(state, `【${getGeneralName(general)}】【攒和】视为使用或打出【${requiredName === BasicCardName.DODGE ? '闪' : requiredName === BasicCardName.ATTACK ? '杀' : '桃'}】`)
+    const pending = resume.pendingRef as PendingResponse | undefined
+    if (!pending) return
+    const synthData: IntentRespond = {
+        cardId: virtualId,
+        action: pending.type === ResponseType.PEACH_SAVE_ASK ? 'peach' : undefined,
+    } as IntentRespond
+    if (pending.type === ResponseType.DODGE) handleDodgeResponse(state, general, pending, synthData)
+    else if (pending.type === ResponseType.ATTACK_DUEL) handleDuelResponse(state, general, pending, synthData)
+    else if (pending.type === ResponseType.PEACH_SAVE_ASK) respondPeachSaveAsk(state, general, pending, synthData)
 }
 
 // ═════════════════════════════════════
@@ -175,7 +249,7 @@ registerSkillHandler(ANZUO, (state, general) => {
         return { error: '【按祚】已经用过了' }
     }
     const cands = state.generals.map((g, i) => (g.alive ? i : -1)).filter(i => i >= 0)
-    deps.askChooseTarget(state, general, `${ANZUO}_target`, '按祚', '选择加 1 点体力上限的角色', cands)
+    askChooseTarget(state, general, `${ANZUO}_target`, '按祚', '选择加 1 点体力上限的角色', cands, {}, true)
     return
 })
 
@@ -210,4 +284,3 @@ registerHpChangeHook((state, general) => {
     if (general.hp > general.maxHp) general.hp = general.maxHp
     addLog(state, `【${getGeneralName(general)}】【按祚】回满体力后减 1 点体力上限`)
 })
-

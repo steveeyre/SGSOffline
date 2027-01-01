@@ -57,14 +57,18 @@ const equip = (id: string, name: EquipmentCardName, slot: EquipSlot) =>
         && (s.generals[0].chenshiQingbeiSuits ?? []).includes(CardSuit.HEART)
         && s.generals[0].chenshiQingbeiSuits!.length === 2, s.generals[0].chenshiQingbeiSuits)
 
+    s.generals[0].hand = [
+        card('qb-diamond', BasicCardName.DODGE, CardSuit.DIAMOND, 10),
+        card('qb-spade', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+    ]
     const p: any = {}
     respondSkillActivateConfirm(s, AI_PLAYER_ID, {
         skillId: 'chenshi_qingbei_suit',
         options: ['SPADE', 'CLUB', 'HEART', 'DIAMOND'].map(suit => ({ action: suit, label: suit })),
     } as any, 0, p)
-    check('擎北修复：AI 同时产出 action 与多选 actions',
-        p.action === CardSuit.SPADE && Array.isArray(p.actions) && p.actions.length === 1
-        && p.actions[0] === CardSuit.SPADE, p)
+    check('擎北修复：AI 按手牌实有花色优先封方块并同时产出 action 与多选 actions',
+        p.action === CardSuit.DIAMOND && Array.isArray(p.actions) && p.actions.length === 1
+        && p.actions[0] === CardSuit.DIAMOND, p)
 }
 
 // 2. 卫瓘【忠允】：手牌变化二选一窗口、弃牌目标与区域人工选牌、AI 策略
@@ -208,7 +212,8 @@ const equip = (id: string, name: EquipmentCardName, slot: EquipSlot) =>
             { topId, bottomId, deck: s.deck.map(c => c.id) })
     }
 
-    // AI：仅给出 top/bottom 分配，高分牌置顶，其余置底
+    // AI：局势化排列（planGuanxing，下家为队友时好牌置顶给其判定/摸到）；
+    // 敌我取舍与控判定的强断言另见 _checks-brawl-offense-91.ts
     const s2 = prep(146006, ['zhugeguo', 'caocao', 'guojia'])
     const zg2 = s2.generals[0]
     zg2.maxHp = 3; zg2.hp = 3
@@ -224,10 +229,9 @@ const equip = (id: string, name: EquipmentCardName, slot: EquipSlot) =>
     const pending2 = s2.pendingResponseQueue.find(p => (p.context as any)?.skillId === 'zhugeguo_yuhua')!
     const aiYuhua: any = {}
     respondSkillInteractions(s2, AI_PLAYER_ID, pending2, pending2.context as any, 0, aiYuhua, [], {})
-    check('羽化修复 AI：产出置顶/置底分配且桃等高分牌置顶',
+    check('羽化修复 AI：下家为队友时高价值牌置顶且两张全部分配',
         (aiYuhua.topCardIds ?? []).includes('zg2-peach')
-        && (aiYuhua.bottomCardIds ?? []).length + (aiYuhua.topCardIds ?? []).length === 2
-        && aiYuhua.bottomCardIds?.includes('zg2-e'), aiYuhua)
+        && (aiYuhua.bottomCardIds ?? []).length + (aiYuhua.topCardIds ?? []).length === 2, aiYuhua)
 }
 
 finishChecks('拍板四项规则修复回归')

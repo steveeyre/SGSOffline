@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ba999314c3fb5660db3d087e6cb897a5614d601ea00332b2d7931a8cabb0c7e2",
+  "sourceHash": "2d91facaf907e90c9dd56e36e6f15fd25acb8940504e0854d4f842a844516074",
   "group": {
     "id": "jiaxu",
     "name": "贾诩 / 界贾诩 / SP贾诩",
@@ -17,7 +17,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6b5ea461aac88ba970fb3b954d634a677fe56606e448596f3a4d6546a561a25d",
+      "sourceHash": "effe691e4dc6d3d8e4b643e2186bbda0c2105f654fd1e5019ae70fd27b55dc00",
       "general": {
         "id": "jiaxu",
         "name": "贾诩",
@@ -49,16 +49,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 3,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/jiaxu-skills.ts",
@@ -465,7 +465,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5477d0f2498b924564af1441f999cdb7b85da49e4028f53ea88241ded0cbb8dc",
+      "sourceHash": "faff83b9e36fd1f5a62bb199fead5276bf56a2ba17918b09c6cf4ae6a367eeed",
       "general": {
         "id": "jiaxu_jie",
         "name": "界贾诩",
@@ -496,15 +496,15 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 1,
-            "baseOnlyImplRefs": 4,
-            "implRefs": 5,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 6,
             "aiRefs": 3,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/jiaxu-skills.ts",
@@ -1288,15 +1288,15 @@
           ],
           "refs": {
             "literalImplRefs": 1,
-            "baseOnlyImplRefs": 4,
-            "implRefs": 5,
+            "baseOnlyImplRefs": 5,
+            "implRefs": 6,
             "aiRefs": 3,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/jiaxu-skills.ts",
@@ -1353,16 +1353,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 3,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 3
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/jiaxu-skills.ts",

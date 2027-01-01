@@ -19,9 +19,9 @@ function freshMatch(): ReturnType<typeof build> {
     return s
 }
 
-describeSection('擎北（陈式）：封手里张数最少的花色')
+describeSection('擎北（陈式）：按花色牌型价值封花色')
 {
-    // 手里全是方块：不应再固定封方块，封方块会把自己的主力花色封掉
+    // 手里有方块：方块价值最高（闪/无懈多、回合内难用），优先封方块
     const allDiamond = freshMatch()
     allDiamond.generals[0].hand = [
         card('qb1', 'slash', CardSuit.DIAMOND, 3),
@@ -31,9 +31,9 @@ describeSection('擎北（陈式）：封手里张数最少的花色')
     const pAllDiamond: any = {}
     respondSkillActivateConfirm(allDiamond, AI_PLAYER_ID,
         { skillId: 'chenshi_qingbei_suit' } as any, 0, pAllDiamond)
-    check('擎北：手里全是方块时不封方块', pAllDiamond.action !== CardSuit.DIAMOND, pAllDiamond.action)
+    check('擎北：有方块可选时优先封方块', pAllDiamond.action === CardSuit.DIAMOND, pAllDiamond.action)
 
-    // 手里黑/梅/红各一张、没有方块：方块为零，封方块最不伤手牌
+    // 手里黑/梅/红各一张、没有方块：红桃次之，优先于黑桃/梅花
     const noDiamond = freshMatch()
     noDiamond.generals[0].hand = [
         card('qb4', 'slash', CardSuit.SPADE, 5),
@@ -43,9 +43,9 @@ describeSection('擎北（陈式）：封手里张数最少的花色')
     const pNoDiamond: any = {}
     respondSkillActivateConfirm(noDiamond, AI_PLAYER_ID,
         { skillId: 'chenshi_qingbei_suit' } as any, 0, pNoDiamond)
-    check('擎北：手里没有方块时封方块', pNoDiamond.action === CardSuit.DIAMOND, pNoDiamond.action)
+    check('擎北：无方块时红桃优先于黑桃/梅花', pNoDiamond.action === CardSuit.HEART, pNoDiamond.action)
 
-    // 梅花张数最多（两张），其余花色各一张：不应封梅花这张主力花色
+    // 梅花张数最多（两张）但有方块在场：方块价值优先，仍不封梅花
     const clubMost = freshMatch()
     clubMost.generals[0].hand = [
         card('qb7', 'slash', CardSuit.CLUB, 4),
@@ -57,7 +57,7 @@ describeSection('擎北（陈式）：封手里张数最少的花色')
     const pClubMost: any = {}
     respondSkillActivateConfirm(clubMost, AI_PLAYER_ID,
         { skillId: 'chenshi_qingbei_suit' } as any, 0, pClubMost)
-    check('擎北：梅花最多时不封梅花', pClubMost.action !== CardSuit.CLUB, pClubMost.action)
+    check('擎北：方块仍优先于梅花最多的花色', pClubMost.action === CardSuit.DIAMOND, pClubMost.action)
 }
 
 describeSection('志继（姜维）：受伤回血、满血摸牌')

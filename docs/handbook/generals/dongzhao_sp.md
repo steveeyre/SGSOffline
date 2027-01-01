@@ -3,7 +3,7 @@ schema: 3
 id: dongzhao_sp
 name: SP董昭
 status: auto-draft
-sourceHash: 7664ab10ebc31c7ca2b90f78f75b4f5ea680959223e2c24932fc9bb1aabc9012
+sourceHash: df5d8767338dd5d536e114bddee6582548cb269991661c8cc89c5bb68712c7e5
 guideCovers: ["定位与运行逻辑","给牌目标·先略","使用时机·先略","使用时机·造王","发动时机·造王"]
 ---
 
@@ -17,8 +17,8 @@ guideCovers: ["定位与运行逻辑","给牌目标·先略","使用时机·先�
 - 审校优先级：23（变体（SP）；无 AI 引用：先略；长文本技能：先略；无 AI 引用：造王）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：15 条操作逻辑
-- 本文件源哈希：`7664ab10ebc3`
-- 同族其他技能组（技能组不同，不合并）：[董昭（dongzhao）](../generals/dongzhao.md)
+- 本文件源哈希：`df5d8767338d`
+- 同族其他技能组（技能组不同，不合并）：[董昭（dongzhao）](../generals/dongzhao.md)、[谋董昭（dongzhao_mou）](../generals/dongzhao_mou.md)
 
 - 体力/性别/势力：3 / male / wei
 - 将池：未入池

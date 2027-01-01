@@ -1,5 +1,6 @@
 
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, chainGeneral } from '../../src/engine/game-actions'
+import { cardUseInfo } from '../../src/engine/legal-actions'
 import { CardSuit, TurnPhase, BasicCardName, ResponseType, TrickCardName, CardCategory, EquipSlot, Card, TrickType, Faction, GameMode, SeatRole } from 'sgsoffline-shared'
 import { BRAWL_POOL_IDS, getGeneralById, getGeneralName } from '../../src/engine/generals'
 import { extraJudgeSuit, noteJudgeFinishedHooks } from '../../src/engine/game-actions/judge-extra-hooks'
@@ -1037,7 +1038,11 @@ function declineResponses(state: any): void {
     runCardUsedHooks(s, target, card('sf-u1', BasicCardName.ATTACK, CardSuit.SPADE, 9))
     check('伺锋②：其于回合内使用牌后移去首张“伺锋”',
         (target.caozhenShiSifeng?.length ?? 0) === 0, target.caozhenShiSifeng?.length)
-    check('伺锋②：颜色不同则其弃置一张手牌', target.hand.length === 0, target.hand.length)
+    const sfDiscard = findPending(s, 'caozhen_shi_sifeng_discard')
+    check('伺锋②：颜色不同弹出目标自选弃置窗口', !!sfDiscard,
+        s.pendingResponseQueue.map(p => p.context?.skillId))
+    handleRespond(s, target.playerId, { cardIds: ['sf-hand-1'] } as any)
+    check('伺锋②：目标所选手牌被弃置', target.hand.length === 0, target.hand.length)
     // 同色不弃牌
     target.hand = [card('sf-hand-2', BasicCardName.PEACH, CardSuit.HEART, 3)] as any
     target.caozhenShiSifeng = [card('sf-mark-2', BasicCardName.DODGE, CardSuit.SPADE, 4)] as any
@@ -1504,6 +1509,10 @@ function declineResponses(state: any): void {
     check('知否：使用牌结算结束后可发动', !!findPending(s, 'caoxian_zhifou_trigger'),
         s.pendingResponseQueue.map((p: any) => p.context?.skillId))
     handleRespond(s, owner.playerId, { action: '2', targetIndices: [0] } as any)
+    const zfPick2 = findPending(s, 'caoxian_zhifou_pick')
+    check('知否：选项2弹出目标自选弃置两张窗口', !!zfPick2,
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, target.playerId, { cardIds: ['zf-t1', 'zf-t2'] } as any)
     check('灵犀：移去翼后将手牌数调整至翼包含的花色数的两倍',
         owner.hand.length === 4 && (owner.caoxianYiCards ?? []).length === 2,
         { hand: owner.hand.length, yi: (owner.caoxianYiCards ?? []).length })
@@ -1545,6 +1554,10 @@ function declineResponses(state: any): void {
     target.hand = [card('zf1-t1', BasicCardName.ATTACK, CardSuit.CLUB, 8)] as any
     runCardUsedHooks(s, owner, card('zf1-used', BasicCardName.ATTACK, CardSuit.SPADE, 9))
     handleRespond(s, owner.playerId, { action: '1', targetIndices: [0] } as any)
+    const zfPick1 = findPending(s, 'caoxian_zhifou_pick')
+    check('知否：选项1弹出目标自选置入翼窗口', !!zfPick1,
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, target.playerId, { cardIds: ['zf1-t1'] } as any)
     check('知否：选项1令目标将一张牌置入翼',
         target.hand.length === 0 && (owner.caoxianYiCards ?? []).length === 2,
         { targetHand: target.hand.length, yi: (owner.caoxianYiCards ?? []).length })
@@ -2103,6 +2116,56 @@ check('仁德：界刘备新版定义存在', (() => {
     check('骁决：重铸 0 张被拒绝且询问保留',
         !!xjZero && 'error' in xjZero && !!findPending(sXj, 'yanliang_xing_xiaojue_recast'),
         { res: xjZero, q: sXj.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+
+    // 骁决：目标方重铸由发动者选目标手牌，不代选；重铸后双方只能使用/打出重铸获得的牌
+    const sXj2 = setupC('yanliang_xing', 5611)
+    const xj2Actor = sXj2.generals[3]
+    const xj2Target = sXj2.generals[0]
+    xj2Actor.hand = [
+        card('xj-old', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('xj-self', BasicCardName.DODGE, CardSuit.CLUB, 2),
+    ] as never
+    xj2Target.hand = [
+        card('xj-target-old', BasicCardName.DODGE, CardSuit.HEART, 6),
+        card('xj-target-2', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+    ] as never
+    sXj2.deck = [
+        card('xj-draw-self', BasicCardName.ATTACK, CardSuit.HEART, 9),
+        card('xj-draw-target', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+    ] as never
+    handleUseSkill(sXj2, HUMAN_PLAYER_ID, { skillId: 'yanliang_xing_xiaojue', targetIndices: [0] } as any)
+    negateWindowTimeout(sXj2)
+    if (sXj2.pendingResponseQueue[0]?.type === ResponseType.ATTACK_DUEL) {
+        handleRespond(sXj2, xj2Target.playerId, {} as any)
+    }
+    const xj2SelfPick = findPending(sXj2, 'yanliang_xing_xiaojue_recast')
+    handleRespond(sXj2, xj2Actor.playerId, { cardIds: ['xj-self'] } as any)
+    const xj2TargetPick = findPending(sXj2, 'yanliang_xing_xiaojue_target_recast')
+    check('骁决：发动者重铸后弹出目标手牌选牌窗口，不自动取前 N 张',
+        !!xj2SelfPick && !!xj2TargetPick
+        && (xj2TargetPick.context as any)?.count === 1
+        && xj2TargetPick.targetGeneralIndex === 3
+        && xj2Target.hand.length === 2
+        && xj2Target.hand.some((c: any) => c.id === 'xj-target-old')
+        && xj2Target.hand.some((c: any) => c.id === 'xj-target-2'),
+        { q: sXj2.pendingResponseQueue.map((p: any) => `${p.type}/${p.context?.skillId ?? ''}`), hand: xj2Target.hand.map((c: any) => c.id) })
+    handleRespond(sXj2, xj2Actor.playerId, { cardIds: ['xj-target-old'] } as any)
+    check('骁决：目标重铸牌由发动者选定，目标手牌换成重铸获得的牌',
+        !xj2Target.hand.some((c: any) => c.id === 'xj-target-old')
+        && xj2Target.hand.some((c: any) => c.id === 'xj-draw-target')
+        && (xj2Target.xiaojueAllowedCardIds ?? []).includes('xj-draw-target'),
+        { hand: xj2Target.hand.map((c: any) => c.id), allowed: xj2Target.xiaojueAllowedCardIds })
+    const xjOldInfo = cardUseInfo(sXj2, HUMAN_PLAYER_ID, 'xj-old')
+    const xjNewInfo = cardUseInfo(sXj2, HUMAN_PLAYER_ID, 'xj-draw-self')
+    check('骁决：本回合旧牌被使用门禁拦截，重铸获得的牌可用',
+        xjOldInfo.usable === false && (xjOldInfo.reason ?? '').includes('骁决') && xjNewInfo.usable === true,
+        { old: xjOldInfo, new: xjNewInfo })
+    sXj2.pendingResponseQueue.unshift({ type: ResponseType.DODGE, targetGeneralIndex: 0, context: {} } as any)
+    const xjOldPlay = handleRespond(sXj2, xj2Target.playerId, { cardId: 'xj-target-2' } as any)
+    check('骁决：目标旧牌被打出响应门禁拦截',
+        !!xjOldPlay && 'error' in xjOldPlay && xjOldPlay.error.includes('骁决'),
+        xjOldPlay)
+    sXj2.pendingResponseQueue = []
 
     const sWs = setupC('simazhao', 5607)
     const wsActor = sWs.generals[3]
@@ -2690,5 +2753,64 @@ check('暴虐：界董卓主公技定义存在', hasSkillDef('dongzhuo', 'dongzh
     } as any, 0, azPayload)
     check('暗织 AI：黑判定给的牌优先手牌最少的队友而不是座次靠前的敌人',
         azPayload.targetIndex === 2, JSON.stringify(azPayload))
+}
+
+// ── 自选挑牌：智诫/伺锋②/知否 由目标本人选牌，所选牌生效、另一张不受影响（非随机）──
+{
+    // 智诫：目标自选一张展示，所选牌被记录，另一张留在手牌
+    {
+        const s = build(['ganfuren', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 5901)
+        s.turnSerial = 1; s.roundSerial = 1; s.turnPhase = TurnPhase.ACTION
+        const gf = s.generals[3]; const tgt = s.generals[4]
+        tgt.hand = [card('zj-nr1', BasicCardName.ATTACK, CardSuit.CLUB, 8), card('zj-nr2', BasicCardName.DODGE, CardSuit.HEART, 9)] as never
+        maybeGanfurenZhijieActionStart(s, tgt)
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const show = findPending(s, 'ganfuren_zhijie_show')
+        check('智诫：自选展示窗口弹出（目标作答）', !!show, s.pendingResponseQueue.map(p => p.context?.skillId))
+        handleRespond(s, tgt.playerId, { cardIds: ['zj-nr1'] } as any)
+        check('智诫：仅展示所选牌，另一张留在手牌（非随机）',
+            tgt.revealedCardIds?.includes('zj-nr1') === true
+                && !tgt.revealedCardIds?.includes('zj-nr2')
+                && tgt.hand.some(c => c.id === 'zj-nr1') && tgt.hand.some(c => c.id === 'zj-nr2'),
+            { revealed: tgt.revealedCardIds, hand: tgt.hand.map(c => c.id) })
+    }
+    // 伺锋②：目标自选一张弃置，所选牌离手、另一张保留
+    {
+        const s = build(['caozhen_shi', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 5902)
+        const tgt = s.generals[0]
+        s.turnSerial = 1; s.turnPhase = TurnPhase.ACTION; s.activeGeneralIndex = 0
+        s.pendingResponseQueue = []
+        tgt.hand = [card('sf-nr1', BasicCardName.ATTACK, CardSuit.SPADE, 3), card('sf-nr2', BasicCardName.DODGE, CardSuit.HEART, 4)] as any
+        tgt.caozhenShiSifeng = [card('sf-nr-mark', BasicCardName.DODGE, CardSuit.HEART, 5)] as any
+        runCardUsedHooks(s, tgt, card('sf-nr-u', BasicCardName.ATTACK, CardSuit.SPADE, 9))
+        const disc = findPending(s, 'caozhen_shi_sifeng_discard')
+        check('伺锋②：自选弃置窗口弹出（目标作答）', !!disc, s.pendingResponseQueue.map(p => p.context?.skillId))
+        handleRespond(s, tgt.playerId, { cardIds: ['sf-nr1'] } as any)
+        check('伺锋②：仅弃置所选牌，另一张保留（非随机）',
+            !tgt.hand.some(c => c.id === 'sf-nr1') && tgt.hand.some(c => c.id === 'sf-nr2'),
+            { hand: tgt.hand.map(c => c.id) })
+    }
+    // 知否选项2：目标自选两张弃置，未选的第三张保留
+    {
+        const s = build(['caoxian', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 5903)
+        const owner = s.generals[3]; const tgt = s.generals[0]
+        s.turnSerial = 5903; s.turnPhase = TurnPhase.ACTION; s.activeGeneralIndex = 3
+        s.pendingResponseQueue = []
+        owner.hand = [] as any
+        owner.caoxianYiCards = [card('zf-nr-y', BasicCardName.ATTACK, CardSuit.HEART, 1)] as any
+        owner.caoxianZhifouTurn = 5903; owner.caoxianZhifouOptions = []; owner.caoxianZhifouCount = 0
+        s.deck = [card('zf-nr-d', BasicCardName.PEACH, CardSuit.HEART, 4)] as any
+        tgt.hp = 3
+        tgt.hand = [card('zf-nr1', BasicCardName.ATTACK, CardSuit.CLUB, 8), card('zf-nr2', BasicCardName.DODGE, CardSuit.DIAMOND, 9), card('zf-nr3', BasicCardName.PEACH, CardSuit.HEART, 10)] as any
+        runCardUsedHooks(s, owner, card('zf-nr-used', BasicCardName.ATTACK, CardSuit.SPADE, 11))
+        handleRespond(s, owner.playerId, { action: '2', targetIndices: [0] } as any)
+        const pick = findPending(s, 'caoxian_zhifou_pick')
+        check('知否：自选弃置两张窗口弹出（目标作答）', !!pick, s.pendingResponseQueue.map(p => p.context?.skillId))
+        handleRespond(s, tgt.playerId, { cardIds: ['zf-nr1', 'zf-nr2'] } as any)
+        check('知否：仅弃置所选两张，第三张保留（非随机）',
+            !tgt.hand.some(c => c.id === 'zf-nr1') && !tgt.hand.some(c => c.id === 'zf-nr2')
+                && tgt.hand.some(c => c.id === 'zf-nr3') && owner.caoxianZhifouCount === 1,
+            { hand: tgt.hand.map(c => c.id), count: owner.caoxianZhifouCount })
+    }
 }
 finishChecks('乱斗池机制断言：标记计数状态与技能限制')

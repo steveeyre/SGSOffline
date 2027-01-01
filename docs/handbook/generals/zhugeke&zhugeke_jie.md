@@ -3,7 +3,7 @@ schema: 3
 id: zhugeke
 name: 诸葛恪 / 界诸葛恪
 status: auto-draft
-sourceHash: b4b91ab878b727d23811eb71801da9e43cfc0a98bc0e6213f36c6cded4f534ec
+sourceHash: 73b29b204e7fc6b3cf589f6f4b468b04eb548f78b17923907eaadfccfb8b4f1c
 guideCovers: ["形态差异","补牌分配·傲才","卖血安全线·黩武","发动时机·黩武"]
 ---
 
@@ -14,10 +14,10 @@ guideCovers: ["形态差异","补牌分配·傲才","卖血安全线·黩武","�
 - 技能组：诸葛恪（zhugeke）、界诸葛恪（zhugeke_jie）
 - 定位：防御 / 肉盾；直伤 / 技能直伤
 - 合并形态数：2
-- 审校优先级：7（变体（界））
+- 审校优先级：9（变体（界）；长文本技能：黩武）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`b4b91ab878b7`
+- 本文件源哈希：`73b29b204e7f`
 
 ### 成员一览
 
@@ -34,7 +34,7 @@ guideCovers: ["形态差异","补牌分配·傲才","卖血安全线·黩武","�
 ### 界诸葛恪（zhugeke_jie）
 
 - 变体关系：界（基武将：诸葛恪（zhugeke））
-- 技能：傲才（`zhugeke_jie_aocai`）、黩武（`zhugeke_duwu`）
+- 技能：傲才（`zhugeke_jie_aocai`）、黩武（`zhugeke_jie_duwu`）
 
 ## 技能组与差异
 
@@ -45,14 +45,21 @@ guideCovers: ["形态差异","补牌分配·傲才","卖血安全线·黩武","�
   - 引用：实现 6 处（`src/engine/game-actions/dodge-response.ts`×3、`src/engine/ai-respond/dodge-or-aoe.ts`×1、`src/engine/game-actions/respond-batch.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_pending-coverage-check.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
 - 界诸葛恪（zhugeke_jie） · `zhugeke_jie_aocai`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你的回合外，每当你需要使用或打出一张基本牌时，你可以观看牌堆顶的两张牌（若你没有手牌，则改为四张牌），然后使用或打出其中一张。
-  - 引用：实现 7 处（`src/engine/game-actions/dodge-response.ts`×4、`src/engine/ai-respond/dodge-or-aoe.ts`×1、`src/engine/game-actions/respond-batch.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_pending-coverage-check.ts`×1）；登记：否
+  - 引用：实现 8 处（`src/engine/game-actions/dodge-response.ts`×4、`src/engine/hand-tendency.ts`×2、`src/engine/ai-respond/dodge-or-aoe.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_variant-text-data.ts`×2、`checks/engine/_pending-coverage-check.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 黩武（zhugeke_duwu）
 
-- 诸葛恪（zhugeke）、界诸葛恪（zhugeke_jie） · `zhugeke_duwu`（主动技（active）；出牌阶段（主动）（active））
+- 诸葛恪（zhugeke） · `zhugeke_duwu`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以弃置X张牌，对你攻击范围内的一名其他角色造成1点伤害（X为其体力值）；若其因此进入濒死，结算后你失去1点体力且本阶段此技能失效。
-  - 引用：实现 8 处（`src/engine/general-meta.ts`×4、`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×2）；检查 21 处（`checks/engine/_checks-ai-b.ts`×10、`checks/engine/_legal-check.ts`×5、`checks/modes/_checks-oddity.ts`×4 等 4 个文件）；登记：是
+  - 引用：实现 8 处（`src/engine/general-meta.ts`×4、`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 3 处（`src/engine/local-ai.ts`×2、`src/engine/local-ai-play.ts`×1）；检查 19 处（`checks/engine/_checks-ai-b.ts`×10、`checks/engine/_legal-check.ts`×5、`checks/engine/_checks-skills-4.ts`×2 等 4 个文件）；登记：是
+- 文本一致性：一致
+
+### 黩武（zhugeke_jie_duwu）
+
+- 界诸葛恪（zhugeke_jie） · `zhugeke_jie_duwu`（主动技（active）；出牌阶段（主动）（active））
+  - 权威描述：出牌阶段，你可以选择你攻击范围内的一名其他角色并弃置X张牌（X为该角色的体力值），然后对其造成1点伤害。若其因受到此伤害而进入濒死状态，则当此濒死结算结束后，若其存活，你失去1点体力，此技能于此回合内无效。
+  - 引用：实现 8 处（`src/engine/general-meta.ts`×4、`src/engine/game-actions/card-play-tail.ts`×2、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 4 处（`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2）；检查 5 处（`checks/engine/_checks-skills-4.ts`×3、`checks/modes/_checks-oddity.ts`×2）；登记：是
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）
@@ -96,9 +103,8 @@ guideCovers: ["形态差异","补牌分配·傲才","卖血安全线·黩武","�
 - **代价 · 黩武**（诸葛恪、界诸葛恪）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
 - **代价 · 黩武**（诸葛恪、界诸葛恪）：失去体力不按“受到伤害”处理：不会触发受伤类收益，且可能直接进入对手斩杀线。
 - **目标 · 黩武**（诸葛恪、界诸葛恪）：先确认攻击范围/坐骑距离，再决定是否走位或换目标。
-- **复用 · 黩武**（诸葛恪）：与 界诸葛恪 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。
 - **定位**（界诸葛恪）：技能伤害优先打残血/无防/关键目标；但不要为输出耗尽救命牌。
-- **复用 · 黩武**（界诸葛恪）：与 诸葛恪 共用同一技能 id：优先维护一张技能操作卡，武将卡只写组合差异。
+- **边界 · 黩武**（界诸葛恪）：确认无效/免疫的适用范围与例外（技能克制、防具、锁定技）。
 
 ## 重新生成
 

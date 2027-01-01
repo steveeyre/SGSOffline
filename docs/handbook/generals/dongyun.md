@@ -3,7 +3,7 @@ schema: 3
 id: dongyun
 name: 董允
 status: auto-draft
-sourceHash: f171452d55b41d71e9442fd4179b07ad4d7caf7fb4ff77b48388d9df706a581b
+sourceHash: 89896e133e0e07b374d2c5b2f50e717bfcf98ea6111bfb28d298238907490c2b
 guideCovers: ["给牌目标·秉正","发动时机·秉正"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·秉正","发动时机·秉正"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`f171452d55b4`
+- 本文件源哈希：`89896e133e0e`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["给牌目标·秉正","发动时机·秉正"]
 
 - 董允（dongyun） · `dongyun_bingzheng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段结束时，你可以选择一名手牌数不等于体力值的角色并选择一项：1.令其弃置一张手牌；2.令其摸一张牌。然后若该角色的手牌数等于体力值，你摸一张牌，且可以交给其一张牌。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/game-actions/options.ts`×2）；AI 10 处（`src/engine/local-ai-play.ts`×8、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-ai-b.ts`×5、`checks/engine/_checks-brawl-defense-10.ts`×3、`checks/engine/_checks-spec-optional-50.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/options.ts`×3）；AI 10 处（`src/engine/local-ai-play.ts`×8、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 13 处（`checks/engine/_checks-ai-b.ts`×5、`checks/engine/_checks-brawl-cancel-batch.ts`×4、`checks/engine/_checks-brawl-defense-10.ts`×3 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 舍宴（dongyun_sheyan）

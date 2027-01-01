@@ -3,7 +3,7 @@ schema: 3
 id: retain-defense
 title: 留牌与防御
 status: auto-draft
-sourceHash: b09454ea1540b63d1f32dbc987e8d57fe28a914d7b2c3748de11c27c0d934b40
+sourceHash: 23f27bd8f4012f09c9840148101dacc44e3ff22d0b97c726e62ae503eb704ffc
 ---
 
 # 通用操作逻辑：留牌与防御
@@ -268,6 +268,7 @@ sourceHash: b09454ea1540b63d1f32dbc987e8d57fe28a914d7b2c3748de11c27c0d934b40
 - [张特（zhangte）](../generals/zhangte.md)
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 - [张裕（zhangyu）](../generals/zhangyu.md)
+- [赵昂（zhaoang）](../generals/zhaoang.md)
 - [SP赵俨（zhaoyan_sp）](../generals/zhaoyan_sp.md)
 - [界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)
 - [赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)

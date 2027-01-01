@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 界典韦 · 狞恶（伤害侧实现）。
  *
@@ -62,7 +63,7 @@ const ningePickHandler: ResponseHandler = (state, general, pending, data) => {
     if (slot) {
         const discarded = target.equip[slot]
         clearEquipSlot(state, target, slot)
-        state.discard.push(discarded)
+        enterDiscardPile(state, discarded)
         triggerXiaoji(state, target)
         triggerNishou(state, target, discarded)
         addLog(state, `【${getGeneralName(general)}】【狞恶】弃置【${getGeneralName(target)}】的${cardFullName(discarded)}`)
@@ -71,7 +72,7 @@ const ningePickHandler: ResponseHandler = (state, general, pending, data) => {
     const ji = target.judgeZone.findIndex((c: Card) => c.id === id)
     if (ji >= 0) {
         const [discarded] = target.judgeZone.splice(ji, 1)
-        state.discard.push(discarded)
+        enterDiscardPile(state, discarded)
         addLog(state, `【${getGeneralName(general)}】【狞恶】弃置【${getGeneralName(target)}】的${cardFullName(discarded)}`)
     }
 }

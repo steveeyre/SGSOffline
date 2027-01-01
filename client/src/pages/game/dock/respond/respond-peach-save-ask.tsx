@@ -117,6 +117,13 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
                     嚣翻（观看牌堆底取桃）
                 </button>
             )}
+        {!!responder && generalIdHasSkill(responder.generalId, 'guotu_weijie') && (
+            <button className="btn btn-skill" disabled={dock.selectedTargets.length === 0}
+                {...hintProps(dock, '先点选一名距离为1且手牌不为0的其他角色')}
+                onClick={() => dock.handleRespond(undefined, { action: 'weijie', targetIndex: dock.selectedTargets[0] })}>
+                诿解（弃其一张手牌，同名则视为使用桃）
+            </button>
+        )}
         {!!responder && getGeneralById(responder.generalId)?.skills
             .some(s => s.id === 'quancong_zhenshan') && (
                 <button className="btn btn-skill" disabled={dock.selectedTargets.length === 0}
@@ -140,6 +147,13 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
                     </button>
                 )
             })()}
+        {!!responder && generalIdHasSkill(responder.generalId, 'feishi_zanhe') && (responder.hand ?? []).length > 0 && (
+            <button className="btn btn-skill"
+                {...hintProps(dock, '依次选择手牌数与你相差一、二、三的角色交换手牌，满三次视为使用/打出【桃】')}
+                onClick={() => dock.handleRespond(undefined, { action: 'zanhe' })}>
+                攒和（整手交换手牌，满三次视为使用桃）
+            </button>
+        )}
         {!!responder && generalIdHasSkill(responder.generalId, 'zhaoyun_shen_longhun') && (() => {
                 const hand = responder.hand ?? []
                 const sel = dock.selectedCardIds

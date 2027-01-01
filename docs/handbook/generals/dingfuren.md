@@ -3,7 +3,7 @@ schema: 3
 id: dingfuren
 name: 丁夫人
 status: auto-draft
-sourceHash: 5f358ced9b18f0ee158283b55fcf5c403e680ec6d8f84add54dd6cedbadc5539
+sourceHash: c141d5e59ed4bc3ae536f107e275610d5c8d422aa0a24588aaa2d2359aee4f27
 guideCovers: ["给牌目标·讽言","转化优先级·讽言","补牌分配·抚悼"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·讽言","转化优先级·讽言","补牌分配·�
 - 审校优先级：10（长文本技能：抚悼）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`5f358ced9b18`
+- 本文件源哈希：`c141d5e59ed4`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["给牌目标·讽言","转化优先级·讽言","补牌分配·�
 
 - 丁夫人（dingfuren） · `dingfuren_fengyan`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段各限一次，你可以选择一名体力值/手牌数不大于你的其他角色，令其交给你一张手牌/视为对其使用一张无次数限制的【杀】。
-  - 引用：实现 5 处（`src/engine/game-actions/brawl-active-skills.ts`×1、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-active.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/brawl-active-skills.ts`×2、`src/engine/game-actions/brawl-card-skills.ts`×1、`src/engine/game-actions/brawl-damage-skills.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-active.ts`×2、`checks/engine/_checks-brawl-cancel-batch.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 抚悼（dingfuren_fudao）

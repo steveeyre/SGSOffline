@@ -3,7 +3,7 @@ schema: 3
 id: direct-damage
 title: 直伤
 status: auto-draft
-sourceHash: 8ec031a827750b21c7609b3449bdf80b881dd91f24f3f201fbc3420320b7beae
+sourceHash: 0873ad737e77c5921d4d593deed8910de51fcdef19adb405e94a4445efaf3867
 ---
 
 # 通用操作逻辑：直伤
@@ -81,6 +81,7 @@ sourceHash: 8ec031a827750b21c7609b3449bdf80b881dd91f24f3f201fbc3420320b7beae
 - [丁夫人（dingfuren）](../generals/dingfuren.md)
 - [董予安（dongyuan）](../generals/dongyuan.md)
 - [董昭（dongzhao）](../generals/dongzhao.md)
+- [谋董昭（dongzhao_mou）](../generals/dongzhao_mou.md)
 - [界董卓（dongzhuo）](../generals/dongzhuo.md)
 - [段煨（duanwei）](../generals/duanwei.md)
 - [SP杜预（duyu_sp）](../generals/duyu_sp.md)
@@ -280,6 +281,7 @@ sourceHash: 8ec031a827750b21c7609b3449bdf80b881dd91f24f3f201fbc3420320b7beae
 - [许劭 / 界许劭（xushao）](../generals/xushao&xushao_jie.md)
 - [界徐庶（xushu）](../generals/xushu.md)
 - [徐馨（xuxin）](../generals/xuxin.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 - [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
@@ -334,6 +336,7 @@ sourceHash: 8ec031a827750b21c7609b3449bdf80b881dd91f24f3f201fbc3420320b7beae
 - [张翼（zhangyi）](../generals/zhangyi.md)
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 - [张裕（zhangyu）](../generals/zhangyu.md)
+- [赵昂（zhaoang）](../generals/zhaoang.md)
 - [赵俨（zhaoyan）](../generals/zhaoyan.md)
 - [赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)
 - [谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "234cece732bb2518f2e36da57c729547ce0a6383dd5cd064c957687b3850665f",
+  "sourceHash": "96aa5070a9f1ea8c146a2bd512ff46ba2367b9c2d35839ec8c8c82c013459934",
   "group": {
     "id": "huojun",
     "name": "霍峻",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fca4500d1a14df745dd43555afc1457027339f9b94ec525ae93c03da10ee6564",
+      "sourceHash": "efd9494cbe46776f39e89ebccd0c78ac5161cd03c57641cd853c24ce13aa920b",
       "general": {
         "id": "huojun",
         "name": "霍峻",
@@ -121,21 +121,21 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 32,
+        "implRefs": 39,
         "aiRefs": 2,
-        "checkRefs": 27,
+        "checkRefs": 53,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
-            "count": 1
+            "count": 2
           },
           {
             "file": "src/engine/game-actions/zaozhi-skills.ts",
-            "count": 24
+            "count": 27
           },
           {
             "file": "src/engine/game-state.ts",
-            "count": 5
+            "count": 8
           },
           {
             "file": "src/engine/general-archetypes.ts",
@@ -176,6 +176,10 @@
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 15
+          },
+          {
+            "file": "checks/engine/_checks-brawl-zaozhi-batch.ts",
+            "count": 26
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",

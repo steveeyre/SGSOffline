@@ -1,17 +1,17 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 谋孟获：击虚 / 再砺。
  *
- * 击虚——每回合限一次。
- *   【差异】原文是「你使用伤害牌时」拦在通用用牌流程里；中途弹询问会打断结算，
- *   这里落成出牌阶段主动入口：选一张伤害牌 → 选一个目标 → 观看其手牌（写入日志）
- *   → 自己选一张手牌、再选目标一张手牌交换 → 若两张交换牌中有能响应该伤害牌的牌，摸两张
- *   → 按正常流程使用这张伤害牌。
- *   使用后若造成伤害，可把任意张手牌当【决斗】对等量角色使用（逐张选目标，用 useVirtualDuel 结算）。
+ * 击虚——每回合限一次，挂在「使用伤害牌时」的用牌拦截链上（card-use-intercept）：
+ *   使用一张伤害牌（杀、决斗、南蛮、万箭、火攻等，按 isDamageCard 判定）的瞬间接管，
+ *   先观看一个目标的手牌，可用一张手牌交换其中一张；交换牌中有能响应该伤害牌的牌则摸两张。
+ *   询问与交换链走完后，带 `__jixuResume` 标记重新进入 dispatchCardUse，按正常流程使用这张伤害牌。
+ *   使用后若造成伤害，可把若干张牌当【决斗】对等量角色使用（逐张选目标，useVirtualDuel 结算）。
  *
  * 再砺——每回合限一次。本回合进入弃牌堆的【杀】数量等于已损体力值（且大于 0）时，
  *   可把这些【杀】交给一名角色，然后【击虚】视为未发动过。
  */
-import { GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { Card, GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
@@ -22,6 +22,7 @@ import { registerDamageHook } from './damage-hook-registry';
 import { askPickCard } from './skill-primitives'
 import { clearCentralMark, hasSkill, indexOfGeneral } from './base'
 import { noteSkillUsesReset } from '../rule-reconciler'
+import { registerCardUseInterceptHook } from './card-use-intercept'
 import {
     JIXU,
     ZAILI,
@@ -32,47 +33,97 @@ import {
     othersAlive,
 } from './generals-shared'
 
-registerSkillHandler(JIXU, ((state, general) => {
-    if (state.turnPhase !== TurnPhase.ACTION) return { error: '现在不是出牌阶段' }
-    if (general.jixuTurn === state.turnSerial) return { error: '本回合已发动过【击虚】' }
-    const damageIds = general.hand.filter((c) => isDamageCard(c)).map((c) => c.id)
-    if (damageIds.length === 0) return { error: '你没有伤害牌' }
-    if (othersAlive(state, general).length === 0) return { error: '没有其他角色' }
-    askPickCard(state, general, `${JIXU}_pick`, '击虚', '选择一张伤害牌', {
-        count: 1,
-        mode: 'use',
-        candidateCardIds: damageIds,
-    })
-}) as SkillHandler)
+const JIXU_RESUME = '__jixuResume'
 
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_pick`, ((state, general, pending, data) => {
-    const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
-    if (ids.length !== 1) return { error: '请选择一张伤害牌' }
-    const card = general.hand.find((c) => c.id === ids[0])
-    if (!card || !isDamageCard(card)) return { error: '请选择一张伤害牌' }
-    state.pendingResponseQueue.shift()
-    general.jixuCardId = card.id
-    askChooseTarget(state, general, `${JIXU}_target`, '击虚', '选择这张伤害牌的目标',
-        othersAlive(state, general).map((g) => state.generals.indexOf(g)))
-}) as ResponseHandler)
+/** 从手牌（或弃牌堆/虚拟牌注册表）里定位本次被拦截的伤害牌 */
+function locateCard(state: GameState, general: GeneralInstance, cardId: string): { card?: Card; handIdx: number } {
+    const handIdx = general.hand.findIndex((c) => c.id === cardId)
+    if (handIdx >= 0) return { card: general.hand[handIdx], handIdx }
+    const discarded = state.discard.find((c) => c.id === cardId)
+    if (discarded) return { card: discarded, handIdx: -1 }
+    return { handIdx: -1 }
+}
+
+/** 交换链走完（或放弃交换）后，带续跑标记把原伤害牌交回正常用牌流程 */
+function resumeDispatch(
+    state: GameState,
+    general: GeneralInstance,
+    cardId: string,
+    targetIdxs: number[],
+    extra: Record<string, unknown> | undefined,
+): void {
+    const found = locateCard(state, general, cardId)
+    if (!found.card) return
+    const targets = targetIdxs
+        .map((i) => state.generals[i])
+        .filter((g): g is GeneralInstance => !!g?.alive)
+    const dispatch = engineDeps().dispatchCardUse as unknown as (
+        s: GameState,
+        g: GeneralInstance,
+        c: Card,
+        idx: number,
+        t: GeneralInstance[],
+        e?: Record<string, unknown>,
+    ) => { error: string } | void
+    const outcome = dispatch(state, general, found.card, found.handIdx, targets, {
+        ...(extra ?? {}),
+        [JIXU_RESUME]: true,
+    })
+    if (outcome && 'error' in outcome) addLog(state, `【${getGeneralName(general)}】重放${cardFullName(found.card)}未成立：${outcome.error}`)
+}
+
+// ── 击虚：使用伤害牌时的用牌拦截 ─────────────────────────────
+registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => {
+    if (extra?.[JIXU_RESUME]) return false
+    if (!hasSkill(general, JIXU)) return false
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) return false
+    if (general.jixuTurn === state.turnSerial) return false
+    if (!isDamageCard(card)) return false
+    // 必须是自己手里实体/虚拟的那张牌（续跑与其他技能的用牌不拦）
+    if (cardIdx < 0 || general.hand[cardIdx]?.id !== card.id) return false
+    const watchCandidates = targets
+        .filter((t) => t.alive && t !== general)
+        .map((t) => indexOfGeneral(state, t))
+    const fallbacks = othersAlive(state, general).map((g) => indexOfGeneral(state, g))
+    const candidates = watchCandidates.length > 0 ? watchCandidates : fallbacks
+    if (candidates.length === 0) return false
+    const targetIdxs = targets.map((t) => indexOfGeneral(state, t))
+    askChooseTarget(state, general, `${JIXU}_target`, '击虚', '观看一名角色的手牌并可用一张手牌交换其中一张',
+        candidates, {
+            menghuo_mou_jixu_cardId: card.id,
+            menghuo_mou_jixu_damageName: String(card.name),
+            menghuo_mou_jixu_targetIndices: targetIdxs,
+            menghuo_mou_jixu_extra: extra ?? {},
+        })
+    addLog(state, `【${getGeneralName(general)}】可发动【击虚】`)
+    return true
+})
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIXU}_target`, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, JIXU)
-    const cands = ctx.candidateIndices ?? []
+    const cardId = String(ctx.menghuo_mou_jixu_cardId ?? '')
+    const damageName = String(ctx.menghuo_mou_jixu_damageName ?? '')
+    const origTargetIdxs = (ctx.menghuo_mou_jixu_targetIndices as number[] | undefined) ?? []
+    const extra = (ctx.menghuo_mou_jixu_extra as Record<string, unknown> | undefined) ?? {}
+    const candidates = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
-    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
+    // 点取消/放弃：不消耗本回合次数，原伤害牌正常使用
+    if (data.action === 'decline' || data.action === 'cancel' || idx === undefined || !candidates.includes(idx)) {
+        state.pendingResponseQueue.shift()
+        resumeDispatch(state, general, cardId, origTargetIdxs, extra)
+        return
+    }
     state.pendingResponseQueue.shift()
     const target = state.generals[idx]
-    if (!target?.alive) return { error: '目标无效' }
+    if (!target?.alive) return
+    general.jixuCardId = cardId
     general.jixuTargetIndex = idx
-    const card = general.hand.find((c) => c.id === general.jixuCardId)
-    const cardName = String(card?.name ?? '')
     addLog(state, `【${getGeneralName(general)}】【击虚】观看【${getGeneralName(target)}】的手牌：`
         + `${target.hand.map((c) => cardFullName(c)).join('、') || '（无手牌）'}`)
-    const ownCands = general.hand.filter((c) => c.id !== general.jixuCardId).map((c) => c.id)
+    const ownCands = general.hand.filter((c) => c.id !== cardId).map((c) => c.id)
     if (target.hand.length === 0 || ownCands.length === 0) {
         addLog(state, `【${getGeneralName(general)}】【击虚】${target.hand.length === 0 ? '目标没有手牌' : '你没有可交换的手牌'}，跳过交换`)
-        finishJixuUse(state, general, idx)
+        finishJixuUse(state, general, origTargetIdxs, extra)
         return
     }
     askPickCard(state, general, `${JIXU}_swap`, '击虚', '选择一张手牌用于交换（不选则放弃交换）', {
@@ -83,7 +134,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIXU}_target`, ((stat
             minCount: 0,
             menghuo_mou_jixu_swapStage: 'self',
             menghuo_mou_jixu_targetIndex: idx,
-            menghuo_mou_jixu_damageName: cardName,
+            menghuo_mou_jixu_damageName: damageName,
+            menghuo_mou_jixu_origTargets: origTargetIdxs,
+            menghuo_mou_jixu_extra: extra,
             watchHandCards: target.hand.map((c) => ({ ...c })),
             watchHandOwnerIndex: idx,
         },
@@ -97,13 +150,15 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_swap`, ((state, gen
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     const targetIdx = Number(ctx.menghuo_mou_jixu_targetIndex ?? general.jixuTargetIndex ?? -1)
     const target = state.generals[targetIdx]
-    const cardName = String(ctx.menghuo_mou_jixu_damageName ?? '')
+    const damageName = String(ctx.menghuo_mou_jixu_damageName ?? '')
+    const origTargetIdxs = (ctx.menghuo_mou_jixu_origTargets as number[] | undefined) ?? []
+    const extra = (ctx.menghuo_mou_jixu_extra as Record<string, unknown> | undefined) ?? {}
     if (stage === 'self') {
         const card = ids.length > 0 ? general.hand.find((c) => c.id === ids[0]) : undefined
         if (!card) {
             state.pendingResponseQueue.shift()
             addLog(state, `【${getGeneralName(general)}】【击虚】放弃交换`)
-            finishJixuUse(state, general, targetIdx)
+            finishJixuUse(state, general, origTargetIdxs, extra)
             return
         }
         state.pendingResponseQueue.shift()
@@ -117,7 +172,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_swap`, ((state, gen
                     minCount: 0,
                     menghuo_mou_jixu_swapStage: 'foe',
                     menghuo_mou_jixu_targetIndex: targetIdx,
-                    menghuo_mou_jixu_damageName: cardName,
+                    menghuo_mou_jixu_damageName: damageName,
+                    menghuo_mou_jixu_origTargets: origTargetIdxs,
+                    menghuo_mou_jixu_extra: extra,
                     watchHandCards: (target?.hand ?? []).map((c) => ({ ...c })),
                     watchHandOwnerIndex: targetIdx,
                 },
@@ -134,7 +191,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_swap`, ((state, gen
         general.hand.splice(selfAt, 1, foeCard)
         target.hand.splice(foeAt, 1, selfCard)
         addLog(state, `【${getGeneralName(general)}】【击虚】用${cardFullName(selfCard)}换得【${getGeneralName(target)}】的${cardFullName(foeCard)}`)
-        responded = canRespondTo(selfCard, cardName) || canRespondTo(foeCard, cardName)
+        responded = canRespondTo(selfCard, damageName) || canRespondTo(foeCard, damageName)
     }
     general.jixuSwapCardId = undefined
     if (responded) {
@@ -142,13 +199,13 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_swap`, ((state, gen
         general.hand.push(...drawn)
         addLog(state, `【${getGeneralName(general)}】【击虚】交换牌中有能响应此伤害牌的牌，摸${drawn.length}张牌`)
     }
-    finishJixuUse(state, general, targetIdx)
+    finishJixuUse(state, general, origTargetIdxs, extra)
 }) as ResponseHandler)
 
-/** 交换结算完：按正常流程使用这张伤害牌，并挂上「造成伤害后可转决斗」的询问 */
-function finishJixuUse(state: GameState, general: GeneralInstance, targetIdx: number): void {
+/** 交换结算完：记次并把原伤害牌交回正常流程，挂上「造成伤害后可转决斗」的询问 */
+function finishJixuUse(state: GameState, general: GeneralInstance, origTargetIdxs: number[], extra: Record<string, unknown> | undefined): void {
     const cardId = general.jixuCardId
-    const cardIdx = general.hand.findIndex((c) => c.id === cardId)
+    const cardIdx = cardId ? general.hand.findIndex((c) => c.id === cardId) : -1
     if (cardIdx < 0) {
         addLog(state, `【${getGeneralName(general)}】【击虚】那张伤害牌已不在手牌里`)
         general.jixuCardId = undefined
@@ -158,15 +215,7 @@ function finishJixuUse(state: GameState, general: GeneralInstance, targetIdx: nu
     general.jixuDamageCardId = cardId
     general.jixuDamageDone = false
     general.jixuCardId = undefined
-    const target = state.generals[targetIdx]
-    // 交换用的「目标」只决定看谁的手牌；群体伤害牌（南蛮入侵 / 万箭齐发）按正常流程全体结算，
-    // 这里传下去的单个目标会被引擎忽略，不会缩成单体。
-    const result = engineDeps().dispatchCardUse(state, general, general.hand[cardIdx], cardIdx, target ? [target] : [])
-    if (result && 'error' in result) {
-        addLog(state, `【${getGeneralName(general)}】【击虚】${result.error}`)
-        general.jixuDamageCardId = undefined
-        return
-    }
+    resumeDispatch(state, general, cardId!, origTargetIdxs, extra)
     askSkill(state, general, `${JIXU}_duel`, '击虚',
         '若此牌造成了伤害，可将若干张牌当【决斗】对等量角色使用',
         { options: [{ action: 'jixu_duel', label: '将若干张牌当【决斗】使用' }] },
@@ -243,7 +292,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIXU}_duel_target`, (
         return
     }
     const card = general.hand.splice(cardIdx, 1)[0]
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     general.jixuDuelCards = queue.slice(1)
     addLog(state, `【${getGeneralName(general)}】【击虚】将${cardFullName(card)}当【决斗】对【${getGeneralName(state.generals[idx])}】使用`)
     const result = engineDeps().useVirtualDuel(state, general, idx, '击虚')
@@ -251,6 +300,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIXU}_duel_target`, (
     askJixuDuelTarget(state, general)
 }) as ResponseHandler)
 
+// ── 再砺 ───────────────────────────────────────────────────
 registerSkillHandler(ZAILI, ((state, general) => {
     if (state.turnPhase !== TurnPhase.ACTION) return { error: '现在不是出牌阶段' }
     if (general.zailiTurn === state.turnSerial) return { error: '本回合已发动过【再砺】' }

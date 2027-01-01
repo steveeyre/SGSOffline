@@ -3,7 +3,7 @@ schema: 3
 id: zhangsong_jie
 name: 界张松
 status: auto-draft
-sourceHash: 407b144ec4e6745eb92bbdeefefa692dbdcf8a80de244db9c304d551447c7566
+sourceHash: bd8d18bc30a08d776b14e82c18d5d8a036b02784a3a44c03d07183a66e2189fa
 guideCovers: ["补牌分配·强识","给牌目标·献图","卖血安全线·献图"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·强识","给牌目标·献图","卖血安全线·�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`407b144ec4e6`
+- 本文件源哈希：`bd8d18bc30a0`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -39,7 +39,7 @@ guideCovers: ["补牌分配·强识","给牌目标·献图","卖血安全线·�
 
 - 界张松（zhangsong_jie） · `zhangsong_xiantu`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：其他角色出牌阶段开始时，你可以摸至多两张牌，然后交给其等量的牌。此阶段结束时，若其造成伤害小于你以此法交给其的牌数，你失去1点体力。
-  - 引用：实现 6 处（`src/engine/game-state.ts`×2、`src/engine/turn-action-phase.ts`×2、`src/engine/game-actions/options.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-33.ts`×3、`checks/engine/_checks-spec-optional-47.ts`×2、`checks/engine/_checks-preselect-options.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 6 处（`src/engine/game-state.ts`×2、`src/engine/turn-action-phase.ts`×2、`src/engine/game-actions/options.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-brawl-offense-33.ts`×3、`checks/engine/_checks-brawl-cancel-batch.ts`×2、`checks/engine/_checks-spec-optional-47.ts`×2 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

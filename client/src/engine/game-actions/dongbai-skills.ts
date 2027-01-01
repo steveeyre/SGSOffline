@@ -5,7 +5,8 @@
  *   1. 董白摸两张牌；2. 其自己弃置两张牌（不足则全弃）。
  *   若目标此前未横置，可在本回合尚未被本技能指定过的角色上重复流程；
  *   若本次选择与本回合上一个目标的选择不同，横置该目标。
- *   【差异】文本「弃置两张牌」未写主语，落地为目标自己弃置。
+ *   【口径】文本「弃置两张牌」的主语是目标自己：由目标本人选两张弃置；不足两张则强制全弃。
+ *   选项由目标自己点击，引擎不再替他自动挑牌。
  *
  * 黠慧——锁定技。
  *   ① 黑色牌不计入手牌上限（getHandLimit 里的 dongbai_xiahui 分支）。
@@ -16,7 +17,7 @@
  *   ③ 每名角色回合结束时，若任一角色手牌里的“黠慧”牌比本回合开始时少，
  *      董白可发动一次连诛（同一回合只问一次）。
  */
-import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { Card, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName, isBlackCard } from '../card-utils'
 import { getGeneralName } from '../generals'
@@ -25,7 +26,7 @@ import { registerSkillResponse, type ResponseHandler, type SkillHandler } from '
 import { registerCardGainHook } from './card-gain-hooks'
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
-import { currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral } from './base'
+import { currentPhaseKey, detachCardFromHandOrEquip, discardCardsOf, hasSkill, indexOfGeneral } from './base'
 import { LIANZHU, XIAHUI, othersAlive } from './generals-shared'
 import { xiahuiLocksCard } from './legal-gates'
 import { TurnPhase } from 'sgsoffline-shared'
@@ -111,6 +112,40 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${LIANZHU}_target`, ((s
     })
 }) as ResponseHandler)
 
+/** 连诛选项②可弃置的牌：目标自己的手牌 + 装备区，排除受黠慧锁定不能弃置的牌 */
+function lianzhuDiscardPool(general: GeneralInstance): Card[] {
+    return [...general.hand, ...Object.values(general.equip).filter((c): c is Card => !!c)]
+        .filter((c) => !xiahuiLocksCard(general, c))
+}
+
+/** 目标完成“弃置两张牌”选择后：结算横置与可重复点名 */
+function finishLianzhuAfterChoice(
+    state: GameState,
+    target: GeneralInstance,
+    owner: GeneralInstance | undefined,
+    pick: 1 | 2,
+): void {
+    const prevChoice = owner?.lianzhuLastChoice
+    const wasChained = target.chained
+    if (owner) {
+        owner.lianzhuLastChoice = pick
+        const targets = owner.lianzhuTargets ?? []
+        const selfIdx = state.generals.indexOf(target)
+        if (!targets.includes(selfIdx)) owner.lianzhuTargets = [...targets, selfIdx]
+    }
+    if (prevChoice !== undefined && prevChoice !== pick) {
+        chainGeneral(state, target, '连诛')
+    }
+    // 未横置（且本次没有因此被横置）时可以换一个新目标重复流程
+    if (!wasChained && owner?.alive && target.alive) {
+        const nextCands = lianzhuCandidates(state, owner)
+        if (nextCands.length > 0 && owner.hand.some((c) => isBlackCard(c))) {
+            const resumed = startLianzhu(state, owner, owner.lianzhuPhaseKey ?? currentPhaseKey(state))
+            if (resumed && 'error' in resumed) addLog(state, `【${getGeneralName(owner)}】【连诛】${resumed.error}`)
+        }
+    }
+}
+
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIANZHU, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, LIANZHU)
     if (!ctx.dongbai_lianzhu_choice) return { error: '当前不是连诛的选项询问' }
@@ -126,36 +161,55 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIANZHU, ((state, gen
             owner.hand.push(...drawn)
             addLog(state, `【${getGeneralName(owner)}】【连诛】【${getGeneralName(general)}】令其摸${drawn.length}张牌`)
         }
-    } else {
-        // 黠慧的“不能弃置”同样约束连诛的第二项：优先挑没打标的牌
-        const pool = general.hand.filter((c) => !xiahuiLocksCard(general, c))
-        const cards = pool.slice(0, Math.min(2, pool.length))
-        if (cards.length > 0) {
-            general.hand = general.hand.filter((c) => !cards.includes(c))
-            discardCardsOf(state, general, cards)
-        }
-        addLog(state, `【${getGeneralName(general)}】【连诛】弃置${cards.length}张牌`)
+        finishLianzhuAfterChoice(state, general, owner, 1)
+        return
     }
-    const prevChoice = owner?.lianzhuLastChoice
-    const wasChained = general.chained
-    if (owner) {
-        owner.lianzhuLastChoice = pick
-        const targets = owner.lianzhuTargets ?? []
-        const selfIdx = state.generals.indexOf(general)
-        if (!targets.includes(selfIdx)) owner.lianzhuTargets = [...targets, selfIdx]
+    // 选项②主语是目标自己：由目标本人选择弃置两张牌；不足两张强制全弃
+    const pool = lianzhuDiscardPool(general)
+    if (pool.length > 2) {
+        askPickCard(state, general, `${LIANZHU}_discard`, '连诛',
+            '选择两张牌弃置（不足两张时才强制全弃）', {
+                count: 2,
+                minCount: 2,
+                mode: 'discard',
+                candidateCardIds: pool.map((c) => c.id),
+                extra: {
+                    dongbai_lianzhu_choice: true,
+                    dongbai_lianzhu_ownerIndex: ownerIdx,
+                },
+                immediate: true,
+            })
+        return
     }
-    if (prevChoice !== undefined && prevChoice !== pick) {
-        chainGeneral(state, general, '连诛')
+    const cards: Card[] = []
+    for (const c of pool.slice(0, 2)) {
+        const detached = detachCardFromHandOrEquip(state, general, c.id)
+        if (!('error' in detached)) cards.push(detached)
     }
-    // 未横置（且本次没有因此被横置）时可以换一个新目标重复流程
-    if (!wasChained && owner?.alive && general.alive) {
-        const nextCands = lianzhuCandidates(state, owner)
-        if (nextCands.length > 0 && owner.hand.some((c) => isBlackCard(c))) {
-            const resumed = startLianzhu(state, owner, owner.lianzhuPhaseKey ?? currentPhaseKey(state))
-            if (resumed && 'error' in resumed) addLog(state, `【${getGeneralName(owner)}】【连诛】${resumed.error}`)
-        }
+    if (cards.length > 0) discardCardsOf(state, general, cards)
+    addLog(state, `【${getGeneralName(general)}】【连诛】弃置${cards.length}张牌`)
+    finishLianzhuAfterChoice(state, general, owner, 2)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LIANZHU}_discard`, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, LIANZHU)
+    const ownerIdx = ctx.dongbai_lianzhu_ownerIndex ?? -1
+    const owner = state.generals[ownerIdx]
+    const pool = lianzhuDiscardPool(general)
+    const need = Math.min(2, pool.length)
+    const rawIds = (Array.isArray(data.cardIds) ? data.cardIds : data.cardId ? [data.cardId] : []) as string[]
+    const ids = [...new Set(rawIds)]
+    if (ids.length !== need) return { error: `请选择${need}张牌` }
+    if (ids.some((id) => !pool.some((c) => c.id === id))) return { error: '选择的牌不可弃置' }
+    state.pendingResponseQueue.shift()
+    const cards: Card[] = []
+    for (const id of ids) {
+        const detached = detachCardFromHandOrEquip(state, general, id)
+        if (!('error' in detached)) cards.push(detached)
     }
-    return
+    if (cards.length > 0) discardCardsOf(state, general, cards)
+    addLog(state, `【${getGeneralName(general)}】【连诛】弃置${cards.length}张牌`)
+    finishLianzhuAfterChoice(state, general, owner, 2)
 }) as ResponseHandler)
 
 /** 黠慧②：每名角色回合结束时，若有人手牌里的“黠慧”牌比本回合开始时少，董白可发动连诛 */

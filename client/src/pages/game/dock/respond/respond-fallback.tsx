@@ -321,6 +321,33 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             </button>
         )
     })()}
+    {/* 诿解（郭图）：回合外需要基本牌时，弃距离 1 角色一张手牌，同名则视为使用/打出 */}
+    {(dock.pendingResponse?.type === ResponseType.DODGE || dock.pendingResponse?.type === ResponseType.AOE_DODGE
+        || dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
+        const wjGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        if (!generalIdHasSkill(wjGen?.generalId ?? '', 'guotu_weijie')) return null
+        return (
+            <button className="btn btn-skill" disabled={dock.selectedTargets.length === 0}
+                {...hintProps(dock, '先点选一名距离为1且手牌不为0的其他角色')}
+                onClick={() => dock.handleRespond(undefined, { action: 'weijie', targetIndex: dock.selectedTargets[0] })}>
+                诿解（弃其一张手牌，同名则视为使用或打出）
+            </button>
+        )
+    })()}
+    {/* 攒和（费诗）：依次与手牌数相差一、二、三的角色交换手牌，满三次视为使用/打出所需基本牌 */}
+    {(dock.pendingResponse?.type === ResponseType.DODGE || dock.pendingResponse?.type === ResponseType.AOE_DODGE
+        || dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
+        const zhGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        if (!generalIdHasSkill(zhGen?.generalId ?? '', 'feishi_zanhe')) return null
+        if ((zhGen?.hand ?? []).length === 0) return null
+        return (
+            <button className="btn btn-skill"
+                {...hintProps(dock, '依次选择手牌数与你相差一、二、三的角色交换手牌，满三次视为使用/打出所需基本牌')}
+                onClick={() => dock.handleRespond(undefined, { action: 'zanhe' })}>
+                攒和（整手交换手牌，满三次视为使用/打出基本牌）
+            </button>
+        )
+    })()}
     {/* 乘变（SP刘备）：把一张手牌当【杀】打出（各有次数上限，超限由服务端拒绝） */}
     {dock.pendingResponse?.type === ResponseType.ATTACK_DUEL && (() => {
         const cbGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
@@ -462,7 +489,9 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             乱武：先点选一名距离最近的角色（已选{dock.selectedTargets.length}名），再选一张【杀】确认
         </span>
     )}
-    <button className="btn btn-secondary"
+    {/* 确认出牌响应是这一步的主操作：与出牌 / 确认弃牌共用主按钮样式（金色实底），
+        未选牌时靠 disabled 压灰；「放弃响应」保持深色描边做次操作，主次不 invert */}
+    <button className="btn btn-primary btn-dock-primary"
         disabled={dock.selectedCardIds.length === 0
             || (dock.respondTargetSelect && dock.selectedTargets.length === 0)}
         onClick={() => dock.handleRespond(dock.selectedCardIds[0],

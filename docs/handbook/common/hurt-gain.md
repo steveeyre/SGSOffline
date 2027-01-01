@@ -3,7 +3,7 @@ schema: 3
 id: hurt-gain
 title: 卖血与受伤收益
 status: auto-draft
-sourceHash: 21f146407793d9b2a7f35c0616e33b46283ba1dbde0a0a12a9ec04ad11778f9a
+sourceHash: 453f208cb0067630bb1269c0fc0d6864102eef6fedbed09b27ef07dfe634fbef
 ---
 
 # 通用操作逻辑：卖血与受伤收益
@@ -64,6 +64,7 @@ sourceHash: 21f146407793d9b2a7f35c0616e33b46283ba1dbde0a0a12a9ec04ad11778f9a
 - [谋典韦（dianwei_mou）](../generals/dianwei_mou.md)
 - [SP貂蝉（diaochan_sp）](../generals/diaochan_sp.md)
 - [董昭（dongzhao）](../generals/dongzhao.md)
+- [谋董昭（dongzhao_mou）](../generals/dongzhao_mou.md)
 - [界董卓（dongzhuo）](../generals/dongzhuo.md)
 - [界法正（fazheng_jie）](../generals/fazheng_jie.md)
 - [界伏皇后（fuhuanghou_jie）](../generals/fuhuanghou_jie.md)
@@ -226,6 +227,7 @@ sourceHash: 21f146407793d9b2a7f35c0616e33b46283ba1dbde0a0a12a9ec04ad11778f9a
 - [界张松（zhangsong_jie）](../generals/zhangsong_jie.md)
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 - [张裕（zhangyu）](../generals/zhangyu.md)
+- [赵昂（zhaoang）](../generals/zhaoang.md)
 - [赵俨（zhaoyan）](../generals/zhaoyan.md)
 - [赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)
 - [闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)

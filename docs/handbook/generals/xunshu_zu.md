@@ -3,7 +3,7 @@ schema: 3
 id: xunshu_zu
 name: 族荀淑
 status: auto-draft
-sourceHash: 70b4f6c3290d8d93c6668160a38b76eee69fdfc068b86ba98a922722ac8a15ba
+sourceHash: 02b00c7fe7bc072e21cfa9e5d336fe9f6f48bb61a0693b9c9ae3c24b107b1a6a
 guideCovers: ["发动时机·神君","使用时机·八龙","卖血安全线·蹈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·神君","使用时机·八龙","卖血安全线·�
 - 审校优先级：13（变体（族））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`70b4f6c3290d`
+- 本文件源哈希：`02b00c7fe7bc`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["发动时机·神君","使用时机·八龙","卖血安全线·�
 
 - 族荀淑（xunshu_zu） · `xunshu_zu_shenjun`（主动技（active）；使用牌时（on_use_card））
   - 权威描述：当一名角色使用【杀】或普通锦囊牌时，你展示所有与此牌同名的手牌并记为“神君”，本阶段结束时，你可以将X张牌当任意“神君”牌使用（X为“神君”牌数）。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/xunshu-zu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-ai.ts`×2、`checks/engine/_checks-xunshu-zu.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/xunshu-zu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-xunshu-zu.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 八龙（xunshu_zu_balong）

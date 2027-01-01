@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池：司马昭（3 体力 / 魏 / 男，主公技）。
  * 谦吞 / 挟征 / 昭凶 / ☆威肆 / ☆荡异。
@@ -10,8 +11,11 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
-import { askChooseTarget, loseHp } from './damage'
+import { askChooseTarget, dealDamage, loseHp } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
+import { registerDamageNatureAsk } from './damage-hooks'
+import type { DamageOpts } from '../damage-opts'
+import { pendingCtx } from '../pending-context'
 import { engineDeps } from './generals-shared'
 import { askPickCard } from './skill-primitives'
 
@@ -20,6 +24,7 @@ export const SIMAZHAO_XIEZHENG = 'simazhao_xiezheng'
 export const SIMAZHAO_ZHAOXIONG = 'simazhao_zhaoxiong'
 export const SIMAZHAO_WEISI = 'simazhao_weisi'
 export const SIMAZHAO_DANGYI = 'simazhao_dangyi'
+export const SIMAZHAO_DANGYI_CONFIRM = 'simazhao_dangyi_confirm'
 
 const XIEZHENG_CONFIRM = 'simazhao_xiezheng_confirm'
 const XIEZHENG_PICK = 'simazhao_xiezheng_pick'
@@ -131,7 +136,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, QT_TARGET_PICK, ((state, gen
     state.pendingSimazhaoQiantun = undefined
     general.hand.splice(general.hand.indexOf(targetCard), 1)
     owner.hand.splice(owner.hand.indexOf(ownerCard), 1)
-    state.discard.push(ownerCard, targetCard)
+    enterDiscardPile(state, ownerCard, targetCard)
     const won = ownerCard.value > targetCard.value
     addLog(state, `【${getGeneralName(owner)}】与【${getGeneralName(general)}】拼点：${ownerCard.value} vs ${targetCard.value}，${won ? '赢' : '没赢'}`)
     if (won) {
@@ -412,9 +417,57 @@ export function returnWeisiExiledAtTurnEnd(state: GameState): void {
             g.hand.push(...exiled)
             addLog(state, `【${getGeneralName(g)}】取回【威肆】移出游戏的${exiled.length}张手牌`)
         } else {
-            state.discard.push(...exiled)
+            enterDiscardPile(state, ...exiled)
         }
     }
 }
+
+// ═════════════════════ ☆荡异（主公技，造成伤害时手动确认） ═════════════════════
+registerDamageNatureAsk(({ state, attacker, target, amount, damageCardId, opts, resume }) => {
+    if (opts?.skipDangyi || opts?.dangyiBonus) return false
+    if (!attacker || attacker === target || !attacker.alive) return false
+    if ((attacker.dangyiLeft ?? 0) <= 0) return false
+    const hasDangyi = (attacker.acquiredSkills ?? []).includes(SIMAZHAO_DANGYI)
+        || (attacker.tempSkills ?? []).includes(SIMAZHAO_DANGYI)
+    if (!hasDangyi) return false
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, attacker),
+        context: {
+            skillId: SIMAZHAO_DANGYI_CONFIRM,
+            skillName: '荡异',
+            description: `令此伤害值+1（本局剩余${attacker.dangyiLeft}次）？`,
+            simazhao_dangyi_attackerIndex: state.generals.indexOf(attacker),
+            simazhao_dangyi_targetIndex: state.generals.indexOf(target),
+            simazhao_dangyi_amount: amount,
+            simazhao_dangyi_cardId: damageCardId,
+            simazhao_dangyi_opts: resume({ skipDangyi: true }),
+            options: [
+                { action: 'confirm', label: '发动：此伤害值+1' },
+                { action: 'decline', label: '不发动' },
+            ],
+        },
+    })
+    addLog(state, `【${getGeneralName(attacker)}】可发动【荡异】`)
+    return true
+})
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SIMAZHAO_DANGYI_CONFIRM, ((state, _general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    const attacker = state.generals[(ctx.simazhao_dangyi_attackerIndex as number | undefined) ?? -1]
+    const target = state.generals[(ctx.simazhao_dangyi_targetIndex as number | undefined) ?? -1]
+    const amount = Number(ctx.simazhao_dangyi_amount ?? 1)
+    const cardId = ctx.simazhao_dangyi_cardId as string | undefined
+    const savedOpts = (ctx.simazhao_dangyi_opts as DamageOpts | undefined) ?? {}
+    if (!attacker?.alive || !target?.alive) return
+    if (String(data.action ?? '') === 'confirm' && (attacker.dangyiLeft ?? 0) > 0) {
+        attacker.dangyiLeft = (attacker.dangyiLeft ?? 1) - 1
+        addLog(state, `【${getGeneralName(attacker)}】发动【荡异】，此伤害值+1（剩余${attacker.dangyiLeft}次）`)
+        dealDamage(state, attacker, target, amount, cardId, { ...savedOpts, dangyiBonus: true })
+    } else {
+        dealDamage(state, attacker, target, amount, cardId, savedOpts)
+    }
+}) as ResponseHandler)
 
 void CardCategory

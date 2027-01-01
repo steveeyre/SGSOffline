@@ -3,7 +3,7 @@ schema: 3
 id: zhuran_jie
 name: 界朱然
 status: auto-draft
-sourceHash: 7c1dc7d740dc1b938e4edc8c62f2d566f4f858b12b4bada7c1c95aba76a120ec
+sourceHash: a07c7532bc85edc124d7975592f1cce347c8d34eb385441ab300fddcc19de6a7
 guideCovers: ["发动时机·胆守","代价取舍·胆守"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·胆守","代价取舍·胆守"]
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`7c1dc7d740dc`
+- 本文件源哈希：`a07c7532bc85`
 - 同族其他技能组（技能组不同，不合并）：[谋朱然（zhuran_mou）](../generals/zhuran_mou.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -33,7 +33,7 @@ guideCovers: ["发动时机·胆守","代价取舍·胆守"]
 
 - 界朱然（zhuran_jie） · `zhuran_danshou`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段每项限一次，若你有牌，你可以选择一名角色执行以下一项：1.你弃置其一张牌；2.你获得其一张牌；3.你对其造成1点伤害；4.你与其各摸两张牌。然后你弃置本次执行序号数张牌（不足则全弃）。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/options.ts`×1、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-brawl-offense-30.ts`×1、`checks/engine/_checks-skills-1b.ts`×1、`checks/engine/_checks-spec-optional-50.ts`×1 等 5 个文件）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×3、`src/engine/game-actions/options.ts`×2、`src/engine/hand-tendency.ts`×1 等 4 个文件）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-brawl-cancel-batch.ts`×4、`checks/engine/_checks-brawl-offense-30.ts`×1、`checks/engine/_checks-skills-1b.ts`×1 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

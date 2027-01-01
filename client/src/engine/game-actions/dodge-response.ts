@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 闪 / 杀响应（DODGE、AOE_DODGE 等）：出闪、八卦阵判定、各技能的替代响应，
  * 以及闪失败后的武器与伤害结算。
@@ -462,7 +463,7 @@ export function handleDodgeResponse(
         for (const card of pair.cards) {
             const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
             if (idx >= 0) targetGeneral.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             ctx.dodgeCards = [...(ctx.dodgeCards ?? []), card]
             checkMingzhe(state, targetGeneral, card)
             noteExpansionCardUsed(state, targetGeneral, card, [], undefined, false)
@@ -522,7 +523,7 @@ export function handleDodgeResponse(
         if (deps.blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
 
         targetGeneral.hand.splice(cardIdx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         ctx.dodgeCards = [...(ctx.dodgeCards ?? []), card]
         checkMingzhe(state, targetGeneral, card)
         ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1

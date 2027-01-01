@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b09454ea1540b63d1f32dbc987e8d57fe28a914d7b2c3748de11c27c0d934b40",
+  "sourceHash": "23f27bd8f4012f09c9840148101dacc44e3ff22d0b97c726e62ae503eb704ffc",
   "id": "retain-defense",
   "title": "留牌与防御",
   "summary": "回合结束留牌、低血保命与防御资源分配的通用判断：优先保证下回合还能行动、回合外有响应。",
@@ -1213,6 +1213,11 @@
       "file": "zhangyu"
     },
     {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
+    },
+    {
       "id": "zhaoyan_sp",
       "name": "SP赵俨",
       "file": "zhaoyan_sp"
@@ -1623,6 +1628,7 @@
     "zhangte",
     "zhangyi_sp",
     "zhangyu",
+    "zhaoang",
     "zhaoyan_sp",
     "zhaoyun_jie",
     "zhaoyun_jing",

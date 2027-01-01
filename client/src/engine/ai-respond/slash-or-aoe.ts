@@ -7,7 +7,7 @@ import { zhenyuReady } from './shared'
 import { isEnemy, isSlash, lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWorth } from './deps'
 import { teamView } from '../ai-forecast'
 import { keepValue } from '../ai-keep-context'
-import { aoeSourceCard, canWeijing, holdsLastHandForAoe, intentionalDamageDecline, pickSlash, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { aoeSourceCard, canWeijing, holdsLastHandForAoe, intentionalDamageDecline, pickSlash, pickWeijieTarget, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import type { PendingContext } from '../pending-context'
 import { pickShengmoResponseCard, shengmoCanPrintBasic } from '../game-actions/shengmo-utils'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
@@ -162,14 +162,29 @@ export function respondSlashOrAoe(
         traceCandidates.push({ key: declineKey, score: 30 })
         payload.action = 'xianwan_slash'
     } else {
-        const zsSlashPartner = pickZhenshanPartner(state, targetIndex, playerId)
-        if (zsSlashPartner !== undefined) {
-            traceCandidates.push({ key: `${pending.type}:zhenshan`, score: 48 })
+        const wjSlashTarget = pickWeijieTarget(state, targetIndex, playerId)
+        if (wjSlashTarget !== undefined) {
+            traceCandidates.push({ key: `${pending.type}:weijie`, score: 46 })
             traceCandidates.push({ key: declineKey, score: 40 })
-            payload.action = 'zhenshan'
-            payload.targetIndex = zsSlashPartner
+            payload.action = 'weijie'
+            payload.targetIndex = wjSlashTarget
         } else {
-            traceCandidates.push({ key: declineKey, score: 60, note: '无杀可用' })
+            const zsSlashPartner = pickZhenshanPartner(state, targetIndex, playerId)
+            const zhSlashSelf = state.generals[targetIndex]
+            const zanheSlashReady = !!zhSlashSelf && knowsSkill(zhSlashSelf, 'feishi_zanhe')
+                && zhSlashSelf.hand.length > 0 && zhSlashSelf.feishiZanheRound !== state.roundSerial
+            if (zsSlashPartner !== undefined) {
+                traceCandidates.push({ key: `${pending.type}:zhenshan`, score: 48 })
+                traceCandidates.push({ key: declineKey, score: 40 })
+                payload.action = 'zhenshan'
+                payload.targetIndex = zsSlashPartner
+            } else if (zanheSlashReady) {
+                traceCandidates.push({ key: `${pending.type}:zanhe`, score: 44 })
+                traceCandidates.push({ key: declineKey, score: 40 })
+                payload.action = 'zanhe'
+            } else {
+                traceCandidates.push({ key: declineKey, score: 60, note: '无杀可用' })
+            }
         }
     }
     return

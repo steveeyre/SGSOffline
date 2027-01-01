@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：谋张辽（突袭 / 登锋）。
  *
@@ -189,7 +190,7 @@ const recastTuxi: ResponseHandler = (state, general, pending, data) => {
         discarded.push(...general.hand.splice(i, 1))
     }
     if (discarded.length === 0) return
-    state.discard.push(...discarded)
+    enterDiscardPile(state, ...discarded)
     const drawn = drawCards(state, discarded.length)
     general.hand.push(...drawn)
     general.tuxiMouIgnoreIds = [...(general.tuxiMouIgnoreIds ?? []), ...drawn.map(c => c.id)]

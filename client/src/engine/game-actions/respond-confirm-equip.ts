@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 装备牌确认分支：青龙偃月刀 / 寒冰剑 / 贯石斧 / 雌雄双股剑 / 朱雀羽扇 / 麒麟弓。
  */
@@ -28,7 +29,7 @@ export function confirmCaseEquipGreenDragon({
     const killCard = targetGeneral.hand[killIdx]
     if (!isCardUsableAsAttack(targetGeneral, killCard) && !wanshaSpAllowsSlash(state, targetGeneral, killCard)) return { error: '此牌不能当杀使用' }
     targetGeneral.hand.splice(killIdx, 1)
-    state.discard.push(killCard)
+    enterDiscardPile(state, killCard)
 
     addLog(state, `【${name}】发动【青龙偃月刀】对【${getGeneralName(killTarget)}】追杀`)
     state.pendingResponseQueue.unshift({
@@ -173,7 +174,7 @@ export function confirmCaseEquipKylinBowAuto({
     const horseCard = kaTarget.equip[slot as keyof typeof kaTarget.equip]
     if (horseCard) {
         clearEquipSlot(state, kaTarget, slot as keyof typeof kaTarget.equip)
-        state.discard.push(horseCard)
+        enterDiscardPile(state, horseCard)
         triggerXiaoji(state, kaTarget)
         addLog(state, `【${name}】发动【麒麟弓】弃了【${getGeneralName(kaTarget)}】的坐骑${cardFullName(horseCard)}`)
     }

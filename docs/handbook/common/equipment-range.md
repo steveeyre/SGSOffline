@@ -3,7 +3,7 @@ schema: 3
 id: equipment-range
 title: 装备与距离
 status: auto-draft
-sourceHash: 314eca08278db6c0b72acf6979f4d7845db570ff3dc5c3982c9de44bf58076ed
+sourceHash: d3fbceaecc9592a31b3ad63324b5c476db695a8f0585841e1016ce58e2ab2df2
 ---
 
 # 通用操作逻辑：装备与距离
@@ -68,6 +68,7 @@ sourceHash: 314eca08278db6c0b72acf6979f4d7845db570ff3dc5c3982c9de44bf58076ed
 - [关羽 / 界关羽（guanyu）](../generals/guanyu&guanyu_jie.md)
 - [谋关羽（guanyu_mou）](../generals/guanyu_mou.md)
 - [SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
+- [郭图（guotu）](../generals/guotu.md)
 - [闪郭照（guozhao_shan）](../generals/guozhao_shan.md)
 - [界韩当（handang_jie）](../generals/handang_jie.md)
 - [韩馥（hanfu）](../generals/hanfu.md)
@@ -179,6 +180,7 @@ sourceHash: 314eca08278db6c0b72acf6979f4d7845db570ff3dc5c3982c9de44bf58076ed
 - [族荀灌（xunguan_zu）](../generals/xunguan_zu.md)
 - [界荀彧（xunyu）](../generals/xunyu.md)
 - [许攸（xuyou）](../generals/xuyou.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 - [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)

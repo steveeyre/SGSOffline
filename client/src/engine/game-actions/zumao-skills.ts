@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 祖茂 · 引兵（受到【杀】或【决斗】伤害后，移去一张“引兵”牌，然后摸一张牌）。
  *
@@ -16,7 +17,7 @@ registerDamageAftershock('afterDamageAliveTail', 50, ({ state, target, fromSlash
     if (!hasSkill(target, 'zumao_yinbing')) return
     if ((target.generalPile?.length ?? 0) === 0) return
     const removed = target.generalPile!.pop()!
-    state.discard.push(removed)
+    enterDiscardPile(state, removed)
     const drawn = drawCards(state, 1)
     target.hand.push(...drawn)
     addLog(state, `【${getGeneralName(target)}】【引兵】移去一张“引兵”牌（剩余${target.generalPile!.length}），摸${drawn.length}张牌`)

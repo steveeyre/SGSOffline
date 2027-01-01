@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "81454b01980f744088006b9f05f950db175400aca6fbe7c25179664f66dfd388",
+  "sourceHash": "abbe857532d881674a9b49533d169ffb12730d6e174ab340c5949235a343df2d",
   "id": "slash-hit",
   "title": "杀与命中",
   "summary": "杀与命中的通用判断：先确认攻击范围、对方闪/防具/免疫，再决定是否投入酒/属性/增伤资源。",
@@ -146,6 +146,11 @@
       "id": "chentai_zu",
       "name": "族陈泰",
       "file": "chentai_zu"
+    },
+    {
+      "id": "chenwu",
+      "name": "陈武",
+      "file": "chenwu"
     },
     {
       "id": "chunyuqiong_mou",
@@ -818,6 +823,11 @@
       "file": "tianfeng"
     },
     {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
+    },
+    {
       "id": "wangbi",
       "name": "王必",
       "file": "wangbi"
@@ -1083,11 +1093,6 @@
       "file": "yanyan&yanyan_jie"
     },
     {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "file": "yuanshao_sp"
-    },
-    {
       "id": "yuejiu",
       "name": "乐就",
       "file": "yuejiu"
@@ -1325,6 +1330,7 @@
     "chengpu",
     "chengpu_shi",
     "chentai_zu",
+    "chenwu",
     "chunyuqiong_mou",
     "daqiao",
     "dengai",
@@ -1459,6 +1465,7 @@
     "taishici_sp",
     "tang_zhou",
     "tianfeng",
+    "tianfeng_mou",
     "wangbi",
     "wangchen_zu",
     "wangguan",
@@ -1512,7 +1519,6 @@
     "yangzhong_zu",
     "yanrou",
     "yanyan",
-    "yuanshao_sp",
     "yuejiu",
     "yujin_jie",
     "zerong",

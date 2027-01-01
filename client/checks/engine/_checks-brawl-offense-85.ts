@@ -185,10 +185,10 @@ function zelieOptions(s: any) {
         Array.isArray(p1.cardIds) && p1.cardIds.length > 0
         && p1.cardIds.every((id: string) => !['xh-a1', 'xh-a2', 'xh-a3'].includes(id)), p1)
 
-    // 手牌只有桃/闪/酒：放弃发动，不留可转化的废牌
+    // 手牌只有防御牌且团队无回复支援/无攻击转化收益：放弃发动
     const s2 = prep(145131, ['guanyinping', 'liubei', 'zhangfei'])
     s2.generals[0].hp = 2
-    s2.generals[0].hand = [peach('xh-b1'), dodge('xh-b2'), wine('xh-b3')]
+    s2.generals[0].hand = [dodge('xh-b2'), wine('xh-b3')]
     const p2: any = {}
     respondSkillPickCard(s2, AI_PLAYER_ID, {
         skillId: 'guanyinping_xuehen', count: 2,
@@ -226,20 +226,95 @@ function zelieOptions(s: any) {
         && (p4.cardIds.includes('xh-d1') || p4.cardIds.includes('xh-d2'))
         && !(p4.cardIds.includes('xh-d1') && p4.cardIds.includes('xh-d2')), p4)
 
-    // 同上局面但自身血线不安全（已损失一半体力）：仍不消耗桃/闪
+    // 无团队回复支援：敌方残血也不消耗桃/闪；改后不设自身 HP 阈值，以团队回复牌与攻击需求判断
     const s5 = prep(145134, ['guanyinping', 'liubei', 'zhangfei'])
     s5.generals[0].hp = 2
     s5.generals[0].maxHp = 4
     s5.generals[3].hp = 2
-    s5.generals[0].hand = [peach('xh-e1'), dodge('xh-e2'), slash('xh-e3', 8), trick('xh-e4')]
+    s5.generals[0].hand = [dodge('xh-e2'), slash('xh-e3', 8), trick('xh-e4'), wine('xh-e5')]
     const p5: any = {}
     respondSkillPickCard(s5, AI_PLAYER_ID, {
         skillId: 'guanyinping_xuehen', count: 3,
         candidateCardIds: s5.generals[0].hand.map((c) => c.id),
     } as any, 0, p5)
-    check('雪恨 AI：敌方残血但自身存活有虞时不转化桃/闪',
+    check('雪恨 AI：团队无回复支援时不转化闪/酒等防御牌',
         Array.isArray(p5.cardIds) && p5.cardIds.length > 0
-        && p5.cardIds.every((id: string) => !['xh-e1', 'xh-e2'].includes(id)), p5)
+        && p5.cardIds.every((id: string) => !['xh-e2', 'xh-e5'].includes(id)), p5)
+
+    // 自身 1 血（不设 HP 阈值）但队友有桃支援且敌方残血：判定为可爆发，转化一张防御牌并保留一张
+    const s6 = prep(145135, ['guanyinping', 'liubei', 'zhangfei'])
+    s6.generals[0].hp = 1
+    s6.generals[0].maxHp = 4
+    s6.generals[1].hand = [peach('xh-f0')]
+    s6.generals[3].hp = 2
+    s6.generals[0].hand = [dodge('xh-f1'), wine('xh-f2'), slash('xh-f3', 8), trick('xh-f4')]
+    const p6: any = {}
+    respondSkillPickCard(s6, AI_PLAYER_ID, {
+        skillId: 'guanyinping_xuehen', count: 3,
+        candidateCardIds: s6.generals[0].hand.map((c) => c.id),
+    } as any, 0, p6)
+    check('雪恨 AI：不设自身 HP 阈值，团队有桃且敌方残血时低血也转化防御牌并保留一张',
+        Array.isArray(p6.cardIds) && p6.cardIds.length === 3
+        && p6.cardIds.includes('xh-f3') && p6.cardIds.includes('xh-f4')
+        && (p6.cardIds.includes('xh-f1') || p6.cardIds.includes('xh-f2'))
+        && !(p6.cardIds.includes('xh-f1') && p6.cardIds.includes('xh-f2')), p6)
+}
+
+// ── 泽烈 AI（作者新口径）：按本回合触发难易选择摸牌/弃牌目标；族陆康【孤城】的摸牌与弃牌能力纳入判断 ──
+{
+    // 族陆康自己当前回合、孤城尚可用、手牌不缺：给自身挂额外摸牌（孤城拼点摸牌易触发），胜过敌方数量不多的弃牌惩罚
+    const s1 = prep(145140, ['lukang_zu', 'liubei', 'zhangfei'])
+    s1.activeGeneralIndex = 0
+    s1.activePlayerFaction = Faction.COOL
+    s1.generals[0].hp = 4; s1.generals[0].maxHp = 4
+    s1.generals[0].hand = [slash('zl-d0'), slash('zl-d0b'), trick('zl-d0c'), slash('zl-d0d')]
+    s1.generals[1].hand = [slash('zl-d1'), slash('zl-d1b'), trick('zl-d1c'), slash('zl-d1d')]
+    s1.generals[2].hand = [slash('zl-d2'), slash('zl-d2b'), trick('zl-d2c'), slash('zl-d2d')]
+    s1.generals[3].hand = [slash('zl-d3'), slash('zl-d3b')]
+    s1.generals[4].hand = [slash('zl-d4'), slash('zl-d4b')]
+    s1.generals[5].hand = [slash('zl-d5'), slash('zl-d5b')]
+    const p1: any = {}
+    respondSkillActivateConfirm(s1, AI_PLAYER_ID, {
+        skillId: 'lu_zu_zelie', options: zelieOptions(s1),
+    } as any, 0, p1)
+    check('泽烈 AI：族陆康自身本回合可用孤城摸牌时，优先给自己额外摸牌',
+        p1.action === 'zelie_0_draw', p1)
+
+    // 当前回合的敌人手牌 5 超过体力 3、正处于出牌阶段：即使己方有缺牌队友，也优先逼该敌人额外弃牌
+    const s2 = prep(145141, ['lujing_zu', 'liubei', 'zhangfei'])
+    s2.activeGeneralIndex = 3
+    s2.activePlayerFaction = Faction.WARM
+    s2.generals[0].hand = [slash('zl-e0'), slash('zl-e0b'), trick('zl-e0c'), slash('zl-e0d')]
+    s2.generals[1].hand = [slash('zl-e1'), slash('zl-e1b')]
+    s2.generals[2].hand = [slash('zl-e2'), slash('zl-e2b'), trick('zl-e2c'), slash('zl-e2d')]
+    s2.generals[3].hp = 3; s2.generals[3].maxHp = 4
+    s2.generals[3].hand = [slash('zl-e3'), slash('zl-e3b'), slash('zl-e3c'), slash('zl-e3d'), slash('zl-e3e')]
+    s2.generals[4].hand = [slash('zl-e4'), slash('zl-e4b')]
+    s2.generals[5].hand = [slash('zl-e5'), slash('zl-e5b'), slash('zl-e5c')]
+    const p2: any = {}
+    respondSkillActivateConfirm(s2, AI_PLAYER_ID, {
+        skillId: 'lu_zu_zelie', options: zelieOptions(s2),
+    } as any, 0, p2)
+    check('泽烈 AI：当前回合敌人手牌超上限时，优先令该敌人额外弃牌而不是给队友挂摸牌',
+        p2.action === 'zelie_3_discard', p2)
+
+    // 己方族陆康正处出牌阶段且孤城尚可用：其弃置敌人牌的能力让敌方弃牌惩罚更易兑现，优先于缺牌队友的摸牌
+    const s3 = prep(145142, ['lujing_zu', 'lukang_zu', 'liubei'])
+    s3.activeGeneralIndex = 1
+    s3.activePlayerFaction = Faction.COOL
+    s3.generals[0].hand = [slash('zl-f0'), slash('zl-f0b'), trick('zl-f0c'), slash('zl-f0d')]
+    s3.generals[1].hp = 4; s3.generals[1].maxHp = 4
+    s3.generals[1].hand = [slash('zl-f1'), slash('zl-f1b'), trick('zl-f1c'), slash('zl-f1d')]
+    s3.generals[2].hand = [slash('zl-f2'), slash('zl-f2b')]
+    s3.generals[3].hand = [slash('zl-f3'), slash('zl-f3b'), slash('zl-f3c')]
+    s3.generals[4].hand = [slash('zl-f4'), slash('zl-f4b')]
+    s3.generals[5].hand = [slash('zl-f5'), slash('zl-f5b')]
+    const p3: any = {}
+    respondSkillActivateConfirm(s3, AI_PLAYER_ID, {
+        skillId: 'lu_zu_zelie', options: zelieOptions(s3),
+    } as any, 0, p3)
+    check('泽烈 AI：己方族陆康本回合可用孤城弃敌牌时，优先让敌人挂额外弃牌',
+        p3.action === 'zelie_3_discard', p3)
 }
 
 finishChecks('第一百零七批：自矜 / 泽烈 / 摹画 / 雪恨 AI 检查')

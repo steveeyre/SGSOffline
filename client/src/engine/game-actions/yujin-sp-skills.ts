@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：SP 于禁。
  *
@@ -126,7 +127,7 @@ function resumeLixingUse(
     // 目标被全部取消时，这张牌已经用不出去：按「此牌无效」处理，直接进弃牌堆
     if (targets.length === 0) {
         user.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【厉行】取消此牌的全部目标，${card.name} 置入弃牌堆`)
         return
     }

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "46361dba0c71f773da80eda74154bc263736a3f9cce2bae0a45929f185b1650f",
+  "sourceHash": "9b113dc19e48201e768807092184420fa72565991ccbefdf9714249329eb2c9f",
   "group": {
     "id": "tianfeng_shi",
     "name": "势田丰",
@@ -536,6 +536,13 @@
       "name": "田丰",
       "memberIds": [
         "tianfeng"
+      ]
+    },
+    {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "memberIds": [
+        "tianfeng_mou"
       ]
     }
   ],

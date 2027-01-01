@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8a1859cec7ac7d4107c584168a940a5d1867c6686024fb1e2cfe414b78c72fae",
+  "sourceHash": "561d902d08c883a332cba8e2080b84980709056a1b2158ce198d70954056d564",
   "group": {
     "id": "luotong",
     "name": "骆统",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "34d53efb0a68235c179cc98c418ab2c69a6519c0165e513a21a9c88d2d81df71",
+      "sourceHash": "5a4f7c49beb15a2248e7b4b809be0143bc5d146abb52619f8cf0781c31c84da1",
       "general": {
         "id": "luotong",
         "name": "骆统",
@@ -38,7 +38,7 @@
         {
           "id": "luotong_renzheng",
           "name": "仁政",
-          "description": "锁定技，当一次伤害结算结束后，若此次伤害被减少或防止过，你摸两张牌。",
+          "description": "锁定技，当一次伤害结算结束后，若此次伤害被减少或防止过，你摸一张牌。",
           "type": "locked",
           "trigger": "on_damage_received",
           "commanderOnly": false,
@@ -260,7 +260,7 @@
           "trigger": "on_damage_received",
           "commanderOnly": false,
           "descriptions": [
-            "锁定技，当一次伤害结算结束后，若此次伤害被减少或防止过，你摸两张牌。"
+            "锁定技，当一次伤害结算结束后，若此次伤害被减少或防止过，你摸一张牌。"
           ],
           "owners": [
             {

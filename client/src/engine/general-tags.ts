@@ -45,7 +45,7 @@ export const TAG_SLOT_LABELS: Readonly<Record<TagSlot, string>> = {
     farmerSecond: '斗地主农民后动',
 }
 
-/** 四池并集（乱斗池 + 统率三军三池）614 名武将的十维向量，键为武将 id */
+/** 四池并集（乱斗池 + 统率三军三池）620 名武将的十维向量，键为武将 id */
 export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     xushao_jie: [7, 7, 7, 7, 7, 0, 8, 5, 8, 10], // 界许劭
     zhangyu: [6, 6, 6, 6, 6, 0, 7, 6, 8, 10], // 张裕
@@ -440,7 +440,7 @@ export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     xunguan_zu: [2, 3, 5, 1, 4, 1, 7, 3, 6, 3], // 族荀灌
     changxi: [0, 5, 1, 4, 2, 0, 7, 6, 5, 4], // 昌豨
     liulanzhi: [2, 6, 2, 3, 2, 0, 6, 7, 5, 4], // 刘兰芝
-    yuanshao_sp: [4, 2, 3, 1, 3, 0, 7, 4, 7, 3], // SP袁绍
+    chenwu: [4, 2, 3, 1, 3, 0, 7, 4, 7, 3], // 陈武
     gongsunzan: [2, 1, 5, 0, 2, 0, 7, 0, 5, 3], // 公孙瓒
     yuanshu: [2, 4, 2, 4, 2, 0, 6, 5, 6, 4], // 袁术
     wukuang: [4, 1, 5, 4, 3, 0, 6, 3, 6, 3], // 吴匡
@@ -661,6 +661,12 @@ export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     pang_yu: [4, 5, 3, 3, 4, 0, 6, 6, 5, 4], // 庞淯
     xiahou_shang: [4, 6, 5, 7, 5, 0, 7, 5, 5, 5], // 夏侯尚
     tang_zhou: [4, 5, 4, 6, 5, 0, 6, 6, 5, 5], // 唐周
+    xuyou_mou: [3, 6, 5, 2, 3, 0, 8, 2, 8, 3], // 谋许攸
+    dongzhao_mou: [3, 4, 3, 4, 2, 0, 7, 8, 8, 5], // 谋董昭
+    guotu: [2, 4, 2, 7, 2, 0, 8, 3, 7, 4], // 郭图
+    pangji: [3, 5, 3, 5, 2, 0, 7, 2, 7, 5], // 逄纪
+    tianfeng_mou: [3, 5, 3, 4, 2, 0, 7, 7, 7, 5], // 谋田丰
+    zhaoang: [3, 4, 0, 3, 2, 1, 6, 5, 8, 2], // 赵昂
 }
 
 /** 13 个位置的十维权重；位置分 = 10 × Σ(w·d) / Σ|w| */
@@ -681,8 +687,8 @@ export const TAG_SLOT_WEIGHTS: Readonly<Record<TagSlot, TagVector>> = {
 }
 
 export const TAG_SOURCE = {
-    rows: 614,
+    rows: 620,
     slots: 13,
-    xlsxSha256: 'e424b9479ede9a92fee3942a624d96cd4553728c6aaa88a18055a967db22bca2',
+    xlsxSha256: '83e8a2825265842855edf36764d71522dd62055ed7a57bf1080a52286d28d66e',
 } as const
 

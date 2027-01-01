@@ -22,6 +22,7 @@ import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-ca
 import { registerCardDeclaredHook } from './card-used-hooks'
 import { registerHandIncreaseHook } from './card-gain-hooks'
 import { registerSkillUseCase } from './use-case-registry'
+import { cancelActiveSkillUse } from './skill-use-cancel'
 import { registerAutoExecute } from './auto-execute'
 import { dispatchCardUse } from './card-play'
 
@@ -134,13 +135,14 @@ const runFengyan: SkillHandler = (state, general) => {
                 options: [
                     { action: 'hand', label: '令其交给你一张手牌' },
                     { action: 'slash', label: '视为对其使用一张【杀】' },
+                    { action: 'decline', label: '取消（不发动【讽言】）' },
                 ],
             },
         })
     } else {
         beginFengyanMode(state, general, handAvail ? 'hand' : 'slash')
+        addLog(state, `【${getGeneralName(general)}】发动【讽言】`)
     }
-    addLog(state, `【${getGeneralName(general)}】发动【讽言】`)
     return undefined
 }
 
@@ -500,7 +502,15 @@ registerSkillHandler(DING_FENGYAN, runFengyan)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FENGYAN_MODE, ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
     const mode = String((data as { action?: string }).action ?? '')
-    if (mode === 'hand' || mode === 'slash') beginFengyanMode(state, general, mode)
+    if (mode === 'decline') {
+        cancelActiveSkillUse(state, general, 'dingfuren_fengyan')
+        addLog(state, `【${getGeneralName(general)}】放弃发动【讽言】`)
+        return
+    }
+    if (mode === 'hand' || mode === 'slash') {
+        addLog(state, `【${getGeneralName(general)}】发动【讽言】`)
+        beginFengyanMode(state, general, mode)
+    }
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_FENGYAN_TARGET, ((state, general, pending, data) => {

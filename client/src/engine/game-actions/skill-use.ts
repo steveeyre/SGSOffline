@@ -1,3 +1,4 @@
+import { enterDiscardPile, flushCardEnterDiscardHooks } from './card-loss-hooks'
 /**
  * 技能发动：发动入口与各武将 useCase 用例。
  * 依赖下层模块，不反向引用 index.ts。
@@ -14,6 +15,7 @@ import { rememberCards } from '../ai-memory'
 import '../public-events'
 import { randomInt } from '../rng'
 import { consumeSkillUse, SKILL_USE_LIMIT, skillUseBlocked, skillUsesInPhase, noteSkillUseInPhase } from '../skill-limit'
+import { stashActiveSkillUse } from './skill-use-cancel'
 import { skillMaxUses } from '../skill-max-uses'
 import { noteSkillUsed } from '../combat-stats'
 import { noteSkillUsesReset } from '../rule-reconciler'
@@ -210,7 +212,7 @@ function useCaseDongyunBingzheng(a: SkillUseCaseArgs): { error: string } | void 
     if (targets.length !== 1) return { error: '请选择一名角色' }
     const bzTarget = targets[0]
     if (bzTarget.hand.length === bzTarget.hp) return { error: '该角色的手牌数等于体力值' }
-    markUsed('dongyun_bingzheng')
+    // 发动次数在选项确认后再计（取消出口不消耗本次限次）
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(general),
@@ -221,6 +223,7 @@ function useCaseDongyunBingzheng(a: SkillUseCaseArgs): { error: string } | void 
             options: [
                 { action: 'discard', label: '令其弃置一张手牌' },
                 { action: 'draw', label: '令其摸一张牌' },
+                { action: 'decline', label: '取消（不发动【秉正】）' },
             ],
             dongyun_bingzheng_targetIndex: state.generals.indexOf(bzTarget),
         },
@@ -345,7 +348,7 @@ function useCaseSunshangxiangJieyin(a: SkillUseCaseArgs): { error: string } | vo
         const cardIdx = general.hand.findIndex(c => c.id === cid)
         const card = general.hand.splice(cardIdx, 1)[0]
         jieyinCards.push(card)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         checkMingzhe(state, general, card)
     }
     if (general.hp < general.maxHp) general.hp++
@@ -483,7 +486,7 @@ function useCaseDaqiaoJieGuoseDiscard(a: SkillUseCaseArgs): { error: string } | 
     const jIdx = chosen!.judgeZone.findIndex(c => c.name === TrickCardName.OVERINDULGENCE)
     if (jIdx >= 0) {
         const [delayed] = chosen!.judgeZone.splice(jIdx, 1)
-        state.discard.push(delayed)
+        enterDiscardPile(state, delayed)
         addLog(state, `【${name}】发动【国色】，弃置${cardFullName(removedCard)}，并弃置【${getGeneralName(chosen!)}】判定区的【乐不思蜀】`)
     }
     markUsed('daqiao_jie_guose_discard')
@@ -760,7 +763,7 @@ function useCaseCaimaoZuolian(a: SkillUseCaseArgs): { error: string } | void {
         const pile = state.deck.includes(pick) ? state.deck : state.discard
         pile.splice(pile.indexOf(pick), 1)
         entry.owner.hand.push(pick)
-        state.discard.push(entry.card)
+        enterDiscardPile(state, entry.card)
         markCentralCard(state, entry.card)
         zlPool = zlPool.filter(c => c !== pick)
         zlSwapped++
@@ -1198,7 +1201,7 @@ function useCaseDianweiJieQiangxi(a: SkillUseCaseArgs): { error: string } | void
         if (card.equipSlot !== EquipSlot.WEAPON) return { error: '须弃置一张武器牌，或受到1点伤害' }
         const removed = detachCardFromHandOrEquip(state, general, cardIds[0])
         if ('error' in removed) return removed
-        state.discard.push(removed)
+        enterDiscardPile(state, removed)
         triggerNishou(state, general, removed)
         paidByCard = true
     }
@@ -1405,7 +1408,7 @@ function useCaseGuanqiujianQingce(a: SkillUseCaseArgs): { error: string } | void
     if (state.turnPhase !== TurnPhase.ACTION) return { error: '只能在出牌阶段发动' }
     if ((general.generalPile?.length ?? 0) === 0) return { error: '你没有“荣”' }
     const qcRong = general.generalPile!.pop()!
-    state.discard.push(qcRong)
+    enterDiscardPile(state, qcRong)
     addLog(state, `【${name}】发动【清侧】，移去一张“荣”（剩余${general.generalPile!.length}）`)
     const qcCandidates = state.generals
         .map((g, i) => ({ g, i }))
@@ -1441,7 +1444,7 @@ function useCaseDengaiJixi(a: SkillUseCaseArgs): { error: string } | void {
     }
     if (hasWeimu(target)) return { error: '目标发动【帷幕】' }
     const tian = general.generalPile!.pop()!
-    state.discard.push(tian)
+    enterDiscardPile(state, tian)
     addLog(state, `【${name}】发动【急袭】，将一张“田”当【顺手牵羊】对【${getGeneralName(target)}】使用`)
     const gIdx = state.generals.indexOf(general)
     const tIdx = state.generals.indexOf(target)
@@ -1589,6 +1592,7 @@ function useCaseHandangJiefan(a: SkillUseCaseArgs): { error: string } | void {
             skillId: 'handang_jiefan',
             skillName: '解烦',
             description: `弃置一张武器牌，或令【${getGeneralName(jfTarget)}】摸一张牌`,
+            mandatory: true,
             options: [
                 ...(jfFirstGeneral.equip[EquipSlot.WEAPON]
                     ? [{ action: 'discard', label: '弃置一张武器牌' }] : []),
@@ -1688,7 +1692,7 @@ function useCaseXiahoushiYanyu(a: SkillUseCaseArgs): { error: string } | void {
     const yyCard = general.hand.find(c => c.id === cardIds[0])
     if (!yyCard) return { error: '请选择一张手牌' }
     general.hand.splice(general.hand.indexOf(yyCard), 1)
-    state.discard.push(yyCard)
+    enterDiscardPile(state, yyCard)
     general.yanyuRecast = (general.yanyuRecast ?? 0) + 1
     notifyRecast(state, general, yyCard)
     // 只有燕语自身重铸非【杀】牌才计入第三次失效；【杀】由重铸钩子计入本阶段失去数
@@ -1709,10 +1713,10 @@ function useCaseGongsunyuanJieHuaiyi(a: SkillUseCaseArgs): { error: string } | v
     if (general.hand.length === 0) return { error: '没有手牌可展示' }
     const hyRed = general.hand.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
     const hyBlack = general.hand.length - hyRed
-    general.huaiyiUsesPhase = hyUsed + 1
-    addLog(state, `【${name}】发动【怀异】，展示${general.hand.length}张手牌`)
-    markDaili(state, general, [...general.hand])
     if (hyRed === 0 || hyBlack === 0) {
+        general.huaiyiUsesPhase = hyUsed + 1
+        addLog(state, `【${name}】发动【怀异】，展示${general.hand.length}张手牌`)
+        markDaili(state, general, [...general.hand])
         const hyDrawn = drawForGeneral(state, general, 1)
         general.hand.push(...hyDrawn)
         general.huaiyiUsesPhase = 0
@@ -1720,6 +1724,7 @@ function useCaseGongsunyuanJieHuaiyi(a: SkillUseCaseArgs): { error: string } | v
         addLog(state, `【${name}】【怀异】手牌只有一种颜色，摸${hyDrawn.length}张牌，此技能视为未发动过`)
         return
     }
+    // 两种颜色：展示与限次都在颜色确认后生效；取消则不展示、不消耗本阶段限次
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(general),
@@ -1732,6 +1737,7 @@ function useCaseGongsunyuanJieHuaiyi(a: SkillUseCaseArgs): { error: string } | v
             options: [
                 { action: 'red', label: `弃置所有红色手牌（${hyRed}张）` },
                 { action: 'black', label: `弃置所有黑色手牌（${hyBlack}张）` },
+                { action: 'decline', label: '取消（不发动【怀异】）' },
             ],
         },
     })
@@ -1769,6 +1775,7 @@ function useCaseCaifurenXianzhou(a: SkillUseCaseArgs): { error: string } | void 
             skillId: 'caifuren_xianzhou',
             skillName: '献州',
             description: `令蔡夫人回复${give.length}点体力，或对其攻击范围内的至多${give.length}名角色各造成1点伤害`,
+            mandatory: true,
             options: [
                 { action: 'heal', label: `令蔡夫人回复 ${give.length} 点体力` },
                 { action: 'damage', label: `对其攻击范围内的至多 ${give.length} 名角色各造成1点伤害` },
@@ -1843,14 +1850,14 @@ function useCaseZhangxiuXiongluan(a: SkillUseCaseArgs): { error: string } | void
     if (xlTarget === general) return { error: '不能选择自己' }
     markLimited('zhangxiu_xiongluan')
     if (general.judgeZone.length > 0) {
-        state.discard.push(...general.judgeZone)
+        enterDiscardPile(state, ...general.judgeZone)
         general.judgeZone = []
     }
     for (const slot of Object.values(EquipSlot)) {
         const eq = general.equip[slot]
         if (!eq) continue
         clearEquipSlot(state, general, slot)
-        state.discard.push(eq)
+        enterDiscardPile(state, eq)
         triggerXiaoji(state, general)
         triggerNishou(state, general, eq)
     }
@@ -1881,11 +1888,7 @@ function useCaseZhonghuiPaiyi(a: SkillUseCaseArgs): { error: string } | void {
     if (pileCount(general) === 0) return { error: '没有“权”可以移去' }
     const pyTarget = targets[0]
     if (!pyTarget) return { error: '请选择一名角色' }
-    general.paiyiUsesPhase = (general.paiyiUsesPhase ?? 0) + 1
-    general.skillsUsedThisTurn.push('zhonghui_paiyi')
-    const pyCard = general.generalPile!.pop()!
-    state.discard.push(pyCard)
-    addLog(state, `【${name}】发动【排异】，移去一张“权”（剩余${pileCount(general)}），选择【${getGeneralName(pyTarget)}】`)
+    // 移去“权”与次数都在选项确认后结算；取消不消耗“权”和本阶段次数
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(general),
@@ -1896,6 +1899,7 @@ function useCaseZhonghuiPaiyi(a: SkillUseCaseArgs): { error: string } | void {
             options: [
                 { action: 'draw', label: '令其摸两张牌' },
                 { action: 'damage', label: '对其造成1点伤害' },
+                { action: 'decline', label: '取消（不发动【排异】）' },
             ],
             zhonghui_paiyi_targetIndex: state.generals.indexOf(pyTarget),
         },
@@ -1915,7 +1919,6 @@ function useCaseZhangchunhuaJianmie(a: SkillUseCaseArgs): { error: string } | vo
     const jmTarget = targets[0]
     if (!jmTarget) return { error: '请选择一名其他角色' }
     if (jmTarget === general) return { error: '不能选择自己' }
-    markUsed('zhangchunhua_jianmie')
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(general),
@@ -1926,6 +1929,7 @@ function useCaseZhangchunhuaJianmie(a: SkillUseCaseArgs): { error: string } | vo
             options: [
                 { action: 'red', label: '红色' },
                 { action: 'black', label: '黑色' },
+                { action: 'decline', label: '取消（不发动【翦灭】）' },
             ],
             zhangchunhua_jianmie_opponentIndex: state.generals.indexOf(jmTarget),
         },
@@ -1960,8 +1964,8 @@ function useCaseZhuranDanshou(a: SkillUseCaseArgs): { error: string } | void {
         dsOptions.push({ action: '4', label: '④你与其各摸两张牌' })
     }
     if (dsOptions.length === 0) return { error: '本阶段可执行的项已用尽' }
-    general.skillsUsedThisTurn.push('zhuran_danshou')
-    addLog(state, `【${name}】发动【胆守】，选择【${getGeneralName(dsTarget)}】`)
+    dsOptions.push({ action: 'decline', label: '取消（不发动【胆守】）' })
+    addLog(state, `【${name}】选择【${getGeneralName(dsTarget)}】发动【胆守】`)
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(general),
@@ -2115,7 +2119,7 @@ function useCaseRuanyuMiaoxian(a: SkillUseCaseArgs): { error: string } | void {
         return { error: '【妙弦】：只能将你最后一张黑色手牌转化' }
     }
     general.hand.splice(general.hand.indexOf(mxCard), 1)
-    state.discard.push(mxCard)
+    enterDiscardPile(state, mxCard)
     markUsed('ruanyu_miaoxian')
     addLog(state, `【${name}】【妙弦】将最后一张黑色手牌${cardFullName(mxCard)}当普通锦囊使用`)
     state.pendingResponseQueue.unshift({
@@ -2451,6 +2455,7 @@ export function handleUseSkill(
     const undoSkillUse = actor && skillKey
         ? noteSkillUsed(state, actor, getSkillDefById(skillKey)?.name, 'active')
         : undefined
+    const prevShengzhiNext = actor?.shengzhiNext
     const fxSeqBefore = state.fxSeq ?? 0
     const result = handleUseSkillImpl(state, playerId, data)
     if (result && 'error' in result) undoSkillUse?.()
@@ -2462,8 +2467,19 @@ export function handleUseSkill(
         // 引擎的规则计数写在 skillUseCountsThisTurn，界面不读。技能实现自己没记的时候补一条，
         // 否则「发动成功、按钮不变灰」，文本写「出牌阶段限一次」的技能可以反复点
         // （2026-12-14 探针实测 75 个 ACTIVE 技能如此）。自带计数的技能长度会变，不重复补。
-        if (data.skillId && actor.skillsUsedThisTurn.length === uiUsedBefore) {
-            actor.skillsUsedThisTurn.push(data.skillId)
+        const autoPushedSkillId = data.skillId && actor.skillsUsedThisTurn.length === uiUsedBefore
+            ? data.skillId
+            : undefined
+        if (autoPushedSkillId) actor.skillsUsedThisTurn.push(autoPushedSkillId)
+        // 选项窗口里点「取消/放弃」时视同未发动：记下这次入口记账的撤销句柄
+        if (data.skillId && undoSkillUse) {
+            stashActiveSkillUse(state, actor, data.skillId, {
+                undo: undoSkillUse,
+                skillKey,
+                phaseKey: phaseKeyAtStart,
+                autoPushedSkillId,
+                prevShengzhiNext,
+            })
         }
         // 沉雅 / 简远（族王浑 / 族王沦）：有人发动“出牌阶段限一次”的技能后触发
         triggerJianyuanChenya(state, actor, skillKey)
@@ -2519,6 +2535,7 @@ export function handleUseSkill(
     }
     maybeLiyanDuliangFailure(state)
     syncCardState(state, activeBefore)
+    if (!result) flushCardEnterDiscardHooks(state)
     return result
 }
 

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "905404eb0d86a8c7704149984bf2d39cba0933cf0d29ab1c0cf30203997686f8",
+  "sourceHash": "8db3eee59e1147f78cb3f8779d006858eafecf32956ad3696d2f1ddb66da4702",
   "group": {
     "id": "taoqian",
     "name": "陶谦",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "55246165192ea44783f93fac639405c95463be7c260327b2f7ca3bfffd7d2aff",
+      "sourceHash": "4cb2cbc0d669135d2844484a9f485adc0c44fd34d4b1a59d5e29ff395bf092a2",
       "general": {
         "id": "taoqian",
         "name": "陶谦",
@@ -81,20 +81,20 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 2
               }
             ],
             "aiFiles": [
@@ -107,6 +107,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-e.ts",
+                "count": 1
               }
             ]
           }
@@ -159,7 +163,7 @@
       "generalRefs": {
         "implRefs": 11,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -182,6 +186,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-e.ts",
             "count": 1
           },
           {
@@ -345,20 +353,20 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 2
               },
               {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
+                "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
+                "count": 2
               }
             ],
             "aiFiles": [
@@ -371,6 +379,10 @@
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-e.ts",
+                "count": 1
               }
             ]
           }

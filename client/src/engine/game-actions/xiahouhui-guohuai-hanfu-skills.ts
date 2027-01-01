@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：夏侯徽（宜室 / 识度 / 追德）、SP郭淮（精策）、韩馥（节应 / 危迫）。
  *
@@ -413,7 +414,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HANFU_WEIPO, (state, general
         user.hand.push(card)
         addLog(state, `【${getGeneralName(general)}】【危迫】交给【${getGeneralName(user)}】${cardFullName(card)}`)
     } else {
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(general)}】【危迫】使用者已阵亡，${cardFullName(card)}置入弃牌堆`)
     }
 })

@@ -339,11 +339,12 @@ check(
 )
 
 check(
-    '工具行定高不换行、坞按钮收小：手牌区高度不随按钮数量变化',
-    /\.hand-tools\s*\{[\s\S]*?height:\s*30px/.test(pageCss)
+    '工具行定高不换行、坞按钮受控：手牌区高度不随按钮数量变化',
+    /\.hand-tools\s*\{[\s\S]*?height:\s*34px/.test(pageCss)
         && /\.hand-tools \.action-btns\.action-dock \{[\s\S]*?flex-wrap:\s*nowrap/.test(pageCss)
-        && /\.hand-tools \.action-btns\.action-dock \.btn\s*\{[\s\S]*?min-height:\s*28px/.test(pageCss),
-    '坞按钮一旦 38px 高又允许换行，工具行会从一行涨到三行，把固定高度的底边带吃掉、手牌牌面被裁'
+        && /\.hand-tools \.action-btns\.action-dock \.btn\s*\{[\s\S]*?min-height:\s*32px/.test(pageCss),
+    '坞按钮一旦回到 38px 高又允许换行，工具行会从一行涨到三行，把固定高度的底边带吃掉、手牌牌面被裁；' +
+    '底边带加高一档后工具行定高 34px、按钮 32px'
 )
 
 check(

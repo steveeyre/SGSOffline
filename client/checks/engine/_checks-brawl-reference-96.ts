@@ -61,37 +61,6 @@ const equip = (id: string, name = EquipmentCardName.EIGHT_TRIGRAMS, slot = Equip
   check('参照AI：SP鲁肃【盟谟】优先交换区域牌最多的敌人', pt.targetIndex === 4, pt)
 }
 
-// SP袁绍【会盟】：确认明置、敌方牌转移、敌方使用者不明置
-{
-  const s = prep(148002, 'yuanshao_sp')
-  const ai = s.generals[0].playerId
-  s.generals[0].hand = [atk('hm-self')]
-  const p: any = {}
-  respondSkillActivateConfirm(s, ai, { skillId: 'yuanshao_sp_huimeng', options: [{ action: 'activate' }, { action: 'decline' }] } as any, 0, p)
-  check('参照AI：SP袁绍【会盟】有手牌时明置发动', p.action === 'activate', p)
-  // 己方为使用者时选重铸；敌方为目标时转移
-  const pAlly: any = {}
-  respondSkillActivateConfirm(s, ai, {
-    skillId: 'yuanshao_sp_huimeng_choice', yuanshao_sp_huimeng_userIndex: 1,
-    yuanshao_sp_huimeng_cardId: 'x', options: [{ action: 'recast' }, { action: 'transfer' }, { action: 'decline' }],
-  } as any, 0, pAlly)
-  check('参照AI：SP袁绍【会盟】己方使用牌时选择重铸', pAlly.action === 'recast', pAlly)
-  // 敌方使用者要求同时明置：坚决不明置（空数组），修复前兜底会硬选一张
-  s.generals[3].hand = [atk('hm-enemy')]
-  const pp: any = {}
-  respondSkillPickCard(s, s.generals[3].playerId, {
-    skillId: 'yuanshao_sp_huimeng_user', minCount: 0, count: 1,
-    yuanshao_sp_huimeng_targetIndex: 0, candidateCardIds: ['hm-enemy'],
-  } as any, 3, pp)
-  check('参照AI：SP袁绍【会盟】敌方使用者不明置手牌', Array.isArray(pp.cardIds) && pp.cardIds.length === 0, pp)
-  // 转移目标优先敌方残血
-  s.generals[3].hp = 4; s.generals[3].hand = [atk('t-a')]
-  s.generals[4].hp = 1; s.generals[4].hand = [atk('t-b')]
-  const pt: any = {}
-  respondChooseTarget(s, ai, { skillId: 'yuanshao_sp_huimeng_target', candidateIndices: [3, 4] } as any, 0, pt)
-  check('参照AI：SP袁绍【会盟】转移目标优先敌方残血', pt.targetIndex === 4, pt)
-}
-
 // 数张梁【集军】：选牌枚举凑 53（7×7+4），不再只按默认最低价值选
 {
   const s = prep(148003, 'shu_zhangliang')

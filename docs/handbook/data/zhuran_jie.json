@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7c1dc7d740dc1b938e4edc8c62f2d566f4f858b12b4bada7c1c95aba76a120ec",
+  "sourceHash": "a07c7532bc85edc124d7975592f1cce347c8d34eb385441ab300fddcc19de6a7",
   "group": {
     "id": "zhuran_jie",
     "name": "界朱然",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "42395a3d6edff58369d212cdf8ec4343bbd76857f2f859140c00dc97c2a9c987",
+      "sourceHash": "cafee97cea12fc03a15d595b4caa69e230938e7bad63f4b29e3121c0764f2345",
       "general": {
         "id": "zhuran_jie",
         "name": "界朱然",
@@ -52,16 +52,16 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 7,
-            "checkRefs": 5,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-use.ts",
-                "count": 4
+                "count": 3
               },
               {
                 "file": "src/engine/game-actions/options.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -87,6 +87,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-brawl-offense-30.ts",
                 "count": 1
@@ -114,7 +118,7 @@
       "generalRefs": {
         "implRefs": 14,
         "aiRefs": 1,
-        "checkRefs": 12,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -159,6 +163,10 @@
           {
             "file": "checks/engine/_checks-ai-strategy-ah.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-brawl-offense-30.ts",
@@ -261,16 +269,16 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 7,
-            "checkRefs": 5,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-use.ts",
-                "count": 4
+                "count": 3
               },
               {
                 "file": "src/engine/game-actions/options.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -296,6 +304,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 4
+              },
               {
                 "file": "checks/engine/_checks-brawl-offense-30.ts",
                 "count": 1

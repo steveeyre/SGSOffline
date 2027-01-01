@@ -3,6 +3,9 @@ import { buildMatch as mk, card, check, finishChecks } from '../harness'
 import { aiPlayOne } from '../../src/engine/local-ai-play'
 import { aiState } from '../../src/engine/local-ai-state'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
+import { respondChooseTarget } from '../../src/engine/ai-respond-targets'
+import { respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'
+import { pickSkillOption } from '../../src/engine/ai-skill-option'
 
 /**
  * AI 策略增强 E：报价候选里的目标选择。
@@ -119,6 +122,105 @@ const draw = (id: string, suit: CardSuit, v: number) => card(id, TrickCardName.D
     check('谬焰：有黑色手牌时会报价，并优先换手牌多的敌人（4 号位两张）',
         targetOf(opts, 'wangguan_miaoyan') === 4,
         opts.map((o: any) => `${o.key}:${JSON.stringify(o.act?.targetIndices ?? [])}`))
+}
+
+// 劫营（神甘宁）：AI 交营目标——高牌量弱威胁敌人 > 多刀/缺牌队友；无合适目标放弃（留营）
+{
+    const jyCtx = (cands: number[]) => ({ skillId: 'ganning_shen_jieying_give', candidateIndices: cands } as any)
+    // ① 两个敌人都有牌：选牌多得多的（不再按座次拿第一个敌人）
+    const s1 = fixture('ganning_shen', ['sunquan', 'zhenji'], ['caocao', 'guojia', 'machao'])
+    s1.generals[1].hand = []
+    s1.generals[2].hand = []
+    s1.generals[3].hand = [dodge('jy-e3a', CardSuit.HEART, 2)]
+    s1.generals[4].hand = Array.from({ length: 9 }, (_, i) => dodge('jy-e4' + i, CardSuit.CLUB, (i % 9) + 1))
+    s1.generals[5].hand = []
+    const p1: any = {}
+    respondChooseTarget(s1, AI_PLAYER_ID, jyCtx([1, 2, 3, 4, 5]), 0, p1)
+    check('劫营 AI：优先把手牌更多的敌人作为交营目标（4 号位 9 张）',
+        p1.targetIndex === 4, p1)
+    // ② 没有合适敌人，但有缺牌/多刀队友 → 交给队友
+    const s2 = fixture('ganning_shen', ['sunquan', 'zhenji'], ['caocao', 'guojia', 'machao'])
+    s2.generals[1].hand = [slash('jy-a1a', CardSuit.SPADE, 7), slash('jy-a1b', CardSuit.CLUB, 8)]
+    s2.generals[2].hand = [dodge('jy-a2a', CardSuit.HEART, 2), dodge('jy-a2b', CardSuit.HEART, 3), dodge('jy-a2c', CardSuit.HEART, 4), dodge('jy-a2d', CardSuit.HEART, 5)]
+    for (const i of [3, 4, 5]) s2.generals[i].hand = []
+    const p2: any = {}
+    respondChooseTarget(s2, AI_PLAYER_ID, jyCtx([1, 2, 3, 4, 5]), 0, p2)
+    check('劫营 AI：无合适敌人时交给多刀队友（1 号位），不强行塞给手牌少的敌人',
+        p2.targetIndex === 1, p2)
+    // ③ 敌人全空手、队友满手无杀 → 放弃，把营留给自己
+    const s3 = fixture('ganning_shen', ['sunquan', 'zhenji'], ['caocao', 'guojia', 'machao'])
+    for (const i of [1, 2]) {
+        s3.generals[i].hand = Array.from({ length: 4 }, (_, j) => dodge(`jy3-a${i}-${j}`, CardSuit.HEART, 2 + j))
+    }
+    for (const i of [3, 4, 5]) s3.generals[i].hand = []
+    const p3: any = {}
+    respondChooseTarget(s3, AI_PLAYER_ID, jyCtx([1, 2, 3, 4, 5]), 0, p3)
+    check('劫营 AI：没有合适目标时放弃（营留给自己），不再默认塞给第一个敌人',
+        p3.action === 'decline' && p3.targetIndex === undefined, p3)
+}
+
+// 义襄（陶谦）：无代价摸自己没有的基本牌，AI 不再落默认放弃
+{
+    const s = fixture('taoqian', ['sunquan', 'zhenji'], ['caocao', 'guojia', 'machao'])
+    const tyPayload: any = {}
+    respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+        skillId: 'taoqian_yixiang',
+        options: [{ action: 'confirm' }, { action: 'decline' }],
+        taoqian_yixiang_owner: 0,
+    } as any, 0, tyPayload)
+    check('义襄 AI：纯收益摸基本牌确认发动', tyPayload.action === 'confirm', tyPayload)
+}
+
+// 偏宠 / 尊位（闪郭照）：AI 不能永远放弃偏宠，也不能把尊位目标交给默认兜底
+{
+    const s = fixture('guozhao_shan', ['sunquan', 'zhenji'], ['caocao', 'guojia', 'machao'])
+    s.generals[0].pianchongRed = 2
+    s.generals[0].pianchongBlack = 0
+    const pcYes: any = {}
+    respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+        skillId: 'guozhao_shan_pianchong',
+        options: [{ action: 'yes' }, { action: 'no' }],
+    } as any, 0, pcYes)
+    check('偏宠 AI：单色计数≥2 时发动判定', pcYes.action === 'yes', pcYes)
+    s.generals[0].pianchongRed = 1
+    s.generals[0].pianchongBlack = 0
+    const pcNo: any = {}
+    respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+        skillId: 'guozhao_shan_pianchong',
+        options: [{ action: 'yes' }, { action: 'no' }],
+    } as any, 0, pcNo)
+    check('偏宠 AI：单色仅 1 张时不赌空判定', pcNo.action === 'no', pcNo)
+
+    const zs = fixture('guozhao_shan', ['sunquan', 'zhenji'], ['caocao', 'guojia', 'machao'])
+    const zo = zs.generals[0]
+    zo.hp = 2; zo.maxHp = 4; zo.hand = [dodge('zw-o', CardSuit.HEART, 2)]
+    zs.generals[1].hp = 4; zs.generals[1].maxHp = 4; zs.generals[1].hand = [dodge('zw-a', CardSuit.HEART, 3)]
+    const foeEq = { weapon: { id: 'zw-w' }, armor: { id: 'zw-a2' }, horseMinus: { id: 'zw-h' } }
+    ;(zs.generals[3] as any).equip = foeEq
+    zs.generals[3].hand = [dodge('zw-e1', CardSuit.CLUB, 4), dodge('zw-e2', CardSuit.CLUB, 5)]
+    const zwPayload: any = {}
+    respondChooseTarget(zs, AI_PLAYER_ID, {
+        skillId: 'guozhao_shan_zunwei_target',
+        candidateIndices: [1, 2, 3, 4, 5],
+    } as any, 0, zwPayload)
+    check('尊位 AI：目标选择优先能搬 3 件敌方装备的角色，而非默认首个敌人/队友',
+        zwPayload.targetIndex === 3, zwPayload)
+    const zwOpt = pickSkillOption(zs, zo as any, zo.playerId, 'guozhao_shan_zunwei_opt', [
+        { action: 'opt1', label: '摸牌差' }, { action: 'opt2', label: '搬装备' }, { action: 'opt3', label: '回体力' },
+    ], { guozhao_shan_zunwei_target: 3 })
+    check('尊位 AI：对 3 装备敌人优先搬装备（opt2）', zwOpt === 'opt2', zwOpt)
+    // 己方残血高上限目标：回体力收益最高
+    const zs2 = fixture('guozhao_shan', ['sunquan', 'zhenji'], ['caocao', 'guojia', 'machao'])
+    const zo2 = zs2.generals[0]
+    zo2.hp = 1; zo2.maxHp = 4; zo2.hand = [dodge('zw2-o', CardSuit.HEART, 2)]
+    zs2.generals[1].hp = 1; zs2.generals[1].maxHp = 4
+    zs2.generals[1].hand = [dodge('zw2-a', CardSuit.HEART, 3)]
+    zs2.generals[1].hp = 4
+    zs2.generals[1].hand = [dodge('zw2-a1', CardSuit.HEART, 3), dodge('zw2-a2', CardSuit.HEART, 4)]
+    const zwOpt2 = pickSkillOption(zs2, zo2 as any, zo2.playerId, 'guozhao_shan_zunwei_opt', [
+        { action: 'opt1', label: '摸牌差' }, { action: 'opt3', label: '回体力' },
+    ], { guozhao_shan_zunwei_target: 1 })
+    check('尊位 AI：残血时对高体力目标优先回体力（opt3）', zwOpt2 === 'opt3', zwOpt2)
 }
 
 finishChecks('AI 策略增强 E')

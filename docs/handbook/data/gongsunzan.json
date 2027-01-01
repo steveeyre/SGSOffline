@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fff330a59bcd1639acbb139d8a611c2397af9eb9b4f24e667959837cb0bb8580",
+  "sourceHash": "1ac82a79aef8fc1ff49ede9fac37678c5fab053d592efd43b367766cb02bbc24",
   "group": {
     "id": "gongsunzan",
     "name": "公孙瓒",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b6910fdff6c21402320d83a2ff16c0bd6b8fee12f5d7cf5c69089146cbc9d8ac",
+      "sourceHash": "d5e950b13d4b1083cc3f81faf6aee702288807032a7df920dceabb72e0669d4e",
       "general": {
         "id": "gongsunzan",
         "name": "公孙瓒",
@@ -116,7 +116,7 @@
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-yuanshao-sp.ts",
+            "file": "checks/engine/_checks-chenwu.ts",
             "count": 4
           },
           {

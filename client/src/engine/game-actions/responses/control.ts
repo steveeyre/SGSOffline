@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../card-loss-hooks'
 /** 控制类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
 import { sankuangConditionCount, settleSankuang, askPickCard } from './shared'
@@ -63,7 +64,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             const idx = general.hand.findIndex(c => c.id === cardIds[0])
             if (idx >= 0) {
                 const [card] = general.hand.splice(idx, 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 addLog(state, `【${getGeneralName(general)}】【星卜】弃置${cardFullName(card)}`)
                 markCardStateBaseline(state, general)
             }
@@ -364,7 +365,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         if (!taken) return
         if (inHand) {
             owner.hand.splice(owner.hand.indexOf(inHand), 1)
-            state.discard.push(inHand)
+            enterDiscardPile(state, inHand)
         }
         addLog(state, `【${getGeneralName(general)}】【断津】弃置【${getGeneralName(owner)}】的${cardFullName(taken)}`)
         return
@@ -616,7 +617,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         if (!taken) return
         if (inHand) {
             holder.hand.splice(holder.hand.indexOf(inHand), 1)
-            state.discard.push(inHand)
+            enterDiscardPile(state, inHand)
         }
         addLog(state, `【${getGeneralName(general)}】【切谏】弃置【${getGeneralName(holder)}】的${cardFullName(taken)}`)
         return
@@ -751,7 +752,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         for (const card of picked) {
             const idx = general.hand.indexOf(card)
             if (idx >= 0) general.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
         const drawn = drawForGeneral(state, general, picked.length)
         general.hand.push(...drawn)
@@ -771,8 +772,8 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         if (!cardId || !allowed.includes(cardId)) {
             return { error: '请选择要移动的牌' }
         }
-        const srcIdx = ctx.zhanghe_jing_qiaobian_moveSource
-        const destIdx = ctx.zhanghe_jing_qiaobian_moveDest
+        const srcIdx = ctx.zhanghe_jie_qiaobian_moveSource
+        const destIdx = ctx.zhanghe_jie_qiaobian_moveDest
         state.pendingResponseQueue.shift()
         if (srcIdx !== undefined && destIdx !== undefined) {
             applyFieldMove(state, general, srcIdx, destIdx, cardId, '巧变')

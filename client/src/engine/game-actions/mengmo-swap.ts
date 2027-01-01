@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 盟谟（SP鲁肃）的「弃至等量 + 换区域」这一半。
  *
@@ -69,7 +70,7 @@ export function applyMengmoSwap(
     if (picked.length > 0) {
         for (const card of picked) {
             const i = a.hand.findIndex(c => c.id === card.id)
-            if (i >= 0) state.discard.push(a.hand.splice(i, 1)[0])
+            if (i >= 0) enterDiscardPile(state, a.hand.splice(i, 1)[0])
         }
         addLog(state, `【${getGeneralName(a)}】【盟谟】弃置 ${excess} 张手牌，与【${getGeneralName(b)}】手牌等量`)
     }

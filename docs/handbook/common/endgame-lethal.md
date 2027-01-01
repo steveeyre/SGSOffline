@@ -3,7 +3,7 @@ schema: 3
 id: endgame-lethal
 title: 残局与斩杀
 status: auto-draft
-sourceHash: f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953
+sourceHash: 72496c3177103ff0ed2322164f3be4c9f22410adb9e036b903e11fb3d56ea6d9
 ---
 
 # 通用操作逻辑：残局与斩杀
@@ -77,6 +77,7 @@ sourceHash: f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953
 - [族陈群（chenqun_zu）](../generals/chenqun_zu.md)
 - [陈泰（chentai）](../generals/chentai.md)
 - [族陈泰（chentai_zu）](../generals/chentai_zu.md)
+- [陈武（chenwu）](../generals/chenwu.md)
 - [陈祗（chenzhi）](../generals/chenzhi.md)
 - [谋淳于琼（chunyuqiong_mou）](../generals/chunyuqiong_mou.md)
 - [大乔 / 界大乔（daqiao）](../generals/daqiao&daqiao_jie.md)
@@ -96,6 +97,7 @@ sourceHash: f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953
 - [董和（donghe）](../generals/donghe.md)
 - [董予安（dongyuan）](../generals/dongyuan.md)
 - [董昭（dongzhao）](../generals/dongzhao.md)
+- [谋董昭（dongzhao_mou）](../generals/dongzhao_mou.md)
 - [SP董昭（dongzhao_sp）](../generals/dongzhao_sp.md)
 - [界董卓（dongzhuo）](../generals/dongzhuo.md)
 - [星董卓（dongzhuo_xing）](../generals/dongzhuo_xing.md)
@@ -295,6 +297,7 @@ sourceHash: f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王皑（wangai）](../generals/wangai.md)
 - [王必（wangbi）](../generals/wangbi.md)
@@ -366,6 +369,7 @@ sourceHash: f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953
 - [徐氏（xushi）](../generals/xushi.md)
 - [界徐庶（xushu）](../generals/xushu.md)
 - [徐馨（xuxin）](../generals/xuxin.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 - [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
@@ -387,7 +391,6 @@ sourceHash: f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953
 - [阎柔（yanrou）](../generals/yanrou.md)
 - [严颜 / 界严颜（yanyan）](../generals/yanyan&yanyan_jie.md)
 - [界袁绍（yuanshao_jie）](../generals/yuanshao_jie.md)
-- [SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 - [袁术（yuanshu）](../generals/yuanshu.md)
 - [谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)
 - [乐进 / 界乐进（yuejin）](../generals/yuejin&yuejin_jie.md)
@@ -429,6 +432,7 @@ sourceHash: f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953
 - [张翼（zhangyi）](../generals/zhangyi.md)
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 - [张裕（zhangyu）](../generals/zhangyu.md)
+- [赵昂（zhaoang）](../generals/zhaoang.md)
 - [赵俨（zhaoyan）](../generals/zhaoyan.md)
 - [SP赵俨（zhaoyan_sp）](../generals/zhaoyan_sp.md)
 - [赵云（zhaoyun）](../generals/zhaoyun.md)

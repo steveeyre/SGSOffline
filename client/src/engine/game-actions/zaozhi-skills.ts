@@ -1,20 +1,24 @@
+import { enterDiscardPile, registerCardDiscardRedirectHook } from './card-loss-hooks'
+import { cancelActiveSkillUse } from './skill-use-cancel'
 /**
  * 乱斗池：枣祗 / 徐夫人 / 马钧 / 霍弋 / 霍峻。
  *
- * 口径摘要（均以用户给出的技能文本为准；无法逐项询问/缺少官方裁定的细项按下列近似落地）：
- * - 积粟（枣祗）：锁定技。使用手牌时模拟「置于武将牌上并摸至 X 张」后的 X；若 X 相比使用前未增加，
- *   则改为把该牌置于武将牌上，并以同名牌的虚拟牌继续结算，同时按置牌后的 X 摸牌（摸牌在牌生效前）。
- * - 至柔（徐夫人）：主动技。将一张【闪】当任意基本牌/普通锦囊牌使用；结算后令一个己方技能失效，
- *   直到再使用 X 张牌之后（X=此牌目标数；选择技能可用 extra.xufurenDisableSkill 指定，默认【动刚】）。
+ * 口径摘要（均以 generals.ts 权威技能文本为准）：
+ * - 积粟（枣祗）：锁定技。模拟「把牌置于武将牌上并摸至 X 张」后的 X；若 X 相比使用前未增加，
+ *   则正常使用该实体牌（不生成虚拟牌），结算时该牌不进入弃牌堆，改为置于武将牌上并摸牌至 X 张。
+ *   X = 武将牌上点数大于当前手牌数的牌数。
+ * - 至柔（徐夫人）：主动技。将一张【闪】当任意基本牌/普通锦囊牌使用；结算后令己方一个技能
+ *   （含临时授予技）于再使用 X 张牌之前/之后失效（X=此牌目标数）。失效技能与之前/之后口径由
+ *   玩家选择；AI 按局面补充分支。
  * - 动刚（徐夫人）：锁定技。你的回合内，手牌视为弃牌堆顶的基本牌/普通锦囊牌（保留目标数；结算失败回退原牌）。
- * - 巧思（马钧）：左右两组牌名可互相转化（每组 3 个，共 18 种转化）；转化后源牌名与目标牌名移到目标侧。
+ * - 巧思（马钧）：左右两组牌名可互相转化（每组 3 个）；目标牌名由玩家选择，转化后源牌名与目标牌名移到目标侧。
  *   任一侧仅剩唯一牌名时，该牌名视为【无中生有】（动态光环）。
- * - 继锋（霍弋）：锁定技（用户未给技能名，暂名）。记录最近两次使用的基本牌/普通锦囊牌名；当前仅有其中一张
- *   「需要使用时」，可将【杀】当之，或将之当【无中生有】使用。
- * - 竭御（霍峻）：锁定技。每轮限 0.5 次（基础值，可被伺攻翻倍），将目标为你的手牌当【无中生有】、
- *   目标含其他角色的手牌当【杀】使用（目标含双方时用 extra.huojunJieyuAs 选择，默认【杀】）。
- * - 伺攻（霍峻）：锁定技。使用牌后攻击范围/出牌阶段【杀】次数/技能限制次数 +0.1（基础值，可被翻倍）；
- *   造成伤害后可选择翻倍【竭御】或【伺攻】的描述数值（不是累计后的数值）。
+ * - 继锋（霍弋）：锁定技。记录最近两次使用的基本牌/普通锦囊牌名；当其中唯一一张是当前需要使用的牌时，
+ *   可将【杀】当之，或将该牌当【无中生有】使用。
+ * - 竭御（霍峻）：锁定技。每轮限 0.5 次（基础值，可被翻倍）；目标为你 → 手牌当【无中生有】，
+ *   目标为其他角色 → 手牌当【杀】。
+ * - 伺攻（霍峻）：锁定技。每使用一张牌，攻击范围 / 出牌阶段【杀】限制次数 / 技能限制次数各 +0.1
+ *   （基础值，可被翻倍）；造成伤害后翻倍你一个技能的数值。
  */
 import {
     BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType,
@@ -22,14 +26,15 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName, cardNameOf } from '../card-utils'
-import { getGeneralName } from '../generals'
-import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { getGeneralById, getGeneralName } from '../generals'
+import { registerSkillHandler, registerSkillOption, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { clearCentralMark, currentRound, getCentralCards, getDiscardPileCards, hasSkill, indexOfGeneral, markCentralCard, slashQuota, virtualCardRegistry, wineUsableThisTurn } from './base'
 import { drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { registerCardUseInterceptHook } from './card-use-intercept'
-import { registerCardUsedHook } from './card-used-hooks'
+import { registerCardResolvedHook, registerCardUsedHook } from './card-used-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { pendingCtx } from '../pending-context'
+import { isExTrickName } from '../cards'
 
 export interface ZaozhiSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
@@ -50,7 +55,15 @@ const DELAYED_TRICKS = new Set<string>([
     TrickCardName.OVERINDULGENCE, TrickCardName.SUPPLY_SHORTAGE, TrickCardName.LIGHTNING,
 ])
 const ALL_TRICK_NAMES = Object.values(TrickCardName) as string[]
-const ORDINARY_TRICK_SET = new Set<string>(ALL_TRICK_NAMES.filter(n => !DELAYED_TRICKS.has(n)))
+// 普通锦囊池：剔除延时锦囊与两张 EX 锦囊【以逸待劳】【调虎离山】（EX 不得被转化/视为使用）
+const ORDINARY_TRICK_SET = new Set<string>(
+    ALL_TRICK_NAMES.filter(n => !DELAYED_TRICKS.has(n) && !isExTrickName(n)),
+)
+
+/** 某牌名是否属于「可转化 / 视为使用」的普通锦囊（延时锦囊与 EX 锦囊均不在内） */
+export function isOrdinaryTrickName(name: string): boolean {
+    return ORDINARY_TRICK_SET.has(name)
+}
 /** 至柔/动刚/巧思等可转化的普通锦囊（主动使用时排除不能直接使用的无懈可击） */
 export const INSTANT_TRICK_NAMES: string[] = ORDINARY_TRICK_SET_ORDERED()
 function ORDINARY_TRICK_SET_ORDERED(): string[] {
@@ -201,7 +214,7 @@ function tryTransformUse(
     const originalIdx = general.hand.findIndex(c => c.id === card.id)
     if (originalIdx < 0) return 'skip'
     general.hand.splice(originalIdx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     markCentralCard(state, card)
     const effTargets = targetsForName(state, general, toName, targets, keepTargets)
     const outcome = deps.dispatchCardUse(state, general, vc, -1, effTargets, { __batch37Resume: true })
@@ -249,43 +262,73 @@ export function zaozhiPreview(general: GeneralInstance, usedCard: Card): ZaozhiP
     }
 }
 
+function clearJisuMarker(card: Card): void {
+    const c = card as any
+    delete c.__jisuPileOwnerIndex
+    delete c.__jisuDrawCount
+    delete c.__jisuXAfter
+    delete c.__jisuTurnSerial
+}
+
+/** 积粟只改写「通常会进入弃牌堆」的牌（基本牌 / 即时锦囊）；装备与延时锦囊正常进入各自区域。 */
+function isJisuDiscardBound(card: Card): boolean {
+    return card.category === CardCategory.BASIC
+        || (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED)
+}
+
+// 积粟：标记本次使用的实体牌；不接管用牌流程，让原牌正常校验、结算与触发各时机。
 registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => {
+    clearJisuMarker(card)
     if (isResume(extra)) return false
     if (!general.alive || !hasSkill(general, ZAANGZHI_JISU)) return false
     if (card.virtual || cardIdx < 0 || general.hand[cardIdx]?.id !== card.id) return false
+    if (!isJisuDiscardBound(card)) return false
     const pv = zaozhiPreview(general, card)
     if (!pv.allowed) return false
-    const originalIdx = general.hand.findIndex(c => c.id === card.id)
-    if (originalIdx < 0) return false
-    general.hand.splice(originalIdx, 1)
-    general.generalPile = [...(general.generalPile ?? []), card]
-    const drawn: Card[] = []
-    if (pv.drawCount > 0) {
-        const got = drawForGeneral(state, general, pv.drawCount)
-        drawn.push(...got)
-        general.hand.push(...got)
-    }
-    const vc = makeVirtualCard(state, general, card, String(card.name), 'jisu')
-    if (!vc) {
-        // 理论上不会发生；回滚并放行原牌
-        general.generalPile = general.generalPile.filter(c => c !== card)
+    const c = card as any
+    c.__jisuPileOwnerIndex = indexOfGeneral(state, general)
+    c.__jisuDrawCount = pv.drawCount
+    c.__jisuXAfter = pv.xAfterDraw
+    c.__jisuTurnSerial = state.turnSerial
+    return false
+})
+
+// 积粟：实体牌本应进入弃牌堆时改置于枣祗武将牌上，并摸牌至 X 张。
+registerCardDiscardRedirectHook((state, card) => {
+    const c = card as any
+    const ownerIdx = c.__jisuPileOwnerIndex
+    if (ownerIdx === undefined) return false
+    if (c.__jisuTurnSerial !== state.turnSerial) {
+        clearJisuMarker(card)
         return false
     }
-    addLog(state, `【${getGeneralName(general)}】【积粟】将${cardFullName(card)}置于武将牌上并摸${drawn.length}张牌（X=${pv.xAfterDraw}）`)
-    const outcome = deps.dispatchCardUse(state, general, vc, -1, targets, { __batch37Resume: true })
-    if (outcome && 'error' in outcome) {
-        // 回滚置牌、摸牌与虚拟牌结算
-        general.generalPile = (general.generalPile ?? []).filter(c => c !== card)
-        if (drawn.length > 0) {
-            const ids = new Set(drawn.map(c => c.id))
-            general.hand = general.hand.filter(c => !ids.has(c.id))
-            state.deck.unshift(...drawn)
-        }
-        general.hand.splice(originalIdx, 0, card)
-        deps.dispatchCardUse(state, general, card, originalIdx, targets, { ...(extra ?? {}), __batch37FallbackResume: true })
-        return true
+    // 只接管「本次由枣祗使用」的牌，避免标记残留影响同一张牌之后的弃置/转移
+    if (c.usedTurnSerial !== state.turnSerial || c.usedByIndex !== ownerIdx) {
+        clearJisuMarker(card)
+        return false
     }
+    const owner = state.generals[ownerIdx]
+    if (!owner?.alive || !hasSkill(owner, ZAANGZHI_JISU)) {
+        clearJisuMarker(card)
+        return false
+    }
+    const drawCount = Number(c.__jisuDrawCount ?? 0)
+    const xAfter = Number(c.__jisuXAfter ?? 0)
+    clearJisuMarker(card)
+    owner.generalPile = [...(owner.generalPile ?? []), card]
+    const drawn: Card[] = []
+    if (drawCount > 0) {
+        const got = drawForGeneral(state, owner, drawCount)
+        drawn.push(...got)
+        owner.hand.push(...got)
+    }
+    addLog(state, `【${getGeneralName(owner)}】【积粟】将${cardFullName(card)}置于武将牌上并摸${drawn.length}张牌（X=${xAfter}）`)
     return true
+})
+
+// 未进入弃牌堆即结束结算的牌（如被技能直接获得）：结算完成后清理积粟标记
+registerCardResolvedHook((_state, _user, card) => {
+    clearJisuMarker(card)
 })
 
 // ═════════════════════════════════════════════════════════════
@@ -295,24 +338,66 @@ registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => 
 export const XUFUREN_ZHIRU = 'xufuren_zhiro'
 export const XUFUREN_DONGGANG = 'xufuren_donggang'
 
-export function xufurenSkillUsable(general: GeneralInstance, skillId: string): boolean {
-    return !(general.xufurenDisableSkill === skillId && (general.xufurenDisableRemaining ?? 0) > 0)
+export interface OwnedSkill { id: string; name: string }
+
+/** 角色当前持有的全部技能（原生 + 觉醒获得 + 临时授予），用于至柔等「选择一个技能」的枚举。 */
+export function ownedSkills(general: GeneralInstance): OwnedSkill[] {
+    const def = getGeneralById(general.generalId)
+    const lost = new Set(general.lostSkills ?? [])
+    const out: OwnedSkill[] = []
+    const seen = new Set<string>()
+    const push = (id: string, name?: string) => {
+        if (seen.has(id) || lost.has(id)) return
+        seen.add(id)
+        out.push({ id, name: name ?? id })
+    }
+    for (const s of def?.skills ?? []) push(s.id, s.name)
+    for (const id of general.acquiredSkills ?? []) push(id)
+    for (const id of general.tempSkills ?? []) push(id)
+    return out
 }
 
-/** 至柔主动技的结算（导出便于检查直接调用） */
+/** 至柔：某技能当前是否未被封禁（含临时授予技口径）。 */
+export function xufurenSkillUsable(general: GeneralInstance, skillId: string): boolean {
+    if (general.xufurenDisableSkill !== skillId) return true
+    const remaining = general.xufurenDisableRemaining ?? 0
+    if (general.xufurenDisableMode === 'after') {
+        // 「之后」：前 X 张仍可用；用满 X 张后进入失效状态
+        return !(remaining <= 0 && general.xufurenDisableArmed)
+    }
+    // 「之前」：立即失效，用满 X 张后恢复
+    return remaining <= 0
+}
+
+/** 至柔人工选择窗口的候选项：每个可失效技能 × 之前 / 之后两种口径。 */
+export function xufurenDisableOptions(general: GeneralInstance): { action: string; label: string; skillId: string; mode: 'before' | 'after' }[] {
+    const modeLabel = { before: '之前', after: '之后' } as const
+    return ownedSkills(general).flatMap(sk => ([
+        { action: `${sk.id}|before`, label: `令【${sk.name}】于再使用 X 张牌${modeLabel.before}失效`, skillId: sk.id, mode: 'before' as const },
+        { action: `${sk.id}|after`, label: `令【${sk.name}】于再使用 X 张牌${modeLabel.after}失效`, skillId: sk.id, mode: 'after' as const },
+    ]))
+}
+
+/** 至柔主动技的结算（导出便于检查直接调用）。disableSkill / disableMode 必须由玩家或 AI 显式给出，引擎不代选。 */
 export function resolveXufurenZhirou(
     state: GameState,
     general: GeneralInstance,
     dodgeId: string,
     asName: string,
     targetIndices: number[] | undefined,
-    disableSkill: string,
+    disableSkill: string | undefined,
+    disableMode: 'before' | 'after' | undefined,
 ): { error: string } | void {
     if (!hasSkill(general, XUFUREN_ZHIRU)) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
         return { error: '【至柔】只能在你的出牌阶段发动' }
     }
     if (!xufurenSkillUsable(general, XUFUREN_ZHIRU)) return { error: '【至柔】已被封禁' }
+    const owned = new Set(ownedSkills(general).map(s => s.id))
+    if (!disableSkill || !owned.has(disableSkill)) {
+        return { error: '【至柔】：请选择要失效的技能' }
+    }
+    const mode: 'before' | 'after' = disableMode === 'after' ? 'after' : 'before'
     const name = XUFUREN_ZHIRU_NAMES.includes(asName) ? asName : BasicCardName.ATTACK
     const paid = general.hand.find(c => c.id === dodgeId && c.name === BasicCardName.DODGE)
     if (!paid) return { error: '【至柔】：请选择一张【闪】' }
@@ -331,24 +416,73 @@ export function resolveXufurenZhirou(
     }
     const X = effTargets.length
     if (X > 0) {
-        const disabledId = disableSkill === XUFUREN_ZHIRU ? XUFUREN_ZHIRU : XUFUREN_DONGGANG
-        general.xufurenDisableSkill = disabledId
+        general.xufurenDisableSkill = disableSkill
         general.xufurenDisableRemaining = X
-        addLog(state, `【${getGeneralName(general)}】【至柔】令【${disabledId === XUFUREN_ZHIRU ? '至柔' : '动刚'}】于再使用${X}张牌后失效`)
+        general.xufurenDisableMode = mode
+        general.xufurenDisableArmed = false
+        const skName = ownedSkills(general).find(s => s.id === disableSkill)?.name ?? disableSkill
+        addLog(state, `【${getGeneralName(general)}】【至柔】令【${skName}】于再使用${X}张牌${mode === 'after' ? '之后' : '之前'}失效`)
     }
 }
+
+export const ASK_XUFUREN_ZHIRU_DISABLE = 'xufuren_zhiro_disable'
 
 const runZhirou: SkillHandler = (state, general, data) => {
     const ids = [...new Set((data.cardIds ?? []).filter((id): id is string => typeof id === 'string'))]
     if (ids.length !== 1) return { error: '【至柔】：请选择一张【闪】' }
     const extra = (data.extra ?? {}) as Record<string, unknown>
     const asName = normalizeName(extra.xufurenAs) ?? BasicCardName.ATTACK
-    const disableSkill = extra.xufurenDisableSkill === XUFUREN_ZHIRU
-        ? XUFUREN_ZHIRU
-        : XUFUREN_DONGGANG
-    return resolveXufurenZhirou(state, general, ids[0], asName, data.targetIndices, disableSkill)
+    const disableSkill = typeof extra.xufurenDisableSkill === 'string' ? extra.xufurenDisableSkill : undefined
+    const disableMode: 'before' | 'after' | undefined = extra.xufurenDisableMode === 'after' ? 'after'
+        : extra.xufurenDisableMode === 'before' ? 'before' : undefined
+    const paid = general.hand.find(c => c.id === ids[0] && c.name === BasicCardName.DODGE)
+    if (!paid) return { error: '【至柔】：请选择一张【闪】' }
+    const owned = new Set(ownedSkills(general).map(s => s.id))
+    // 显式给出的失效技能必须确实属于己方；非法 extra 返回错误，不代选
+    if (disableSkill && !owned.has(disableSkill)) {
+        return { error: '【至柔】：选择的失效技能不存在' }
+    }
+    if (disableSkill) {
+        return resolveXufurenZhirou(state, general, ids[0], asName, data.targetIndices, disableSkill, disableMode)
+    }
+    // 缺失失效技能/口径：弹选项窗口，由玩家选择技能 × 之前/之后；提供取消出口防止误点
+    const options = xufurenDisableOptions(general)
+    if (options.length === 0) return { error: '【至柔】：当前没有可失效的技能' }
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: ASK_XUFUREN_ZHIRU_DISABLE,
+            skillName: '至柔',
+            description: '选择要失效的技能及其于再使用 X 张牌之前/之后失效',
+            options: [...options, { action: 'cancel', label: '取消（不发动【至柔】）' }],
+            xufuren_zhiro_dodgeId: ids[0],
+            xufuren_zhiro_asName: asName,
+            targetIndices: data.targetIndices,
+            xufuren_zhiro_ownerIndex: indexOfGeneral(state, general),
+        },
+    })
+    return
 }
 registerSkillHandler(XUFUREN_ZHIRU, runZhirou)
+
+registerSkillOption(ASK_XUFUREN_ZHIRU_DISABLE, (state, recipient, pending, action) => {
+    state.pendingResponseQueue.shift()
+    if (String(action ?? '') === 'cancel') {
+        const zrCtx = pendingCtx(pending)
+        const zrOwner = state.generals[zrCtx.xufuren_zhiro_ownerIndex ?? -1]
+        if (zrOwner) cancelActiveSkillUse(state, zrOwner, XUFUREN_ZHIRU)
+        return
+    }
+    const ctx = pendingCtx(pending)
+    const owner = state.generals[ctx.xufuren_zhiro_ownerIndex ?? -1]
+    if (!owner?.alive) return
+    const [skillId, mode] = String(action ?? '').split('|')
+    if (!skillId || (mode !== 'before' && mode !== 'after')) return
+    const dodgeId = String(ctx.xufuren_zhiro_dodgeId ?? '')
+    const asName = String(ctx.xufuren_zhiro_asName ?? BasicCardName.ATTACK)
+    resolveXufurenZhirou(state, owner, dodgeId, asName, ctx.targetIndices, skillId, mode)
+})
 
 // 动刚：你的回合内，手牌（除目标信息外）视为弃牌堆顶的基本牌/普通锦囊牌
 registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => {
@@ -467,6 +601,16 @@ export function resolveMajunQiaosi(
     addLog(state, `【${getGeneralName(general)}】【巧思】将【${fromName}】与【${toName}】移至同侧`)
 }
 
+/** 巧思：某张手牌可转化到另一侧的候选牌名（目标牌名由玩家 / AI 显式选择，引擎不取默认首项）。 */
+export function qiaosiCandidateNames(general: GeneralInstance, card: Card): string[] {
+    const sides = qiaosiSides(general)
+    const fromSide = qiaosiSideOf(sides, String(card.name))
+    if (!fromSide) return []
+    return sides[fromSide === 'left' ? 'right' : 'left']
+}
+
+export const ASK_MAJUN_QIAOSI_NAME = 'majun_qiaosi_name'
+
 const runQiaosi: SkillHandler = (state, general, data) => {
     const ids = [...new Set((data.cardIds ?? []).filter((id): id is string => typeof id === 'string'))]
     if (ids.length !== 1) return { error: '【巧思】：请选择一张牌' }
@@ -477,15 +621,47 @@ const runQiaosi: SkillHandler = (state, general, data) => {
     const fromName = String(paid.name)
     const fromSide = qiaosiSideOf(sides, fromName)
     if (!fromSide) return { error: '【巧思】：此牌的牌名不在两侧牌名中' }
-    const otherSide = fromSide === 'left' ? 'right' : 'left'
+    const candidates = qiaosiCandidateNames(general, paid)
+    if (candidates.length === 0) return { error: '【巧思】：另一侧没有可转化的牌名' }
     const explicit = normalizeName(extra.majunTo ?? extra.qiaosiTo)
-    const toName = explicit ?? sides[otherSide][0]
-    return resolveMajunQiaosi(state, general, ids[0], toName, data.targetIndices)
+    if (explicit) {
+        return resolveMajunQiaosi(state, general, ids[0], explicit, data.targetIndices)
+    }
+    // 缺失目标牌名：弹选项窗口，由玩家选择另一侧的牌名；提供取消出口防止误点
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: ASK_MAJUN_QIAOSI_NAME,
+            skillName: '巧思',
+            description: '选择要当成的牌名',
+            options: [...candidates.map(n => ({ action: n, label: `当【${n}】` })), { action: 'cancel', label: '取消（不发动【巧思】）' }],
+            majun_qiaosi_cardId: ids[0],
+            targetIndices: data.targetIndices,
+            majun_qiaosi_ownerIndex: indexOfGeneral(state, general),
+        },
+    })
+    return
 }
 registerSkillHandler(MAJUN_QIAOSI, runQiaosi)
 
+registerSkillOption(ASK_MAJUN_QIAOSI_NAME, (state, recipient, pending, action) => {
+    state.pendingResponseQueue.shift()
+    if (String(action ?? '') === 'cancel') {
+        const qsCtx = pendingCtx(pending)
+        const qsOwner = state.generals[qsCtx.majun_qiaosi_ownerIndex ?? -1]
+        if (qsOwner) cancelActiveSkillUse(state, qsOwner, MAJUN_QIAOSI)
+        return
+    }
+    const ctx = pendingCtx(pending)
+    const owner = state.generals[ctx.majun_qiaosi_ownerIndex ?? -1]
+    if (!owner?.alive) return
+    const cardId = String(ctx.majun_qiaosi_cardId ?? '')
+    resolveMajunQiaosi(state, owner, cardId, String(action ?? ''), ctx.targetIndices)
+})
+
 // ═════════════════════════════════════════════════════════════
-// 霍弋 · 继锋（用户未给技能名，暂名）
+// 霍弋 · 继锋
 // ═════════════════════════════════════════════════════════════
 
 export const HUOYI_JIFENG = 'huoyi_jifeng'
@@ -507,6 +683,9 @@ export function huoyiNameNeededNow(state: GameState, general: GeneralInstance, n
             case ResponseType.AOE_ATTACK:
             case ResponseType.BARBARIANS_RESPONSE:
             case ResponseType.ARROWS_RESPONSE:
+            case ResponseType.BORROW_SWORD_RESPONSE:
+            case ResponseType.SKILL_TIAOXIN_RESPONSE:
+            case ResponseType.SKILL_LUANWU_RESPONSE:
                 return isSlashLikeName(name)
             case ResponseType.PEACH_SAVE:
             case ResponseType.PEACH_SAVE_ASK:
@@ -665,6 +844,10 @@ export function resolveHuojunJieyu(
         .map(i => state.generals[i])
         .filter((g): g is GeneralInstance => !!g?.alive)
     const others = chosen.filter(g => g !== general)
+    const includesSelf = chosen.some(g => g === general)
+    if (others.length > 0 && includesSelf) {
+        return { error: '【竭御】：目标不能同时含自己与其他角色' }
+    }
     const toName = others.length > 0 ? BasicCardName.ATTACK : TrickCardName.DRAW_TWO
     const preferred = others.length > 0 ? others : [general]
     const effTargets = targetsForName(state, general, toName, preferred, false)
@@ -699,12 +882,13 @@ registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => 
     const others = targets.filter(t => t?.alive && t !== general)
     const includesSelf = targets.some(t => t === general)
     let asName: string
-    if (includesSelf && others.length > 0) {
-        asName = extra?.huojunJieyuAs === TrickCardName.DRAW_TWO ? TrickCardName.DRAW_TWO : BasicCardName.ATTACK
-    } else if (others.length > 0) {
+    if (others.length > 0 && !includesSelf) {
         asName = BasicCardName.ATTACK
-    } else {
+    } else if (others.length === 0 && includesSelf) {
         asName = TrickCardName.DRAW_TWO
+    } else {
+        // 目标同时含自己与其他角色：文本「目标为你 / 其他角色」不覆盖混合目标，不近似代选
+        return false
     }
     const meta = metaOfName(asName)
     if (meta && String(card.name) === asName && card.category === meta.category) return false
@@ -717,24 +901,33 @@ registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra) => 
     return r !== 'skip'
 })
 
-// 伺攻：使用牌后数值 +0.1；造成伤害后可翻倍一个技能的描述数值
+// 伺攻：使用牌后攻击范围 / 出杀次数 / 技能限制次数各 +0.1；造成伤害后可翻倍一个技能的描述数值
 registerCardUsedHook((state, user, _card) => {
     if (!user.alive) return
     if (hasSkill(user, HUOJUN_SIGONG)) {
-        user.huojunBonus = round3((user.huojunBonus ?? 0) + (user.huojunSigongValue ?? 0.1))
+        const v = user.huojunSigongValue ?? 0.1
+        user.huojunBonus = round3((user.huojunBonus ?? 0) + v)
+        user.huojunRangeBonus = round3((user.huojunRangeBonus ?? 0) + v)
+        user.huojunSlashBonus = round3((user.huojunSlashBonus ?? 0) + v)
     }
     // 至柔：再使用牌后递减封禁计数
     if (user.xufurenDisableRemaining && user.xufurenDisableRemaining > 0) {
         user.xufurenDisableRemaining -= 1
         if (user.xufurenDisableRemaining <= 0) {
-            user.xufurenDisableRemaining = undefined
-            user.xufurenDisableSkill = undefined
+            if (user.xufurenDisableMode === 'after') {
+                // 「之后」：用满 X 张牌后进入失效状态
+                user.xufurenDisableArmed = true
+            } else {
+                user.xufurenDisableRemaining = undefined
+                user.xufurenDisableSkill = undefined
+                user.xufurenDisableArmed = undefined
+            }
         }
     }
     // 霍弋：记录最近两次使用的基本牌/普通锦囊牌名
     if (hasSkill(user, HUOYI_JIFENG)
-        && (hasSkill(user, HUOYI_JIFENG) && (String(_card.name) === TrickCardName.NEGATE
-            || _card.category === CardCategory.BASIC || isOrdinaryTrickCard(_card)))) {
+        && (String(_card.name) === TrickCardName.NEGATE
+            || _card.category === CardCategory.BASIC || isOrdinaryTrickCard(_card))) {
         const next = [...(user.huoyiLastNames ?? []), String(_card.name)].slice(-2)
         user.huoyiLastNames = next
     }

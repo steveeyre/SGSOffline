@@ -511,6 +511,8 @@ export interface GeneralBrawlMarks {
     tuweiPhaseKey?: string
     tuweiUsed?: number[]
     tuweiDebt?: number[]
+    /** 突围：本回合下一张使用的牌无次数限制（用掉即清除，记回合序号防跨回合残留） */
+    tuweiFreeNextCardTurn?: number
 
     /** 殿军（张翼-竞）：本回合已触发过殿军的回合序号 */
     dianjunTurn?: number
@@ -2377,6 +2379,11 @@ export interface GeneralBrawlMarks {
     xufurenDisableSkill?: string
     /** 至柔：封禁还需再使用牌的张数 */
     xufurenDisableRemaining?: number
+    /** 至柔：失效口径——before=再使用 X 张牌之前失效（立即失效，用满 X 张后恢复）；
+     *  after=再使用 X 张牌之后失效（前 X 张仍可用，用满后失效） */
+    xufurenDisableMode?: 'before' | 'after'
+    /** 至柔（after 口径）：计数已耗尽、技能已进入失效状态 */
+    xufurenDisableArmed?: boolean
     /** 巧思（马钧）：左侧牌名组 */
     qiaosiLeft?: string[]
     /** 巧思：右侧牌名组 */
@@ -2387,8 +2394,12 @@ export interface GeneralBrawlMarks {
     huojunJieyuValue?: number
     /** 伺攻（霍峻）：每张牌增加数值基础值（初始 0.1，可被翻倍） */
     huojunSigongValue?: number
-    /** 伺攻：累计攻击范围/出杀次数/技能次数加值 */
+    /** 伺攻：技能限制次数累计加值（初始随每张使用牌 +0.1，可被翻倍） */
     huojunBonus?: number
+    /** 伺攻：攻击范围累计加值（每张使用牌 +0.1） */
+    huojunRangeBonus?: number
+    /** 伺攻：出牌阶段【杀】限制次数累计加值（每张使用牌 +0.1） */
+    huojunSlashBonus?: number
     /** 竭御：已结算的轮次 */
     huojunRoundKey?: number
     /** 竭御：本轮已用技能次数 */
@@ -2422,6 +2433,8 @@ export interface GeneralBrawlMarks {
     zhanghuTongyuanEmpoweredLogged?: boolean
     /** 智诫（甘夫人）：本轮已发动轮次 */
     ganfurenZhijieRound?: number
+    /** 忠节（赵昂）：本轮已发动轮次 */
+    zhaoangZhongjieRound?: number
     /** 智诫：本阶段展示牌所属角色 / 类别 / 阶段键 / 本阶段获得与弃置张数 */
     ganfurenZhijieTargetIndex?: number
     ganfurenZhijieCategory?: string
@@ -2632,6 +2645,12 @@ export interface GeneralCommonMarks {
     feishiZanheRound?: number
     /** 攒和：本轮交换前的手牌数（判断「未减少」） */
     feishiZanheBaseline?: number
+    /** 攒和：当前链式交换所处差值（1/2/3），0/undefined = 空闲 */
+    feishiZanheStage?: number
+    /** 攒和：本轮链式交换已完成次数 */
+    feishiZanheSwaps?: number
+    /** 攒和：链式交换结束后续跑原基本牌/响应所需的上下文 */
+    feishiZanheResume?: Record<string, unknown>
     /** 按祚（费诗）：被标记「失去所有手牌后回血」 */
     feishiAnzuo?: boolean
     /** 按祚：①已触发 */
@@ -3476,6 +3495,46 @@ export interface GeneralCommonMarks {
     // 夏侯尚：问锋（有【杀】时本阶段选择“否”的角色，持续本阶段）
     xiahoushangWenfengPhaseKey?: string
     xiahoushangWenfengNoTargets?: number[]
+
+    // 谋许攸：谟猷 / 恃傲
+    xuyouMouMouyouTurn?: number
+    xuyouMouMouyouCount?: number
+    xuyouMouMouyouNoRangeTurn?: number
+    xuyouMouMouyouFreeBasicTurn?: number
+    xuyouMouMouyouUnavTrickTurn?: number
+    xuyouMouShiaoTurn?: number
+    xuyouMouShiaoDelta?: number
+    // 谋董昭：顺机 / 移势
+    dongzhaoMouShunjiRound?: number
+    dongzhaoMouShunjiUsed?: number[]
+    dongzhaoMouShunjiLostNames?: string[]
+    dongzhaoMouYishiPhaseKey?: string
+    dongzhaoMouYishiSuit?: string
+    dongzhaoMouYishiMarkTurn?: number
+    dongzhaoMouYishiMarkSeat?: number
+    // 郭图：趋势 / 诿解
+    guotuQushiPhaseKey?: string
+    guotuQushiCard?: Card
+    guotuQushiOwnerIndex?: number
+    guotuQushiEndTurn?: number
+    guotuUsedTurn?: number
+    guotuUsedCategories?: string[]
+    guotuUsedTargetCount?: number
+    guotuWeijieTurn?: number
+    guotuWeijiePhaseKey?: string
+    // 逄纪：愎果 / 斗誉
+    pangjiBiguoActiveTurn?: number
+    pangjiBiguoBanTurn?: number
+    pangjiBiguoBanCategories?: string[]
+    // 谋田丰：执谏 / 效竭
+    tianfengMouZhijianTurn?: number
+    tianfengMouZhijianCount?: number
+    tianfengMouZhijianPhaseKey?: string
+    tianfengMouZhijianRepeatIdx?: number
+    tianfengMouZhijianWatchActive?: boolean
+    tianfengMouZhijianWatchOwnerIdx?: number
+    tianfengMouZhijianWatchTurn?: number
+    tianfengMouLastNormalTrick?: string
 }
 
 /** 回合的六个阶段（秘会的阶段分摊以此为准） */

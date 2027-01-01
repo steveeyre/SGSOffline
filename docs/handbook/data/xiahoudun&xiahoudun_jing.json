@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "aaf0cf15256e174588b4b8a29930816ab75c7124dfb848f912dd0a9e2b2207f8",
+  "sourceHash": "0a5d33fef8c5063dee5b4f85d33e7bdbe47d85dfd8b9bd1e7045fce48acda1f8",
   "group": {
     "id": "xiahoudun",
     "name": "夏侯惇 / 夏侯惇-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9308767a85e697500b409c00d5d40305b72bff9c472836dc1353f13029c44a98",
+      "sourceHash": "05cdaae9f3e81d1974f82710534a79f82e52e5f34fc98f7deb828420865dea1c",
       "general": {
         "id": "xiahoudun",
         "name": "夏侯惇",
@@ -46,16 +46,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
-            "aiRefs": 7,
+            "implRefs": 8,
+            "aiRefs": 6,
             "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 4
+                "count": 3
               },
               {
                 "file": "src/engine/game-actions/xiahoudun-skills.ts",
@@ -82,10 +82,6 @@
               {
                 "file": "src/engine/ai-respond-helpers.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/ai-synergy.ts",
@@ -128,7 +124,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 3,
-        "checkRefs": 420,
+        "checkRefs": 434,
         "implFiles": [
           {
             "file": "src/engine/game-actions/damage-triggers.ts",
@@ -192,11 +188,15 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 65
+            "count": 66
           },
           {
             "file": "checks/engine/_checks-b24.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-brawl-defense-10.ts",
@@ -213,10 +213,6 @@
           {
             "file": "checks/engine/_checks-brawl-defense-3.ts",
             "count": 1
-          },
-          {
-            "file": "checks/engine/_checks-brawl-defense-4.ts",
-            "count": 3
           }
         ]
       },
@@ -268,7 +264,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1ac6399e52b1b888b2a18b5aa513684f55c8131f6f6e311345fc6254503c102c",
+      "sourceHash": "c234cfc72c3f2aec8aa25d2e59bf80cd9fc59195afd5c86c3400710c9e513576",
       "general": {
         "id": "xiahoudun_jing",
         "name": "夏侯惇-竞",
@@ -301,15 +297,15 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 9,
-            "baseOnlyImplRefs": 9,
-            "implRefs": 18,
-            "aiRefs": 13,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 17,
+            "aiRefs": 12,
             "checkRefs": 21,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 6
+                "count": 5
               },
               {
                 "file": "src/engine/game-actions/xiahoudun-skills.ts",
@@ -350,16 +346,16 @@
                 "count": 3
               },
               {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 2
-              },
-              {
                 "file": "src/engine/ai-synergy.ts",
                 "count": 2
               },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
               }
             ],
             "checkFiles": [
@@ -629,16 +625,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 9,
+            "literalImplRefs": 8,
             "baseOnlyImplRefs": 0,
-            "implRefs": 9,
-            "aiRefs": 7,
+            "implRefs": 8,
+            "aiRefs": 6,
             "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 4
+                "count": 3
               },
               {
                 "file": "src/engine/game-actions/xiahoudun-skills.ts",
@@ -665,10 +661,6 @@
               {
                 "file": "src/engine/ai-respond-helpers.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/ai-synergy.ts",
@@ -724,15 +716,15 @@
           ],
           "refs": {
             "literalImplRefs": 9,
-            "baseOnlyImplRefs": 9,
-            "implRefs": 18,
-            "aiRefs": 13,
+            "baseOnlyImplRefs": 8,
+            "implRefs": 17,
+            "aiRefs": 12,
             "checkRefs": 21,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 6
+                "count": 5
               },
               {
                 "file": "src/engine/game-actions/xiahoudun-skills.ts",
@@ -773,16 +765,16 @@
                 "count": 3
               },
               {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 2
-              },
-              {
                 "file": "src/engine/ai-synergy.ts",
                 "count": 2
               },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-targets.ts",
+                "count": 1
               }
             ],
             "checkFiles": [

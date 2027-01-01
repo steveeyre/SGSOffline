@@ -22,7 +22,7 @@ import { recordHeal } from '../combat-stats'
 import { generalHasSkill as hasSkill, isSkillSuppressedByWansha } from '../skill-state'
 import { pendingCtx } from '../pending-context'
 import { BasicCardName, CardCategory, CardSuit } from 'sgsoffline-shared'
-import { runCardLostHooks } from './card-loss-hooks'
+import { runCardLostHooks, enterDiscardPile } from './card-loss-hooks'
 import { noteBeishiEquipLoss } from './simayi-shan-skills'
 
 // ─────────────────────────────────────────────────────────────
@@ -594,6 +594,9 @@ export function wineUsableThisTurn(state: GameState, general: GeneralInstance, c
     if (card && chengfanNoLimit(general, card)) return true
     if (qingzhengHandFreeThisTurn(state, general)) return true
     if (huanggaiZhaxiangFreeCard(state, general)) return true
+    // 突围（闪张辽）：下一张牌无次数限制，本阶段额度限制一并豁免
+    if (hasSkill(general, 'zhangliao_shan_tuwei')
+        && general.tuweiFreeNextCardTurn === state.turnSerial) return true
     return general.wineUsedPhaseKey !== winePhaseKeyOf(state)
 }
 
@@ -645,6 +648,13 @@ export function slashIgnoresQuota(
 ): boolean {
     if (card.noAttackLimit === true) return true
     if (card.linglieFreeUse === true) return true
+    // 谟猷（谋许攸）：下一张基本牌无次数限制
+    if (hasSkill(general, 'xuyou_mou_mouyou') && card.category === CardCategory.BASIC
+        && general.xuyouMouMouyouFreeBasicTurn !== undefined
+        && general.xuyouMouMouyouFreeBasicTurn === state.turnSerial) return true
+    // 突围（闪张辽）：下一张牌无次数限制
+    if (hasSkill(general, 'zhangliao_shan_tuwei')
+        && general.tuweiFreeNextCardTurn === state.turnSerial) return true
     // 诈降（界黄盖）：本回合使用的前 X 张牌无次数限制
     if (huanggaiZhaxiangFreeCard(state, general)) return true
     // 联诛（吴匡）：本回合最中间的牌使用无距离与次数限制
@@ -720,8 +730,9 @@ export function discardCardsOf(state: GameState, general: GeneralInstance | null
         cards = cards.filter(c => !general.hand.some(h => h.id === c.id))
         if (!cards.length) return
     }
-    state.discard.push(...cards)
     for (const c of cards) markCentralCard(state, c)
+    // 进入弃牌堆当刻通知（舰楼②即时询问等）
+    enterDiscardPile(state, ...cards)
     if (!general) return
     // 罪论（诸葛瞻）的选项「本回合未弃置过牌」：只判弃置者本人，别人的牌被别人弃置不算
     general.discardedCardThisTurn = true
@@ -961,8 +972,8 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
     const enhancedCrossbow = state.weaponEnhance === true
         && general.equip.weapon?.name === EquipmentCardName.CROSSBOW
     let quota = 1
-    // 雄望（SP袁绍）：使用基本牌与摸两张牌的次数相同 ⇒ 使用【杀】无次数限制
-    if (hasSkill(general, 'yuanshao_sp_xiongwang')
+    // 毅烈（陈武）：使用基本牌与摸两张牌的次数相同 ⇒ 使用【杀】无次数限制
+    if (hasSkill(general, 'chenwu_yilie')
         && (general.xiongwangBasic ?? 0) === (general.xiongwangDrawTwo ?? 0)) quota = unlimitedCap
     else if (hasSkill(general, 'zhangfei_paoxiao') || hasSkill(general, 'zhangfei_mou_paoxiao')) quota = unlimitedCap
     else if (general.equip.weapon?.name === EquipmentCardName.CROSSBOW) {
@@ -971,7 +982,7 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
         quota = enhancedCrossbow ? Math.max(0, general.maxHp) : unlimitedCap
     }
     return quota + (general.dufengBonus ?? 0) + (general.extraSlashCount ?? 0)
-        + (general.huojunBonus ?? 0)
+        + ((general.huojunSlashBonus ?? general.huojunBonus) ?? 0)
         + (general.qimouSlashBonus ?? 0)
         + (zhanshenEffect(general, 4) ? 1 : 0)
         + (general.slashLimitDelta ?? 0)
@@ -1203,7 +1214,7 @@ export function expansionCardUseBlocked(general: GeneralInstance, _card?: Card):
 /** 因装备替换置入弃牌堆：俭衣只认“因弃置”置入的防具牌，替换不算 */
 export function pushReplacedEquip(state: GameState, card: Card): void {
     card.replacedEquipTurn = state.turnSerial
-    state.discard.push(card)
+    enterDiscardPile(state, card)
 }
 
 // ─────────────────────────────────────────────────────────────

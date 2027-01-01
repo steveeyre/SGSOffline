@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：星董允（弼士 / 正听）、星黄忠（势敌 / 义释 / 骑射）、谋张让（赂存 / 蜕生）。
  */
@@ -454,7 +455,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUANGZHONG_XING_QISHE}_pi
     }
     const pos = general.hand.findIndex(c => c.id === card.id)
     if (pos >= 0) general.hand.splice(pos, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     addLog(state, `【${getGeneralName(general)}】【骑射】将${cardFullName(card)}当作【酒】使用`)
 })
 
@@ -584,7 +585,7 @@ export function maybeZhangrangMouLucunTurnEnd(state: GameState): void {
     const pos = pick.owner.hand.findIndex(c => c.id === pick.card.id)
     if (pos >= 0) pick.owner.hand.splice(pos, 1)
     pick.card.zhangrangMouLucunTag = false
-    state.discard.push(pick.card)
+    enterDiscardPile(state, pick.card)
     addLog(state, `回合结束时移去【${getGeneralName(pick.owner)}】的一张“赂”`)
     const zr = state.generals.find(g => g.alive && hasSkill(g, ZHANGRANG_MOU_LUCUN))
     if (zr) {

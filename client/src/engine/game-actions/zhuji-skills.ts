@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：朱绩。
  *
@@ -226,7 +227,7 @@ const runHuanshiRecast: SkillHandler = (state, general, data) => {
     const wine = id ? general.hand.find(c => c.id === id) : undefined
     if (!wine || wine.name !== BasicCardName.WINE) return { error: '请选择一张【酒】' }
     general.hand.splice(general.hand.indexOf(wine), 1)
-    state.discard.push(wine)
+    enterDiscardPile(state, wine)
     const drawn = drawForGeneral(state, general, 1)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【还施】重铸【酒】，摸了${drawn.length}张牌`)
@@ -299,6 +300,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhuji_jianlv', ((state,
                 skillId: 'zhuji_jianlv_death',
                 skillName: '兼虑',
                 description: '令其死亡：选择重置【兼虑】的计数，或再对一名其他角色造成1点伤害',
+                mandatory: true,
                 options: [
                     { action: 'reset', label: '重置计数' },
                     { action: 'again', label: '再造成1点伤害' },

@@ -3,7 +3,7 @@ schema: 3
 id: huangzu_shi
 name: 势黄祖
 status: auto-draft
-sourceHash: 7978d9383c1951144c562de87852703183c8d3f02fe7112c03b5fa3f6d7f306b
+sourceHash: 86a928a79fd2a12fdb03210d976db032d3066d1e0805f34ea5a6f57dc40e0574
 ---
 
 # 势黄祖（huangzu_shi）
@@ -16,7 +16,7 @@ sourceHash: 7978d9383c1951144c562de87852703183c8d3f02fe7112c03b5fa3f6d7f306b
 - 审校优先级：11（变体（势）；长文本技能：断鞅）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`7978d9383c19`
+- 本文件源哈希：`86a928a79fd2`
 - 同族其他技能组（技能组不同，不合并）：[黄祖（huangzu）](../generals/huangzu.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -37,7 +37,7 @@ sourceHash: 7978d9383c1951144c562de87852703183c8d3f02fe7112c03b5fa3f6d7f306b
 
 - 势黄祖（huangzu_shi） · `huangzu_shi_chizhang`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你使用伤害类卡牌无距离限制。当你使用手牌中除闪电外的伤害类卡牌指定目标后，你可以弃置若干张手牌，令其他角色不能使用或者打出与你以此法弃置牌颜色相同的牌响应此牌。
-  - 引用：实现 3 处（`src/engine/game-actions/card-play.ts`×1、`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1、`src/engine/legal-actions.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-offense-19.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/zu-zhuge-misc-skills.ts`×1、`src/engine/legal-actions.ts`×1、`src/engine/target-predicates.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-card.ts`×3、`checks/engine/_checks-brawl-offense-19.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 断鞅（huangzu_shi_duanyang）

@@ -3,7 +3,7 @@ schema: 3
 id: yangbiao_zu
 name: 族杨彪
 status: auto-draft
-sourceHash: 4b327160646593cbf036a5d62cf24522e98de0cca12d8de004f86a6991e85090
+sourceHash: 3fd9b63a156ab090c647b7f3860a02ccacfb277480d02c37563308276feddc46
 guideCovers: ["卖血安全线·间难","判定与控顶·间难","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·间难","判定与控顶·间难","代价取舍�
 - 审校优先级：15（变体（族）；长文本技能：间难）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`4b3271606465`
+- 本文件源哈希：`3fd9b63a156a`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -45,7 +45,7 @@ guideCovers: ["卖血安全线·间难","判定与控顶·间难","代价取舍�
 
 - 族杨彪（yangbiao_zu） · `yangbiao_zu_quhuo`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：宗族技，当你每回合第一次不因使用、打出或弃置而失去手牌中的【酒】或装备牌后，你可以令一名同族角色回复 1 点体力。
-  - 引用：实现 1 处（`src/engine/game-actions/responses/support.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-phase.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/responses/support.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-offense-87.ts`×1、`checks/engine/_checks-brawl-phase.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

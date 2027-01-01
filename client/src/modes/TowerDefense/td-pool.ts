@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../../engine/game-actions/card-loss-hooks'
 /**
  * 塔防模式：军团卡池的流转与改造（设计稿 §2.3「军团卡池」、§2.5「卡池改造」）。
  *
@@ -97,7 +98,7 @@ export function playExtraHand(state: TdFieldState, cardId: string, unitUid: stri
     const card = got.card
     if (card.kind !== 'extraHand') return { ok: false, error: '不是额外手牌' }
     commit(state, card, CARD_COST.extraHand)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     state.log.push(`${unit.name} 获得额外手牌「${card.name}」`)
     return { ok: true }
 }

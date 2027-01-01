@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "aed39f91080257cfff1c73a4fa249bdaca42355abf7fd5904a2264e26a4d1ee9",
+  "sourceHash": "696a6386889042bb775737df182890d88ef0b28e963575176a3280a0e5ec1fb8",
   "group": {
     "id": "lvmeng_jie",
     "name": "界吕蒙",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "eb880fda55465c46e02da57778f82457c064993ed752c503d7ba825b2423d133",
+      "sourceHash": "aed6198f55e1fc3ceb27af3544661e7a8ca8bf4065ccf29d7240159848417b11",
       "general": {
         "id": "lvmeng_jie",
         "name": "界吕蒙",
@@ -48,15 +48,15 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 2,
-            "baseOnlyImplRefs": 6,
-            "implRefs": 8,
+            "baseOnlyImplRefs": 7,
+            "implRefs": 9,
             "aiRefs": 3,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 6
+                "count": 7
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -103,7 +103,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -128,7 +128,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-86.ts",
-                "count": 3
+                "count": 5
               },
               {
                 "file": "checks/engine/_checks-core.ts",
@@ -151,9 +151,9 @@
           "baseSkillId": "lvmeng_botu",
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 11,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 11,
+            "implRefs": 10,
             "aiRefs": 1,
             "checkRefs": 11,
             "registered": false,
@@ -168,10 +168,6 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/game-actions/sunquan-sp-skills.ts",
                 "count": 1
               },
               {
@@ -213,7 +209,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 0,
-        "checkRefs": 217,
+        "checkRefs": 240,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -255,6 +251,10 @@
             "count": 10
           },
           {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-brawl-card.ts",
             "count": 32
           },
@@ -277,10 +277,6 @@
           {
             "file": "checks/engine/_checks-brawl-offense-19.ts",
             "count": 5
-          },
-          {
-            "file": "checks/engine/_checks-brawl-offense-20.ts",
-            "count": 2
           }
         ]
       },
@@ -382,15 +378,15 @@
           ],
           "refs": {
             "literalImplRefs": 2,
-            "baseOnlyImplRefs": 6,
-            "implRefs": 8,
+            "baseOnlyImplRefs": 7,
+            "implRefs": 9,
             "aiRefs": 3,
             "checkRefs": 1,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 6
+                "count": 7
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -449,7 +445,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -474,7 +470,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-86.ts",
-                "count": 3
+                "count": 5
               },
               {
                 "file": "checks/engine/_checks-core.ts",
@@ -509,9 +505,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 11,
+            "literalImplRefs": 10,
             "baseOnlyImplRefs": 0,
-            "implRefs": 11,
+            "implRefs": 10,
             "aiRefs": 1,
             "checkRefs": 11,
             "registered": false,
@@ -526,10 +522,6 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/game-actions/sunquan-sp-skills.ts",
                 "count": 1
               },
               {

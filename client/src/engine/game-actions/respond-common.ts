@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 响应链的选项与技能子阶段结算：鸿举 / 吞田 / 慧云 / 小乔天香 / 米途 / 牵柳 / 天启等入口。
  */
@@ -69,7 +70,7 @@ export function finishHongju(state: GameState, general: GeneralInstance, handIds
 export function resolveTuntian(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !ensureDeck(state)) return
     const judgeCard = state.deck.shift()!
-    state.discard.push(judgeCard)
+    enterDiscardPile(state, judgeCard)
     markCentralCard(state, judgeCard)
     if (judgeCard.suit !== CardSuit.HEART) {
         const idx = state.discard.indexOf(judgeCard)
@@ -93,13 +94,13 @@ export function tryFreeUse(state: GameState, general: GeneralInstance, card: Car
     if (card.name === BasicCardName.PEACH) {
         if (general.hp >= general.maxHp) return false
         general.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         general.hp++
         return true
     }
     if (card.name === TrickCardName.DRAW_TWO) {
         general.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         const drawn = drawCards(state, 2)
         general.hand.push(...drawn)
         return true
@@ -113,7 +114,7 @@ export function discardRandomHandCardOf(state: GameState, picker: GeneralInstanc
     if (luansuoBlocksHandDiscard(state)) return undefined
     if (victim.hand.length === 0) return undefined
     const card = victim.hand.splice(randomInt(victim.hand.length), 1)[0]
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     maybeChunlaoPickup(state, victim, [card])
     addLog(state, `【${getGeneralName(picker)}】弃置了【${getGeneralName(victim)}】的一张手牌${cardFullName(card)}`)
     checkMingzhe(state, victim, card)
@@ -214,7 +215,7 @@ function discardLowestCards(state: GameState, victim: GeneralInstance, count: nu
         removed.push(detached as Card)
     }
     if (removed.length > 0) {
-        state.discard.push(...removed)
+        enterDiscardPile(state, ...removed)
         maybeChunlaoPickup(state, victim, removed)
     }
     return removed
@@ -234,7 +235,7 @@ function recastLowestCards(state: GameState, owner: GeneralInstance, count: numb
         removed.push(detached as Card)
     }
     if (removed.length === 0) return 0
-    state.discard.push(...removed)
+    enterDiscardPile(state, ...removed)
     const drawn = drawForGeneral(state, owner, removed.length)
     owner.hand.push(...drawn)
     return drawn.length

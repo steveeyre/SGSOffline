@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 锦囊与装备的使用结算：`handleTrickCard`（含目标合法性、延时锦囊入判定区）与 `handleEquipCard`。
  */
@@ -179,7 +180,8 @@ export function handleTrickCard(
                 && !wenkanNoLimit(state, general, [target])
                 && !xianzhenNoLimit(state, general, [target])
                 && !wukuangMiddleNoLimit(state, general, card)
-                && !huanggaiZhaxiangFreeCard(state, general)) {
+                && !huanggaiZhaxiangFreeCard(state, general)
+                && !(hasSkill(general, 'xuyou_mou_mouyou') && general.xuyouMouMouyouNoRangeTurn === state.turnSerial)) {
                 const rangeInfo = getAttackRange(general, target, state.generals)
                 if (rangeInfo.distance > 1) return { error: '兵粮寸断目标距离太远（需距离1以内）' }
             }
@@ -454,6 +456,7 @@ export function handleTrickCard(
             && !(general.huxiaoNoRangeTurn !== undefined && general.huxiaoNoRangeTurn === state.turnSerial)
             && !huanggaiZhaxiangFreeCard(state, general)
             && !card.noRange
+            && !(hasSkill(general, 'xuyou_mou_mouyou') && general.xuyouMouMouyouNoRangeTurn === state.turnSerial)
             && (general.hanfuJieyingActiveTurn === undefined || general.hanfuJieyingActiveTurn !== state.turnSerial)
             && !extra?.__sheyanAdded
             && !shanyuanEquipMost) {
@@ -534,7 +537,7 @@ export function handleTrickCard(
         card.usedByIndex = indexOfGeneral(state, general)
         // 试锋②获得此牌：牌已在王越手中，不再重复进入弃牌堆/中央区
         if (!extra?.__wangyueObtainedCard) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
         }
     }

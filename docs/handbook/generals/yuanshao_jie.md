@@ -3,7 +3,7 @@ schema: 3
 id: yuanshao_jie
 name: 界袁绍
 status: auto-draft
-sourceHash: 2cc3c006832fc33d050f17f4a627a57096b0e71de8beb24c5cc99c28e9579893
+sourceHash: ad86f0593983bc5a6bde4f7fe24751d203d106907fe3c12eeaddcf477852df85
 guideCovers: ["发动时机·乱击"]
 ---
 
@@ -17,8 +17,7 @@ guideCovers: ["发动时机·乱击"]
 - 审校优先级：15（变体（界）；主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`2cc3c006832f`
-- 同族其他技能组（技能组不同，不合并）：[SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
+- 本文件源哈希：`ad86f0593983`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

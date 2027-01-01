@@ -3,7 +3,7 @@ schema: 3
 id: caocao
 name: 曹操 / 界曹操
 status: auto-draft
-sourceHash: 297d1611b9975148cb8cafc9e173c901d101fd51cb53459d6bb411ec28436aa7
+sourceHash: f6bb69f4961bdf03f4f32f68afb856ac9ac994d855beea63e55537b9aa82e7ff
 guideCovers: ["形态差异","卖血安全线·奸雄","代价取舍·清正","使用时机·述志"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·奸雄","代价取舍·清正","�
 - 审校优先级：19（主公技模式差异；变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`297d1611b997`
+- 本文件源哈希：`f6bb69f4961b`
 
 ### 成员一览
 
@@ -42,20 +42,20 @@ guideCovers: ["形态差异","卖血安全线·奸雄","代价取舍·清正","�
 
 - 曹操（caocao） · `caocao_jianxiong`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：你受到伤害后，可获得造成此伤害的牌。
-  - 引用：实现 10 处（`src/engine/game-actions/caoying-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/damage-triggers.ts`×2 等 5 个文件）；AI 8 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-respond-targets.ts`×1 等 6 个文件）；检查 26 处（`checks/engine/_checks-shefu.ts`×5、`checks/engine/_checks-liuqi-sp.ts`×4、`checks/engine/_checks-core.ts`×3 等 11 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/caoying-skills.ts`×4、`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 7 处（`src/engine/ai-damage.ts`×2、`src/engine/ai-respond-helpers.ts`×2、`src/engine/ai-skill-option.ts`×1 等 5 个文件）；检查 26 处（`checks/engine/_checks-shefu.ts`×5、`checks/engine/_checks-liuqi-sp.ts`×4、`checks/engine/_checks-core.ts`×3 等 11 个文件）；登记：否
 - 界曹操（caocao_jie） · `caocao_jie_jianxiong`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到伤害后，你可以获得对你造成伤害的牌和一张本回合进入弃牌堆的牌。
-  - 引用：实现 24 处（`src/engine/game-actions/caoying-skills.ts`×6、`src/engine/game-actions/damage-triggers.ts`×6、`src/engine/game-actions/respond-confirm-cases.ts`×5 等 7 个文件）；AI 14 处（`src/engine/ai-damage.ts`×4、`src/engine/ai-respond-helpers.ts`×4、`src/engine/ai-synergy.ts`×2 等 6 个文件）；检查 32 处（`checks/engine/_checks-skills-1.ts`×6、`checks/engine/_checks-shefu.ts`×5、`checks/engine/_checks-core.ts`×4 等 11 个文件）；登记：否
+  - 引用：实现 23 处（`src/engine/game-actions/caoying-skills.ts`×6、`src/engine/game-actions/damage-triggers.ts`×6、`src/engine/game-actions/respond-confirm-cases.ts`×5 等 7 个文件）；AI 13 处（`src/engine/ai-damage.ts`×4、`src/engine/ai-respond-helpers.ts`×4、`src/engine/ai-synergy.ts`×2 等 5 个文件）；检查 32 处（`checks/engine/_checks-skills-1.ts`×6、`checks/engine/_checks-shefu.ts`×5、`checks/engine/_checks-core.ts`×4 等 11 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 横槊（caocao_hengshuo）
 
 - 曹操（caocao） · `caocao_hengshuo`（被动技（passive）；回合开始时（on_turn_start）；主公技）
   - 权威描述：主公技，准备阶段，你可以对一名魏势力角色使用一张无距离限制的【杀】
-  - 引用：实现 6 处（`src/engine/game-actions/lord-more-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-state.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-brawl-offense-89.ts`×4、`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_skill-confirm-policy.ts`×2 等 5 个文件）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/lord-more-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-state.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-brawl-offense-89.ts`×5、`checks/engine/_checks-brawl-state.ts`×2、`checks/engine/_skill-confirm-policy.ts`×2 等 5 个文件）；登记：否
 - 界曹操（caocao_jie） · `caocao_jie_hengshuo`（被动技（passive）；回合开始时（on_turn_start）；主公技）
   - 权威描述：主公技，准备阶段，你可以对一名魏势力角色使用一张无距离限制的【杀】
-  - 引用：实现 7 处（`src/engine/game-actions/lord-more-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-state.ts`×1）；AI 2 处（`src/engine/local-ai.ts`×2）；检查 13 处（`checks/engine/_checks-brawl-offense-89.ts`×4、`checks/engine/_checks-brawl-state.ts`×3、`checks/engine/_checks-skills-1.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/lord-more-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-state.ts`×1）；AI 2 处（`src/engine/local-ai.ts`×2）；检查 14 处（`checks/engine/_checks-brawl-offense-89.ts`×5、`checks/engine/_checks-brawl-state.ts`×3、`checks/engine/_checks-skills-1.ts`×2 等 6 个文件）；登记：否
 - 文本一致性：一致
 
 ### 清正（caocao_qingzheng）

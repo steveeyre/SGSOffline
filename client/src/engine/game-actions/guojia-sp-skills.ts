@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * SP郭嘉（乱斗池）：
  *   先谋：转换技，一名角色的回合结束时，若你本回合失去过牌，
@@ -243,7 +244,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, XIANMOU_YIN_PICK, ((state, g
         const [card] = target.hand.splice(idx, 1)
         discarded.push(card)
     }
-    if (discarded.length > 0) state.discard.push(...discarded)
+    if (discarded.length > 0) enterDiscardPile(state, ...discarded)
     addLog(state, discarded.length > 0
         ? `【${getGeneralName(general)}】【先谋】观看【${getGeneralName(target)}】手牌，弃置${discarded.map(cardFullName).join('、')}`
         : `【${getGeneralName(general)}】【先谋】观看【${getGeneralName(target)}】手牌，未弃置牌`)

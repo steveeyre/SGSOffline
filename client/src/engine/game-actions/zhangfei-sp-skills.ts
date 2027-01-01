@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池武将：
  *  - SP张飞（4 体力 / 蜀 / 男）：暴喝、虚势
@@ -135,7 +136,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, BAOHE_PICK, ((state, general
             }
         }
     }
-    state.discard.push(...discarded)
+    enterDiscardPile(state, ...discarded)
     addLog(state, `【${getGeneralName(general)}】【暴喝】弃置${discarded.map(c => `【${c.isShadow ? '影' : c.name}】`).join('')}`)
     const targets = (ctx.zhangfei_sp_baohe_targets ?? [])
         .map(i => state.generals[i])
@@ -299,7 +300,7 @@ registerSkillHandler(SUNSHANGXIANG_XING_JIAOHAO, (state, general, data) => {
     const hIdx = general.hand.findIndex(c => c.id === card.id)
     general.hand.splice(hIdx, 1)
     const old = host.equip[slot]
-    if (old) state.discard.push(old)
+    if (old) enterDiscardPile(state, old)
     host.equip[slot] = card
     general.skillsUsedThisTurn.push(SUNSHANGXIANG_XING_JIAOHAO)
     addLog(state, `【${getGeneralName(general)}】发动【骄豪】，将装备牌【${card.name}】置入【${getGeneralName(host)}】的装备区`)

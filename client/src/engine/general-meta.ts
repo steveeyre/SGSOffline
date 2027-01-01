@@ -33,6 +33,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     wenyang_sp: ['damage', 'core'],
     zhuji: ['damage', 'control'],
     guojia_mou: ['support', 'core'],
+    zhaoang: ['support', 'control'],
     liuba: ['support', 'control'],
     menghuo_jie: ['damage', 'tank'],
     simayi: ['control', 'core'],
@@ -221,7 +222,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     zhongyan_zu: ['control', 'core'],
     xunshu_zu: ['support', 'core'],
     changxi: ['support', 'control'],
-    yuanshao_sp: ['damage'],
+    chenwu: ['damage'],
     lusu_sp: ['support', 'control'],
     simayi_sp: ['control', 'damage'],
     zhangzhi: ['support', 'damage'],
@@ -601,6 +602,8 @@ const SKILL_SYNERGY: Array<[string, string, number]> = [
     // 弃牌/失血 → 伤逝补牌：黩武、制衡、离间、慎行、流离、天香、峻攻
     ['zhugeke_duwu', 'zhangchunhua_shangshi', 12],
     ['zhugeke_duwu', 'zhangchunhua_jueqing', 8],
+    ['zhugeke_jie_duwu', 'zhangchunhua_shangshi', 12],
+    ['zhugeke_jie_duwu', 'zhangchunhua_jueqing', 8],
     ['sunquan_zhiheng', 'zhangchunhua_shangshi', 8],
     ['diaochan_lijian', 'zhangchunhua_shangshi', 8],
     ['guyong_shenxing', 'zhangchunhua_shangshi', 8],
@@ -656,6 +659,7 @@ const SKILL_SYNERGY: Array<[string, string, number]> = [
     ['xunyou_qice', 'luxun_lianying', 6],
     // 技能流跳过弃牌阶段
     ['lvmeng_keji', 'zhugeke_duwu', 10],
+    ['lvmeng_keji', 'zhugeke_jie_duwu', 10],
     ['lvmeng_keji', 'wolong_huoji', 8],
     ['lvmeng_keji', 'guanyinping_xuehen', 8],
     // 属性传导（同角色）
@@ -680,6 +684,7 @@ const SKILL_SYNERGY: Array<[string, string, number]> = [
     // 完杀 + 直伤：回合内两次/多次伤害，濒死时其他人不能救
     ['jiaxu_wansha', 'dianwei_qiangxi', 8],
     ['jiaxu_wansha', 'zhugeke_duwu', 8],
+    ['jiaxu_wansha', 'zhugeke_jie_duwu', 8],
     // 多摸牌 → 制衡/咆哮的牌源（单人/双将）
     ['sunquan_zhiheng', 'zhouyu_yingzi', 6],
     ['sunquan_zhiheng', 'mizhu_jujia', 6],

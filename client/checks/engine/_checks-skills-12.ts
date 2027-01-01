@@ -220,7 +220,18 @@ console.log('[谋杨奉：逐波 / 挟势 / 歧抉]')
         && !xsActions.some((a) => a === 'use:xs-discard-dodge'),
         xsActions.join(','))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'use:xs-discard-slash' } as any)
-    check('挟势：需要目标的牌会再问目标', !!findPending(s, 'yangfeng_mou_xieshi_target'), queue(s))
+    check('挟势：选择当做使用的牌后再选一张自己的牌', !!findPending(s, 'yangfeng_mou_xieshi_cost'), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['xs1'] } as any)
+    const xsTargetAsk = findPending(s, 'yangfeng_mou_xieshi_target')
+    check('挟势：需要目标的牌会再问目标', !!xsTargetAsk, queue(s))
+    if (xsTargetAsk) {
+        const tCands = pendingCtx(xsTargetAsk).candidateIndices ?? []
+        check('挟势：目标候选来自合法目标且不含自己', tCands.length > 0 && !tCands.includes(2), tCands)
+        handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: tCands[0] } as any)
+        check('挟势：手牌变化数不小于目标时此牌不可被响应',
+            s.log.some((l: any) => String(l.text ?? l).includes('挟势') && String(l.text ?? l).includes('不可被响应')),
+            s.log.slice(-4))
+    }
 
     // 手牌数没变 → 不问
     s.pendingResponseQueue = []

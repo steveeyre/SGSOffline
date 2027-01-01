@@ -7,6 +7,7 @@
  */
 import { BasicCardName, CardSuit, Faction, TurnPhase } from 'sgsoffline-shared'
 import { respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'
+import { getGeneralById } from '../../src/engine/generals'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
@@ -156,6 +157,18 @@ function quhuoOptions(s: any) {
         skillId: 'yang_zu_quhuo', options: quhuoOptions(s3),
     } as any, 0, p3)
     check('去惑 AI：自己受伤且队友满血时回自己', p3.action === 'quhuo_0', p3)
+
+    // 作者口径：所有杨族武将的【去惑】保持共用分支，不按武将拆分
+    const yangOwners = ['yangbiao_zu', 'yangzhong_zu', 'yangxiu_zu', 'yangci_zu']
+        .map((gid) => getGeneralById(gid))
+    check('去惑：杨族四将的【去惑】均使用 _quhuo 共用技能 id 后缀（不拆武将分支）',
+        yangOwners.every((def) => def?.skills.some((sk) => sk.name === '去惑' && sk.id.endsWith('_quhuo'))),
+        yangOwners.map((def) => def?.skills.filter((sk) => sk.name === '去惑').map((sk) => sk.id).join('/')).join(','))
+    const p4: any = {}
+    respondSkillActivateConfirm(s3, AI_PLAYER_ID, {
+        skillId: 'yangbiao_zu_quhuo', options: quhuoOptions(s3),
+    } as any, 0, p4)
+    check('去惑 AI：族杨彪与族杨众/族杨修共享同一 _quhuo 决策分支', p4.action === 'quhuo_0', p4)
 }
 
 // ── 作者口径落地：省身 / 纵适改为可选择不发动后的 AI 确认 ──

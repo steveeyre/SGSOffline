@@ -3,7 +3,7 @@ schema: 3
 id: yangzhong_zu
 name: 族杨众
 status: auto-draft
-sourceHash: 4f0ec7c27ba87578b45dfeb8bb202ddbaac5afd2cadf3d851e788d8f866274f7
+sourceHash: ae3abfe6d8d0dd2de0cad599a30fdbaf6bbb2b5f842f08ee769833b58cf7d3cf
 guideCovers: ["定位与运行逻辑","代价取舍·绝途","使用时机·苦渡","补牌分配·苦渡","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·绝途","使用时机·苦�
 - 审校优先级：18（变体（族）；无检查引用：绝途）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`4f0ec7c27ba8`
+- 本文件源哈希：`ae3abfe6d8d0`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
@@ -39,7 +39,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·绝途","使用时机·苦�
 
 - 族杨众（yangzhong_zu） · `yangzhong_zu_kudu`（限定技（limited）；回合结束时（on_turn_end））
   - 权威描述：限定技，结束阶段，你可以重铸两张牌，令一名角色于其回合结束时摸一张牌直到其以此法获得了X张牌（X为你重铸的牌的点数之差且至多为5），然后其于最后一个以此法获得牌的回合结束后执行一个额外的回合。
-  - 引用：实现 7 处（`src/engine/turn-finish.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-25.ts`×2、`checks/engine/_checks-skills-1b.ts`×1）；登记：否
+  - 引用：实现 7 处（`src/engine/turn-finish.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-ai-strategy-ai.ts`×2、`checks/engine/_checks-spec-optional-25.ts`×2、`checks/engine/_checks-skills-1b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 去惑（yang_zu_quhuo）

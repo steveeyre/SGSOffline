@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../card-loss-hooks'
 /** 直伤类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
 import { LIESHI_OPTIONS, applyLieshiOption, lieshiDisabledReason, lieshiOptionUsable } from './shared'
@@ -98,7 +99,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
             }
         }
         if (!card) return
-        if (!state.discard.includes(card)) state.discard.push(card)
+        if (!state.discard.includes(card)) enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(owner)}】【刚烈】弃置【${getGeneralName(who)}】的${cardFullName(card)}`)
         finishGanglieMouDiscard(state, owner, source, who, card)
         return

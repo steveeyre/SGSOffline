@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cdf11a11ab3f52461d0dc90479db421b09f14fe59d886ec65fc9855e3754d36b",
+  "sourceHash": "f36e0860d6f390ddfa9bafca75cb9faaee15ca27b23fb33e119ba3caf5795b7e",
   "group": {
     "id": "sunquan",
     "name": "孙权 / 孙权-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a4c829f14755487be8505f6295f6e5def721457ba893e15aefc12fbb09605895",
+      "sourceHash": "b226872bca8574acbe152d85b93ccf560ce6372c75c7454d5f218e1eb234cf8a",
       "general": {
         "id": "sunquan",
         "name": "孙权",
@@ -186,7 +186,7 @@
       "generalRefs": {
         "implRefs": 40,
         "aiRefs": 3,
-        "checkRefs": 3261,
+        "checkRefs": 3343,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -258,11 +258,11 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 112
+            "count": 115
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 31
+            "count": 30
           },
           {
             "file": "checks/engine/_checks-ai-strategy-a.ts",

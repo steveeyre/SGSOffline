@@ -2409,7 +2409,7 @@ console.log('[整函数下沉：明哲 / 泥首 / 评荐]')
 
 console.log('[减伤记账与受伤后询问：仁政 / 死志]')
 {
-    // 仁政（骆统）：护甲吸收伤害后，骆统摸两张（靠 staticDone 的 `renzheng` 键去重）
+    // 仁政（骆统）：护甲吸收伤害后，骆统摸一张（靠 staticDone 的 `renzheng` 键去重）
     const rz = build(['sunquan', 'huatuo', 'caocao'], ['luotong', 'guojia', 'zhenji'], 3752)
     const rzOwner = rz.generals.find((g) => g.generalId === 'luotong')!
     const rzTgt = rz.generals.find((g) => g.generalId === 'sunquan')!
@@ -2419,8 +2419,8 @@ console.log('[减伤记账与受伤后询问：仁政 / 死志]')
         card('rz-2', BasicCardName.DODGE, CardSuit.DIAMOND, 4)]
     const rzHand = rzOwner.hand.length
     dealDamage(rz, rzAtk, rzTgt, 1)
-    check('仁政：护甲吸收伤害后骆统摸两张，护甲归零',
-        rzOwner.hand.length === rzHand + 2 && rzTgt.armorPoints === 1,
+    check('仁政：护甲吸收伤害后骆统摸一张，护甲归零',
+        rzOwner.hand.length === rzHand + 1 && rzTgt.armorPoints === 1,
         `hand=${rzOwner.hand.length} armor=${rzTgt.armorPoints}`)
 
     // 死志（SP貂蝉）：受伤后的技能判在实现内，核心不再前置判断

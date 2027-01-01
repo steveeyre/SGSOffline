@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 庞淯（魏·3 体力·男）与夏侯尚（魏·4 体力·男），乱斗池。
  *
@@ -66,7 +67,7 @@ export function useCasePangyuFujian(a: {
     }
     const base = general.hand.pop()!
     // 实体牌进入弃牌堆，随后视为使用【无中生有】
-    state.discard.push(base)
+    enterDiscardPile(state, base)
     markCentralCard(state, base)
     addLog(state, `【${getGeneralName(general)}】【伏剑】将最后一张手牌${cardFullName(base)}当【无中生有】使用`)
     engineDeps().executeVirtualTrick(

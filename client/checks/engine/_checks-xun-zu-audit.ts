@@ -15,7 +15,7 @@ import { aiRespond } from '../../src/engine/local-ai'
 import { runResponseCardUseHooks } from '../../src/engine/game-actions/response-card-use-hooks'
 import { settleSankuang } from '../../src/engine/game-actions/responses/shared'
 import { maybeXunshuangBanjiPhaseEnd, maybeXunshuangBanjiPrep } from '../../src/engine/game-actions/zu-xun-lu-skills'
-import { DUNJI, SHENJUN } from '../../src/engine/game-actions/xunshu-zu-skills'
+import { DUNJI } from '../../src/engine/game-actions/xunshu-zu-skills'
 
 console.log('[族荀氏第二轮复核]')
 
@@ -140,7 +140,10 @@ console.log('[族荀氏第二轮复核]')
     s.turnSerial = 17
     xs.hand = [card('sj-hand', TrickCardName.NEGATE, CardSuit.SPADE, 12, CardCategory.TRICK, { trickType: 'instant' })]
     runResponseCardUseHooks(s, s.generals[0], card('sj-used', TrickCardName.NEGATE, CardSuit.CLUB, 12, CardCategory.TRICK, { trickType: 'instant' }))
-    check('神君：其他角色响应【无懈可击】也触发', !!findPending(s, SHENJUN))
+    check('神君：其他角色响应【无懈可击】也强制展示并记为神君',
+        (xs.shenjunCards ?? []).includes('sj-hand')
+        && (xs.shenjunNames ?? []).includes(String(TrickCardName.NEGATE)),
+        `cards=${xs.shenjunCards} names=${xs.shenjunNames}`)
 }
 
 {

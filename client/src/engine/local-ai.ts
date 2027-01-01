@@ -313,7 +313,7 @@ let playCtxKey = ''
 export function enemySlashAttempts(g: GeneralView, meta: DeckMeta = DECK_META_TONGSHUAI161): number {
     const base = expectedSlashes(g.hand.length, meta)
     const unlimited = knowsSkill(g, 'zhangfei_paoxiao') || knowsSkill(g, 'zhangfei_mou_paoxiao')
-        || (knowsSkill(g, 'yuanshao_sp_xiongwang')
+        || (knowsSkill(g, 'chenwu_yilie')
             && (g.xiongwangBasic ?? 0) === (g.xiongwangDrawTwo ?? 0))
         || !!(g as any).wuyiNoLimit
     if (unlimited) return Math.max(base, 2)
@@ -563,7 +563,7 @@ export const SKILL_SCORE: Record<string, number> = {
     dingfeng_jie_duanbing: 14, dingfeng_jie_fenxun: 8,
     yufan_zongxuan: 8, yufan_jie_zongxuan: 8, yufan_zhiyan: 10, yufan_jie_zhiyan: 10, zumao_yinbing: 10, zumao_juedi: 10,
     jiangwan_jing_shengxi: 14, jiangwan_jing_shoucheng: 12,
-    zhugeke_aocai: 10, zhugeke_duwu: 16, lingcao_dufeng: 14, caifuren_qieting: 8,
+    zhugeke_aocai: 10, zhugeke_duwu: 16, zhugeke_jie_duwu: 16, lingcao_dufeng: 14, caifuren_qieting: 8,
     caifuren_xianzhou: 10, lvbu_jing_zhanshen: 16, dianwei_jie_ninge: 14,
     xiahoudun_jing_ganglie: 16, xiahoudun_mou_ganglie: 18, xiahoudun_mou_qingjian: 14,
     // 乱斗版扩展（三）：界将升级
@@ -591,7 +591,7 @@ export const SKILL_SCORE: Record<string, number> = {
     liuyan_tuyi: 18, liuyan_limu: 16,
     lvbu_jie_liyu: 18,
     // 竞版调整（界伏完 / 界刘封 / 界貂蝉 / 张郃-竞）
-    fuwan_jie_moukui: 14, liufeng_qinling: 14, zhanghe_jing_qiaobian: 16,
+    fuwan_jie_moukui: 14, liufeng_qinling: 14, zhanghe_jie_qiaobian: 16,
     diaochan_jie_qiaoji: 12, diaochan_jie_lihun: 16,
     // 乱斗扩充
     yanyan_jie_juzhan: 14, machao_shan_zhuiming: 16,
@@ -807,7 +807,7 @@ export const SKILL_SCORE: Record<string, number> = {
     xunshu_zu_shenjun: 12, xunshu_zu_balong: 10, xunshu_zu_daojie: 7,
     xunguan_zu_dunji: 9, xunguan_zu_yunying: 13, xunguan_zu_daojie: 7,
     changxi_fance: 12, liulanzhi_xiangfu: 12, liulanzhi_yixin: 8,
-    yuanshao_sp_huimeng: 12, yuanshao_sp_xiongwang: 10, gongsunzan_yicong: 10, yuanshu_qingding: 8,
+    chenwu_yilie: 10, gongsunzan_yicong: 10, yuanshu_qingding: 8,
     chengji_chuming: 12, zhangliao_shen_duorui: 12, zhoutai_buqu: 12, luyusheng_cangxin: 12,
     menghuo_jie_huoshou: 12,
     wukuang_lianzhu: 10, zhugeliang_shi_kongcheng: 14, zhugeliang_shi_yuanlv: 10,
@@ -829,6 +829,7 @@ export const SKILL_SCORE: Record<string, number> = {
     // 杨仪：狷狭结束阶段连发单目标锦囊（欠账下回合才还），定措造成/受伤后摸两张
     yangyi_xiaan: 14, yangyi_dingcuo: 10,
     // 14：强（每回合白赚牌、距离改写、团队补牌）
+    xuyou_mou_mouyou: 14, pangji_biguo: 14,
     yanghu_weishu: 14, maliang_zishu: 14, xunyu_zu_dingan: 14, sunquan_zhi_chengfan: 14,
     peixiu_xingtu: 14, pangtong_sp_zhanji: 14, sunchen_shi_lulian: 14, guanyu_mou_juao: 14, dianwei_mou_kuangzhan: 14, 
     zhujun_cuipo: 14, machao_sp_zhuiji: 14, xunyu_sp_yihe: 14, wangguan_shilu: 14,
@@ -852,6 +853,7 @@ export const SKILL_SCORE: Record<string, number> = {
     zhanghe_shan_qiongtu: 8, gaolan_dengli: 8, xiahouyuan_shebian: 8, jiangwei_mou_kunfen: 8,
     jianggan_weicheng: 8, sunluyu_mumu: 8, luji_yili: 8, luji_zhenglun: 8,
     chunyuqiong_mou_wankang: 8, zhaoyun_jie_jiezhan: 8, luyusheng_runwei: 8, zhuran_mou_zhenyu: 8,
+    zhaoang_zhongjie: 8, guotu_weijie: 8,
     // 10：中等（每回合一次的摸一/看牌/一牌差）
     caiwenji_jie_qvzhong: 10,
     xiahoudun_qingjian: 10, xushu_zhuhai: 10, liwan_biejun: 10, chenqun_sp_faen: 10,
@@ -868,7 +870,9 @@ export const SKILL_SCORE: Record<string, number> = {
     manchong_yuce: 10, sunluyu_meibu: 10, caopi_jie_xingshang: 10, qinmi_jianzheng: 10,
     qinmi_tianbian: 10, chengyu_benyu: 10, chengyu_sp_benyu: 10, yujin_mou_xiayuan: 10, yujin_mou_jieyue: 10,
     zhoutai_fenji: 10, wolong_jie_kanpo: 10, wuguotai_jie_buyi: 10,
+    zhaoang_sushou: 10, xuyou_mou_shiao: 10, pangji_douyu: 10, tianfeng_mou_xiaojie: 10,
     // 12：稳定收益（受伤摸二、每回合复用、一次强拆或 1 点伤害）
+    dongzhao_mou_shunji: 12, dongzhao_mou_yishi: 12, guotu_qushi: 12, tianfeng_mou_zhijian: 12,
     caocao_jie_qingzheng: 12, xujing_boming: 12, xujing_ejian: 12, guojia_mou_yiji: 12,
     zhongyao_huomo: 12, zhongyao_zuoding: 12, zhoufei_liangyin: 12, lusu_jie_haoshi: 12,
     fazheng_jie_xuanhuo: 12, cuiyan_yajun: 12, sunshao_yidian: 12, liwan_liandui: 12,
@@ -1189,7 +1193,7 @@ export const FLANK_SKILL_SCORE: Record<string, number> = {
     zhouyu_fanjian: 10, diaochan_lijian: 10, jiangwei_tiaoxin: 8, ganning_qixi: 8,
     daqiao_guose: 8, jiaxu_luanwu: 8, xuhuang_jie_duanliang: 6, guojia_yiji: 6, guojia_jie_yiji: 6,
     huatuo_qingnang: 6, sunshangxiang_jieyin: 6,
-    dianwei_jie_qiangxi: 8, zhugeke_duwu: 8, lingcao_dufeng: 8, madai_qianxi: 6,
+    dianwei_jie_qiangxi: 8, zhugeke_duwu: 8, zhugeke_jie_duwu: 8, lingcao_dufeng: 8, madai_qianxi: 6,
     xunyou_qice: 6, wangping_feijun: 6, dingfeng_duanbing: 8, dingfeng_jie_duanbing: 8, xuchu_jie_luoyi: 8,
     machao_jie_tieqi: 8, machao_mou_tieqi: 8,
     // 乱斗版扩展（三）：界将升级（前锋位加成）

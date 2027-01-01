@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：谋庞统（寅谋 / 宏策）。
  *
@@ -609,7 +610,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, PANGTONG_MOU_HONGCE, ((state
             const i = actor.hand.findIndex(x => x.id === c.id)
             if (i >= 0) actor.hand.splice(i, 1)
         }
-        state.discard.push(...cards)
+        enterDiscardPile(state, ...cards)
         for (const c of cards) markCentralCard(state, c)
         addLog(state, `【${getGeneralName(actor)}】【宏策】将${cards.map(cardFullName).join('、')}置入弃牌堆`)
         finishHongceOption1(

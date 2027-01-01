@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cc96c33feda177728a79ec920e66814c367e3c2b27d6979fc0f7462e31f242f1",
+  "sourceHash": "85935a52b1a6897b1b5fddcb75b9c5b134894659875f68405482d8747acc8618",
   "group": {
     "id": "zhangchunhua_jie",
     "name": "界张春华 / SP张春华",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c2e684fc7f85d48b0ba02cb7ae8dfa5aed9d14b53106d08755e6277e15403c4d",
+      "sourceHash": "7f8f1e7b6df7aa8a60c44ad79ba2e1b8e9ba3c8bd0a867852399c27e822b060a",
       "general": {
         "id": "zhangchunhua_jie",
         "name": "界张春华",
@@ -46,23 +46,23 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
                 "file": "src/engine/game-actions/zhangchunhua-skills.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/general-meta.ts",
                 "count": 1
               },
               {
@@ -103,16 +103,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 23,
+            "literalImplRefs": 24,
             "baseOnlyImplRefs": 0,
-            "implRefs": 23,
+            "implRefs": 24,
             "aiRefs": 1,
             "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 10
+                "count": 11
               },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
@@ -179,16 +179,16 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 7,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-use.ts",
-                "count": 5
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/options.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -210,6 +210,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 3
@@ -233,7 +237,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 1,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -265,6 +269,10 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
             "count": 1
           },
           {
@@ -400,7 +408,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d10b75c95cda2622ceca68752ebea906b88e44bc2a19d7fbed3864d6ec559f55",
+      "sourceHash": "0a4a5d96451bdfbbb8d5192566d0c9ba2727ae5afd848d7fe4ceaed00d4b92ab",
       "general": {
         "id": "zhangchunhua_sp",
         "name": "SP张春华",
@@ -479,16 +487,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 23,
+            "literalImplRefs": 24,
             "baseOnlyImplRefs": 0,
-            "implRefs": 23,
+            "implRefs": 24,
             "aiRefs": 1,
             "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 10
+                "count": 11
               },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
@@ -670,23 +678,23 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 5,
             "aiRefs": 1,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/general-meta.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
                 "count": 1
               },
               {
                 "file": "src/engine/game-actions/zhangchunhua-skills.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/general-meta.ts",
                 "count": 1
               },
               {
@@ -738,16 +746,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 23,
+            "literalImplRefs": 24,
             "baseOnlyImplRefs": 0,
-            "implRefs": 23,
+            "implRefs": 24,
             "aiRefs": 1,
             "checkRefs": 16,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/general-meta.ts",
-                "count": 10
+                "count": 11
               },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
@@ -826,16 +834,16 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 7,
-            "checkRefs": 7,
+            "checkRefs": 10,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-use.ts",
-                "count": 5
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/options.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/hand-tendency.ts",
@@ -857,6 +865,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
                 "count": 3

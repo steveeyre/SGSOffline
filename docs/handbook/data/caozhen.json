@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a3282f5d64a684423de445e257b2a154fe899b1e1a755b464753cc9a5fb14220",
+  "sourceHash": "d7613bf7ba8834a3289f5bf52f281fcc93a5544ff4d569286b301bca4edf5cf9",
   "group": {
     "id": "caozhen",
     "name": "曹真",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ae9ae90aad719da79805b1b9123c56dc51b552f30ebf5ba25b327d0f00ef9a39",
+      "sourceHash": "9593b29840a84ec10961a5998383604a9138aae33a2ca009128078e715eb39ba",
       "general": {
         "id": "caozhen",
         "name": "曹真",
@@ -131,7 +131,7 @@
       "generalRefs": {
         "implRefs": 85,
         "aiRefs": 3,
-        "checkRefs": 46,
+        "checkRefs": 47,
         "implFiles": [
           {
             "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -203,7 +203,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
-            "count": 16
+            "count": 17
           },
           {
             "file": "checks/engine/_checks-caozhen-sp-fuhuanghou-yujin-new.ts",

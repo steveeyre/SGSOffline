@@ -274,6 +274,8 @@ export interface Card {
     centralTurn?: number
     /** 舰楼（闪王濬）已检视过这张进入弃牌堆的装备牌 */
     jianlouSeen?: boolean
+    /** 舰楼②即时触发用：该装备牌进入弃牌堆时的回合序号 */
+    jianlouDiscardTurn?: number
     /** 因装备替换进入弃牌堆的回合序号：不算作“弃置” */
     replacedEquipTurn?: number
     /** 弃置这张牌的角色下标（进趋：本回合弃置过非伤害牌的角色） */
@@ -407,6 +409,12 @@ export interface Card {
     noAttackLimit?: boolean
     /** 虚拟牌消耗的实体牌 id（族荀攸【奇策】全部手牌转化后供【蹈节】回收） */
     linkedCardIds?: string[]
+    /** 执谏（谋田丰）：此牌被称为“谏” */
+    tianfengMouJian?: boolean
+    /** 效竭（谋田丰）：令此【杀】对其不可响应的角色下标 */
+    tianfengMouXiaojieChoosers?: number[]
+    /** 愎果（逄纪）：已因成为此牌目标触发过拼点的角色下标 */
+    pangjiBiguoAskedTargets?: number[]
 }
 
 // ─────────────────────────────────────────────────────────────

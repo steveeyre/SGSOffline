@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：族荀淑（神君 / 八龙）、族荀灌（遁迹 / 云影）。
  *
@@ -114,7 +115,7 @@ const labelOfName = (name: string) => CARD_NAME_LABEL[name] ?? name
 // 族荀淑 · 神君
 // ═════════════════════════════════════════════════════════════
 
-function noteShenjunCardUsed(state: GameState, user: GeneralInstance, card: Card): void {
+function noteShenjunCardUsed(state: GameState, _user: GeneralInstance, card: Card): void {
     const isSlash = SLASH_NAMES.has(String(card.name))
     const isInstantTrick = card.category === CardCategory.TRICK && card.trickType === TrickType.INSTANT
     if (!isSlash && !isInstantTrick) return
@@ -122,12 +123,10 @@ function noteShenjunCardUsed(state: GameState, user: GeneralInstance, card: Card
         if (!g.alive || !hasSkill(g, SHENJUN)) continue
         const same = g.hand.filter(c => c.name === card.name)
         if (same.length === 0) continue
-        askSkill(state, g, SHENJUN, '神君',
-            `【${getGeneralName(user)}】使用了${cardFullName(card)}：可将手里${same.length}张同名牌记为“神君”`,
-            {
-                xunshu_zu_shenjun_ids: same.map(c => c.id),
-                xunshu_zu_shenjun_name: String(card.name),
-            })
+        // 神君：展示是强制的，不询问是否展示
+        g.shenjunCards = [...new Set([...(g.shenjunCards ?? []), ...same.map(c => c.id)])]
+        g.shenjunNames = [...new Set([...(g.shenjunNames ?? []), String(card.name)])]
+        addLog(state, `【${getGeneralName(g)}】【神君】展示${same.map(c => cardFullName(c)).join('、')}，记为“神君”`)
     }
 }
 
@@ -140,20 +139,6 @@ registerResponseCardUseHook((state: GameState, user: GeneralInstance, card: Card
     if (SLASH_NAMES.has(String(card.name))) return
     noteShenjunCardUsed(state, user, card)
 })
-
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SHENJUN, ((state, general, pending, data) => {
-    const ctx = skillPendingCtx(pending, SHENJUN)
-    state.pendingResponseQueue.shift()
-    if (String(data.action ?? '') !== 'confirm') return
-    const ids = ctx.xunshu_zu_shenjun_ids ?? []
-    const name = ctx.xunshu_zu_shenjun_name ?? ''
-    if (!name) return
-    const kept = ids.filter(id => general.hand.some(c => c.id === id))
-    if (kept.length === 0) return
-    general.shenjunCards = [...new Set([...(general.shenjunCards ?? []), ...kept])]
-    general.shenjunNames = [...new Set([...(general.shenjunNames ?? []), name])]
-    addLog(state, `【${getGeneralName(general)}】【神君】展示${kept.map(id => cardFullName(general.hand.find(c => c.id === id)!)).join('、')}，记为“神君”`)
-}) as ResponseHandler)
 
 /** 神君：任意阶段结束时，把仍在手里的“神君”牌当任一已记录牌名使用（每阶段一次） */
 registerPhaseEndHook((state: GameState): void => {
@@ -195,7 +180,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${SHENJUN}_use`, ((s
         paid.push(removed)
     }
     if (paid.length === 0) return
-    state.discard.push(...paid)
+    enterDiscardPile(state, ...paid)
     addLog(state, `【${getGeneralName(general)}】【神君】将${paid.map(c => cardFullName(c)).join('、')}当【${labelOfName(name)}】使用`)
     resolveShenjunUse(state, general, name, paid[0])
 }) as ResponseHandler)
@@ -511,7 +496,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, YUNYING, ((state, genera
     state.pendingResponseQueue.shift()
     const blacks = general.hand.filter(isBlackCard)
     if (blacks.length === 0) return
-    state.discard.push(...blacks)
+    enterDiscardPile(state, ...blacks)
     for (const card of blacks) markCentralCard(state, card)
     general.hand = general.hand.filter(c => !blacks.includes(c))
     addLog(state, `【${getGeneralName(general)}】【云影】将${blacks.length}张黑色手牌当无距离限制的【杀】使用`)

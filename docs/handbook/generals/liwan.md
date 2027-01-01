@@ -3,7 +3,7 @@ schema: 3
 id: liwan
 name: 李婉
 status: auto-draft
-sourceHash: b47eb1e4af86c19b716c2bc4f29f43a89c1b6eb220f9e68218f442153a542f26
+sourceHash: 296c733fab07d47ef9847e9e1aa5092235f56f9f04de33a0f80ad341d65378fd
 guideCovers: ["补牌分配·联对","给牌目标·别君","卖血安全线·别君"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·联对","给牌目标·别君","卖血安全线·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`b47eb1e4af86`
+- 本文件源哈希：`296c733fab07`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["补牌分配·联对","给牌目标·别君","卖血安全线·�
 
 - 李婉（liwan） · `liwan_biejun`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：①其他角色的出牌阶段限一次，其可以交给你一张手牌；②每回合限一次，当你受到伤害时，若你的手牌中没有本回合以此法获得的牌，你可以翻面，防止此伤害。
-  - 引用：实现 6 处（`src/engine/game-actions/sunquan-zhi-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-spec-optional-28.ts`×2、`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-skills-20.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/sunquan-zhi-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-spec-optional-28.ts`×2、`checks/engine/_checks-ai-strategy-ai.ts`×1、`checks/engine/_checks-core.ts`×1 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

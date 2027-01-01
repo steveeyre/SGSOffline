@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "01413e7b13e9333d3fceb92dad77bf147930e292839f23891ced2f6e167f8c98",
+  "sourceHash": "5377729a15aacbf4d3e6054de59c01e3075ef8e3691e111dd6d1129a0a9972b3",
   "group": {
     "id": "guojia",
     "name": "郭嘉 / 界郭嘉",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ca1e5d85f7593e0cf5c8dc3cbe6412b2eb100c87764dd0e31c1e1448a4bccbe7",
+      "sourceHash": "37c98e668de3dcf21d5230280f19136eb5c5ee8f0d65bcab613345c2c43fcc23",
       "general": {
         "id": "guojia",
         "name": "郭嘉",
@@ -130,17 +130,13 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 10,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 10,
-            "aiRefs": 10,
+            "implRefs": 9,
+            "aiRefs": 9,
             "checkRefs": 22,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 2
-              },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
@@ -152,6 +148,10 @@
               {
                 "file": "src/engine/general-meta.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -173,10 +173,6 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
               {
@@ -240,7 +236,7 @@
       "generalRefs": {
         "implRefs": 47,
         "aiRefs": 3,
-        "checkRefs": 2755,
+        "checkRefs": 2825,
         "implFiles": [
           {
             "file": "src/engine/conversion-skill.ts",
@@ -312,11 +308,11 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 97
+            "count": 100
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 29
+            "count": 28
           },
           {
             "file": "checks/engine/_checks-ai-strategy-a.ts",
@@ -347,8 +343,8 @@
             "count": 4
           },
           {
-            "file": "checks/engine/_checks-ai-strategy-b.ts",
-            "count": 1
+            "file": "checks/engine/_checks-ai-strategy-ai.ts",
+            "count": 5
           }
         ]
       },
@@ -409,7 +405,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1293fa8414547d4622452be09f7847ef4d2f612e4430700fc216be2d276ae2c1",
+      "sourceHash": "b515d69395d704528f5ab6c6e7e413acd9fc950fdda1fcfffd0463c41aef65e6",
       "general": {
         "id": "guojia_jie",
         "name": "界郭嘉",
@@ -528,9 +524,9 @@
           "sharedBy": [],
           "refs": {
             "literalImplRefs": 10,
-            "baseOnlyImplRefs": 10,
-            "implRefs": 20,
-            "aiRefs": 18,
+            "baseOnlyImplRefs": 9,
+            "implRefs": 19,
+            "aiRefs": 17,
             "checkRefs": 27,
             "registered": false,
             "implFiles": [
@@ -544,7 +540,7 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 3
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -583,10 +579,6 @@
               {
                 "file": "src/engine/local-ai-play.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/ai-skill-option.ts",
@@ -975,9 +967,9 @@
           ],
           "refs": {
             "literalImplRefs": 10,
-            "baseOnlyImplRefs": 10,
-            "implRefs": 20,
-            "aiRefs": 18,
+            "baseOnlyImplRefs": 9,
+            "implRefs": 19,
+            "aiRefs": 17,
             "checkRefs": 27,
             "registered": false,
             "implFiles": [
@@ -991,7 +983,7 @@
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 3
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -1030,10 +1022,6 @@
               {
                 "file": "src/engine/local-ai-play.ts",
                 "count": 2
-              },
-              {
-                "file": "src/engine/ai-respond-targets.ts",
-                "count": 1
               },
               {
                 "file": "src/engine/ai-skill-option.ts",
@@ -1108,17 +1096,13 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 10,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 10,
-            "aiRefs": 10,
+            "implRefs": 9,
+            "aiRefs": 9,
             "checkRefs": 22,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 2
-              },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
@@ -1130,6 +1114,10 @@
               {
                 "file": "src/engine/general-meta.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -1151,10 +1139,6 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
               {

@@ -73,7 +73,7 @@ import { registerDamageHook } from './damage-hook-registry';
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerResponseCardUseHook } from './response-card-use-hooks'
-import { registerCardLostHook } from './card-loss-hooks'
+import { registerCardLostHook, enterDiscardPile } from './card-loss-hooks'
 import { registerCardGainHook } from './card-gain-hooks'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerGiveCardsHook, runGiveCardsHooks } from './give-hooks'
@@ -471,7 +471,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, QIAODUI_PICK, ((state, gener
             if (i >= 0) {
                 const used = user.hand.splice(i, 1)[0]
                 used.usedTurnSerial = state.turnSerial
-                state.discard.push(used)
+                enterDiscardPile(state, used)
             }
         }
         addLog(state, `【${getGeneralName(general)}】【巧对】令${card ? cardFullName(card) : '此牌'}无效`)

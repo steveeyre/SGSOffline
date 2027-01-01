@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0b3455d1da3ed4d476a68f5a2b8fa64328df701429ee129347bd3f9772d055c5",
+  "sourceHash": "7c4b2e5b4e76a25ea0476fa95e06d8a7ef6de15335421d6ecb9d15e86f060e20",
   "group": {
     "id": "weiyan",
     "name": "魏延",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "faa84a517acd9e73c312664fbf4d5479017e54a8826307273c9ae5b4f2981332",
+      "sourceHash": "58e0e91e8645a89a928b8fbcf3be982d596a6394512d9ca1e653258b3579fbc0",
       "general": {
         "id": "weiyan",
         "name": "魏延",
@@ -135,7 +135,7 @@
       "generalRefs": {
         "implRefs": 16,
         "aiRefs": 1,
-        "checkRefs": 18,
+        "checkRefs": 20,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play.ts",
@@ -192,6 +192,10 @@
           {
             "file": "checks/engine/_checks-engine-rules.ts",
             "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-generals-shared.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-weiyan-shi.ts",

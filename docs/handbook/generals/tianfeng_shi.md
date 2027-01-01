@@ -3,7 +3,7 @@ schema: 3
 id: tianfeng_shi
 name: 势田丰
 status: auto-draft
-sourceHash: 46361dba0c71f773da80eda74154bc263736a3f9cce2bae0a45929f185b1650f
+sourceHash: 9b113dc19e48201e768807092184420fa72565991ccbefdf9714249329eb2c9f
 guideCovers: ["给牌目标·刚鲠","发动时机·刚鲠","卖血安全线·死谏","代价取舍·死谏"]
 ---
 
@@ -17,8 +17,8 @@ guideCovers: ["给牌目标·刚鲠","发动时机·刚鲠","卖血安全线·�
 - 审校优先级：13（变体（势）；长文本技能：死谏）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`46361dba0c71`
-- 同族其他技能组（技能组不同，不合并）：[田丰（tianfeng）](../generals/tianfeng.md)
+- 本文件源哈希：`9b113dc19e48`
+- 同族其他技能组（技能组不同，不合并）：[田丰（tianfeng）](../generals/tianfeng.md)、[谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

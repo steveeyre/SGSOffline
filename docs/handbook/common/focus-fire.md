@@ -3,7 +3,7 @@ schema: 3
 id: focus-fire
 title: 集火
 status: auto-draft
-sourceHash: 544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86
+sourceHash: e9c06bf2997d432a732ac95c0735ce94513f9e6d7227d0dc52a5378de17840a6
 ---
 
 # 通用操作逻辑：集火
@@ -63,6 +63,7 @@ sourceHash: 544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86
 - [族陈群（chenqun_zu）](../generals/chenqun_zu.md)
 - [陈泰（chentai）](../generals/chentai.md)
 - [族陈泰（chentai_zu）](../generals/chentai_zu.md)
+- [陈武（chenwu）](../generals/chenwu.md)
 - [谋淳于琼（chunyuqiong_mou）](../generals/chunyuqiong_mou.md)
 - [大乔 / 界大乔（daqiao）](../generals/daqiao&daqiao_jie.md)
 - [界邓艾（dengai）](../generals/dengai.md)
@@ -107,6 +108,7 @@ sourceHash: 544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86
 - [谋关羽（guanyu_mou）](../generals/guanyu_mou.md)
 - [SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
 - [SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
+- [郭图（guotu）](../generals/guotu.md)
 - [界韩当（handang_jie）](../generals/handang_jie.md)
 - [韩馥（hanfu）](../generals/hanfu.md)
 - [界韩浩史涣（hanhaoshihuan）](../generals/hanhaoshihuan.md)
@@ -209,6 +211,7 @@ sourceHash: 544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86
 - [牛辅（niufu）](../generals/niufu.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
+- [逄纪（pangji）](../generals/pangji.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
@@ -246,6 +249,7 @@ sourceHash: 544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
@@ -304,11 +308,13 @@ sourceHash: 544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86
 - [界徐庶（xushu）](../generals/xushu.md)
 - [徐妏（xuwen）](../generals/xuwen.md)
 - [许攸（xuyou）](../generals/xuyou.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 - [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [杨奉（yangfeng）](../generals/yangfeng.md)
+- [谋杨奉（yangfeng_mou）](../generals/yangfeng_mou.md)
 - [羊祜（yanghu）](../generals/yanghu.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
 - [杨修（yangxiu）](../generals/yangxiu.md)
@@ -320,7 +326,6 @@ sourceHash: 544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86
 - [阎柔（yanrou）](../generals/yanrou.md)
 - [严颜 / 界严颜（yanyan）](../generals/yanyan&yanyan_jie.md)
 - [界袁绍（yuanshao_jie）](../generals/yuanshao_jie.md)
-- [SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 - [谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)
 - [乐进 / 界乐进（yuejin）](../generals/yuejin&yuejin_jie.md)
 - [乐就（yuejiu）](../generals/yuejiu.md)

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：刘宏（鬻爵 / 执笏 / 图兴）、张宝（授符 / 咒缚）、夏侯霸（毁驾 / 托心）。
  *
@@ -131,7 +132,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIUHONG_YUJUE, (state
     general.abolishedSlots = [...new Set([...(general.abolishedSlots ?? []), slot])]
     const removed = clearEquipSlot(state, general, slot)
     if (removed) {
-        state.discard.push(removed)
+        enterDiscardPile(state, removed)
         triggerXiaoji(state, general)
         triggerNishou(state, general, removed)
         addLog(state, `【${getGeneralName(general)}】【鬻爵】废除${SLOT_LABELS[slot]}栏，${cardFullName(removed)}进入弃牌堆`)
@@ -289,7 +290,7 @@ function clearZhangbaoLu(state: GameState, holder: GeneralInstance, reason: stri
         const idx = holder.generalPile.findIndex(c => c.id === lu.id)
         if (idx >= 0) holder.generalPile.splice(idx, 1)
     }
-    state.discard.push(lu)
+    enterDiscardPile(state, lu)
     addLog(state, `【${getGeneralName(holder)}】的“箓”${cardFullName(lu)}${reason}，进入弃牌堆`)
 }
 
@@ -400,7 +401,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, XIAHOUBA_HUIJIA, (state, gen
     general.xiahoubaHuijiaOwnEquip = owner === general
     const removed = clearEquipSlot(state, owner, slot)
     if (removed) {
-        state.discard.push(removed)
+        enterDiscardPile(state, removed)
         triggerXiaoji(state, owner)
         triggerNishou(state, owner, removed)
         addLog(state, `【${getGeneralName(general)}】【毁驾】弃置【${getGeneralName(owner)}】的${cardFullName(removed)}`)

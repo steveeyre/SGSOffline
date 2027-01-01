@@ -3,7 +3,7 @@ schema: 3
 id: xunguan_zu
 name: 族荀灌
 status: auto-draft
-sourceHash: d4021a5f66993b0b4da66e69dab15d459727f34f62731ffa87e414f70decef4c
+sourceHash: ec4331d0bf1162e25d17f0583306eec337a98518b6cc805ff98d81269cfc41a5
 guideCovers: ["使用时机·遁迹","补牌分配·云影","卖血安全线·蹈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·遁迹","补牌分配·云影","卖血安全线·�
 - 审校优先级：15（变体（族）；长文本技能：云影）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`d4021a5f6699`
+- 本文件源哈希：`ec4331d0bf11`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`

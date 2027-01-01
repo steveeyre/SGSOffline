@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "aa3aa3b2bfb73cd35b45626195085755100cb80730f7259e53434d45102e0e8c",
+  "sourceHash": "e51f0f487031cedcd74f195fccf6652d439d8db426573b5a105369f6e518ac81",
   "group": {
     "id": "zhangliao",
     "name": "张辽 / 界张辽",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5d1ac5b783f839b2730ff4d5fae492d82266b21b931dda9c923017150a0dddff",
+      "sourceHash": "3b3e31244986423d7d115b8893b8af02b8f251ee6f04a8c41e9e39628e91d3c1",
       "general": {
         "id": "zhangliao",
         "name": "张辽",
@@ -120,7 +120,7 @@
       "generalRefs": {
         "implRefs": 43,
         "aiRefs": 3,
-        "checkRefs": 58,
+        "checkRefs": 71,
         "implFiles": [
           {
             "file": "src/engine/game-actions/huanjie-skills.ts",
@@ -199,6 +199,10 @@
             "count": 6
           },
           {
+            "file": "checks/engine/_checks-mou-new-batch.ts",
+            "count": 13
+          },
+          {
             "file": "checks/engine/_checks-pang-yu-xiahou-shang.ts",
             "count": 14
           },
@@ -229,10 +233,6 @@
           {
             "file": "checks/engine/_position-check.ts",
             "count": 4
-          },
-          {
-            "file": "checks/engine/_skill-confirm-policy.ts",
-            "count": 3
           }
         ]
       },

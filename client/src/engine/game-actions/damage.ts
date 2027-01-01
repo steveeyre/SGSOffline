@@ -28,6 +28,7 @@ import {
 } from 'sgsoffline-shared'
 import { type DamageOpts } from '../damage-opts'
 import { damageHooks, damageInterceptHooks, registerDamageHook, registerDamageInterceptHook, type DamageHook, type DamageHookInfo, type DamageInterceptArgs } from './damage-hook-registry'
+import { enterDiscardPile } from './card-loss-hooks'
 export { registerDamageHook, registerDamageInterceptHook, type DamageHook, type DamageHookInfo, type DamageInterceptArgs }
 import { baoheBonusAgainst } from './shadow-cards'
 import { addFx, addLog, getActiveGeneral, getAttackRange, getHandLimit, maybeChunlaoPickup } from '../game-state'
@@ -219,8 +220,8 @@ function removeCardFromHandOrEquip(
         const card = general.hand.splice(handIdx, 1)[0]
         // 本人主动弃置/移除：奋激不把这次失去算作被动
         if (state.generals[state.activeGeneralIndex] === general) noteFenjiActiveLoss(state, general)
-        state.discard.push(card)
         markCentralCard(state, card)
+        enterDiscardPile(state, card)
         maybeWeishuDiscard(state, general)
         askLuoying(state, [card], general)
         maybeChunlaoPickup(state, general, [card])
@@ -240,8 +241,8 @@ function removeCardFromHandOrEquip(
             if (veto) return { error: veto }
             const card = general.equip[slot]!
             clearEquipSlot(state, general, slot)
-            state.discard.push(card)
             markCentralCard(state, card)
+            enterDiscardPile(state, card)
             maybeWeishuDiscard(state, general)
             askLuoying(state, [card], general)
             maybeChunlaoPickup(state, general, [card])
@@ -420,7 +421,7 @@ export function initRenzhengHook(fn: RenzhengHook): void {
     renzhengHook = fn
 }
 
-/** 一次伤害被减少或防止后摸两张牌（同一伤害只结算一次，去重键 `renzheng`） */
+/** 一次伤害被减少或防止后摸一张牌（同一伤害只结算一次，去重键 `renzheng`） */
 function notifyRenzhengOnce(state: GameState, done: Set<string>): void {
     renzhengHook?.(state, done)
 }
@@ -753,12 +754,11 @@ export function dealDamage(
         }
     }
 
-    // ── 荡异（司马昭）：造成伤害时 +1，本局限 X 次
-    if (amount > 0 && attacker && (attacker.dangyiLeft ?? 0) > 0
-        && ((attacker.acquiredSkills ?? []).includes('simazhao_dangyi') || (attacker.tempSkills ?? []).includes('simazhao_dangyi'))) {
-        attacker.dangyiLeft = (attacker.dangyiLeft ?? 1) - 1
+    // ── 荡异（司马昭）：造成伤害时 +1，本局限 X 次（先挂人工确认；确认后恢复结算在此叠加）
+    if (amount > 0 && attacker && opts?.dangyiBonus && !staticDone.has('dangyi')) {
+        staticDone.add('dangyi')
         amount += 1
-        addLog(state, `【${getGeneralName(attacker)}】【荡异】此伤害+1（剩余${attacker.dangyiLeft}次）`)
+        addLog(state, `【${getGeneralName(attacker)}】【荡异】此伤害+1（剩余${attacker.dangyiLeft ?? 0}次）`)
     }
     // ── 暴喝（SP张飞）：有目标响应此【杀】后，对其余目标伤害+1
     if (amount > 0 && damageCardId && baoheBonusAgainst(damageCardId, state.generals.indexOf(target))) {
@@ -923,6 +923,8 @@ export function dealDamage(
         jiushiFlippedAtDamage,
         preAdjustAmount,
         armorBroken,
+        enteredDying: target.hp <= 0,
+        duwuJieOwnerIndex: opts?.duwuJieOwnerIndex,
     }
     if (target.hp <= 0) {
         if (!state.pendingDamageTails) state.pendingDamageTails = []
@@ -1079,6 +1081,16 @@ function runDamageTail(state: GameState, tail: PendingDamageTail): void {
     if (!target) return
     const { amount, damageCardId, nature, jiushiFlippedAtDamage, preAdjustAmount, armorBroken } = tail
     const opts = tail.opts as unknown as DamageOpts | undefined
+    // 黩武（界诸葛恪）：因本次伤害进入濒死的目标，若在濒死结算结束后存活，来源失去1点体力且本回合【黩武】失效。
+    // 伤害尾在目标阵亡时也会由 handleDeath 续接，届时 target.alive 为 false，不触发。
+    if (tail.enteredDying && tail.duwuJieOwnerIndex !== undefined && target.alive && target.hp > 0) {
+        const duwuOwner = state.generals[tail.duwuJieOwnerIndex]
+        if (duwuOwner?.alive) {
+            duwuOwner.duwuLockedThisPhase = true
+            addLog(state, `【${getGeneralName(duwuOwner)}】【黩武】${getGeneralName(target)}于濒死结算后存活，失去1点体力且本回合【黩武】失效`)
+            loseHp(state, duwuOwner, 1)
+        }
+    }
     runDamageAftershocks('afterHp', { state, attacker, target, amount, damageCardId, nature })
     // 领戍②（谋淳于琼）：每回合首次造成或受到伤害后，随机获得一张本回合进入弃牌堆的牌
     if (amount > 0) {

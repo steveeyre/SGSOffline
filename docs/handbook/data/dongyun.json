@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f171452d55b41d71e9442fd4179b07ad4d7caf7fb4ff77b48388d9df706a581b",
+  "sourceHash": "89896e133e0e07b374d2c5b2f50e717bfcf98ea6111bfb28d298238907490c2b",
   "group": {
     "id": "dongyun",
     "name": "董允",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "cdd774acece92aea5213e1540e360365d668dfab09d1801cbb965ab8fb6b05d7",
+      "sourceHash": "a626b3486aaa4a87ae0fb5f7f8df5328a15308d551987cb295599563b39347bb",
       "general": {
         "id": "dongyun",
         "name": "董允",
@@ -49,16 +49,16 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 10,
-            "checkRefs": 9,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-use.ts",
-                "count": 5
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/options.ts",
-                "count": 2
+                "count": 3
               }
             ],
             "aiFiles": [
@@ -79,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-ai-b.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-brawl-defense-10.ts",
@@ -143,7 +147,7 @@
       "generalRefs": {
         "implRefs": 28,
         "aiRefs": 1,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/ai-respond/dodge-or-aoe.ts",
@@ -200,6 +204,10 @@
           {
             "file": "checks/engine/_checks-ai-b.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-brawl-defense-10.ts",
@@ -308,16 +316,16 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 10,
-            "checkRefs": 9,
+            "checkRefs": 13,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/skill-use.ts",
-                "count": 5
+                "count": 4
               },
               {
                 "file": "src/engine/game-actions/options.ts",
-                "count": 2
+                "count": 3
               }
             ],
             "aiFiles": [
@@ -338,6 +346,10 @@
               {
                 "file": "checks/engine/_checks-ai-b.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-brawl-defense-10.ts",

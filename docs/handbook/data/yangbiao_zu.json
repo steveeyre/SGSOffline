@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4b327160646593cbf036a5d62cf24522e98de0cca12d8de004f86a6991e85090",
+  "sourceHash": "3fd9b63a156ab090c647b7f3860a02ccacfb277480d02c37563308276feddc46",
   "group": {
     "id": "yangbiao_zu",
     "name": "族杨彪",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "786685081401b73db3de8f93356b5e8cf02b6c2a0769fc0e68e6d8f669408c15",
+      "sourceHash": "fa6632b88c1445934607c894231937531e14df52daad7cf9d65b15bc14ba51c6",
       "general": {
         "id": "yangbiao_zu",
         "name": "族杨彪",
@@ -133,7 +133,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -153,6 +153,10 @@
                 "count": 1
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-87.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-brawl-phase.ts",
                 "count": 1
               }
@@ -163,7 +167,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -183,6 +187,10 @@
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-87.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-brawl-phase.ts",
@@ -431,7 +439,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -448,6 +456,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-87.ts",
                 "count": 1
               },
               {

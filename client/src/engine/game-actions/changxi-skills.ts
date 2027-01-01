@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：昌豨（反侧）、刘兰芝（相赴 / 一心）。
  *
@@ -265,7 +266,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${FANCE}_field`, ((state, g
     }
     if (!field) return { error: '找不到该牌' }
     state.pendingResponseQueue.shift()
-    state.discard.push(field)
+    enterDiscardPile(state, field)
     addLog(state, `【${getGeneralName(general)}】【反侧】将${cardFullName(field)}当【洞烛先机】使用`)
     deps.executeVirtualTrick(state, general, TrickCardName.CANDLE, CardSuit.HEART, 1, [], true)
 }) as ResponseHandler)
@@ -284,7 +285,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${FANCE}_pay`, ((state, gen
         const at = general.hand.findIndex(c => c.id === id)
         if (at >= 0) paid.push(general.hand.splice(at, 1)[0])
     }
-    state.discard.push(...paid)
+    enterDiscardPile(state, ...paid)
     const suit = CardSuit.HEART
     const value = 1
     if (action === 'fance_peach') {

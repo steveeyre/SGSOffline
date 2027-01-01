@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a75799e9e043a78353519a8b49922baf4b91465a71a493b7c73cb1857bc39ce5",
+  "sourceHash": "9cc2830bd207c55a0cf5580b60955a711dbb19b60e86cc5ffcbc8fa0dbd0651d",
   "group": {
     "id": "tianfeng",
     "name": "田丰",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "afe418ba06cbca857346f401783758d49b1133089b4a6aaafc5493c04e484ea5",
+      "sourceHash": "46607b3437d5114dea5d7816ca45358475553580ce863f992f1e89e410c6e76a",
       "general": {
         "id": "tianfeng",
         "name": "田丰",
@@ -127,10 +127,14 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
-        "aiRefs": 0,
-        "checkRefs": 6,
+        "implRefs": 33,
+        "aiRefs": 6,
+        "checkRefs": 15,
         "implFiles": [
+          {
+            "file": "src/engine/game-actions/mou-new-batch-skills.ts",
+            "count": 29
+          },
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
             "count": 1
@@ -148,7 +152,12 @@
             "count": 1
           }
         ],
-        "aiFiles": [],
+        "aiFiles": [
+          {
+            "file": "src/engine/local-ai-play.ts",
+            "count": 6
+          }
+        ],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
@@ -157,6 +166,10 @@
           {
             "file": "checks/engine/_archetypes-check.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-mou-new-batch.ts",
+            "count": 9
           },
           {
             "file": "checks/engine/_checks-tianfeng.ts",
@@ -457,6 +470,13 @@
       "name": "田丰",
       "memberIds": [
         "tianfeng"
+      ]
+    },
+    {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "memberIds": [
+        "tianfeng_mou"
       ]
     }
   ],

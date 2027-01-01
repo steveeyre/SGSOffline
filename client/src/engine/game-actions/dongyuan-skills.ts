@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 董予安（乱斗池，群 3 体力）：
  *   和煦：锁定技，每有一个类别的非伤害牌，手牌上限 +1（见 game-state.getHandLimit）。
@@ -337,7 +338,7 @@ function returnCardToDiscard(
     if (idx >= 0) general.hand.splice(idx, 1)
     if (!state.discard.some((c) => c.id === card.id)) {
         card.centralTurn = state.turnSerial ?? 0
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     addLog(state, `【${getGeneralName(general)}】【承恩】的${cardFullName(card)}未使用：${reason}`)
 }

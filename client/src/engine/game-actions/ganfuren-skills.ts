@@ -10,8 +10,8 @@
  *     当你一次获得至少两张牌后，你可以令一名其他角色回复1点体力。
  *
  * 口径：
- * - 智诫「展示其一张手牌」按补益口径随机展示一张并记入 revealedCardIds；
- *   展示牌类别按 CardCategory（基本 / 锦囊 / 装备）。
+ * - 智诫「展示其一张手牌」由被展示角色本人从手牌里经选牌窗口选择一张展示，
+ *   记入 revealedCardIds；展示牌类别按 CardCategory（基本 / 锦囊 / 装备）。
  * - 「本回合其使用此类别牌的次数」统计该角色本回合使用该类别的全部次数
  *   （包括发动智诫之前的使用）；X = max(0, 次数 - 1)。弃牌由该角色自己选
  *   （SKILL_PICK_CARD，不足则全弃），获得 / 弃置均按实际张数记账。
@@ -31,7 +31,6 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
-import { randomInt } from '../rng'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
 import { registerCardUsedHook } from './card-used-hooks'
@@ -50,6 +49,7 @@ import {
 
 const ZHIJIE = 'ganfuren_zhijie'
 const SHUSHEN = 'ganfuren_shushen'
+const ASK_ZHIJIE_SHOW = 'ganfuren_zhijie_show'
 const ASK_ZHIJIE_DISCARD = 'ganfuren_zhijie_discard'
 const ASK_SHUSHEN_TARGET = 'ganfuren_shushen_target'
 
@@ -87,14 +87,32 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHIJIE, ((state, gene
     const target = state.generals[idx]
     if (!target?.alive || target.hand.length === 0) return
     general.ganfurenZhijieRound = currentRound(state)
-    const shown = target.hand[randomInt(target.hand.length)]
-    target.revealedCardIds = [...new Set([...(target.revealedCardIds ?? []), shown.id])]
-    general.ganfurenZhijieTargetIndex = idx
-    general.ganfurenZhijieCategory = String(shown.category)
-    general.ganfurenZhijiePhaseKey = currentPhaseKey(state)
-    general.ganfurenZhijieGainCount = 0
-    general.ganfurenZhijieDiscardCount = 0
-    addLog(state, `【${getGeneralName(general)}】发动【智诫】，展示【${getGeneralName(target)}】的${cardFullName(shown)}（类别：${cardCategoryLabel(shown.category)}）`)
+    askPickCard(state, target, ASK_ZHIJIE_SHOW, '智诫',
+        '选择一张手牌展示', {
+            count: 1,
+            mode: 'reveal',
+            candidateCardIds: target.hand.map(c => c.id),
+            extra: { ganfuren_zhijie_target: idx, ganfuren_zhijie_owner: indexOfGeneral(state, general) },
+            immediate: true,
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_ZHIJIE_SHOW, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, ZHIJIE)
+    const ids = ((data as { cardIds?: string[]; cardId?: string }).cardIds
+        ?? ((data as { cardId?: string }).cardId ? [(data as { cardId?: string }).cardId!] : []))
+        .filter((id, i, arr) => arr.indexOf(id) === i)
+    const shown = general.hand.find(c => c.id === ids[0])
+    if (!shown) return { error: '请选择一张手牌' }
+    state.pendingResponseQueue.shift()
+    general.revealedCardIds = [...new Set([...(general.revealedCardIds ?? []), shown.id])]
+    const owner = state.generals[ctx.ganfuren_zhijie_owner ?? -1] ?? general
+    owner.ganfurenZhijieTargetIndex = indexOfGeneral(state, general)
+    owner.ganfurenZhijieCategory = String(shown.category)
+    owner.ganfurenZhijiePhaseKey = currentPhaseKey(state)
+    owner.ganfurenZhijieGainCount = 0
+    owner.ganfurenZhijieDiscardCount = 0
+    addLog(state, `【${getGeneralName(owner)}】发动【智诫】，展示【${getGeneralName(general)}】的${cardFullName(shown)}（类别：${cardCategoryLabel(shown.category)}）`)
 }) as ResponseHandler)
 
 function cardCategoryLabel(cat: CardCategory | string): string {

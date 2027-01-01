@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 李异谢旌：斗阵。
  *
@@ -67,7 +68,7 @@ export function useDouzhenCard(
     const cardIdx = general.hand.findIndex((c) => c.id === card.id)
     if (cardIdx < 0) return { error: '手牌中没有这张牌' }
     const used = general.hand.splice(cardIdx, 1)[0]
-    state.discard.push(used)
+    enterDiscardPile(state, used)
     general.douzhenYang = !yang
     addLog(state, `【${getGeneralName(general)}】【斗阵】（${yang ? '阳' : '阴'}）将${cardFullName(used)}当${yang ? '【决斗】' : '【杀】'}使用，转为${yang ? '阴' : '阳'}`)
     if (yang) {

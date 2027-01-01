@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../card-loss-hooks'
 /** 辅助类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
 import { transferDingzhou, drawCardsForGeneral, hasAnyCardInAreas } from './shared'
@@ -368,7 +369,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                 const hyShownIdx = hyTarget.hand.findIndex(c => c.id === hyShown)
                 if (hyShownIdx >= 0) {
                     const hyRecast = hyTarget.hand.splice(hyShownIdx, 1)[0]
-                    state.discard.push(hyRecast)
+                    enterDiscardPile(state, hyRecast)
                     const hyDrawn = drawForGeneral(state, hyTarget, 1)
                     hyTarget.hand.push(...hyDrawn)
                     addLog(state, `【${getGeneralName(hyTarget)}】【晖云】重铸${cardFullName(hyRecast)}`)
@@ -747,7 +748,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         general.hand.splice(general.hand.indexOf(cost), 1)
-        state.discard.push(cost)
+        enterDiscardPile(state, cost)
         useVirtualSlash(state, general, targetIdx, { label: '（抚循）' })
         return
     },
@@ -855,7 +856,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         for (const card of picked) {
             const idx = general.hand.indexOf(card)
             if (idx >= 0) general.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
         const drawn = drawForGeneral(state, general, picked.length)
         general.hand.push(...drawn)
@@ -880,7 +881,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (name === 'wine') {
             state.pendingResponseQueue.shift()
             general.hand.splice(general.hand.indexOf(card), 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markWineUsed(state, general)
             addLog(state, `【${getGeneralName(general)}】【抚循】将${cardFullName(card)}当【酒】使用`)
             return
@@ -888,7 +889,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (name === 'peach') {
             state.pendingResponseQueue.shift()
             general.hand.splice(general.hand.indexOf(card), 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             recoverHp(state, general, 1)
             markBasicUsed(general, BasicCardName.PEACH)
             addLog(state, `【${getGeneralName(general)}】【抚循】将${cardFullName(card)}当【桃】使用，回复至 ${general.hp}/${general.maxHp}`)

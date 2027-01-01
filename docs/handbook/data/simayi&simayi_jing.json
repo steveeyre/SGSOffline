@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "765e3cb03faaf9540a355f91c05efdf6f13fa064438c104a68987e5bde6be5b5",
+  "sourceHash": "fbf084ddc4bd864e4a8d85e4b04d301a6bdccaea9ae1e8149f036786201468f8",
   "group": {
     "id": "simayi",
     "name": "司马懿 / 司马懿-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0c050e31e0dbbece72a2be9db58f57184a1b657ff78b51fe2b0cbf9f3a9de5b2",
+      "sourceHash": "455df0123bffd7ce3da16b4e7fee73d93d61962e9764b8dd844f51f7691fdc6e",
       "general": {
         "id": "simayi",
         "name": "司马懿",
@@ -46,17 +46,13 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
-            "aiRefs": 7,
+            "implRefs": 6,
+            "aiRefs": 6,
             "checkRefs": 11,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 2
-              },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
@@ -64,6 +60,10 @@
               {
                 "file": "src/engine/game-actions/simayi-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -77,10 +77,6 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
               {
@@ -188,7 +184,7 @@
       "generalRefs": {
         "implRefs": 30,
         "aiRefs": 2,
-        "checkRefs": 65,
+        "checkRefs": 67,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",
@@ -276,7 +272,7 @@
           },
           {
             "file": "checks/engine/_checks-sunquan-sp.ts",
-            "count": 7
+            "count": 9
           },
           {
             "file": "checks/engine/_checks-wukuang.ts",
@@ -701,17 +697,13 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 7,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 7,
-            "aiRefs": 7,
+            "implRefs": 6,
+            "aiRefs": 6,
             "checkRefs": 11,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 2
-              },
               {
                 "file": "src/engine/game-actions/damage-triggers.ts",
                 "count": 2
@@ -719,6 +711,10 @@
               {
                 "file": "src/engine/game-actions/simayi-skills.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/respond-skill-activate.ts",
@@ -732,10 +728,6 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/ai-respond-targets.ts",
                 "count": 1
               },
               {

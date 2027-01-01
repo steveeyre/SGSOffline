@@ -3,7 +3,7 @@ schema: 3
 id: slash-hit
 title: 杀与命中
 status: auto-draft
-sourceHash: 81454b01980f744088006b9f05f950db175400aca6fbe7c25179664f66dfd388
+sourceHash: abbe857532d881674a9b49533d169ffb12730d6e174ab340c5949235a343df2d
 ---
 
 # 通用操作逻辑：杀与命中
@@ -55,6 +55,7 @@ sourceHash: 81454b01980f744088006b9f05f950db175400aca6fbe7c25179664f66dfd388
 - [程普 / 界程普（chengpu）](../generals/chengpu&chengpu_jie.md)
 - [势程普（chengpu_shi）](../generals/chengpu_shi.md)
 - [族陈泰（chentai_zu）](../generals/chentai_zu.md)
+- [陈武（chenwu）](../generals/chenwu.md)
 - [谋淳于琼（chunyuqiong_mou）](../generals/chunyuqiong_mou.md)
 - [大乔 / 界大乔（daqiao）](../generals/daqiao&daqiao_jie.md)
 - [界邓艾（dengai）](../generals/dengai.md)
@@ -189,6 +190,7 @@ sourceHash: 81454b01980f744088006b9f05f950db175400aca6fbe7c25179664f66dfd388
 - [SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 - [唐周（tang_zhou）](../generals/tang_zhou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
@@ -242,7 +244,6 @@ sourceHash: 81454b01980f744088006b9f05f950db175400aca6fbe7c25179664f66dfd388
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)
 - [阎柔（yanrou）](../generals/yanrou.md)
 - [严颜 / 界严颜（yanyan）](../generals/yanyan&yanyan_jie.md)
-- [SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 - [乐就（yuejiu）](../generals/yuejiu.md)
 - [界于禁（yujin_jie）](../generals/yujin_jie.md)
 - [笮融（zerong）](../generals/zerong.md)

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：
  * 星张郃 / 星张辽 / 张星彩，以及 SP马超、王平、蒯良蒯越、许靖的改写。
@@ -336,7 +337,7 @@ const runQiangwu: SkillHandler = (state, general, data) => {
     } else {
         if (state.deck.length === 0) return { error: '牌堆没有牌' }
         used = state.deck.shift()!
-        state.discard.push(used)
+        enterDiscardPile(state, used)
         used.discardTurn = state.turnSerial
         addLog(state, `【${getGeneralName(general)}】【枪舞】弃置牌堆顶的${cardFullName(used)}`)
     }

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：SP刘琦。
  *
@@ -312,7 +313,7 @@ export function discardWenjiCardsAtTurnEnd(state: GameState, general: GeneralIns
         }
     }
     if (removed.length > 0) {
-        state.discard.push(...removed)
+        enterDiscardPile(state, ...removed)
         addLog(state, `【${getGeneralName(general)}】【屯江】弃置${removed.length}张“问计”牌`)
     }
     if (state.wenjiNoRespond && state.wenjiNoRespond.turnSerial < (state.turnSerial ?? 0)) {

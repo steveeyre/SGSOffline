@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池技能实现 · 用牌目标响应与牌堆装备。
  * 按技能机制归类；文本以 generals.ts 为准。
@@ -1253,7 +1254,7 @@ export function clearHeqiYingjiAtTurnEnd(state: GameState): void {
         const kept: Card[] = []
         for (const c of g.hand) {
             if (c.yingji) {
-                state.discard.push(c)
+                enterDiscardPile(state, c)
                 cleared += 1
             } else {
                 kept.push(c)

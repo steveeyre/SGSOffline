@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 主公技：
  * 若愚 / 勤王 / 兴衰 / 助势 / 立军 / 横槊 / 诏缚（规则钩子见 game-state）/ 黄天 / 血裔（手牌上限）/ 暴虐。
@@ -142,7 +143,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIUCHEN_QINWANG, ((st
         const slash = general.hand.find((c: Card) => isSlashCard(c))
         if (slash) {
             general.hand.splice(general.hand.indexOf(slash), 1)
-            state.discard.push(slash)
+            enterDiscardPile(state, slash)
             drawToHand(state, general, 1)
             addLog(state, `【${getGeneralName(general)}】为【${getGeneralName(owner)}】【勤王】打出${cardFullName(slash)}，摸一张牌`)
             if (stage === 'use') {

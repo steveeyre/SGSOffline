@@ -3,7 +3,7 @@ schema: 3
 id: weiyan
 name: 魏延
 status: auto-draft
-sourceHash: 0b3455d1da3ed4d476a68f5a2b8fa64328df701429ee129347bd3f9772d055c5
+sourceHash: 7c4b2e5b4e76a25ea0476fa95e06d8a7ef6de15335421d6ecb9d15e86f060e20
 guideCovers: ["补牌分配·狂骨","卖血安全线·奇谋","使用时机·奇谋"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·狂骨","卖血安全线·奇谋","使用时机·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`0b3455d1da3e`
+- 本文件源哈希：`7c4b2e5b4e76`
 - 同族其他技能组（技能组不同，不合并）：[势魏延（weiyan_shi）](../generals/weiyan_shi.md)
 
 - 体力/性别/势力：4 / male / shu

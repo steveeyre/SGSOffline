@@ -61,7 +61,7 @@
 .card-reordering .playing-card.dragging-source { opacity: 0.28; }
 
 .hand-main {
-    /* 底边带里的次序：装备栏 0 → 手牌 1 → 主视角 2。
+    /* 底边带里的次序：手牌 1 → 装备栏 2（装备栏贴右侧主视角卡，见 02-gear-view.css）
        DOM 还是「主视角在前」的老顺序（牌面动画按容器坐标算，不轻易搬），靠 order 摆位 */
     order: 1;
     flex: 1;
@@ -107,13 +107,13 @@
     gap: 6px;
     flex: 0 1 auto;
     min-width: 0;
-    max-width: 320px;
-    height: 28px;
-    padding: 0 10px 2px;
+    max-width: 360px;
+    height: 30px;
+    padding: 0 12px 2px;
     overflow: hidden;
     border-radius: 999px;
     font-family: var(--font-ui);
-    font-size: var(--text-12);
+    font-size: var(--text-14);
     letter-spacing: 0.3px;
     color: var(--paper-100);
     background: linear-gradient(180deg, rgba(44, 36, 26, 0.92), rgba(18, 14, 10, 0.96));

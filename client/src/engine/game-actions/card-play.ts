@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 使用卡牌：使用入口、基本牌 / 锦囊牌 / 装备牌结算，以及结算时点上的技能钩子。
  * 依赖 skill-core 与引擎下层模块，不反向引用 index.ts。
@@ -509,7 +510,7 @@ function maybeZhouxuanDraw(state: GameState, general: GeneralInstance): void {
     const drawn = drawForGeneral(state, general, x)
     general.hand.push(...drawn)
     const removed = general.generalPile!.shift()!
-    state.discard.push(removed)
+    enterDiscardPile(state, removed)
     markCentralCard(state, removed)
     addLog(state, `【${getGeneralName(general)}】发动【周旋】，摸${drawn.length}张牌，移去一张“旋”（剩${general.generalPile!.length}张）`)
 }
@@ -1738,7 +1739,7 @@ export function handleSlashUse(
     const mouPaoxiaoNoRange = hasSkill(general, 'zhangfei_mou_paoxiao')
         && !!general.equip.weapon
     // 鸱张（黄祖）：使用伤害类卡牌无距离限制（【杀】及伤害类锦囊一并覆盖）
-    const chizhangNoRange = hasSkill(general, 'huangzu_shi_chizhang')
+    const chizhangNoRange = noRangeByChizhangOrMouyou(state, general)
     if (!chenglueFree && !xiongluanFree && !general.slashNoRangeTurn && !zhaxiangRedFree && !zhaxiangFree
         && !mouPaoxiaoNoRange && !chizhangNoRange
         && !limuFree && !huxiaoNoRange && !wushengDiamondFree && !weifuNoRange
@@ -1802,7 +1803,7 @@ export function handleSlashUse(
     if (!card.virtual) {
         card.usedTurnSerial = state.turnSerial
         card.usedByIndex = indexOfGeneral(state, general)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         markCentralCard(state, card)
         // 燕语（界夏侯氏）：使用【杀】也计入本阶段失去的【杀】
         noteYanyuSlashLost(state, general, card)
@@ -2468,7 +2469,7 @@ export function handleBasicCard(
         if (!card.virtual) {
             card.usedTurnSerial = state.turnSerial
             card.usedByIndex = indexOfGeneral(state, general)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
         }
         addLog(state, `【${getGeneralName(general)}】使用${cardFullName(card)}，获得一枚“毒”`)
@@ -2497,7 +2498,7 @@ export function handleBasicCard(
         if (!card.virtual) {
             card.usedTurnSerial = state.turnSerial
             card.usedByIndex = indexOfGeneral(state, general)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
         }
         markWineUsed(state, general)
@@ -2518,7 +2519,7 @@ export function handleBasicCard(
         if (!card.virtual) {
             card.usedTurnSerial = state.turnSerial
             card.usedByIndex = indexOfGeneral(state, general)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
         }
         if (toArmor) {
@@ -2593,7 +2594,7 @@ export function handleWushengAttack(
     }
 
     general.hand.splice(cardIdx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     markCentralCard(state, card)
     // 武圣②（SP关羽）：记下这张【杀】属于谁，结算完毕时据此摸牌
     if (hasSkill(general, 'guanyu_sp_wusheng')
@@ -2778,7 +2779,7 @@ export function handleWushengAttack(
 
 
 import { handleTrickCard, handleEquipCard } from './card-play-tricks'
-import { fuyinVoidsCard, kongchengBlocksTarget } from '../target-predicates'
+import { fuyinVoidsCard, kongchengBlocksTarget, noRangeByChizhangOrMouyou } from '../target-predicates'
 import { markZhenqiaoRepeat } from './liubei-shan-skills'
 import { noteYangjuCardUse } from './machao-shan-skills'
 import { maybeZhuweiMultiTarget } from './lukang-shan-skills'

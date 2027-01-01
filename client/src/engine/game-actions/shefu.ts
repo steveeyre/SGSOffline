@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 设伏（两版共用一套“扣置伏兵 / 移去伏兵令牌无效”的骨架）：
  *
@@ -341,12 +342,12 @@ const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general
         const removed = fubing[idx]
         general.fubing = fubing.filter((_, i) => i !== idx)
         // 程昱版“伏兵”只是记录牌名，没有实体牌可进弃牌堆
-        if (!isNameShefu(id)) state.discard.push(removed.card)
+        if (!isNameShefu(id)) enterDiscardPile(state, removed.card)
         const user = state.generals[ctx.shefuUserIndex as number]
         if (user?.alive) {
             const cardIdx = user.hand.findIndex((c) => c.id === (ctx.shefuCardId as string))
             if (cardIdx >= 0) {
-                state.discard.push(user.hand.splice(cardIdx, 1)[0])
+                enterDiscardPile(state, user.hand.splice(cardIdx, 1)[0])
             }
         }
         if (isNameShefu(id)) {

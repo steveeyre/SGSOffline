@@ -143,4 +143,24 @@ const mk = (id: string) => card(id, BasicCardName.ATTACK, CardSuit.SPADE, 7)
     check('镇军选牌：自己弃牌优先丢低价值的攻击牌', Array.isArray(pp.cardIds) && pp.cardIds[0] === 'yj-a', pp)
 }
 
+{
+    const s = prep(['yujin_jie', 'liubei', 'guanyu'], ['caocao', 'zhenji', 'guojia'], 100017)
+    s.generals[4].hand = [
+        card('yj-zh1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('yj-zh2', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+    ]
+    s.generals[4].equip.weapon = card('yj-zh-eq', BasicCardName.ATTACK, CardSuit.SPADE, 2, CardCategory.EQUIPMENT)
+    const zp: any = {}
+    respondSkillPickCard(s, AI_PLAYER_ID, {
+        skillId: 'yujin_jie_zhenjun_discard',
+        candidateCardIds: ['yj-zh1', 'yj-zh2', 'yj-zh-eq'],
+        count: 2,
+        areaOwnerIndex: 4,
+    } as any, 0, zp)
+    check('镇军选牌：由发动者从目标区域选牌，优先拆目标装备再拆手牌',
+        Array.isArray(zp.cardIds) && zp.cardIds.includes('yj-zh-eq') && zp.cardIds.length === 2
+        && zp.cardIds.every((id: string) => ['yj-zh1', 'yj-zh2', 'yj-zh-eq'].includes(id)),
+        zp)
+}
+
 finishChecks('brawl-offense-46')

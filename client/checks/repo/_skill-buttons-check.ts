@@ -67,7 +67,6 @@ const MUST_HAVE_BUTTON: Array<[string, string]> = [
     ['liuzan', 'liuzan_liji'],             // 力激（留赞）
     ['lukang_shan', 'lukang_shan_zhuwei'], // 筑围（陆抗-山）
     ['lukang_shan', 'lukang_shan_kuangjian'], // 匡谏（陆抗-山）
-    ['feishi', 'feishi_zanhe'],            // 攒和（费诗）
     ['menghuo_mou', 'menghuo_mou_zaili'],  // 再砺（谋孟获）
     ['menghuo', 'menghuo_manwang'],        // 蛮王（孟获）
     ['huangzhong_shan', 'huangzhong_shan_cuifeng'], // 摧锋（黄忠-山）

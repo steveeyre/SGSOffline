@@ -3,7 +3,7 @@ schema: 3
 id: tianfeng
 name: 田丰
 status: auto-draft
-sourceHash: a75799e9e043a78353519a8b49922baf4b91465a71a493b7c73cb1857bc39ce5
+sourceHash: 9cc2830bd207c55a0cf5580b60955a711dbb19b60e86cc5ffcbc8fa0dbd0651d
 guideCovers: ["转化优先级·刚谏","转化优先级·瑰杰","代价取舍·瑰杰"]
 ---
 
@@ -17,8 +17,8 @@ guideCovers: ["转化优先级·刚谏","转化优先级·瑰杰","代价取舍�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`a75799e9e043`
-- 同族其他技能组（技能组不同，不合并）：[势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
+- 本文件源哈希：`9cc2830bd207`
+- 同族其他技能组（技能组不同，不合并）：[势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)、[谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

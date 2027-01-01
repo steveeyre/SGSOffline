@@ -291,14 +291,14 @@ const drawTwo = (id: string) => card(id, TrickCardName.DRAW_TWO, CardSuit.HEART,
         pIn.action === 'losehp' && pOut.action === 'discard', { pIn, pOut })
 }
 
-// ── 骆统【进谏】+【仁政】：血量安全线内、伤害≥2 时主动减伤触发仁政摸 2 ──
+// ── 骆统【进谏】+【仁政】：血量安全线内、伤害≥2 时主动减伤触发仁政摸 1 ──
 {
     const s = actionState('luotong', [], 88116)
     const p: any = {}
     respondSkillActivateConfirm(s, AI_PLAYER_ID, {
         skillId: 'luotong_jinjian_def', luotong_jinjian_amount: 2,
     } as any, 2, p)
-    check('锁定技AI：骆统【仁政】安全血线内对 2 点伤害主动进谏减伤换摸 2',
+    check('锁定技AI：骆统【仁政】安全血线内对 2 点伤害主动进谏减伤换摸 1',
         p.action === 'confirm', p)
 }
 

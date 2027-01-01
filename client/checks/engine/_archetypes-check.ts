@@ -28,17 +28,17 @@ import { derivedRolesOf, GENERAL_ROLES } from '../../src/engine/general-meta'
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
     特殊: 5,
-    辅助: 113,
-    牌差: 133,
+    辅助: 116,
+    牌差: 135,
     菜刀: 113,
     直伤: 60,
-    控制: 122,
+    控制: 123,
     防御: 57,
     回复: 14,
 }
 
 /** 已登记副标签的武将数与副标签总数，增减副标签时同步改这里 */
-const EXPECTED_TAGS = { generals: 98, tags: 144 }
+const EXPECTED_TAGS = { generals: 99, tags: 146 }
 
 /**
  * 主分类指纹：按列表顺序把 `id|大类|子流派` 拼起来做 FNV-1a。
@@ -47,7 +47,7 @@ const EXPECTED_TAGS = { generals: 98, tags: 144 }
  * 主分类 / 顺序变动后按新表重算此常量：增删武将、改主分类或改武将 id 都会让它变，
  * 具体是哪一次变的不写在源码里，看 git log。
  */
-const PRIMARY_FINGERPRINT = '58ac0d8c'
+const PRIMARY_FINGERPRINT = 'b6b4f6c3'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -93,6 +93,7 @@ const MISSING_TAGS: ReadonlyArray<readonly [string, readonly ArchetypeTag[]]> = 
  * 逐人锁定，少一条、多一条、换个写法都算漂移；顺序不计。
  */
 const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
+    zhaoang: ['辅助/团队保护', '失去体力'],
     weizi: ['给牌'],
     ganning_jie: ['防御/团队保护'],
     wuban_zu: ['额外摸牌', '菜刀/多刀'],
@@ -206,7 +207,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 617', GENERAL_ARCHETYPE_LIST.length === 617, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 623', GENERAL_ARCHETYPE_LIST.length === 623, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))

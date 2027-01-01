@@ -8734,6 +8734,145 @@ console.log('[策略补强：相谶 / 善断 / 烈节]')
         && wlAttPayload.cardIds.includes('wl2-armor'),
         JSON.stringify(wlAttPayload))
 }
+
+// ── 贤膺（秦朗）：残血无桃/发动三次后止损；素材不扔装备/延时锦囊/闪/满血桃/酒，同名牌优先 ──
+{
+    const mk = (seed: number) => {
+        const s = build(['sunquan', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], seed)
+        for (const g of s.generals) g.hand = [] as any
+        return s
+    }
+    const qlConfirm = (seed: number, hp: number, hand: any[], counts?: number[]) => {
+        const s = mk(seed)
+        const g = s.generals[0]
+        g.hp = hp; g.maxHp = 4; g.hand = hand
+        g.qinlang_xianying_discardCounts = counts
+        const out: any = {}
+        respondSkillActivateConfirm(s, AI_PLAYER_ID, { skillId: 'qinlang_xianying' } as any, 0, out)
+        return out.action
+    }
+    const qlSlash = (id: string, v: number) => card(id, BasicCardName.ATTACK, CardSuit.SPADE, v)
+    check('贤膺 AI：残血且手里无桃时止损不发动',
+        qlConfirm(9350, 1, [card('ql-d', BasicCardName.DODGE, CardSuit.HEART, 2)]) !== 'confirm')
+    check('贤膺 AI：本轮已发动三次后止损不发动',
+        qlConfirm(9351, 3, [qlSlash('ql-s1', 7)], [1, 2, 1]) !== 'confirm')
+    check('贤膺 AI：血线安全且未满次数时确认发动',
+        qlConfirm(9352, 3, [card('ql-d2', BasicCardName.DODGE, CardSuit.HEART, 2)]) === 'confirm')
+
+    const sQl = mk(9353)
+    const ql = sQl.generals[0]
+    ql.maxHp = 4; ql.hp = 4
+    ql.qinlang_xianying_discardCounts = [0, 1]
+    const qlSlashA = qlSlash('ql-a', 7)
+    const qlSlashB = qlSlash('ql-b', 8)
+    const qlDodge = card('ql-dg', BasicCardName.DODGE, CardSuit.HEART, 2)
+    const qlPeach = card('ql-pc', BasicCardName.PEACH, CardSuit.DIAMOND, 3)
+    const qlWine = card('ql-wi', BasicCardName.WINE, CardSuit.CLUB, 4)
+    const qlEquip = card('ql-eq', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT)
+    ql.hand = [qlSlashA, qlSlashB, qlDodge, qlPeach, qlWine]
+    ql.equip.weapon = qlEquip
+    const qlPick: any = {}
+    respondSkillPickCard(sQl, AI_PLAYER_ID, {
+        skillId: 'qinlang_xianying_discard',
+        candidateCardIds: [qlSlashA.id, qlSlashB.id, qlDodge.id, qlPeach.id, qlWine.id, qlEquip.id],
+        count: 2, minCount: 1, allowEquip: true,
+        qinlang_xianying_discardCounts: [0, 1],
+    } as any, 0, qlPick)
+    check('贤膺 AI：素材只挑同名牌杀，不碰装备/闪/满血桃/酒',
+        Array.isArray(qlPick.cardIds) && qlPick.cardIds.length === 2
+        && qlPick.cardIds.includes(qlSlashA.id) && qlPick.cardIds.includes(qlSlashB.id)
+        && !qlPick.cardIds.includes(qlDodge.id) && !qlPick.cardIds.includes(qlPeach.id)
+        && !qlPick.cardIds.includes(qlWine.id) && !qlPick.cardIds.includes(qlEquip.id),
+        JSON.stringify(qlPick.cardIds))
+}
+
+// ── 猝袭（神张辽）选项：残血先保命跳过摸牌；空手宁可吃伤害；血线安全且有牌时吃伤害 ──
+{
+    const mk = (seed: number) => {
+        const s = build(['sunquan', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], seed)
+        for (const g of s.generals) g.hand = [] as any
+        return s
+    }
+    const cuxiChoice = (seed: number, hp: number, hand: any[]) => {
+        const s = mk(seed)
+        const g = s.generals[0]
+        g.hp = hp; g.maxHp = 4; g.hand = hand
+        return pickSkillOption(s, g, AI_PLAYER_ID, 'zhangliao_shen_cuxi_choice',
+            [{ action: 'cuxi_skip', label: '跳过摸牌' }, { action: 'cuxi_damage', label: '受到1点伤害' }],
+            { options: [] } as any)
+    }
+    check('猝袭 AI：残血（1血）选跳过摸牌保命',
+        cuxiChoice(9354, 1, [card('cx-d', BasicCardName.DODGE, CardSuit.HEART, 2)]) === 'cuxi_skip')
+    check('猝袭 AI：空手时跳过摸牌等于继续空手，宁可吃1点伤害',
+        cuxiChoice(9355, 3, []) === 'cuxi_damage')
+    check('猝袭 AI：血线安全且有手牌时吃伤害、不跳过摸牌',
+        cuxiChoice(9356, 3, [card('cx-s', BasicCardName.ATTACK, CardSuit.SPADE, 7)]) === 'cuxi_damage')
+}
+
+// ── 铁骑（谋马超）：自己展示按摸牌/偷牌意图选红/黑并避开关键防御；目标展示挑最不值钱的 ──
+{
+    const mk = (seed: number) => {
+        const s = build(['sunquan', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], seed)
+        for (const g of s.generals) g.hand = [] as any
+        return s
+    }
+    const tqSelfPick = (seed: number, meHand: any[], victimHand: any[]) => {
+        const s = mk(seed)
+        const me = s.generals[0]
+        const victim = s.generals[3]
+        me.hand = meHand
+        victim.hand = victimHand
+        me.machao_mou_tieqi_victimIndex = 3
+        const out: any = {}
+        respondSkillPickCard(s, AI_PLAYER_ID, {
+            skillId: 'machao_mou_tieqi_self',
+            candidateCardIds: meHand.map((c: any) => c.id),
+        } as any, 0, out)
+        return out.cardIds?.[0]
+    }
+    const tqBlackSlash = card('tq-bs', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    const tqRedDodge = card('tq-rd', BasicCardName.DODGE, CardSuit.HEART, 2)
+    const tqBlackDodge = card('tq-bd', BasicCardName.DODGE, CardSuit.CLUB, 2)
+    const tqRedSlash = card('tq-rs', BasicCardName.ATTACK, CardSuit.DIAMOND, 8)
+    check('铁骑 AI：敌人手牌厚、自己有2张时想偷牌，展示黑牌',
+        tqSelfPick(9357, [tqBlackSlash, tqRedDodge],
+            [card('tq-v1', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+             card('tq-v2', BasicCardName.DODGE, CardSuit.HEART, 3)]) === tqBlackSlash.id)
+    check('铁骑 AI：自己手牌紧时想摸2张，展示红牌',
+        tqSelfPick(9358, [tqBlackDodge, tqRedSlash], [card('tq-v3', BasicCardName.DODGE, CardSuit.HEART, 3)]) === tqRedSlash.id)
+
+    // 铁骑 AI：目标是队友时不偷牌，自展示优先红牌（争双方均红摸两张）
+    {
+        const sAlly = mk(9360)
+        const meAlly = sAlly.generals[0]
+        const ally = sAlly.generals[1]
+        meAlly.hand = [tqBlackDodge, tqRedSlash]
+        ally.hand = [card('tq-a1', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+            card('tq-a2', BasicCardName.DODGE, CardSuit.HEART, 3)]
+        meAlly.machao_mou_tieqi_victimIndex = 1
+        const outAlly: any = {}
+        respondSkillPickCard(sAlly, AI_PLAYER_ID, {
+            skillId: 'machao_mou_tieqi_self',
+            candidateCardIds: meAlly.hand.map((c: any) => c.id),
+        } as any, 0, outAlly)
+        check('铁骑 AI：对队友自展示优先红牌', outAlly.cardIds?.[0] === tqRedSlash.id,
+            JSON.stringify(outAlly.cardIds))
+    }
+
+    const sTq = mk(9359)
+    const tqVictim = sTq.generals[3]
+    const tqGood = card('tq-good', BasicCardName.PEACH, CardSuit.HEART, 5)
+    const tqJunk = card('tq-junk', BasicCardName.ATTACK, CardSuit.CLUB, 2)
+    tqVictim.hand = [tqGood, tqJunk]
+    const tqOpp: any = {}
+    respondSkillPickCard(sTq, AI_PLAYER_ID, {
+        skillId: 'machao_mou_tieqi_opp',
+        candidateCardIds: [tqGood.id, tqJunk.id],
+    } as any, 3, tqOpp)
+    check('铁骑 AI：目标展示挑保留价值最低的废牌，保住桃',
+        tqOpp.cardIds?.[0] === tqJunk.id, JSON.stringify(tqOpp.cardIds))
+}
+
 finishChecks('检查')
 
 

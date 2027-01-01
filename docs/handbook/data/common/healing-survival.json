@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ce3a1e707df7e3dcf63cb73cafa2d875410325466ab0db085b3b1688c62c86f1",
+  "sourceHash": "50c94617a95d56d654c5e75a9a53c8a50a9e5aee64dbfa0dac132f08acc7011c",
   "id": "healing-survival",
   "title": "回复与生存",
   "summary": "回复与生存：桃/回复优先保住自己和核心队友的命，再考虑牌差与输出。",
@@ -868,6 +868,11 @@
       "file": "zhangyu"
     },
     {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
+    },
+    {
       "id": "zhaoyan_sp",
       "name": "SP赵俨",
       "file": "zhaoyan_sp"
@@ -1179,6 +1184,7 @@
     "zhangxuan",
     "zhangyi_sp",
     "zhangyu",
+    "zhaoang",
     "zhaoyan_sp",
     "zhaoyun_jie",
     "zhaoyun_jing",

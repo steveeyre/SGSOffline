@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../../engine/game-actions/card-loss-hooks'
 /**
  * 血战到底：阵亡替补的状态操作（不直接依赖濒死结算，避免循环引用）。
  * 规则口径：
@@ -61,7 +62,7 @@ export function clearBloodyNonHandCards(state: GameState, target: GeneralInstanc
     for (const card of discarded) {
         if (!seen.has(card.id)) {
             seen.add(card.id)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
     }
 }
@@ -142,7 +143,7 @@ export function finalizeBloodyReplacement(
         .map((id) => oldHand.find((c) => c.id === id))
         .filter((c): c is (typeof oldHand)[number] => !!c)
     const discarded = oldHand.filter((c) => !keepSet.has(c.id))
-    state.discard.push(...discarded)
+    enterDiscardPile(state, ...discarded)
 
     const fresh = createGeneralInstance(def, old.playerId, old.faction, SeatRole.BLOODY_FIGHTER)
     applyLordSkillModeRule(fresh, GameMode.BLOODY_BATTLE)

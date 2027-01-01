@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 import { chizhangBlocksCard } from './legal-gates'
 /**
  * 一批低依赖的响应/结算辅助处理器（无懈响应、南蛮万箭、防守闪、自动执行续接等）
@@ -35,6 +36,8 @@ import { noteExpansionCardUsed } from './expansion-cards'
 import { runResponseCardUseHooks } from './response-card-use-hooks'
 import { deferLonghunDiscardPick, resolveLonghunPairCards } from './longhun-utils'
 import { enqueueDanlaoAoePrompt } from './yangxiu-yanbaihu-skills'
+
+export { applyZanheResponse } from './feishi-skills'
 
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, IntentUseSkill, isSpireVariant } from 'sgsoffline-shared'
 
@@ -287,7 +290,7 @@ export function handleNegateRespondImpl(
         } else {
             general.judgeZone.splice(judgeIdx, 1)
         }
-        state.discard.push(fieldCard)
+        enterDiscardPile(state, fieldCard)
         general.fancePhase = currentPhaseKey(state)
         const fanceCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
@@ -412,7 +415,7 @@ export function handleNegateRespondImpl(
             const idx = general.hand.indexOf(c)
             if (idx >= 0) general.hand.splice(idx, 1)
         }
-        state.discard.push(...picked.cards)
+        enterDiscardPile(state, ...picked.cards)
         general.usedCardNamesThisTurn = [...(general.usedCardNamesThisTurn ?? []), negateName]
 
         const chengqiCounter = nw.isCurrentlyNegated
@@ -458,7 +461,7 @@ export function handleNegateRespondImpl(
         const detached = detachCardFromHandOrEquip(state, general, equipCard.id)
         if ('error' in detached) return { error: detached.error }
         const playedCard: Card = { ...detached, name: TrickCardName.NEGATE, category: CardCategory.TRICK }
-        state.discard.push(playedCard)
+        enterDiscardPile(state, playedCard)
         const jushouCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, jushouCounter)
@@ -511,7 +514,7 @@ export function handleNegateRespondImpl(
             ...card, name: TrickCardName.NEGATE, category: CardCategory.TRICK,
             trickType: TrickType.INSTANT, virtual: true,
         }
-        state.discard.push(playedCard)
+        enterDiscardPile(state, playedCard)
         const lunshiCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, lunshiCounter)
@@ -562,7 +565,7 @@ export function handleNegateRespondImpl(
             if (idx >= 0) general.hand.splice(idx, 1)
             checkMingzhe(state, general, card)
         }
-        state.discard.push(...playedCards)
+        enterDiscardPile(state, ...playedCards)
         const cardCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, cardCounter)
@@ -632,7 +635,7 @@ export function handleNegateRespondImpl(
         const playedCard: Card = kanpoPlay || longhunNegate || pibiDodge || zhuitingNegate
             ? { ...card, name: TrickCardName.NEGATE, category: CardCategory.TRICK }
             : card
-        state.discard.push(playedCard)
+        enterDiscardPile(state, playedCard)
         checkMingzhe(state, general, card)
         if (kanpoPlay) addLog(state, `【${getGeneralName(general)}】发动【看破】，将${cardFullName(card)}当【无懈可击】使用`)
         if (longhunNegate) addLog(state, `【${getGeneralName(general)}】发动【龙魂】，将${cardFullName(card)}当【无懈可击】打出`)
@@ -1296,7 +1299,7 @@ export function resolveZhuzhiAnguoSlashChoice(
         const slash = target.hand.find(c => c.id === ctx.zhuzhi_anguo_slashCardId)
         if (victim?.alive && slash) {
             target.hand.splice(target.hand.indexOf(slash), 1)
-            state.discard.push(slash)
+            enterDiscardPile(state, slash)
             addLog(state, `【${getGeneralName(target)}】因【安国】对【${getGeneralName(victim)}】使用${cardFullName(slash)}`)
             state.pendingResponseQueue.unshift({
                 type: ResponseType.DODGE,
@@ -1402,7 +1405,7 @@ export function confirmDengzhiSujian(
     } else if (action === 'sujian_discard') {
         for (const c of picked) {
             sjGeneral.hand.splice(sjGeneral.hand.indexOf(c), 1)
-            state.discard.push(c)
+            enterDiscardPile(state, c)
         }
         if (picked.length > 0) {
             addLog(state, `【${getGeneralName(sjGeneral)}】【素俭】弃置${picked.length}张牌`)
@@ -1470,7 +1473,7 @@ export function useCaseEquipZhangbaSpear(a: SkillUseCaseArgs): { error: string }
     const cards = [general.hand[card1Idx], general.hand[card2Idx]]
     const sortedIndices = [card1Idx, card2Idx].sort((a, b) => b - a)
     sortedIndices.forEach(i => general.hand.splice(i, 1))
-    state.discard.push(...cards)
+    enterDiscardPile(state, ...cards)
     state.slashUsedThisTurn = (state.slashUsedThisTurn ?? 0) + 1
     if (quotaApplies) state.attackUsedThisTurn++
     consumeWineBonus(state, general)
@@ -1626,6 +1629,56 @@ export function confirmCaseDaqiaoLiuli({
         addLog(state, `【${name}】发动【流离】，请选择转移目标`)
     }
     return
+}
+
+/** 诿解（郭图）：回合外需要基本牌时，可弃置一名距离1角色的一张手牌，牌名相同则视为使用或打出 */
+export function applyWeijieResponse(
+    state: GameState,
+    general: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+): { error: string } | void {
+    if (!hasSkill(general, 'guotu_weijie')) return { error: '你没有【诿解】' }
+    if ((pendingCtx(pending) as { unavoidable?: boolean }).unavoidable) return { error: '此【杀】不能被响应' }
+    const selfIdx = state.generals.indexOf(general)
+    if (state.activeGeneralIndex === selfIdx) return { error: '【诿解】：只能于回合外发动' }
+    const required = zhenshanRequiredBasic(pending)
+    if (!required) return { error: '当前不是需要使用或打出基本牌的时机' }
+    if (general.guotuWeijieTurn === state.turnSerial) return { error: '本回合已发动过【诿解】' }
+    const targetIdx = Number(data.targetIndex ?? -1)
+    const target = state.generals[targetIdx]
+    if (!target?.alive || targetIdx === selfIdx) return { error: '请选择一名距离为1的其他角色' }
+    if (getAttackRange(general, target, state.generals).distance !== 1) return { error: '目标距离不为1' }
+    if (target.hand.length === 0) return { error: '目标没有手牌' }
+    const picked = typeof data.cardId === 'string'
+        ? target.hand.find(c => c.id === data.cardId)
+        : target.hand[randomInt(target.hand.length)]
+    if (!picked) return { error: '选择的牌不在其手牌中' }
+    general.guotuWeijieTurn = state.turnSerial
+    target.hand = target.hand.filter(c => c.id !== picked.id)
+    enterDiscardPile(state, picked)
+    const basicName = required === BasicCardName.DODGE ? '闪'
+        : required === BasicCardName.ATTACK ? '杀' : '桃'
+    addLog(state, `【${getGeneralName(general)}】发动【诿解】，弃置【${getGeneralName(target)}】的${cardFullName(picked)}`)
+    if (String(picked.name) !== String(required)) {
+        addLog(state, `【诿解】弃置的牌不是【${basicName}】，未视为使用或打出`)
+        // 次数已消耗、牌已弃置，应作为「未响应」继续结算，不能返回 error 让调用方回退成放弃重试
+        data.action = 'decline'
+        delete data.cardId
+        return
+    }
+    const virtualId = `weijie_${state.turnSerial}_${selfIdx}_${state.log.length}`
+    general.hand.push({
+        id: virtualId,
+        name: required,
+        suit: CardSuit.NONE,
+        value: 1,
+        category: CardCategory.BASIC,
+        virtual: true,
+    } as Card)
+    ;data.cardId = virtualId
+    ;data.action = pending.type === ResponseType.PEACH_SAVE_ASK ? 'peach' : undefined
+    addLog(state, `【${getGeneralName(general)}】【诿解】视为使用或打出【${basicName}】`)
 }
 
 export function applyZhenshanResponse(

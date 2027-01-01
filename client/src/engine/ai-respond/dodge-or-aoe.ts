@@ -8,7 +8,7 @@ import { isEnemy, lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWo
 import { chainSplashValue, dodgeHoldValue, doomedFlankInfo, slashDamageAgainst, slashNature } from '../ai-forecast'
 import { damageSeverity } from '../ai-damage'
 import { keepValue } from '../ai-keep-context'
-import { aoeSourceCard, canWeijing, chooseDongxuYangMove, fendiDodgeLimit, holdsLastHandForAoe, intentionalDamageDecline, pickCaofangJingjuResponseCard, pickDodge, pickGuijiePair, pickLonghunPair, pickXiewanDodgePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { aoeSourceCard, canWeijing, chooseDongxuYangMove, fendiDodgeLimit, holdsLastHandForAoe, intentionalDamageDecline, pickCaofangJingjuResponseCard, pickDodge, pickGuijiePair, pickLonghunPair, pickWeijieTarget, pickXiewanDodgePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import { canYingyingRespondDodge, yingyingDodgeDiscardCount } from '../game-actions/zhangni-skills'
 import { chizhangBlocksCard } from '../game-actions/legal-gates'
 import { wanshaSpConvertsCard } from '../game-actions/jiaxu-sp-skills'
@@ -379,11 +379,17 @@ export function respondDodgeOrAoe(
         payload.cardId = huomoCard.id
         return
     }
-    // 饰非（郭图逢纪）：无【闪】时视为使用一张【闪】
+    // 饰非（界郭图逢纪）：无【闪】时视为使用一张【闪】。发动会让当前回合角色摸一张：
+    // 若当前回合是敌方，这一张是敌方收益，必须计入放弃阈值（残血保命仍用，健康时让过）。
     if (knowsSkill(huomoGeneral, 'guotu_shifei') && !ctx.guotu_jie_shifei_tried) {
-        traceCandidates.push({ key: `${pending.type}:shifei`, score: 62 })
+        const sfTurnActor = state.generals[state.activeGeneralIndex]
+        const sfEnemyTurn = !!sfTurnActor && isEnemy(state, sfTurnActor, playerId)
+        const sfHp = huomoGeneral?.hp ?? 0
+        const sfPenalty = sfEnemyTurn ? (sfHp <= 2 ? 8 : 20) : 0
+        const sfScore = 62 - sfPenalty
+        traceCandidates.push({ key: `${pending.type}:shifei`, score: sfScore })
         traceCandidates.push({ key: declineKey, score: 45 })
-        payload.action = 'shifei'
+        if (sfScore > 45) payload.action = 'shifei'
         return
     }
     // 傲才（诸葛恪）：回合外无【闪】时尝试牌堆顶两张
@@ -489,13 +495,29 @@ export function respondDodgeOrAoe(
         payload.action = 'xianwan_dodge'
         return
     }
+    // 诿解（郭图）：无【闪】时弃距离 1 角色一张手牌，牌名相同则视为打出【闪】
+    const wjDodgeTarget = pickWeijieTarget(state, targetIndex, playerId)
+    if (wjDodgeTarget !== undefined) {
+        traceCandidates.push({ key: `${pending.type}:weijie`, score: 47 })
+        traceCandidates.push({ key: declineKey, score: 45 })
+        payload.action = 'weijie'
+        payload.targetIndex = wjDodgeTarget
+        return
+    }
     // 赈赡（界全琮）：无【闪】时交换手牌视为使用【闪】
     const zsDodgePartner = pickZhenshanPartner(state, targetIndex, playerId)
+    const zhSelf = state.generals[targetIndex]
+    const zanheReady = !!zhSelf && knowsSkill(zhSelf, 'feishi_zanhe') && zhSelf.hand.length > 0
+        && zhSelf.feishiZanheRound !== state.roundSerial
     if (zsDodgePartner !== undefined) {
         traceCandidates.push({ key: `${pending.type}:zhenshan`, score: 50 })
         traceCandidates.push({ key: declineKey, score: 45 })
         payload.action = 'zhenshan'
         payload.targetIndex = zsDodgePartner
+    } else if (zanheReady) {
+        traceCandidates.push({ key: `${pending.type}:zanhe`, score: 46 })
+        traceCandidates.push({ key: declineKey, score: 45 })
+        payload.action = 'zanhe'
     } else {
         traceCandidates.push({ key: declineKey, score: 60, note: '无闪可用' })
     }

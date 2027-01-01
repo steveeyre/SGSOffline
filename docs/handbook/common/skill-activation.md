@@ -3,7 +3,7 @@ schema: 3
 id: skill-activation
 title: 技能发动与代价
 status: auto-draft
-sourceHash: 3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c
+sourceHash: 21c04d750a19b5b5e5040182c7519f7654cb661d6fc2ffc5de46fba0feebf44c
 ---
 
 # 通用操作逻辑：技能发动与代价
@@ -99,6 +99,7 @@ sourceHash: 3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c
 - [董允（dongyun）](../generals/dongyun.md)
 - [星董允（dongyun_xing）](../generals/dongyun_xing.md)
 - [董昭（dongzhao）](../generals/dongzhao.md)
+- [谋董昭（dongzhao_mou）](../generals/dongzhao_mou.md)
 - [SP董昭（dongzhao_sp）](../generals/dongzhao_sp.md)
 - [界董卓（dongzhuo）](../generals/dongzhuo.md)
 - [星董卓（dongzhuo_xing）](../generals/dongzhuo_xing.md)
@@ -132,6 +133,7 @@ sourceHash: 3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c
 - [SP关羽（guanyu_sp）](../generals/guanyu_sp.md)
 - [谋郭嘉（guojia_mou）](../generals/guojia_mou.md)
 - [SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
+- [郭图（guotu）](../generals/guotu.md)
 - [界郭图逢纪（guotu_jie）](../generals/guotu_jie.md)
 - [闪郭照（guozhao_shan）](../generals/guozhao_shan.md)
 - [顾雍 / 界顾雍（guyong）](../generals/guyong&guyong_jie.md)
@@ -256,6 +258,7 @@ sourceHash: 3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
+- [逄纪（pangji）](../generals/pangji.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
@@ -309,6 +312,7 @@ sourceHash: 3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王皑（wangai）](../generals/wangai.md)
 - [王必（wangbi）](../generals/wangbi.md)
@@ -386,6 +390,7 @@ sourceHash: 3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c
 - [徐氏（xushi）](../generals/xushi.md)
 - [徐妏（xuwen）](../generals/xuwen.md)
 - [许攸（xuyou）](../generals/xuyou.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 - [严夫人（yanfuren）](../generals/yanfuren.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
@@ -452,6 +457,7 @@ sourceHash: 3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 - [张裕（zhangyu）](../generals/zhangyu.md)
 - [界张昭张纮（zhangzhaozhanghong_jie）](../generals/zhangzhaozhanghong_jie.md)
+- [赵昂（zhaoang）](../generals/zhaoang.md)
 - [赵俨（zhaoyan）](../generals/zhaoyan.md)
 - [SP赵俨（zhaoyan_sp）](../generals/zhaoyan_sp.md)
 - [赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f682899c07d400edfaad9b950c43638b1a7d258253b9ca3d538302177e06d953",
+  "sourceHash": "72496c3177103ff0ed2322164f3be4c9f22410adb9e036b903e11fb3d56ea6d9",
   "id": "endgame-lethal",
   "title": "残局与斩杀",
   "summary": "残局与斩杀：先算斩杀线与桃/救援/防具，再决定梭哈还是稳一手。",
@@ -258,6 +258,11 @@
       "file": "chentai_zu"
     },
     {
+      "id": "chenwu",
+      "name": "陈武",
+      "file": "chenwu"
+    },
+    {
       "id": "chenzhi",
       "name": "陈祗",
       "file": "chenzhi"
@@ -351,6 +356,11 @@
       "id": "dongzhao",
       "name": "董昭",
       "file": "dongzhao"
+    },
+    {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "file": "dongzhao_mou"
     },
     {
       "id": "dongzhao_sp",
@@ -1348,6 +1358,11 @@
       "file": "tianfeng"
     },
     {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
+    },
+    {
       "id": "tianfeng_shi",
       "name": "势田丰",
       "file": "tianfeng_shi"
@@ -1703,6 +1718,11 @@
       "file": "xuxin"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -1806,11 +1826,6 @@
       "id": "yuanshao_jie",
       "name": "界袁绍",
       "file": "yuanshao_jie"
-    },
-    {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "file": "yuanshao_sp"
     },
     {
       "id": "yuanshu",
@@ -2016,6 +2031,11 @@
       "id": "zhangyu",
       "name": "张裕",
       "file": "zhangyu"
+    },
+    {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
     },
     {
       "id": "zhaoyan",
@@ -2327,6 +2347,7 @@
     "chenqun_zu",
     "chentai",
     "chentai_zu",
+    "chenwu",
     "chenzhi",
     "chunyuqiong_mou",
     "daqiao",
@@ -2346,6 +2367,7 @@
     "donghe",
     "dongyuan",
     "dongzhao",
+    "dongzhao_mou",
     "dongzhao_sp",
     "dongzhuo",
     "dongzhuo_xing",
@@ -2545,6 +2567,7 @@
     "taoqian",
     "tianchou",
     "tianfeng",
+    "tianfeng_mou",
     "tianfeng_shi",
     "wangai",
     "wangbi",
@@ -2616,6 +2639,7 @@
     "xushi",
     "xushu",
     "xuxin",
+    "xuyou_mou",
     "xuyou_sp",
     "yanbaihu",
     "yanfuren",
@@ -2637,7 +2661,6 @@
     "yanrou",
     "yanyan",
     "yuanshao_jie",
-    "yuanshao_sp",
     "yuanshu",
     "yuanshu_mou",
     "yuejin",
@@ -2679,6 +2702,7 @@
     "zhangyi",
     "zhangyi_sp",
     "zhangyu",
+    "zhaoang",
     "zhaoyan",
     "zhaoyan_sp",
     "zhaoyun",

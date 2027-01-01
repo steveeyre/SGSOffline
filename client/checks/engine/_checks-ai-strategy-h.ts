@@ -14,6 +14,7 @@ import { buildMatch as mk, card, check, finishChecks } from '../harness'
 import { aiPlayOne } from '../../src/engine/local-ai-play'
 import { aiState } from '../../src/engine/local-ai-state'
 import { respondSkillPickCard } from '../../src/engine/ai-respond-skill-pick'
+import { respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
 
 /** 造一局 3v3 夹具：owner=generals[0]（冷方/AI），队友 1/2，敌人 3/4/5 */
@@ -156,6 +157,25 @@ const equip = (id: string, name: EquipmentCardName, suit: CardSuit, slot: EquipS
     }, 0, payload2)
     check('醉锋：无同花色兜底取保留价值最低的梅花杀',
         payload2.cardIds?.[0] === 'zf2-slash', payload2.cardIds)
+}
+
+// 醉锋（谋周瑜）当酒：手里有杀且有敌方目标时才交酒配杀；空手/无可打目标时留牌。
+{
+    const sWine = mk(['liubei', 'zhangfei', 'zhenji'], ['caocao', 'guojia', 'sunquan'], 11)
+    sWine.generals[3].hand = [slash('zf-w-slash', CardSuit.SPADE, 7)]
+    const wineHasSlash: any = {}
+    respondSkillActivateConfirm(sWine, AI_PLAYER_ID, {
+        skillId: 'zhouyu_mou_zuifeng_wine',
+    } as any, 3, wineHasSlash)
+    check('醉锋：有杀且有敌可打时确认交酒', wineHasSlash.action === 'confirm', JSON.stringify(wineHasSlash))
+
+    const sWine2 = mk(['liubei', 'zhangfei', 'zhenji'], ['caocao', 'guojia', 'sunquan'], 12)
+    sWine2.generals[3].hand = [dodge('zf-w-dodge', CardSuit.HEART, 2)]
+    const wineNoSlash: any = {}
+    respondSkillActivateConfirm(sWine2, AI_PLAYER_ID, {
+        skillId: 'zhouyu_mou_zuifeng_wine',
+    } as any, 3, wineNoSlash)
+    check('醉锋：手里没杀时不交酒、留牌', wineNoSlash.action !== 'confirm', JSON.stringify(wineNoSlash))
 }
 
 // 契心（刘衿刘佩）：无杀/桃/酒可挑时，兜底取保留价值最低的基本牌，不再盲取第一张。

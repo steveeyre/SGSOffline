@@ -34,9 +34,15 @@ const atk = (id: string) => card(id, BasicCardName.ATTACK, CardSuit.SPADE, 7)
 const dodge = (id: string) => card(id, BasicCardName.DODGE, CardSuit.HEART, 2)
 const peach = (id: string) => card(id, BasicCardName.PEACH, CardSuit.HEART, 6)
 
-// 擎北：封方块首选
+// 擎北：封花色按牌型价值——方块首选，红桃次之，黑桃/梅花一般不封
 {
     const s = prep(140001)
+    s.generals[0].hand = [
+        card('qb78-s', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+        card('qb78-c', BasicCardName.ATTACK, CardSuit.CLUB, 6),
+        card('qb78-h', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('qb78-d', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+    ]
     const p: any = {}
     respondSkillActivateConfirm(s, AI_PLAYER_ID, {
         skillId: 'chenshi_qingbei_suit',
@@ -46,8 +52,8 @@ const peach = (id: string) => card(id, BasicCardName.PEACH, CardSuit.HEART, 6)
             { action: 'decline', label: '不选择' },
         ],
     } as any, 0, p)
-    check('擎北 AI：手牌花色张数并列时按固定顺序封黑桃',
-        p.action === CardSuit.SPADE && Array.isArray(p.actions) && p.actions[0] === CardSuit.SPADE, p)
+    check('擎北 AI：有方块可选时优先封方块',
+        p.action === CardSuit.DIAMOND && Array.isArray(p.actions) && p.actions[0] === CardSuit.DIAMOND, p)
 }
 
 // 泽光：确认重铸；分牌给自己；承恩拼点目标选敌人

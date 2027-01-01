@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * SP孙鲁班（党伐 / 长袖）。3 体力 · 吴 · 女。
  *
@@ -152,7 +153,7 @@ function discardAllZoneCards(state: GameState, target: GeneralInstance): number 
     for (const id of target.hand.map(c => c.id)) {
         const detached = detachCardFromHandOrEquip(state, target, id)
         if ('error' in detached) continue
-        state.discard.push(detached)
+        enterDiscardPile(state, detached)
         moved += 1
     }
     // 装备区
@@ -161,13 +162,13 @@ function discardAllZoneCards(state: GameState, target: GeneralInstance): number 
         if (!eq) continue
         const detached = detachCardFromHandOrEquip(state, target, eq.id)
         if ('error' in detached) continue
-        state.discard.push(detached)
+        enterDiscardPile(state, detached)
         moved += 1
     }
     // 判定区（区域包含判定区）
     while ((target.judgeZone?.length ?? 0) > 0) {
         const card = target.judgeZone.shift()!
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         moved += 1
     }
     return moved

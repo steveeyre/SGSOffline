@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "93e57eedf1259e8539aed67d7b61d9265a1c621bbcab86c5b31b36eb91d5ccb0",
+  "sourceHash": "a93855ff1f7e0731aa28783c51a0c346c34bb02583ffb4425d7e00aada52efc0",
   "group": {
     "id": "caozhen_shi",
     "name": "势曹真",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1fa113aa58f333ccad594d55f0cc7170f9e6bd5efe2b629c0649472929a0f930",
+      "sourceHash": "58be900bc466b58b3a5f4cd5e30e1d98a5896d7f32dabbf32976feca044152b1",
       "general": {
         "id": "caozhen_shi",
         "name": "势曹真",
@@ -83,7 +83,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 8,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -106,7 +106,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
-            "count": 5
+            "count": 6
           }
         ]
       },

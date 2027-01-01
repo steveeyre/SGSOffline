@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d43e7a7d41bec938e1f56541b2560f51e5d281c15014edb7009e113a58a59f5e",
+  "sourceHash": "ee2438b87a4671692493501e33ae952da2d4857899ba3ddacdffe2fa463fd68d",
   "id": "hand-management",
   "title": "手牌管理与弃牌",
   "summary": "手牌管理与弃牌阶段：在出牌阶段就为回合结束的手牌上限做规划，避免溢出白弃关键牌。",
@@ -878,6 +878,11 @@
       "file": "xuyou"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -1061,6 +1066,11 @@
       "id": "zhangzhaozhanghong_jie",
       "name": "界张昭张纮",
       "file": "zhangzhaozhanghong_jie"
+    },
+    {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
     },
     {
       "id": "zhaoyun_shen",
@@ -1361,6 +1371,7 @@
     "xunyu_sp",
     "xunyu_zu",
     "xuyou",
+    "xuyou_mou",
     "xuyou_sp",
     "yanfuren_sp",
     "yangbiao_zu",
@@ -1398,6 +1409,7 @@
     "zhangxiu_mou",
     "zhangyi_sp",
     "zhangzhaozhanghong_jie",
+    "zhaoang",
     "zhaoyun_shen",
     "zhaoyun_shi",
     "zhenghun",

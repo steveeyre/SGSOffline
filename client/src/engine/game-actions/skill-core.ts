@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 import { runGeneralTriggerHooks } from './general-trigger-hooks'
 /**
  * 武将通用工具、自动执行询问与通用判定。
@@ -248,7 +249,7 @@ export function discardOneCardOf(state: GameState, victim: GeneralInstance): Car
     if (slot) {
         const card = victim.equip[slot]!
         clearEquipSlot(state, victim, slot)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         maybeChunlaoPickup(state, victim, [card])
         triggerXiaoji(state, victim)
         triggerNishou(state, victim, card)
@@ -257,7 +258,7 @@ export function discardOneCardOf(state: GameState, victim: GeneralInstance): Car
     }
     if (victim.hand.length > 0) {
         const card = victim.hand.splice(randomInt(victim.hand.length), 1)[0]
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         maybeChunlaoPickup(state, victim, [card])
         maybeZongxuan(state, victim, [card])
         return card
@@ -1090,7 +1091,7 @@ const zoneCardsBaseline = new WeakMap<GameState, Set<string>>()
 /**
  * 中央区兜底标记：上一轮同步时还在角色区域（手牌/装备区/判定区/武将牌上）的牌，
  * 本回合若出现在弃牌堆中且不是装备替换，视为因使用/打出/弃置/判定离场 → 中央区。
- * 主要覆盖技能内部直接 `state.discard.push()` 的路径；核心弃置原语另有显式标记。
+ * 主要覆盖技能内部直接 `enterDiscardPile(state, )` 的路径；核心弃置原语另有显式标记。
  */
 function noteCentralZoneEntries(state: GameState): void {
     const cur = new Set<string>()

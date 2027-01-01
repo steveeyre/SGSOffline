@@ -9,8 +9,9 @@
  * - 骆统【进谏】：受伤时可令此伤害-1；AI 在残血或本次伤害已达当前体力线（不减会濒死）时发动。
  */
 import {
-    BasicCardName, CardCategory, CardSuit, EquipmentCardName, Faction, TurnPhase,
+    BasicCardName, CardCategory, CardSuit, EquipmentCardName, Faction, ResponseType, TurnPhase,
 } from 'sgsoffline-shared'
+import { respondDodgeOrAoe } from '../../src/engine/ai-respond/dodge-or-aoe'
 import { respondSkillActivateConfirm } from '../../src/engine/ai-respond/skill-activate-confirm'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
 import { listPlayOptions, runPlayOption } from '../../src/engine/local-ai'
@@ -89,12 +90,46 @@ function aiConfirm(s: any, index: number, ctx: any): string {
         skillId: 'luotong_jinjian_def', luotong_jinjian_targetIndex: 0,
         luotong_jinjian_attackerIndex: 3, luotong_jinjian_amount: 1,
     })
-    check('进谏 AI：减伤后触发仁政摸 2，净赚时应发动', light === 'confirm', light)
+    check('进谏 AI：减伤后触发仁政摸 1，净赚时应发动', light === 'confirm', light)
     const lethal = aiConfirm(s, 0, {
         skillId: 'luotong_jinjian_def', luotong_jinjian_targetIndex: 0,
         luotong_jinjian_attackerIndex: 3, luotong_jinjian_amount: 3,
     })
     check('进谏 AI：伤害达到当前体力线时发动减伤防濒死', lethal === 'confirm', lethal)
+}
+
+// ── 饰非 AI：当前回合角色摸一张是敌方收益，须纳入放弃阈值 ──
+{
+    const s = prep(['guotu_jie', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 9514)
+    const sf = s.generals[0]
+    sf.hp = sf.maxHp
+    sf.hand = []
+    const makePending = () => ({
+        type: ResponseType.DODGE,
+        targetGeneralIndex: 0,
+        context: {
+            attackerGeneralIndex: 3, requiredDodges: 1, dodgesReceived: 0,
+            attackCard: card('sf-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        },
+    }) as any
+    const pAlly = makePending()
+    s.activeGeneralIndex = 1
+    const payAlly: any = {}
+    respondDodgeOrAoe(s, AI_PLAYER_ID, pAlly, pAlly.context, 0, payAlly, [], {})
+    check('饰非 AI：己方回合时发动（摸牌收益归己方）', payAlly.action === 'shifei', payAlly)
+
+    s.activeGeneralIndex = 3
+    const pEnemyHealthy = makePending()
+    const payHealthy: any = {}
+    respondDodgeOrAoe(s, AI_PLAYER_ID, pEnemyHealthy, pEnemyHealthy.context, 0, payHealthy, [], {})
+    check('饰非 AI：敌方回合且自身健康时放弃（不让敌方白摸一张）',
+        payHealthy.action !== 'shifei', payHealthy)
+
+    sf.hp = 2
+    const pEnemyLow = makePending()
+    const payLow: any = {}
+    respondDodgeOrAoe(s, AI_PLAYER_ID, pEnemyLow, pEnemyLow.context, 0, payLow, [], {})
+    check('饰非 AI：敌方回合但自身残血时仍发动保命', payLow.action === 'shifei', payLow)
 }
 
 finishChecks('乱斗池非族系第十五批·防御/肉盾主题（界邓艾/界董卓/骆统）')

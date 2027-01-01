@@ -82,7 +82,7 @@ const equip = (id: string, name: any, slot: any) =>
     check('泥首 AI：自己手牌比最少的其他角色还少时选择交换', p4.action === 'swap', p4)
 }
 
-// 士燮：礼下给进攻牌增加敌人目标；欠债对敌人调花色、对队友令其成目标
+// 士燮：礼下选目标——有益牌给队友；杀只打破绽敌人；欠债按牌的益害分流
 {
     const s = prep(142003)
     const p1: any = {}
@@ -90,21 +90,79 @@ const equip = (id: string, name: any, slot: any) =>
         skillId: 'shixie_lixia', candidateIndices: [0, 1, 3, 4],
         shixie_lixia_addIndices: [3, 4], shixie_lixia_removeIndices: [0],
     } as any, 2, p1)
-    check('礼下目标 AI：优先给杀/进攻牌增加敌人目标', [3, 4].includes(p1.targetIndex), p1)
+    check('礼下目标 AI：进攻牌优先增加敌人目标', [3, 4].includes(p1.targetIndex), p1)
 
+    // 桃：追加队友（席0），不把敌人（席3）加进来白回血
+    s.generals[2].hand = [peach('lx-peach')]
+    const p1b: any = {}
+    respondChooseTarget(s, AI_PLAYER_ID, {
+        skillId: 'shixie_lixia', candidateIndices: [0, 3],
+        shixie_lixia_addIndices: [0, 3], shixie_lixia_removeIndices: [],
+        shixie_lixia_cardId: 'lx-peach',
+    } as any, 2, p1b)
+    check('礼下目标 AI：桃追加队友而不是敌人', p1b.targetIndex === 0, p1b)
+
+    // 杀：敌人都满血满手牌（防得稳）→ 不开礼下，不无脑加目标
+    const s2 = prep(142006)
+    s2.generals[2].hand = [atk('lx-slash')]
+    s2.generals[3].hand = [dodge('lx-d1'), dodge('lx-d2'), dodge('lx-d3')]
+    s2.generals[4].hand = [dodge('lx-d4'), dodge('lx-d5'), dodge('lx-d6')]
     const p2: any = {}
+    respondChooseTarget(s2, AI_PLAYER_ID, {
+        skillId: 'shixie_lixia', candidateIndices: [3, 4],
+        shixie_lixia_addIndices: [3, 4], shixie_lixia_removeIndices: [],
+        shixie_lixia_cardId: 'lx-slash',
+    } as any, 2, p2)
+    check('礼下目标 AI：杀打不动防稳的敌人时跳过', p2.action === 'decline', p2)
+
+    // 杀：有残血破绽敌人 → 追加该敌人
+    const s3 = prep(142007)
+    s3.generals[2].hand = [atk('lx-slash2')]
+    s3.generals[3].hp = 1; s3.generals[3].hand = []
+    s3.generals[4].hand = [dodge('lx-d7'), dodge('lx-d8'), dodge('lx-d9')]
+    const p3: any = {}
+    respondChooseTarget(s3, AI_PLAYER_ID, {
+        skillId: 'shixie_lixia', candidateIndices: [3, 4],
+        shixie_lixia_addIndices: [3, 4], shixie_lixia_removeIndices: [],
+        shixie_lixia_cardId: 'lx-slash2',
+    } as any, 2, p3)
+    check('礼下目标 AI：杀优先追加残血破绽敌人', p3.targetIndex === 3, p3)
+
+    const p4: any = {}
     respondSkillActivateConfirm(s, AI_PLAYER_ID, {
         skillId: 'shixie_lixia_debt', shixie_lixia_debt_owner: 3,
         options: [{ action: 'adjust', label: '调花色' }, { action: 'add_owner', label: '令其成目标' }],
-    } as any, 2, p2)
-    check('礼下欠债 AI：欠债对象是敌人时调整自己花色', p2.action === 'adjust', p2)
+    } as any, 2, p4)
+    check('礼下欠债 AI：欠债对象是敌人时调整自己花色', p4.action === 'adjust', p4)
 
-    const p3: any = {}
+    const p5: any = {}
     respondSkillActivateConfirm(s, AI_PLAYER_ID, {
         skillId: 'shixie_lixia_debt', shixie_lixia_debt_owner: 0,
         options: [{ action: 'adjust', label: '调花色' }, { action: 'add_owner', label: '令其成目标' }],
-    } as any, 2, p3)
-    check('礼下欠债 AI：欠债对象是队友时令其成为目标', p3.action === 'add_owner', p3)
+    } as any, 2, p5)
+    check('礼下欠债 AI：未知牌时队友令其成为目标', p5.action === 'add_owner', p5)
+
+    // 队友欠债、当前牌是桃 → 共享给士燮（成目标）
+    const s4 = prep(142008)
+    s4.generals[2].hand = [peach('lx-debt-peach')]
+    const p6: any = {}
+    respondSkillActivateConfirm(s4, AI_PLAYER_ID, {
+        skillId: 'shixie_lixia_debt', shixie_lixia_debt_owner: 0,
+        shixie_lixia_debt_cardId: 'lx-debt-peach',
+        options: [{ action: 'adjust', label: '调花色' }, { action: 'add_owner', label: '令其成目标' }],
+    } as any, 2, p6)
+    check('礼下欠债 AI：队友的桃共享给士燮', p6.action === 'add_owner', p6)
+
+    // 队友欠债、当前牌是杀 → 调花色，不把士燮送进队友的杀
+    const s5 = prep(142009)
+    s5.generals[2].hand = [atk('lx-debt-slash')]
+    const p7: any = {}
+    respondSkillActivateConfirm(s5, AI_PLAYER_ID, {
+        skillId: 'shixie_lixia_debt', shixie_lixia_debt_owner: 0,
+        shixie_lixia_debt_cardId: 'lx-debt-slash',
+        options: [{ action: 'adjust', label: '调花色' }, { action: 'add_owner', label: '令其成目标' }],
+    } as any, 2, p7)
+    check('礼下欠债 AI：队友的杀不挂士燮，调花色', p7.action === 'adjust', p7)
 }
 
 // 司马昭：谦吞/威肆报价；目标与选牌；挟征/昭凶确认

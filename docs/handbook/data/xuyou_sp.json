@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fff820ccad7c2a2362f4561e2d80237bb908072f7d820e07bc4fcb25a21d7008",
+  "sourceHash": "a0ed4bc95c03bffa3c50480ee3f610e84d27b715dee66840fb5f13001c355313",
   "group": {
     "id": "xuyou_sp",
     "name": "SP许攸",
@@ -765,6 +765,13 @@
       "name": "许攸",
       "memberIds": [
         "xuyou"
+      ]
+    },
+    {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "memberIds": [
+        "xuyou_mou"
       ]
     }
   ],

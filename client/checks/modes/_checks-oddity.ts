@@ -37,7 +37,7 @@ const scored = pickOddity(catalog)
 assert(!!scored && Number.isFinite(oddityScore(scored)), '规则 AI 能在目录里挑出一个奇技')
 
 console.log('[奇技：与武将自带技能的联动评分]')
-const duwu = catalog.find((o) => o.skillId === 'zhugeke_duwu')
+const duwu = catalog.find((o) => o.skillId === 'zhugeke_jie_duwu')
 assert(!!duwu, '目录含黩武')
 const duwuBase = oddityScore(duwu!)
 assert(oddityScore(duwu!, ['zhangchunhua_shangshi']) >= duwuBase + 10,
@@ -47,7 +47,7 @@ assert(oddityScore(duwu!, ['zhangfei_paoxiao']) === duwuBase,
 const paoxiao = catalog.find((o) => o.skillId === 'zhangfei_jie_paoxiao')
 assert(!!paoxiao, '目录含咆哮')
 const comboPick = pickOddity([paoxiao!, duwu!], ['zhangchunhua_shangshi'])
-assert(comboPick?.skillId === 'zhugeke_duwu', '规则 AI 优先挑与自带技能联动的奇技')
+assert(comboPick?.skillId === 'zhugeke_jie_duwu', '规则 AI 优先挑与自带技能联动的奇技')
 assert(skillSynergyWeight('zhugeke_duwu', 'zhangchunhua_shangshi') === 12, '技能级联动表可查')
 assert(skillSynergyWeight('dianwei_jie_qiangxi', 'jiaxu_jie_weimu') === 14,
     '界/竞形态按基础技能 id 归一')

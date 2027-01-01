@@ -3,7 +3,7 @@ schema: 3
 id: caoshuang
 name: 曹爽
 status: auto-draft
-sourceHash: 17d0597e132837006b844000c97e44fc4b74519b724b736c7f813bf637d2f214
+sourceHash: f336e5a3397ff2028697c97b1cfbb6bab9ddc5785af172ea7c2e6560e0ed2a3c
 guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·擅专"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·�
 - 审校优先级：10（长文本技能：擅专）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`17d0597e1328`
+- 本文件源哈希：`f336e5a3397f`
 - 同族其他技能组（技能组不同，不合并）：[谋曹爽（caoshuang_mou）](../generals/caoshuang_mou.md)
 
 - 体力/性别/势力：4 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·�
 
 - 曹爽（caoshuang） · `caoshuang_tuogu`（被动技（passive）；濒死时（on_dying））
   - 权威描述：当其他角色死亡时，你可以令其选择其武将牌上的一个技能（限定技、觉醒技、主公技除外），然后你依次执行以下所有项：1.失去上次以此法获得的技能；2.获得此技能。
-  - 引用：实现 4 处（`src/engine/game-actions/caoshuang-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/dying.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-88.ts`×5、`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_checks-skills-4b.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/caoshuang-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 12 处（`checks/engine/_checks-brawl-offense-88.ts`×9、`checks/engine/_checks-spec-optional-9.ts`×2、`checks/engine/_checks-skills-4b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 擅专（caoshuang_shanzhuan）
@@ -54,7 +54,7 @@ guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·�
 
 ### 托孤
 
-- 托孤为限定技，整局一次：其他角色死亡时，可令其选择武将牌上的一个技能（限定技、觉醒技、主公技除外）由你获得；发动后会失去上一次以此法获得的技能，新技覆盖旧技。（来源：[1]）
+- 托孤不是限定技（被动技），整局可重复发动：其他角色死亡时，可令其选择武将牌上的一个技能（限定技、觉醒技、主公技除外）由你获得；每次发动先失去上一次以此法获得的技能，新技覆盖旧技。（来源：[1]）
 - 托孤触发时机为一名其他角色死亡时，早于“角色死亡后”类技能；回合内、外任何阶段都可能触发，可自主选择是否发动，阵亡角色身上只有被禁类型技能时才无技可拿。（来源：[2]）
 
 ### 擅专
@@ -73,8 +73,6 @@ guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·�
 
 - **定位**（曹爽）：限制敌方下回合最痛的行动；拆牌/贴延时/限制出牌前先判断谁是敌方核心。
 - **时机 · 托孤**（曹爽）：触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。
-- **次数 · 托孤**（曹爽）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
-- **次数 · 托孤**（曹爽）：限定技用后永久失效：留给能直接改变胜负或斩杀的回合。
 - **模式 · 托孤**（曹爽）：主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。
 - **时机 · 擅专**（曹爽）：触发时机 on_damage_dealt：确认触发条件与是否值得发动，别错过响应窗口。
 - **结算 · 擅专**（曹爽）：涉及判定：按最坏结果留后路，不把关键牌押在一次判定上。

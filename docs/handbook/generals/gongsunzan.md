@@ -3,7 +3,7 @@ schema: 3
 id: gongsunzan
 name: 公孙瓒
 status: auto-draft
-sourceHash: fff330a59bcd1639acbb139d8a611c2397af9eb9b4f24e667959837cb0bb8580
+sourceHash: 1ac82a79aef8fc1ff49ede9fac37678c5fab053d592efd43b367766cb02bbc24
 ---
 
 # 公孙瓒（gongsunzan）
@@ -16,7 +16,7 @@ sourceHash: fff330a59bcd1639acbb139d8a611c2397af9eb9b4f24e667959837cb0bb8580
 - 审校优先级：5（无检查引用：义从）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`fff330a59bcd`
+- 本文件源哈希：`1ac82a79aef8`
 - 同族其他技能组（技能组不同，不合并）：[谋公孙瓒（gongsunzan_mou）](../generals/gongsunzan_mou.md)、[SP公孙瓒（gongsunzan_sp）](../generals/gongsunzan_sp.md)
 
 - 体力/性别/势力：4 / male / qun

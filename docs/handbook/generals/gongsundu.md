@@ -3,7 +3,7 @@ schema: 3
 id: gongsundu
 name: 公孙度
 status: auto-draft
-sourceHash: fd3d0352cde6d20472ba7c48e693bbb1ca5bf7eb371cb64a8be539d7fa03ca6f
+sourceHash: 618a3e9d682d25972fad93329d3fe9f6118d142d3a43544a255b8d9d23bc371d
 guideCovers: ["卖血安全线·震泽","发动时机·安辽"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·震泽","发动时机·安辽"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`fd3d0352cde6`
+- 本文件源哈希：`618a3e9d682d`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["卖血安全线·震泽","发动时机·安辽"]
 
 - 公孙度（gongsundu） · `gongsundu_zhenze`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：弃牌阶段开始时，你可以选择一项：1.令所有手牌数和体力值的大小关系与你不同的角色失去1点体力；2.令所有手牌数和体力值的大小关系与你相同的角色回复1点体力。
-  - 引用：实现 3 处（`src/engine/turn-discard-phase.ts`×3）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-state.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/turn-discard-phase.ts`×3）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-4b.ts`×3、`checks/engine/_checks-brawl-state.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 安辽（gongsundu_anliao）

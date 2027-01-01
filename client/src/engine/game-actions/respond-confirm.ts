@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 确认/拒绝、延时锦囊结算与求桃响应处理器
  *
@@ -543,7 +544,7 @@ export function respondTrickTargetCardPick(
         checkTuntian(state, pickTarget)
         triggerLianying(state, pickTarget)
         if (ctx.trickType === 'dismantle') {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
             addLog(state, `【${pickerName}】【${trickLabel}】弃了【${targetName}】的手牌${cardFullName(card)}`)
             checkMingzhe(state, pickTarget, card)
@@ -569,7 +570,7 @@ export function respondTrickTargetCardPick(
         checkTuntian(state, pickTarget)
         pickedCard = equipCard
         if (ctx.trickType === 'dismantle') {
-            state.discard.push(equipCard)
+            enterDiscardPile(state, equipCard)
             markCentralCard(state, equipCard)
             triggerNishou(state, pickTarget, equipCard)
             addLog(state, `【${pickerName}】【${trickLabel}】弃了【${targetName}】的装备${cardFullName(equipCard)}`)
@@ -592,7 +593,7 @@ export function respondTrickTargetCardPick(
         restoreOriginalCard(judgeCard)
         pickedCard = judgeCard
         if (ctx.trickType === 'dismantle') {
-            state.discard.push(judgeCard)
+            enterDiscardPile(state, judgeCard)
             markCentralCard(state, judgeCard)
             addLog(state, `【${pickerName}】【${trickLabel}】弃了【${targetName}】判定区的【${judgeName}】`)
             maybeZongxuan(state, pickTarget, [judgeCard])
@@ -894,7 +895,7 @@ function respondPeachSaveAskInner(
             realCard: false, skillLabel: '领戍',
         })) return
         targetGeneral.hand.splice(lsIdx, 1)
-        state.discard.push(lsCard)
+        enterDiscardPile(state, lsCard)
         markCentralCard(state, lsCard)
         markBasicUsed(targetGeneral, BasicCardName.PEACH)
         recoverHp(state, dyingGeneral, 1); if (dyingGeneral.hp > 0) triggerJuejing(state, dyingGeneral, 'leave')
@@ -964,7 +965,7 @@ function respondPeachSaveAskInner(
         for (const card of pair.cards) {
             const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
             if (idx >= 0) targetGeneral.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             checkMingzhe(state, targetGeneral, card)
             clearZhenyuOnHandBasic(targetGeneral, String(card.name))
         }
@@ -1003,7 +1004,7 @@ function respondPeachSaveAskInner(
                 : mdSaveOutput ? '龙胆' : undefined,
         })) return
         targetGeneral.hand.splice(cardIdx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         if (mdSaveOutput) consumeZhaoyunMouLongdan(state, targetGeneral, card, String(mdSaveOutput))
         checkMingzhe(state, targetGeneral, card)
         recoverHp(state, dyingGeneral, 1); if (dyingGeneral.hp > 0) triggerJuejing(state, dyingGeneral, 'leave')
@@ -1121,7 +1122,7 @@ function respondPeachSaveAskInner(
             return { error: `【醇醪】需移去 ${usedThisRound} 张“醇”，数量不足` }
         }
         const chunRemoved = chunPile.splice(0, chunCost)
-        state.discard.push(...chunRemoved)
+        enterDiscardPile(state, ...chunRemoved)
         if (jieChunlao) {
             targetGeneral.chunlaoWineRound = nowRound
             targetGeneral.chunlaoWineCount = usedThisRound + 1
@@ -1254,7 +1255,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_wansha',
                 const i = user.hand.findIndex(c => c.id === cardId)
                 if (i >= 0) {
                     const card = user.hand.splice(i, 1)[0]
-                    state.discard.push(card)
+                    enterDiscardPile(state, card)
                 }
             }
         }

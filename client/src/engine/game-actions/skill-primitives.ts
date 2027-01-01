@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能结算用到的原子动作与共享数据：往队列里塞一次「选牌」询问、
  * 从装备或判定区取走一张牌、以及跨文件共用的选项表。
@@ -48,7 +49,7 @@ export function takeCardFromArea(state: GameState, owner: GeneralInstance, cardI
             clearEquipSlot(state, owner, slot)
             triggerXiaoji(state, owner)
             if (discardIt) {
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 triggerNishou(state, owner, card)
             }
             return card
@@ -57,7 +58,7 @@ export function takeCardFromArea(state: GameState, owner: GeneralInstance, cardI
     const jIdx = owner.judgeZone.findIndex(c => c.id === cardId)
     if (jIdx >= 0) {
         const [card] = owner.judgeZone.splice(jIdx, 1)
-        if (discardIt) state.discard.push(card)
+        if (discardIt) enterDiscardPile(state, card)
         return card
     }
     return undefined

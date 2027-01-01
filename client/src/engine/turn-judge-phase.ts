@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './game-actions/card-loss-hooks'
 import { extraJudgeSuit, noteJudgeFinishedHooks } from './game-actions/judge-extra-hooks'
 /**
  * 判定阶段：发起判定、延时锦囊逐个结算、改判介入者挑选与判定结果分支。
@@ -161,7 +162,7 @@ export function processNextJudge(
             const remaining = toJudge[i]
             if (general.judgeZone.some(c => c.id === remaining.id)) {
                 general.judgeZone = general.judgeZone.filter(c => c.id !== remaining.id)
-                state.discard.push(remaining)
+                enterDiscardPile(state, remaining)
             }
         }
         addLog(state, '牌堆与弃牌堆都没有牌，剩余的延时锦囊不再判定')
@@ -240,7 +241,7 @@ export function continueDelayedTrickJudge(
             })
         }
         general.judgeZone = general.judgeZone.filter(c => c.id !== card.id)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         markCentralCard(state, card)
         resolveMoukuiJingAfter(state, card)
     } else {
@@ -251,7 +252,7 @@ export function continueDelayedTrickJudge(
         }
 
         const judgeCard = state.deck.shift()!
-        state.discard.push(judgeCard)
+        enterDiscardPile(state, judgeCard)
         markCentralCard(state, judgeCard)
         const name = getGeneralName(general)
         addLog(state, `【${name}】的${cardFullName(card)}判定：${cardFullName(judgeCard)}`)
@@ -382,7 +383,7 @@ export function resolveJudge(
             judgeOutcome = 'dismiss'
         }
         general.judgeZone = general.judgeZone.filter(c => c.id !== delayedCard.id)
-        state.discard.push(delayedCard)
+        enterDiscardPile(state, delayedCard)
         checkTiandu(state, general, judgeCard)
     } else if (delayedCard.name === TrickCardName.SUPPLY_SHORTAGE) {
         if (!isClub) {
@@ -394,14 +395,14 @@ export function resolveJudge(
             judgeOutcome = 'dismiss'
         }
         general.judgeZone = general.judgeZone.filter(c => c.id !== delayedCard.id)
-        state.discard.push(delayedCard)
+        enterDiscardPile(state, delayedCard)
         checkTiandu(state, general, judgeCard)
     } else if (delayedCard.name === TrickCardName.LIGHTNING) {
         // 闪电：判定♠2~♠9 则受到3点雷电伤害，否则移到下家的判定区
         const hit = judgeSuit === CardSuit.SPADE && judgeCard.value >= 2 && judgeCard.value <= 9
         general.judgeZone = general.judgeZone.filter(c => c.id !== delayedCard.id)
         if (hit) {
-            state.discard.push(delayedCard)
+            enterDiscardPile(state, delayedCard)
             addLog(state, `【${name}】闪电判定${cardFullName(judgeCard)}，受到3点雷电伤害`)
             // 判定结果事件先于伤害事件写入，动作流顺序才是「判定 → 伤害」
             emitJudgeFx('hit')
@@ -415,7 +416,7 @@ export function resolveJudge(
                 judgeOutcome = 'transfer'
                 judgeTargets = [state.generals.indexOf(nextHolder)]
             } else {
-                state.discard.push(delayedCard)
+                enterDiscardPile(state, delayedCard)
                 judgeOutcome = 'miss'
             }
         }

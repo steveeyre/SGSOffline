@@ -15,7 +15,7 @@ import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
 import { chainGeneral, checkMingzhe, dealDamage } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { maybeAskGuanpingSpLongyinOnPlay } from './guanping-sp-skills'
-import { runCardLostHooks } from './card-loss-hooks'
+import { runCardLostHooks, enterDiscardPile } from './card-loss-hooks'
 import { takeShengmoCardForResponse } from './shengmo-utils'
 import { resolveLonghunPairCards } from './longhun-utils'
 
@@ -293,7 +293,7 @@ export function handleDuelResponse(
         const card = data.cardId ? targetGeneral.hand.find((c) => c.id === data.cardId) : undefined
         if (!card) return { error: '请选择一张手牌当【杀】打出' }
         targetGeneral.hand.splice(targetGeneral.hand.indexOf(card), 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         const nextUses = [...uses]
         nextUses[side] = (nextUses[side] ?? 0) + 1
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
@@ -341,7 +341,7 @@ export function handleDuelResponse(
         for (const card of pair.cards) {
             const idx = targetGeneral.hand.findIndex((c) => c.id === card.id)
             if (idx >= 0) targetGeneral.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
         targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
@@ -388,7 +388,7 @@ export function handleDuelResponse(
 
         playedSlash = card
         targetGeneral.hand.splice(cardIdx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
         targetGeneral.wushuangRespondedKey = ctx.duelCardId ?? ''
         noteDuelResponded()

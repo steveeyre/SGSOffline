@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 确认类技能的结算函数（从 respond.ts 抽出）。
  *
@@ -104,6 +105,7 @@ import { finishDrawPhaseTail, runDrawPhase } from '../turn-phase-flow'
 import './skill-packs-load'
 import { wanshaSpAllowsSlash, wanshaSpConvertsCard } from './jiaxu-sp-skills'
 import { maybeCongfeng, maybeDinganNameUsed } from './xunyu-zu-luxun-skills'
+import { resolveFunan, gainFunanResponseOnly, finishFunanGiveOriginal } from './respond-tail'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
@@ -220,7 +222,7 @@ export function confirmCaseSunceJiangJie({
         addLog(state, `【${name}】发动【激昂】，失去1点体力并获得${cardFullName(jjCard)}`)
     } else {
         // 濒死优先结算，救回后再获得此牌
-        state.discard.push(jjCard)
+        enterDiscardPile(state, jjCard)
         markCentralCard(state, jjCard)
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -768,7 +770,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'yanliang_shuangxiong_discar
     const at = general.hand.findIndex((c) => c.id === picked.ids[0]);
     if (at < 0) return { error: "手牌中没有此牌" };
     const [card] = general.hand.splice(at, 1);
-    state.discard.push(card);
+    enterDiscardPile(state, card);
     const isRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND;
     general.shuangxiongColor = isRed ? "black" : "red";
     addLog(state, `【${getGeneralName(general)}】【双雄】弃置${cardFullName(card)}，本回合可将${isRed ? "黑" : "红"}色手牌当【决斗】使用`);
@@ -1342,7 +1344,7 @@ export function confirmCaseXuchuJieLuoyi({
     );
     const rest = revealed.filter((c) => !gained.includes(c));
     targetGeneral.hand.push(...gained);
-    state.discard.push(...rest);
+    enterDiscardPile(state, ...rest);
     targetGeneral.luoyiActive = true;
     addLog(state, `【${name}】发动【裸衣】，亮出${revealed.map((c) => cardFullName(c)).join("、")}，获得其中 ${gained.length} 张牌，本回合【杀】和【决斗】伤害+1`);
     rememberCards(state, state.generals.indexOf(targetGeneral), gained, "裸衣");
@@ -2287,7 +2289,7 @@ export function confirmCaseXiaoqiaoTianxiang({
         discarded = removed
     } else {
         discarded = targetGeneral.hand.splice(targetGeneral.hand.indexOf(txCard), 1)[0]
-        state.discard.push(discarded)
+        enterDiscardPile(state, discarded)
     }
     pushTianxiangChoose(state, targetGeneral, dmgAmount, atkIdx, txCtx.damageCardId, discarded.id,
         ((data.targetIndices as number[] | undefined) ?? [])[0], name)
@@ -2438,7 +2440,7 @@ export function confirmCaseXuezongJiexun({
             const idx = jxTarget.hand.findIndex((c) => c.id === card.id)
             if (idx >= 0) {
                 jxTarget.hand.splice(idx, 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
             }
         }
         targetGeneral.jiexunUses = uses + 1
@@ -2805,6 +2807,45 @@ export function confirmCaseLiufengXiansi({
     return
 }
 
+/** 复难（薛综）：普通版直接交换；强化版先获得响应牌，再独立询问是否令其获得原牌 */
+export function confirmCaseXuezongFunan({
+    state, targetGeneral, ctx,
+}: ConfirmCaseArgs): { error: string } | void {
+    const responderIdx = (ctx.xuezong_funan_responderIndex as number) ?? -1
+    const responseCardId = (ctx.xuezong_funan_responseCardId as string) ?? ''
+    if (!ctx.xuezong_funan_upgraded) {
+        resolveFunan(state, targetGeneral, responderIdx, responseCardId, true)
+        return
+    }
+    if (!gainFunanResponseOnly(state, targetGeneral, responderIdx, responseCardId)) {
+        targetGeneral.funanLastCard = undefined
+        targetGeneral.funanLastCardTurn = undefined
+        return
+    }
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, targetGeneral),
+        context: {
+            skillId: 'xuezong_funan_give',
+            skillName: '复难',
+            description: '是否令其获得你使用的牌（其本回合不能使用或打出此牌）？',
+            xuezong_funan_responderIndex: responderIdx,
+            xuezong_funan_originalCardId: targetGeneral.funanLastCard?.id ?? '',
+        },
+    })
+}
+
+export function confirmCaseXuezongFunanGive({
+    state, targetGeneral, ctx,
+}: ConfirmCaseArgs): { error: string } | void {
+    finishFunanGiveOriginal(
+        state,
+        targetGeneral,
+        (ctx.xuezong_funan_responderIndex as number) ?? -1,
+        (ctx.xuezong_funan_originalCardId as string) ?? '',
+    )
+}
+
 export function confirmCaseZhangheQiaobian({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
@@ -2830,7 +2871,7 @@ export function confirmCaseLiufengXiansiUse({
         return
     }
     const lfRemoved = lfOwner.generalPile!.splice(0, 2)
-    state.discard.push(...lfRemoved)
+    enterDiscardPile(state, ...lfRemoved)
     addLog(state, `【${name}】移去【${getGeneralName(lfOwner)}】的两张“逆”（剩余${pileCount(lfOwner)}），视为对其使用一张【杀】`)
     // 先推进准备阶段（此时队列为空则进入判定阶段），再压入【杀】的响应
     continueFromPrepPhase(state)

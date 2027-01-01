@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ad807e4e634cbf09db103db87167721d376b91e71e4ea20999bc4573bf3308c8",
+  "sourceHash": "166c19172ad4c787bc83d4330d3fccc9b500705ff6fe58bc981f6c97acf649bc",
   "group": {
     "id": "lingju",
     "name": "灵雎",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8f3b4a5e29a2f48b57e31011b1b15fe4d2d7d40366cc6657dde64b59ae6ee313",
+      "sourceHash": "9edee093892e5a300f7c172d2064b0cabc93313a3c1588dec69874a3240f9dc4",
       "general": {
         "id": "lingju",
         "name": "灵雎",
@@ -238,24 +238,6 @@
           "internalized": true
         },
         {
-          "id": "lingju_fenxin-limit",
-          "category": "次数",
-          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-          "skill": "焚心",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
-          "id": "lingju_fenxin-limited",
-          "category": "次数",
-          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
-          "skill": "焚心",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
           "id": "lingju_fenxin-commander",
           "category": "模式",
           "text": "主公技只在有主公位的模式（身份局 / 4v4 主公位）生效；无主公位模式按无此技能处理。",
@@ -463,30 +445,6 @@
       "id": "lingju_fenxin-trigger",
       "category": "时机",
       "text": "触发时机 on_killed：确认触发条件与是否值得发动，别错过响应窗口。",
-      "skill": "焚心",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "灵雎"
-      ]
-    },
-    {
-      "id": "lingju_fenxin-limit",
-      "category": "次数",
-      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-      "skill": "焚心",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "灵雎"
-      ]
-    },
-    {
-      "id": "lingju_fenxin-limited",
-      "category": "次数",
-      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
       "skill": "焚心",
       "status": "internalized",
       "confidence": "template",

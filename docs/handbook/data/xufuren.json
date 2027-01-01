@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d71f3b5fb744d61890a15ff934d8fc787bc5e5ab499d2f6892f4d82302db652a",
+  "sourceHash": "5011cdb1fdaea149c98e0f15f452d65f332a24b1fce6bbed587ea85d5ae3c29e",
   "group": {
     "id": "xufuren",
     "name": "徐夫人",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1d3cd5a33a53e1d383aa458f0d4b52fa39eff7b744f657976990f34f570ed426",
+      "sourceHash": "970773bd5fcd23c7f441cf4c3d85bb4e202bcc0fbc31092d0f7bd673f4ba962d",
       "general": {
         "id": "xufuren",
         "name": "徐夫人",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -64,6 +64,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -89,7 +93,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -107,19 +111,23 @@
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-zaozhi-batch.ts",
+                "count": 1
               }
             ]
           }
         }
       ],
       "generalRefs": {
-        "implRefs": 17,
+        "implRefs": 29,
         "aiRefs": 5,
-        "checkRefs": 23,
+        "checkRefs": 62,
         "implFiles": [
           {
             "file": "src/engine/game-actions/zaozhi-skills.ts",
-            "count": 15
+            "count": 27
           },
           {
             "file": "src/engine/general-archetypes.ts",
@@ -142,6 +150,10 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+            "count": 3
+          },
+          {
             "file": "checks/engine/_checks-brawl-card.ts",
             "count": 11
           },
@@ -155,11 +167,15 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-90.ts",
-            "count": 7
+            "count": 11
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-zaozhi-batch.ts",
+            "count": 32
           }
         ]
       },
@@ -243,7 +259,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -258,6 +274,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
                 "count": 1
@@ -295,7 +315,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -312,6 +332,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-defs.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-zaozhi-batch.ts",
                 "count": 1
               }
             ]

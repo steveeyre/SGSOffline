@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4c50f170a0d16e7fa3c33c0dd052aae226a0fa646a12291cd8a93e6c3998fe0e",
+  "sourceHash": "367195ac02fa80d911f181d75c6718cb25c47b45ac619cc1397444de6f314352",
   "group": {
     "id": "zhugeguo",
     "name": "诸葛果",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "25b4c0e569bfba58291afd79de16871162b4c3846d791517908017aed0ab94f5",
+      "sourceHash": "fda05d73465505c78ea1b78d793fb3da1c940b5bf491f06d7f9b3b7a38311d57",
       "general": {
         "id": "zhugeguo",
         "name": "诸葛果",
@@ -119,7 +119,7 @@
       "generalRefs": {
         "implRefs": 17,
         "aiRefs": 0,
-        "checkRefs": 11,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tricks.ts",
@@ -187,6 +187,10 @@
           {
             "file": "checks/engine/_checks-brawl-offense-84.ts",
             "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-91.ts",
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",

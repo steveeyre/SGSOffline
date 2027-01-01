@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * SP陈宫（乱斗池）：狭策 / 莽伏。
  *
@@ -188,7 +189,7 @@ export function chengongSpMangfuTurnEnd(state: GameState): void {
         const fubing = g.fubing ?? []
         if (fubing.length === 0) continue
         for (const f of fubing) {
-            if (!f.card.virtual) state.discard.push(f.card)
+            if (!f.card.virtual) enterDiscardPile(state, f.card)
         }
         g.fubing = []
         addLog(state, `【${getGeneralName(g)}】【莽伏】本回合结束，移去剩余${fubing.length}张“伏兵”并失去${fubing.length}点体力`)

@@ -689,11 +689,12 @@
 }
 
 .pending-response-banner {
-    font-size: var(--text-14);
+    font-size: var(--text-16);
+    font-weight: 700;
     animation: pulse var(--t6) ease-in-out infinite;
     font-family: var(--font-body);
     letter-spacing: 1px;
-    padding: 8px 18px;
+    padding: 10px 22px;
     background: linear-gradient(180deg, var(--gold-100) 0%, var(--paper-300) 100%);
     border-color: var(--gold-500);
     color: var(--ink-600);

@@ -211,6 +211,21 @@ function buildBaseCompetitiveDeck(): Card[] {
     ]
 }
 
+/**
+ * EX 锦囊（作者口径）：只能作为实体牌使用。
+ * 任何「转化 / 视为使用普通锦囊牌」的技能（枚举池、候选牌名、AI 候选）都不得纳入这两张；
+ * 除非技能文本明确点名 EX 锦囊（当前无此类技能）。
+ */
+export const EX_TRICK_NAMES: readonly TrickCardName[] = [
+    TrickCardName.YIYI_DAILAO,
+    TrickCardName.DIAOHU_LISHAN,
+]
+
+/** 牌名是否为 EX 锦囊 */
+export function isExTrickName(name: string | TrickCardName | undefined | null): boolean {
+    return !!name && EX_TRICK_NAMES.includes(name as TrickCardName)
+}
+
 /** 开关开启时追加的 12 张：宝物 5 + 毒 5 + EX 锦囊 2 */
 function buildEnhancementExtras(): Card[] {
     return [

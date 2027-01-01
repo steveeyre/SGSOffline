@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a70c05dcb7675f148131a86f0aa0208a885156124e40c78ef9a3251a37ef9567",
+  "sourceHash": "e8ce8fe6f354d2459efc2065a623f13e77c570a0f0c550700303062893b8adb7",
   "group": {
     "id": "menghuo_jie",
     "name": "界孟获",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "42fd9c27b72a724af34a211c5fc36d34736acf8eada29d1028a05a061cf31db6",
+      "sourceHash": "9f8ba58d370411ceb5e228d5ccc1680897f35e04f15812d992cdf6f7e63fbd35",
       "general": {
         "id": "menghuo_jie",
         "name": "界孟获",
@@ -101,7 +101,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -130,7 +130,7 @@
               },
               {
                 "file": "checks/engine/_checks-weizi.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",
@@ -147,7 +147,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 2,
-        "checkRefs": 9,
+        "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -195,7 +195,7 @@
           },
           {
             "file": "checks/engine/_checks-weizi.ts",
-            "count": 3
+            "count": 4
           },
           {
             "file": "checks/modes/Roguelike/_selfplay-roguelike.ts",
@@ -368,7 +368,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -397,7 +397,7 @@
               },
               {
                 "file": "checks/engine/_checks-weizi.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "checks/engine/_skill-confirm-policy.ts",

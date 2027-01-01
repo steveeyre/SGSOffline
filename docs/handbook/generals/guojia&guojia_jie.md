@@ -3,7 +3,7 @@ schema: 3
 id: guojia
 name: 郭嘉 / 界郭嘉
 status: auto-draft
-sourceHash: 01413e7b13e9333d3fceb92dad77bf147930e292839f23891ced2f6e167f8c98
+sourceHash: 5377729a15aacbf4d3e6054de59c01e3075ef8e3691e111dd6d1129a0a9972b3
 guideCovers: ["形态差异","给牌目标","卖血安全线"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","给牌目标","卖血安全线"]
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`01413e7b13e9`
+- 本文件源哈希：`5377729a15aa`
 - 同族其他技能组（技能组不同，不合并）：[谋郭嘉（guojia_mou）](../generals/guojia_mou.md)、[SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
 
 ### 成员一览
@@ -54,10 +54,10 @@ guideCovers: ["形态差异","给牌目标","卖血安全线"]
 
 - 界郭嘉（guojia_jie） · `guojia_jie_yiji`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当你受到1点伤害后，你可以摸两张牌，然后你可以将至多两张手牌分配给其他角色。
-  - 引用：实现 20 处（`src/engine/game-actions/damage-triggers.ts`×5、`src/engine/game-actions/guojia-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×3 等 7 个文件）；AI 18 处（`src/engine/ai-damage.ts`×6、`src/engine/local-ai.ts`×4、`src/engine/ai-respond-helpers.ts`×2 等 7 个文件）；检查 27 处（`checks/engine/_checks-engine-rules.ts`×4、`checks/engine/_checks-niufu.ts`×3、`checks/engine/_checks-skills-1b.ts`×3 等 12 个文件）；登记：否
+  - 引用：实现 19 处（`src/engine/game-actions/damage-triggers.ts`×5、`src/engine/game-actions/guojia-skills.ts`×5、`src/engine/ai-respond/skill-activate-confirm.ts`×2 等 7 个文件）；AI 17 处（`src/engine/ai-damage.ts`×6、`src/engine/local-ai.ts`×4、`src/engine/ai-respond-helpers.ts`×2 等 6 个文件）；检查 27 处（`checks/engine/_checks-engine-rules.ts`×4、`checks/engine/_checks-niufu.ts`×3、`checks/engine/_checks-skills-1b.ts`×3 等 12 个文件）；登记：否
 - 郭嘉（guojia） · `guojia_yiji`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：你受到1点伤害后，可观看牌堆顶两张牌，分别交给任意角色。
-  - 引用：实现 10 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/guojia-skills.ts`×2 等 6 个文件）；AI 10 处（`src/engine/ai-damage.ts`×3、`src/engine/local-ai.ts`×2、`src/engine/ai-respond-helpers.ts`×1 等 7 个文件）；检查 22 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-niufu.ts`×3、`checks/engine/_checks-skills-7.ts`×3 等 10 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/guojia-skills.ts`×2、`src/engine/general-meta.ts`×2 等 6 个文件）；AI 9 处（`src/engine/ai-damage.ts`×3、`src/engine/local-ai.ts`×2、`src/engine/ai-respond-helpers.ts`×1 等 6 个文件）；检查 22 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-niufu.ts`×3、`checks/engine/_checks-skills-7.ts`×3 等 10 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ## 攻略整理（多来源整合）

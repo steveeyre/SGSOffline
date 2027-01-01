@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "85d5e2bcfaa9cbe2953a18a59535255198b104f34526c141cd6f23f21e50e3ad",
+  "sourceHash": "ff6cb731c14023018c013ee34043800c3a4d11c16f68224ddb668ed35769ab41",
   "group": {
     "id": "feishi",
     "name": "费诗",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0e8f8c761ff3160fe919d9146a8cbde399c2301cf41d8d47f664ea85e759c4db",
+      "sourceHash": "b1a92a099b52ba9b50f8b635e0d970dc939b1eb9a0a8afa939560a0c233e5735",
       "general": {
         "id": "feishi",
         "name": "费诗",
@@ -39,19 +39,27 @@
           "id": "feishi_zanhe",
           "name": "攒和",
           "description": "当你需要使用基本牌时，可依次与你手牌数相差一、二、三的其他角色交换手牌，若因此交换了三次，你视为使用之；若你手牌数未减少，此技能本轮失效。",
-          "type": "active",
-          "trigger": "active",
+          "type": "passive",
+          "trigger": "on_use_card",
           "commanderOnly": false,
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 5,
-            "checkRefs": 5,
+            "implRefs": 3,
+            "aiRefs": 1,
+            "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/slash-or-aoe.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/feishi-skills.ts",
                 "count": 1
@@ -59,21 +67,13 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 4
-              },
-              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 4
-              },
-              {
-                "file": "checks/repo/_skill-buttons-check.ts",
+                "file": "checks/engine/_checks-feishi.ts",
                 "count": 1
               }
             ]
@@ -93,7 +93,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 5,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -117,6 +117,10 @@
             ],
             "checkFiles": [
               {
+                "file": "checks/engine/_checks-feishi.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_limited-offer-check.ts",
                 "count": 1
               },
@@ -129,13 +133,25 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 20,
-        "aiRefs": 2,
-        "checkRefs": 19,
+        "implRefs": 37,
+        "aiRefs": 1,
+        "checkRefs": 26,
         "implFiles": [
           {
+            "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/ai-respond/slash-or-aoe.ts",
+            "count": 1
+          },
+          {
             "file": "src/engine/game-actions/feishi-skills.ts",
-            "count": 16
+            "count": 30
+          },
+          {
+            "file": "src/engine/game-actions/respond-batch.ts",
+            "count": 1
           },
           {
             "file": "src/engine/game-actions/skill-packages.ts",
@@ -156,10 +172,6 @@
         ],
         "aiFiles": [
           {
-            "file": "src/engine/local-ai-play-candidates.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/local-ai.ts",
             "count": 1
           }
@@ -170,16 +182,12 @@
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-ai.ts",
-            "count": 4
-          },
-          {
             "file": "checks/engine/_checks-feishi.ts",
-            "count": 12
+            "count": 24
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
-            "count": 2
+            "count": 1
           }
         ]
       },
@@ -194,9 +202,9 @@
           "internalized": true
         },
         {
-          "id": "feishi_zanhe-active",
+          "id": "feishi_zanhe-trigger",
           "category": "时机",
-          "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+          "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
           "skill": "攒和",
           "status": "internalized",
           "confidence": "template",
@@ -273,8 +281,8 @@
         {
           "id": "feishi_zanhe",
           "name": "攒和",
-          "type": "active",
-          "trigger": "active",
+          "type": "passive",
+          "trigger": "on_use_card",
           "commanderOnly": false,
           "descriptions": [
             "当你需要使用基本牌时，可依次与你手牌数相差一、二、三的其他角色交换手牌，若因此交换了三次，你视为使用之；若你手牌数未减少，此技能本轮失效。"
@@ -286,13 +294,21 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
-            "aiRefs": 5,
-            "checkRefs": 5,
+            "implRefs": 3,
+            "aiRefs": 1,
+            "checkRefs": 1,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/dodge-or-aoe.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond/slash-or-aoe.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/feishi-skills.ts",
                 "count": 1
@@ -300,21 +316,13 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 4
-              },
-              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 4
-              },
-              {
-                "file": "checks/repo/_skill-buttons-check.ts",
+                "file": "checks/engine/_checks-feishi.ts",
                 "count": 1
               }
             ]
@@ -346,7 +354,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 5,
-            "checkRefs": 2,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
               {
@@ -369,6 +377,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-feishi.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_limited-offer-check.ts",
                 "count": 1
@@ -397,9 +409,9 @@
       ]
     },
     {
-      "id": "feishi_zanhe-active",
+      "id": "feishi_zanhe-trigger",
       "category": "时机",
-      "text": "出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。",
+      "text": "触发时机 on_use_card：确认触发条件与是否值得发动，别错过响应窗口。",
       "skill": "攒和",
       "status": "internalized",
       "confidence": "template",
@@ -486,20 +498,13 @@
     },
     {
       "id": "adv-3",
-      "kind": "发动时机",
-      "skill": "攒和",
-      "text": "「攒和」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
-      "status": "pending"
-    },
-    {
-      "id": "adv-4",
       "kind": "使用时机",
       "skill": "按祚",
       "text": "「按祚」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
       "status": "pending"
     },
     {
-      "id": "adv-5",
+      "id": "adv-4",
       "kind": "发动时机",
       "skill": "按祚",
       "text": "「按祚」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
@@ -509,7 +514,6 @@
   "reviewQuestions": [
     "费诗 的子流派是「特殊辅助」，通用模板覆盖不足：请说明核心循环与关键操作顺序。",
     "「攒和」的转化优先级：优先转化哪些牌/牌名，哪些素材必须保留？",
-    "「攒和」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？",
     "「按祚」的限次/限定使用时机：什么局面值得交、什么局面应保留？",
     "「按祚」主动发动时机与目标优先级：什么场面先用，和杀/锦囊如何排序？"
   ],

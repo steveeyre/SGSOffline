@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 高定：叛探 / 蛮异。
  *
@@ -61,7 +62,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${PANTAN}_target`, ((st
     const cardIdx = general.hand.findIndex((c) => c.id === cardId)
     if (cardIdx < 0) return { error: '手牌中没有这张牌' }
     const card = general.hand.splice(cardIdx, 1)[0]
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     general.pantanPhaseKey = currentPhaseKey(state)
     general.pantanCardId = card.id
     general.pantanTargetIndex = idx

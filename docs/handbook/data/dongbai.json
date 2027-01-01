@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6ae263b704ccce76cee393c5b3d42fe130f4fd4d8e5fc48a07320243066bb5dc",
+  "sourceHash": "f05c9ea66396aa677e384a6fdfdf1d3a5f4e6acbb3efa435b7ff25e1d9184107",
   "group": {
     "id": "dongbai",
     "name": "董白",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8835ea4b46fe8e43c89c488b9766154324bf4535c4dcb442deee20b81b3dd744",
+      "sourceHash": "4fe3f3539f6598d213b907411a26b0a8499662248528084d6be9fc4974ae9324",
       "general": {
         "id": "dongbai",
         "name": "董白",
@@ -136,7 +136,7 @@
       "generalRefs": {
         "implRefs": 13,
         "aiRefs": 0,
-        "checkRefs": 12,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -183,7 +183,7 @@
           },
           {
             "file": "checks/engine/_checks-generals-shared.ts",
-            "count": 6
+            "count": 8
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",

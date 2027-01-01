@@ -35,7 +35,7 @@ import {
     isUniqueHandMax,
     markCentralCard,
 } from './base'
-import { registerCardLostHook } from './card-loss-hooks'
+import { registerCardLostHook, enterDiscardPile } from './card-loss-hooks'
 import { registerCardPlayedHook, registerCardUsedHook, registerSlashUsedHook } from './card-used-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDiscardBatchHook } from './base'
@@ -326,7 +326,7 @@ registerCardPlayedHook((general, card, state) => {
 
 function moveRevealedToDiscard(state: GameState, cards: Card[]): void {
     for (const c of cards) {
-        state.discard.push(c)
+        enterDiscardPile(state, c)
         markCentralCard(state, c)
     }
 }

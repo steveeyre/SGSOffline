@@ -12,15 +12,23 @@
  * - 穷途（zhanghe_shan_qiongtu）：已有专属无懈响应分支（local-ai.ts，无实体无懈时按威胁值
  *   门槛启用）；本批回归资格口径（群势力可用、每回合限一次、转魏后不可用、阵亡不可用）。
  */
-import { BasicCardName, CardCategory, CardSuit, Faction, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, Faction, ResponseType, SkillType, TurnPhase } from 'sgsoffline-shared'
 import { respondSkillActivateConfirm, respondSkillPickCard } from '../../src/engine/ai-respond-branches'
 import { negateOptions } from '../../src/engine/ai-respond-helpers'
 import { canUseQiongtu } from '../../src/engine/card-utils'
+import { getGeneralById } from '../../src/engine/generals'
 import { handleRespond } from '../../src/engine/game-actions'
-import { markCentralCard } from '../../src/engine/game-actions/base'
-import { maybeJianlouGain } from '../../src/engine/game-actions/wangjun-shan-skills'
-import { AI_PLAYER_ID } from '../../src/engine/local-match'
-import { buildMatch as build, card, check, finishChecks } from '../harness'
+import { handleSlashUse } from '../../src/engine/game-actions/card-play'
+import { handleEquipCard } from '../../src/engine/game-actions/card-play-tricks'
+import { handleDodgeResponse } from '../../src/engine/game-actions/dodge-response'
+import { performSkillJudge } from '../../src/engine/game-actions/judge'
+import { resolvePindian } from '../../src/engine/game-actions/pindian'
+import { recastYanghuCard } from '../../src/engine/game-actions/respond-tail'
+import { handleDeath } from '../../src/engine/game-actions/dying'
+import { discardCardsOf, markCentralCard } from '../../src/engine/game-actions/base'
+import { maybeJianlouEquipUse, maybeJianlouGain } from '../../src/engine/game-actions/wangjun-shan-skills'
+import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { buildMatch as build, card, check, finishChecks, findPending, queue } from '../harness'
 
 console.log('[第一百一十批：托孤 AI / 舰楼 · 坠庭 · 穷途 回归]')
 
@@ -115,6 +123,50 @@ const equip = (id: string, name: string, suit: CardSuit, value: number, equipSlo
     check('托孤 AI：尸体新技强于旧托孤技时替换为新技', p5.action === 'huatuo_qingnang', p5)
 }
 
+// ── 托孤（曹爽）：非限定技可重复发动；候选排除主公技；旧技由新技替换 ──
+{
+    const s = build(['caoshuang', 'huatuo', 'sunquan'], ['liubei', 'caocao', 'zhenji'], 148105)
+    s.pendingResponseQueue = []
+    const cs = s.generals[3]
+    const tuoguDef = getGeneralById('caoshuang')!.skills.find((sk) => sk.id === 'caoshuang_tuogu')
+    check('托孤：技能类型为非限定技（被动技）', tuoguDef?.type === SkillType.PASSIVE, tuoguDef?.type)
+
+    const liubei = s.generals[0]
+    const lordSkillIds = getGeneralById('liubei')!.skills
+        .filter((sk) => /主公技/.test(sk.description)).map((sk) => sk.id)
+    check('托孤：测试尸体的武将 definition 含主公技（前置）', lordSkillIds.length > 0, lordSkillIds.join(','))
+    handleDeath(s, null, liubei)
+    const ask1 = findPending(s, 'caoshuang_tuogu')
+    check('托孤：其他角色死亡时挂出询问（第一次）', !!ask1, queue(s))
+    const opts1 = ((ask1?.context as any)?.options as Array<{ action: string }> | undefined) ?? []
+    check('托孤：候选技能排除主公技',
+        opts1.length > 0 && !opts1.some((o) => lordSkillIds.includes(o.action)),
+        `opts=${opts1.map((o) => o.action).join(',')} lord=${lordSkillIds.join(',')}`)
+    const firstAction = opts1.find((o) => o.action === 'liubei_rende')?.action ?? opts1[0]?.action
+    if (ask1 && firstAction) handleRespond(s, HUMAN_PLAYER_ID, { action: firstAction } as any)
+    check('托孤：第一次确认后获得所选的第一个技能',
+        !!firstAction && cs.tuoguSkillId === firstAction && (cs.acquiredSkills ?? []).includes(firstAction),
+        `${cs.tuoguSkillId}/${(cs.acquiredSkills ?? []).join(',')}`)
+
+    // 第二次其他角色死亡（用非主帅位的甄姬，避免击杀主帅直接结束游戏而跳过阵亡询问）
+    s.pendingResponseQueue = []
+    const zhenji = s.generals[2]
+    handleDeath(s, null, zhenji)
+    const ask2 = findPending(s, 'caoshuang_tuogu')
+    check('托孤：第二次其他角色死亡仍可再次发动（非限定技可重复）', !!ask2, queue(s))
+    const opts2 = ((ask2?.context as any)?.options as Array<{ action: string }> | undefined) ?? []
+    const secondAction = opts2.find((o) => o.action === 'zhenji_qingguo')?.action ?? opts2[0]?.action
+    if (ask2 && secondAction) handleRespond(s, HUMAN_PLAYER_ID, { action: secondAction } as any)
+    check('托孤：第二次获得新技并移除上次以此法获得的旧技',
+        !!secondAction && cs.tuoguSkillId === secondAction
+        && (cs.acquiredSkills ?? []).includes(secondAction)
+        && (!firstAction || !(cs.acquiredSkills ?? []).includes(firstAction)),
+        `tuogu=${cs.tuoguSkillId} acquired=${(cs.acquiredSkills ?? []).join(',')}`)
+    check('托孤：重复发动不写入限定技已用记录',
+        !(cs.usedLimitedSkills ?? []).includes('caoshuang_tuogu'),
+        (cs.usedLimitedSkills ?? []).join(','))
+}
+
 // ── 坠庭（liuxie_zhuiting）：共享无懈候选口径回归 ──
 {
     // COOL 席 0=华佗（群）、1=刘协（主公）、2=甄姬；无懈窗口针对刘协，锦囊黑色。
@@ -197,7 +249,9 @@ const equip = (id: string, name: string, suit: CardSuit, value: number, equipSlo
             && !Object.values(jlSelf2.equip).some((c: any) => c?.id === 'jl-w2' || c?.id === 'jl-a2'),
         { queue: jl2.pendingResponseQueue.map((p) => p.context?.skillId), hand: jlSelf2.hand.map((c) => c.id) })
     handleRespond(jl2, AI_PLAYER_ID, { action: 'confirm' } as any)
-    maybeJianlouGain(jl2)
+    // 确认获得武器后空装备栏立即使用 → 舰楼①人工确认摸牌 → 继续逐张询问防具
+    handleRespond(jl2, AI_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(jl2, AI_PLAYER_ID, { action: 'confirm' } as any)
     handleRespond(jl2, AI_PLAYER_ID, { action: 'confirm' } as any)
     const held2 = [...jlSelf2.hand, ...Object.values(jlSelf2.equip).filter(Boolean)]
     check('舰楼②：武器与防具副类别不同，各确认一次各拿一张',
@@ -297,6 +351,172 @@ const equip = (id: string, name: string, suit: CardSuit, value: number, equipSlo
     } as any, 0, pJl4)
     check('舰楼 AI：非首次弃牌挑保留价值最低的手牌（弃杀留桃）',
         Array.isArray(pJl4.cardIds) && pJl4.cardIds.length === 1 && pJl4.cardIds[0] === 'jl-ai-h5', pJl4)
+
+    // ── 作者新口径：舰楼①手动确认；舰楼②装备进弃牌堆当刻立即询问 ──
+    const jlUse = prep(148137, ['wangjun_shan', 'liubei', 'zhangfei'])
+    jlUse.deck = [peach('jl-use-deck')]
+    const jlUseSelf = jlUse.generals[0]
+    maybeJianlouEquipUse(jlUse, jlUseSelf)
+    check('舰楼①：使用装备牌后先挂人工确认窗口，未确认不自动摸牌',
+        String(jlUse.pendingResponseQueue[0]?.context?.skillId ?? '') === 'wangjun_shan_jianlou_equip_confirm'
+            && jlUseSelf.hand.length === 0,
+        { pending: jlUse.pendingResponseQueue.map((p) => p.context?.skillId), hand: jlUseSelf.hand.map((c) => c.id) })
+    handleRespond(jlUse, AI_PLAYER_ID, { action: 'confirm' } as any)
+    check('舰楼①：确认后才摸一张牌',
+        jlUseSelf.hand.length === 1 && jlUseSelf.hand[0].id === 'jl-use-deck', jlUseSelf.hand.map((c) => c.id))
+
+    const jlAiUse = prep(148138, ['wangjun_shan', 'liubei', 'zhangfei'])
+    const pJlUse: any = {}
+    respondSkillActivateConfirm(jlAiUse, AI_PLAYER_ID, {
+        skillId: 'wangjun_shan_jianlou_equip_confirm',
+        options: [{ action: 'confirm', label: '摸一张牌' }, { action: 'decline', label: '不发动' }],
+    } as any, 0, pJlUse)
+    check('舰楼① AI：无代价摸牌确认发动', pJlUse.action === 'confirm', pJlUse)
+
+    const jlImm = prep(148139, ['wangjun_shan', 'liubei', 'zhangfei'])
+    const jlImmCard = equip('jl-imm-a', '八卦阵', CardSuit.CLUB, 2, 'armor')
+    check('舰楼②即时触发：装备进入弃牌堆前没有待响应窗口',
+        jlImm.pendingResponseQueue.length === 0)
+    discardCardsOf(jlImm, jlImm.generals[1], [jlImmCard])
+    check('舰楼②即时触发：装备牌一进入弃牌堆当刻立即挂确认窗口（无需等阶段/回合结束扫描）',
+        String(jlImm.pendingResponseQueue[0]?.context?.skillId ?? '') === 'wangjun_shan_jianlou_gain_confirm'
+            && jlImm.pendingResponseQueue[0]?.context?.wangjun_shan_jianlou_cardId === 'jl-imm-a',
+        { pending: jlImm.pendingResponseQueue.map((p) => p.context?.skillId), discard: jlImm.discard.map((c) => c.id) })
+
+    // ── 作者口径：所有进入弃牌堆的形式都要即时询问（使用/打出/判定/拼点/重铸/顶替装备/直接置入）──
+    const hasJianlouAsk = (s: any, cardId: string) => s.pendingResponseQueue.some((p: any) =>
+        String(p?.context?.skillId ?? '') === 'wangjun_shan_jianlou_gain_confirm'
+        && p?.context?.wangjun_shan_jianlou_cardId === cardId)
+
+    // 1) 使用结算后进入弃牌堆：装备牌作为【杀】使用结算后落弃牌堆（修复前直接 push 不触发钩子）
+    {
+        const s = prep(148140, ['wangjun_shan', 'liubei', 'zhangfei'])
+        const actor = s.generals[1]
+        const eq = equip('jl-use-eq', '青龙偃月刀', CardSuit.SPADE, 5, 'weapon')
+        actor.hand = [eq]
+        s.activeGeneralIndex = 1
+        handleSlashUse(s, actor, eq as any, 0, [s.generals[2]], false)
+        check('舰楼②覆盖-使用：装备牌作为【杀】使用结算后进入弃牌堆当刻挂询问',
+            hasJianlouAsk(s, 'jl-use-eq') && s.discard.some((c) => c.id === 'jl-use-eq'),
+            { pending: s.pendingResponseQueue.map((p) => p.context?.skillId), discard: s.discard.map((c) => c.id) })
+    }
+
+    // 2) 打出响应：神赵云【龙魂】将♣装备牌与♣牌当【闪】打出，装备牌进弃牌堆立即询问
+    {
+        const s = prep(148141, ['wangjun_shan', 'zhaoyun_shen', 'liubei'])
+        const zy = s.generals[1]
+        const eq = equip('jl-resp-eq', '八卦阵', CardSuit.CLUB, 2, 'armor')
+        const mate = card('jl-resp-c2', BasicCardName.DODGE, CardSuit.CLUB, 4)
+        zy.hand = [eq, mate]
+        const pending: any = {
+            type: ResponseType.DODGE,
+            targetGeneralIndex: 1,
+            context: { attackerGeneralIndex: 2, dodgesReceived: 0, requiredDodges: 2, attackCardId: 'jl-resp-slash' },
+        }
+        handleDodgeResponse(s, zy, pending, { cardIds: ['jl-resp-eq', 'jl-resp-c2'] } as any)
+        check('舰楼②覆盖-打出：龙魂把装备牌当【闪】打出进弃牌堆当刻挂询问',
+            hasJianlouAsk(s, 'jl-resp-eq') && s.discard.some((c) => c.id === 'jl-resp-eq'),
+            { pending: s.pendingResponseQueue.map((p) => p.context?.skillId), hand: zy.hand.map((c) => c.id), discard: s.discard.map((c) => c.id) })
+    }
+
+    // 3) 判定牌：牌堆顶装备牌作为判定牌进入弃牌堆立即询问
+    {
+        const s = prep(148142, ['wangjun_shan', 'liubei', 'zhangfei'])
+        s.deck = [equip('jl-judge-eq', '仁王盾', CardSuit.CLUB, 2, 'armor')]
+        performSkillJudge(s, s.generals[1], 'test_judge' as any, '舰楼测试判定', {})
+        check('舰楼②覆盖-判定：判定牌（装备牌）进入弃牌堆当刻挂询问',
+            hasJianlouAsk(s, 'jl-judge-eq') && s.discard.some((c) => c.id === 'jl-judge-eq'),
+            { pending: s.pendingResponseQueue.map((p) => p.context?.skillId), discard: s.discard.map((c) => c.id) })
+    }
+
+    // 4) 拼点牌：装备牌作为拼点牌进入弃牌堆立即询问
+    {
+        const s = prep(148143, ['wangjun_shan', 'liubei', 'zhangfei'])
+        const initiator = s.generals[1]
+        const opponent = s.generals[2]
+        const eq = equip('jl-pd-eq', '青龙偃月刀', CardSuit.SPADE, 8, 'weapon')
+        const oppCard = card('jl-pd-other', BasicCardName.ATTACK, CardSuit.HEART, 6)
+        s.pindian = { initiatorIndex: 1, opponentIndex: 2, skillId: 'test', skillName: '拼点', stage: 'compare' } as any
+        resolvePindian(s, eq, oppCard)
+        check('舰楼②覆盖-拼点：拼点牌（装备牌）进入弃牌堆当刻挂询问',
+            hasJianlouAsk(s, 'jl-pd-eq') && s.discard.some((c) => c.id === 'jl-pd-eq'),
+            { pending: s.pendingResponseQueue.map((p) => p.context?.skillId), discard: s.discard.map((c) => c.id) })
+        void initiator; void opponent
+    }
+
+    // 5) 重铸：装备牌重铸进入弃牌堆立即询问
+    {
+        const s = prep(148144, ['wangjun_shan', 'liubei', 'zhangfei'])
+        const owner = s.generals[1]
+        const eq = equip('jl-recast-eq', '八卦阵', CardSuit.CLUB, 2, 'armor')
+        owner.hand = [eq]
+        s.deck = [peach('jl-recast-draw')]
+        const ok = recastYanghuCard(s, owner, 'jl-recast-eq')
+        check('舰楼②覆盖-重铸：装备牌重铸进入弃牌堆当刻挂询问',
+            ok && hasJianlouAsk(s, 'jl-recast-eq') && s.discard.some((c) => c.id === 'jl-recast-eq'),
+            { ok, pending: s.pendingResponseQueue.map((p) => p.context?.skillId), discard: s.discard.map((c) => c.id) })
+    }
+
+    // 6) 顶替装备：使用新装备替换旧装备，旧装备牌进入弃牌堆立即询问
+    {
+        const s = prep(148145, ['wangjun_shan', 'liubei', 'zhangfei'])
+        const user = s.generals[1]
+        const oldEq = equip('jl-replace-old', '八卦阵', CardSuit.CLUB, 2, 'armor')
+        const newEq = equip('jl-replace-new', '仁王盾', CardSuit.CLUB, 2, 'armor')
+        user.equip.armor = oldEq as any
+        user.hand = [newEq]
+        handleEquipCard(s, user, newEq as any, 0)
+        check('舰楼②覆盖-顶替装备：旧装备进入弃牌堆当刻挂询问',
+            hasJianlouAsk(s, 'jl-replace-old') && s.discard.some((c) => c.id === 'jl-replace-old'),
+            { pending: s.pendingResponseQueue.map((p) => p.context?.skillId), discard: s.discard.map((c) => c.id) })
+    }
+
+    // 7) 直接置入弃牌堆 / 技能弃置：非统一弃牌原语的直接技能弃牌也要触发
+    {
+        const s = prep(148146, ['wangjun_shan', 'liubei', 'zhangfei'])
+        const eq = equip('jl-skill-eq', '白银狮子', CardSuit.SPADE, 1, 'armor')
+        s.generals[1].hand = [eq]
+        s.generals[1].hand = []
+        discardCardsOf(s, s.generals[1], [eq])
+        check('舰楼②覆盖-技能弃置：非装备区技能弃置装备牌立即挂询问',
+            hasJianlouAsk(s, 'jl-skill-eq') && s.discard.some((c) => c.id === 'jl-skill-eq'),
+            { pending: s.pendingResponseQueue.map((p) => p.context?.skillId), discard: s.discard.map((c) => c.id) })
+    }
+
+    // 8) 转化后的装备牌（原类别为装备）进入弃牌堆也认作装备牌
+    {
+        const s = prep(148147, ['wangjun_shan', 'liubei', 'zhangfei'])
+        const eq = equip('jl-orig-eq', '八卦阵', CardSuit.CLUB, 2, 'armor')
+        const converted = { ...eq, name: BasicCardName.ATTACK, category: CardCategory.BASIC, originalCategory: CardCategory.EQUIPMENT, virtual: false } as any
+        delete converted.equipSlot
+        s.generals[1].hand = [converted]
+        handleSlashUse(s, s.generals[1], converted, 0, [s.generals[2]], false)
+        check('舰楼②覆盖-转化牌：原为装备的转化牌进入弃牌堆仍按装备牌即时询问',
+            hasJianlouAsk(s, 'jl-orig-eq') && s.discard.some((c) => c.id === 'jl-orig-eq'),
+            { pending: s.pendingResponseQueue.map((p) => p.context?.skillId), discard: s.discard.map((c) => c.id) })
+    }
+
+    // 9) 技能转化的装备牌（直接 push 路径）：黄祖【精弓】将装备牌当【杀】使用，装备牌进弃牌堆立即询问
+    {
+        const s = prep(148148, ['wangjun_shan', 'huangzu', 'liubei'])
+        const hz = s.generals[1]
+        const eq = equip('jl-jinggong-eq', '青龙偃月刀', CardSuit.SPADE, 5, 'weapon')
+        hz.hand = [eq]
+        s.activeGeneralIndex = 1
+        s.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: 1,
+            context: {
+                skillId: 'huangzu_jinggong_target',
+                huangzu_jinggong_cardId: 'jl-jinggong-eq',
+                candidateIndices: [0, 2],
+            },
+        } as any)
+        handleRespond(s, AI_PLAYER_ID, { targetIndices: [2] } as any)
+        check('舰楼②覆盖-技能转化：精弓把装备牌当【杀】使用进弃牌堆当刻挂询问',
+            hasJianlouAsk(s, 'jl-jinggong-eq') && s.discard.some((c) => c.id === 'jl-jinggong-eq'),
+            { pending: s.pendingResponseQueue.map((p) => p.context?.skillId), discard: s.discard.map((c) => c.id) })
+    }
 }
 
 finishChecks('brawl-offense-88')

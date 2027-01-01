@@ -3,7 +3,7 @@ schema: 3
 id: card-economy
 title: 过牌与牌差
 status: auto-draft
-sourceHash: 40a5c58b0a8c39e7abbd13f6c8143e0f2acc678996b5b70ba1b0ebda40ac81ec
+sourceHash: 422e00a001d35f5b5e7c2b06650450049e662b08707b8069e998d453a82c2786
 ---
 
 # 通用操作逻辑：过牌与牌差
@@ -46,6 +46,7 @@ sourceHash: 40a5c58b0a8c39e7abbd13f6c8143e0f2acc678996b5b70ba1b0ebda40ac81ec
 - [族陈群（chenqun_zu）](../generals/chenqun_zu.md)
 - [陈式（chenshi）](../generals/chenshi.md)
 - [陈泰（chentai）](../generals/chentai.md)
+- [陈武（chenwu）](../generals/chenwu.md)
 - [陈祗（chenzhi）](../generals/chenzhi.md)
 - [邓芝（dengzhi）](../generals/dengzhi.md)
 - [董白（dongbai）](../generals/dongbai.md)
@@ -118,6 +119,7 @@ sourceHash: 40a5c58b0a8c39e7abbd13f6c8143e0f2acc678996b5b70ba1b0ebda40ac81ec
 - [谋孟获（menghuo_mou）](../generals/menghuo_mou.md)
 - [牛辅（niufu）](../generals/niufu.md)
 - [庞淯（pang_yu）](../generals/pang_yu.md)
+- [逄纪（pangji）](../generals/pangji.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [SP庞统（pangtong_sp）](../generals/pangtong_sp.md)
@@ -180,6 +182,7 @@ sourceHash: 40a5c58b0a8c39e7abbd13f6c8143e0f2acc678996b5b70ba1b0ebda40ac81ec
 - [荀勖（xunxu）](../generals/xunxu.md)
 - [族荀攸（xunyou_zu）](../generals/xunyou_zu.md)
 - [徐妏（xuwen）](../generals/xuwen.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [羊祜（yanghu）](../generals/yanghu.md)
 - [族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
@@ -188,7 +191,6 @@ sourceHash: 40a5c58b0a8c39e7abbd13f6c8143e0f2acc678996b5b70ba1b0ebda40ac81ec
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)
 - [严峻（yanjun）](../generals/yanjun.md)
 - [星颜良（yanliang_xing）](../generals/yanliang_xing.md)
-- [SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 - [乐进 / 界乐进（yuejin）](../generals/yuejin&yuejin_jie.md)
 - [虞翻 / 界虞翻（yufan）](../generals/yufan&yufan_jie.md)
 - [SP张郃（zhanghe_sp）](../generals/zhanghe_sp.md)

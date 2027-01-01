@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f0e60398bb1f99f0b8103d460776c4d33d48f6492dc0b1bb6759430dd61c4fce",
+  "sourceHash": "1ba7c861d4b9a86fa0212d61456a351457e132bbfc535ad02c86f0257d65488f",
   "group": {
     "id": "menghuo_mou",
     "name": "谋孟获",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "76975a80444b3189757b8412548b9c2196347d05640c2e29b7ef0410368a8be3",
+      "sourceHash": "6478ef896e32fe5f90d8d370c0357102d40d6421c23db3e0bea61ff7cca18a71",
       "general": {
         "id": "menghuo_mou",
         "name": "谋孟获",
@@ -39,23 +39,19 @@
           "id": "menghuo_mou_jixu",
           "name": "击虚",
           "description": "每回合限一次，你使用伤害牌时，你可观看一个目标的手牌并可用一张手牌交换其中一张。若交换牌中有能响应该伤害牌的牌，你摸两张牌。你使用伤害牌后，若造成了伤害，你可将若干张牌当【决斗】对等量角色使用。",
-          "type": "active",
+          "type": "passive",
           "trigger": "on_use_card",
           "commanderOnly": false,
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
-            "aiRefs": 5,
-            "checkRefs": 8,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 2
-              },
               {
                 "file": "src/engine/game-actions/generals-shared.ts",
                 "count": 1
@@ -63,26 +59,14 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 4
-              },
-              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-ai-legality.ts",
-                "count": 4
-              },
-              {
                 "file": "checks/engine/_rule-reconcile-check.ts",
                 "count": 2
-              },
-              {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 1
               },
               {
                 "file": "checks/engine/_checks-generals-shared.ts",
@@ -139,7 +123,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 14,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -154,14 +138,6 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
-            "count": 1
-          },
-          {
-            "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 1
-          },
-          {
-            "file": "checks/engine/_checks-ai.ts",
             "count": 1
           },
           {
@@ -266,7 +242,7 @@
         {
           "id": "menghuo_mou_jixu",
           "name": "击虚",
-          "type": "active",
+          "type": "passive",
           "trigger": "on_use_card",
           "commanderOnly": false,
           "descriptions": [
@@ -279,17 +255,13 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
-            "aiRefs": 5,
-            "checkRefs": 8,
+            "implRefs": 1,
+            "aiRefs": 1,
+            "checkRefs": 3,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/activation-preselect.ts",
-                "count": 2
-              },
               {
                 "file": "src/engine/game-actions/generals-shared.ts",
                 "count": 1
@@ -297,26 +269,14 @@
             ],
             "aiFiles": [
               {
-                "file": "src/engine/local-ai-play-candidates.ts",
-                "count": 4
-              },
-              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-ai-legality.ts",
-                "count": 4
-              },
-              {
                 "file": "checks/engine/_rule-reconcile-check.ts",
                 "count": 2
-              },
-              {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 1
               },
               {
                 "file": "checks/engine/_checks-generals-shared.ts",
@@ -458,8 +418,18 @@
       ]
     }
   ],
-  "advancedItems": [],
-  "reviewQuestions": [],
+  "advancedItems": [
+    {
+      "id": "adv-2",
+      "kind": "补牌分配",
+      "skill": "击虚",
+      "text": "「击虚」补牌后的资源分配：优先给谁、自己留多少防御？",
+      "status": "pending"
+    }
+  ],
+  "reviewQuestions": [
+    "「击虚」补牌后的资源分配：优先给谁、自己留多少防御？"
+  ],
   "commonTopicIds": [
     "card-giving",
     "card-draw",

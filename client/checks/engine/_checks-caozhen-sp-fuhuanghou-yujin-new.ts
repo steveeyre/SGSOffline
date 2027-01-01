@@ -116,7 +116,16 @@ console.log('[界于禁·镇军：结束阶段/装备牌分支/选牌分支]')
     check('镇军：结束阶段也可询问发动', maybeZhenjunEndPhase(s, yj) && !!findPending(s, 'yujin_jie_zhenjun_ask'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'accept' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [s.generals.indexOf(target)] } as any)
-    check('镇军：无装备牌时出现二选一', !!findPending(s, 'yujin_jie_zhenjun_mode'), queue(s))
+    const zjDiscard = findPending(s, 'yujin_jie_zhenjun_discard')
+    check('镇军：由发动者本人选择弃置目标的两张牌（不自动代选）',
+        !!zjDiscard && Number((zjDiscard.context as any).count) === 2, queue(s))
+    if (zjDiscard) {
+        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['yj-a', 'yj-c'] } as any)
+    }
+    check('镇军：无装备牌时出现二选一，且所选手牌被弃置',
+        !!findPending(s, 'yujin_jie_zhenjun_mode') && target.hand.length === 3
+        && !target.hand.some((c: any) => c.id === 'yj-a' || c.id === 'yj-c'),
+        { queue: queue(s), hand: target.hand.map((c: any) => c.id) })
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'endDraw' } as any)
     check('镇军：选第二项该角色立即摸 X 张牌（2张）', target.hand.length === 5, target.hand.length)
 }
@@ -137,7 +146,15 @@ console.log('[界于禁·镇军：结束阶段/装备牌分支/选牌分支]')
     maybeZhenjunEndPhase(s, yj)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'accept' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [s.generals.indexOf(target)] } as any)
-    check('镇军：弃牌含装备牌时不再二选一', !findPending(s, 'yujin_jie_zhenjun_mode') && target.hand.length === 4, queue(s))
+    check('镇军：有装备时选牌窗口同时列出目标装备与手牌',
+        !!findPending(s, 'yujin_jie_zhenjun_discard')
+        && ((findPending(s, 'yujin_jie_zhenjun_discard')!.context as any).candidateCardIds as string[]).includes('yj-eq'),
+        queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['yj-eq', 'yj2-b'] } as any)
+    check('镇军：弃牌含装备牌时不再二选一（所选装备与手牌均被弃置）',
+        !findPending(s, 'yujin_jie_zhenjun_mode') && target.hand.length === 4 && !target.equip.weapon
+        && !target.hand.some((c: any) => c.id === 'yj2-b'),
+        { queue: queue(s), hand: target.hand.map((c: any) => c.id), weapon: target.equip.weapon })
 }
 {
     const s: any = stateWith(['yujin_jie', 'machao', 'zhangfei'], 1907)
@@ -155,6 +172,7 @@ console.log('[界于禁·镇军：结束阶段/装备牌分支/选牌分支]')
     maybeZhenjunEndPhase(s, yj)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'accept' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [s.generals.indexOf(target)] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['yj3-b'] } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'selfDiscard' } as any)
     check('镇军：选第一项进入自己弃一张牌的选牌', !!findPending(s, 'yujin_jie_zhenjun_selfDiscard'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['yj-own-a'] } as any)

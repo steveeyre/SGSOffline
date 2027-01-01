@@ -14,7 +14,7 @@ import {
 } from '../../src/engine/game-actions/sunquan-zhi-skills'
 import { getGeneralById } from '../../src/engine/generals'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
-import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
+import { respondChooseTarget, respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[志孙权：承帆 / 镇舷]')
@@ -296,6 +296,34 @@ function setup(marks = 2) {
         candidateIndices: [1, 3, 4, 5],
     } as any, 0, slashPayload)
     check('镇舷 AI：进攻牌优先残血敌人而不是队友/首个候选', slashPayload.targetIndex === 4, JSON.stringify(slashPayload))
+}
+
+// ── 镇舷 AI：志余量足/重铸牌是进攻牌且有敌可打才发动；志=1 的废牌不耗 ──
+{
+    const s: any = build(['caocao', 'zhenji', 'guojia'], ['sunquan_zhi', 'liubei', 'machao'], 9712)
+    const z = s.generals[3]
+    z.zhiMarks = 1
+    s.discard = [card('zx-use-dodge', BasicCardName.DODGE, CardSuit.HEART, 9)]
+    const lowMarkJunk: any = {}
+    respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+        skillId: 'sunquan_zhi_zhenxian_use', sunquan_zhi_zhenxian_cardId: 'zx-use-dodge',
+    } as any, 3, lowMarkJunk)
+    check('镇舷 AI：志=1 且重铸牌是闪时不发动', lowMarkJunk.action !== 'confirm', JSON.stringify(lowMarkJunk))
+
+    z.zhiMarks = 2
+    const enoughMarks: any = {}
+    respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+        skillId: 'sunquan_zhi_zhenxian_use', sunquan_zhi_zhenxian_cardId: 'zx-use-dodge',
+    } as any, 3, enoughMarks)
+    check('镇舷 AI：志余量足（≥2）时确认发动', enoughMarks.action === 'confirm', JSON.stringify(enoughMarks))
+
+    z.zhiMarks = 1
+    s.discard = [card('zx-use-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    const slashHasFoe: any = {}
+    respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+        skillId: 'sunquan_zhi_zhenxian_use', sunquan_zhi_zhenxian_cardId: 'zx-use-slash',
+    } as any, 3, slashHasFoe)
+    check('镇舷 AI：志=1 但重铸牌是杀且有敌人时发动', slashHasFoe.action === 'confirm', JSON.stringify(slashHasFoe))
 }
 
 void CardCategory

@@ -3,7 +3,7 @@ schema: 3
 id: zhangyi_sp
 name: SP张翼
 status: auto-draft
-sourceHash: 0b3af6a3dc582d90160305eeaf783258507b0aeb8d087b30767ce5819db30f0d
+sourceHash: e1169513a6d3292be579d1ec3326093de517c9fb54025d18b3ed449dc83dd674
 guideCovers: ["定位与运行逻辑","卖血安全线·殿军","卖血安全线·亢锐","使用时机·亢锐"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","卖血安全线·殿军","卖血安全线
 - 审校优先级：12（变体（SP）；无检查引用：殿军）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`0b3af6a3dc58`
+- 本文件源哈希：`e1169513a6d3`
 - 同族其他技能组（技能组不同，不合并）：[张翼（zhangyi）](../generals/zhangyi.md)
 
 - 体力/性别/势力：4 / male / shu
@@ -39,7 +39,7 @@ guideCovers: ["定位与运行逻辑","卖血安全线·殿军","卖血安全线
 
 - SP张翼（zhangyi_sp） · `zhangyi_sp_kangrui`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：当一名角色于其回合内首次受到伤害后，你可以摸一张牌并选择一项：1.其回复1点体力；2.其本回合下次造成的伤害+1。若如此做，当其于本回合造成伤害时，其本回合的手牌上限等于0。
-  - 引用：实现 4 处（`src/engine/game-actions/zhangyi-sp-skills.ts`×2、`src/engine/game-actions/responses/support.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-3b.ts`×3、`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-skill-text.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/zhangyi-sp-skills.ts`×2、`src/engine/game-actions/responses/support.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-skills-3b.ts`×3、`checks/engine/_checks-core.ts`×1、`checks/engine/_checks-skill-text.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

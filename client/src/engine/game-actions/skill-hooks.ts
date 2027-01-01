@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能钩子：回合 / 阶段 / 结算时点的触发与可选发动。
  * 依赖下层模块，不反向引用 index.ts。
@@ -1031,7 +1032,7 @@ export function triggerYuzhiRoundEnd(state: GameState): void {
             const idx = general.hand.findIndex(c => c.id === markedId)
             if (idx >= 0) {
                 const card = general.hand.splice(idx, 1)[0]
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 addLog(state, `【${getGeneralName(general)}】【迂志】弃置标记牌${cardFullName(card)}`)
             }
             general.revealedCardIds = (general.revealedCardIds ?? []).filter(id => id !== markedId)

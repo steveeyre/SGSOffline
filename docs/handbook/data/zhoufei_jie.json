@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2ae439e8f35e88932a468af891a24bbba4c7b70f3ae82daf269523a4ef0a771b",
+  "sourceHash": "32338f785c8c0e196e8a9e125f5ad40488f0757626aaebc23316eae391573b12",
   "group": {
     "id": "zhoufei_jie",
     "name": "界周妃",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "9f35e349cde023d9553d6eeeabd07a333dec0ff49c555b50f1e094cf95d3010b",
+      "sourceHash": "9c044010239c0ede702ed0553444aa6197dcd3f1939c713342b8b93173673083",
       "general": {
         "id": "zhoufei_jie",
         "name": "界周妃",
@@ -151,7 +151,7 @@
       "generalRefs": {
         "implRefs": 19,
         "aiRefs": 2,
-        "checkRefs": 37,
+        "checkRefs": 38,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -199,7 +199,7 @@
           },
           {
             "file": "checks/engine/_checks-zhangliao-shen.ts",
-            "count": 15
+            "count": 16
           },
           {
             "file": "checks/modes/_checks-oddity.ts",

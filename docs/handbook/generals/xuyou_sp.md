@@ -3,7 +3,7 @@ schema: 3
 id: xuyou_sp
 name: SP许攸
 status: auto-draft
-sourceHash: fff820ccad7c2a2362f4561e2d80237bb908072f7d820e07bc4fcb25a21d7008
+sourceHash: a0ed4bc95c03bffa3c50480ee3f610e84d27b715dee66840fb5f13001c355313
 guideCovers: ["补牌分配·离叛","转化优先级·轻袭","发动时机·轻袭","转化优先级·烬灭","发动时机·烬灭"]
 ---
 
@@ -17,8 +17,8 @@ guideCovers: ["补牌分配·离叛","转化优先级·轻袭","发动时机·�
 - 审校优先级：13（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`fff820ccad7c`
-- 同族其他技能组（技能组不同，不合并）：[许攸（xuyou）](../generals/xuyou.md)
+- 本文件源哈希：`a0ed4bc95c03`
+- 同族其他技能组（技能组不同，不合并）：[许攸（xuyou）](../generals/xuyou.md)、[谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

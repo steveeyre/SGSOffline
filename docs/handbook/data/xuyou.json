@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "97aaab535755225b0ae297dc9fee63c28e60439167b30532b374323188f74b30",
+  "sourceHash": "2d469133005ab0c1b8b0296c71fa5dcc9eaf2054c70d7a1bfa5befae709bf516",
   "group": {
     "id": "xuyou",
     "name": "许攸",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "add081740233f67cfc286cf78fcd67c64e156819100b641f4510605c69f8b298",
+      "sourceHash": "65ed4f5a0550ced199e01a83038d7747253329d90b443190468042dcc9f5653e",
       "general": {
         "id": "xuyou",
         "name": "许攸",
@@ -200,10 +200,22 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 14,
+        "implRefs": 42,
         "aiRefs": 1,
-        "checkRefs": 20,
+        "checkRefs": 27,
         "implFiles": [
+          {
+            "file": "src/engine/game-actions/base.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/card-play-tricks.ts",
+            "count": 2
+          },
+          {
+            "file": "src/engine/game-actions/mou-new-batch-skills.ts",
+            "count": 22
+          },
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
             "count": 1
@@ -231,6 +243,10 @@
           {
             "file": "src/engine/position-roles.ts",
             "count": 1
+          },
+          {
+            "file": "src/engine/target-predicates.ts",
+            "count": 2
           }
         ],
         "aiFiles": [
@@ -247,6 +263,10 @@
           {
             "file": "checks/engine/_checks-core.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-mou-new-batch.ts",
+            "count": 7
           },
           {
             "file": "checks/engine/_checks-skills-1.ts",
@@ -692,6 +712,13 @@
       "name": "许攸",
       "memberIds": [
         "xuyou"
+      ]
+    },
+    {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "memberIds": [
+        "xuyou_mou"
       ]
     }
   ],

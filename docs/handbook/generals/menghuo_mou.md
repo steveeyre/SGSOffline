@@ -3,7 +3,7 @@ schema: 3
 id: menghuo_mou
 name: 谋孟获
 status: auto-draft
-sourceHash: f0e60398bb1f99f0b8103d460776c4d33d48f6492dc0b1bb6759430dd61c4fce
+sourceHash: 1ba7c861d4b9a86fa0212d61456a351457e132bbfc535ad02c86f0257d65488f
 guideCovers: ["使用时机·击虚","发动时机·击虚","给牌目标·再砺","使用时机·再砺"]
 ---
 
@@ -15,9 +15,9 @@ guideCovers: ["使用时机·击虚","发动时机·击虚","给牌目标·再�
 - 定位：菜刀 / 多刀
 - 合并形态数：1
 - 审校优先级：11（变体（谋））
-- 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
+- 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`f0e60398bb1f`
+- 本文件源哈希：`1ba7c861d4b9`
 - 同族其他技能组（技能组不同，不合并）：[孟获（menghuo）](../generals/menghuo.md)、[SP孟获（menghuo_sp）](../generals/menghuo_sp.md)、[界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -26,13 +26,17 @@ guideCovers: ["使用时机·击虚","发动时机·击虚","给牌目标·再�
 - 技能：击虚（`menghuo_mou_jixu`）、再砺（`menghuo_mou_zaili`）
 - 审校状态：auto-draft
 
+## 需作者确认：进阶操作 / 定位疑点
+
+- [ ] **补牌分配 · 击虚**：「击虚」补牌后的资源分配：优先给谁、自己留多少防御？
+
 ## 技能组与差异
 
 ### 击虚（menghuo_mou_jixu）
 
-- 谋孟获（menghuo_mou） · `menghuo_mou_jixu`（主动技（active）；使用牌时（on_use_card））
+- 谋孟获（menghuo_mou） · `menghuo_mou_jixu`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：每回合限一次，你使用伤害牌时，你可观看一个目标的手牌并可用一张手牌交换其中一张。若交换牌中有能响应该伤害牌的牌，你摸两张牌。你使用伤害牌后，若造成了伤害，你可将若干张牌当【决斗】对等量角色使用。
-  - 引用：实现 3 处（`src/engine/activation-preselect.ts`×2、`src/engine/game-actions/generals-shared.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-ai-legality.ts`×4、`checks/engine/_rule-reconcile-check.ts`×2、`checks/engine/_checks-ai.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/generals-shared.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_rule-reconcile-check.ts`×2、`checks/engine/_checks-generals-shared.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 再砺（menghuo_mou_zaili）

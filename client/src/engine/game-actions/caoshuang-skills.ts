@@ -1,15 +1,15 @@
 /**
  * 曹爽 · 托孤（其他角色死亡时，可令其选择一个技能，你获得之）。
  *
- * 原在 `dying.ts` 的 `handleDeath` 里内联。两个要点保持原样：
- *   - 询问用 `push`，不中断死亡流程；
- *   - 候选是阵亡者武将牌上的技能，排除限定技 / 觉醒技；确认后响应会先失去上次以此法获得的技能。
+ * 托孤非限定技：每次其他角色死亡都可再次发动，新技覆盖上次以此法获得的技能。
+ * 询问用 `push`，不中断死亡流程；候选排除限定技 / 觉醒技 / 主公技。
  * 挂 `deathAsk` order 20（位置在送丧之后、劝封①之前）。
  */
 import { Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, SkillType, TrickCardName, TrickType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralById, getGeneralName } from '../generals'
+import { isLordSkillDef } from '../lord-skill-rules'
 import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
@@ -17,14 +17,17 @@ import { detachCardFromHandOrEquip, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathAskHook } from './dying-hooks'
 
+export function tuoguSkillCandidates(generalId: string) {
+    return (getGeneralById(generalId)?.skills ?? []).filter(s =>
+        s.type !== SkillType.LIMITED && s.type !== SkillType.AWAKENED && !isLordSkillDef(s))
+}
+
 registerDeathAskHook(20, (state, dead) => {
     const deadName = getGeneralName(dead)
     for (const cs of state.generals) {
         if (!cs.alive || cs === dead) continue
         if (!hasSkill(cs, 'caoshuang_tuogu')) continue
-        const def = getGeneralById(dead.generalId)
-        const options = (def?.skills ?? [])
-            .filter(s => s.type !== SkillType.LIMITED && s.type !== SkillType.AWAKENED)
+        const options = tuoguSkillCandidates(dead.generalId)
         if (options.length === 0) continue
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -40,6 +43,28 @@ registerDeathAskHook(20, (state, dead) => {
         addLog(state, `【${getGeneralName(cs)}】可发动【托孤】`)
     }
 })
+
+/** 托孤（曹爽）：死亡结算中的询问；确认后获得所选技能 */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoshuang_tuogu', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const action = String(data.action ?? '')
+    if (action === 'decline') {
+        addLog(state, `【${getGeneralName(general)}】放弃发动【托孤】`)
+        return
+    }
+    const victim = state.generals[(ctx.caoshuang_tuogu_victimIndex as number | undefined) ?? -1]
+    if (!victim) return
+    const options = tuoguSkillCandidates(victim.generalId)
+    const chosen = options.find(s => s.id === action)
+    if (!chosen) return
+    if (general.tuoguSkillId) {
+        general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => id !== general.tuoguSkillId)
+    }
+    general.acquiredSkills = [...new Set([...(general.acquiredSkills ?? []), chosen.id])]
+    general.tuoguSkillId = chosen.id
+    addLog(state, `【${getGeneralName(general)}】【托孤】获得【${chosen.name}】（【${getGeneralName(victim)}】的技能）`)
+}) as ResponseHandler)
 
 /**
  * 擅专①（曹爽）：对其他角色造成伤害后，可将其一张牌置于其判定区。

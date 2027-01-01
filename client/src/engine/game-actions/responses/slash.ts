@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../card-loss-hooks'
 /** 菜刀类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
 import { registerSkillResponse } from '../../skill-registry'
@@ -488,7 +489,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 if (!general.equip[slot]) continue
                 const lost = clearEquipSlot(state, general, slot)
                 if (!lost) continue
-                state.discard.push(lost)
+                enterDiscardPile(state, lost)
                 triggerXiaoji(state, general)
                 triggerNishou(state, general, lost)
                 recastCards.push(lost)
@@ -515,7 +516,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             if (!general.equip[slot]) continue
             const lost = clearEquipSlot(state, general, slot)
             if (!lost) continue
-            state.discard.push(lost)
+            enterDiscardPile(state, lost)
             triggerXiaoji(state, general)
             triggerNishou(state, general, lost)
             addLog(state, `【${getGeneralName(general)}】【追击】弃置${cardFullName(lost)}`)

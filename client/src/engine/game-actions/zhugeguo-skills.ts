@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池：诸葛果 / 星文丑 / 星颜良 / 朱佩兰 / 笮融（10 技能）
  * 同时承载刘备/界刘备【激将】的主公响应辅助。
@@ -7,7 +8,8 @@
  * - 羽化观看牌堆顶 X 张牌后，进入 `SKILL_GUANXING_ARRANGE(mode='yuhua')` 人工排列窗口：
  *   任意数量置顶、其余置底；不改变观看牌数（X 为手牌类别数）。
  * - 连战额外结算一次通过再次执行同牌效果近似；伤害次数按同一张牌的伤害结算次数累计。
- * - 骁决重铸限制记录在角色上，完整“只能使用/打出重铸牌”约束在后续回合由引擎约束。
+ * - 骁决：重铸由发动者先选自己的牌，再由发动者从目标手牌中选等量张；双方本回合的使用/打出牌门禁
+ *   读取 xiaojueRestrictTurn / xiaojueAllowedCardIds，只能使用或打出因本次重铸获得的牌。
  */
 import {
     BasicCardName,
@@ -112,7 +114,7 @@ function randomDiscardOne(state: GameState, victim: GeneralInstance): Card | und
     if (!victim.alive || victim.hand.length === 0) return undefined
     const idx = randomInt(victim.hand.length)
     const [card] = victim.hand.splice(idx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     return card
 }
 
@@ -358,7 +360,7 @@ function recastCards(state: GameState, general: GeneralInstance, cardIds: string
     for (const id of cardIds) {
         const card = removeFromHand(general, id)
         if (!card) continue
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         recast.push(card)
     }
     if (recast.length > 0) {
@@ -410,10 +412,37 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'yanliang_xing_xiaojue_recas
     const recastSelf = declined ? [] : recastCards(state, general, selfPick)
     const n = recastSelf.length
     if (target?.alive && n > 0 && target.hand.length > 0) {
-        const pool = [...target.hand]
-        const pick = pool.slice(0, Math.min(n, pool.length)).map(c => c.id)
-        recastCards(state, target, pick)
+        const need = Math.min(n, target.hand.length)
+        askPickCard(state, general, XIAOJUE_TARGET_RECAST, '骁决',
+            `选择【${getGeneralName(target)}】的${need}张手牌重铸`, {
+                count: need, minCount: need, mode: 'recast',
+                candidateCardIds: target.hand.map(c => c.id),
+                extra: { yanliang_xing_xiaojue_target: indexOfGeneral(state, target) },
+            })
+        addLog(state, `【${getGeneralName(general)}】【骁决】选择【${getGeneralName(target)}】的${need}张手牌重铸`)
+        return
     }
+    addLog(state, `【${getGeneralName(general)}】【骁决】重铸结算完毕，本回合只能使用或打出重铸获得的牌`)
+}) as ResponseHandler)
+
+export const XIAOJUE_TARGET_RECAST = 'yanliang_xing_xiaojue_target_recast'
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, XIAOJUE_TARGET_RECAST, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, 'yanliang_xing')
+    const targetIdx = Number(ctx.yanliang_xing_xiaojue_target ?? -1)
+    const target = state.generals[targetIdx]
+    const need = Math.max(0, Number(ctx.count ?? 0))
+    if (!general.alive || !target?.alive) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    const picked = pickedIdsOf(data).filter(id => target.hand.some(c => c.id === id))
+    const currentNeed = Math.min(need, target.hand.length)
+    if (currentNeed > 0 && picked.length !== currentNeed) {
+        return { error: `请选择【${getGeneralName(target)}】的 ${currentNeed} 张手牌` }
+    }
+    state.pendingResponseQueue.shift()
+    if (currentNeed > 0) recastCards(state, target, picked.slice(0, currentNeed))
     addLog(state, `【${getGeneralName(general)}】【骁决】重铸结算完毕，本回合只能使用或打出重铸获得的牌`)
 }) as ResponseHandler)
 
@@ -513,7 +542,7 @@ registerCardUsedHook((state, _user, card) => {
         receiver.hand.push(cardObj)
         addLog(state, `【${getGeneralName(receiver)}】【辞虑】获得此牌${cardFullName(cardObj)}`)
     } else {
-        state.discard.push(cardObj)
+        enterDiscardPile(state, cardObj)
     }
     card.cilvObtainTargets = []
 })
@@ -721,7 +750,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JIJIANG_PLAY, ((s
             : general.hand.find(c => isSlashCard(c))
         if (card && isSlashCard(card)) {
             general.hand.splice(general.hand.indexOf(card), 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             addLog(state, `【${getGeneralName(general)}】为【${getGeneralName(lord)}】【激将】打出${cardFullName(card)}`)
             const nextPending = ctx.liubei_jijiang_next_pending as any
             if (nextPending) {

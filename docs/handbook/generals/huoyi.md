@@ -3,7 +3,7 @@ schema: 3
 id: huoyi
 name: 霍弋
 status: auto-draft
-sourceHash: 73aee3e10a46053356f54f9928fab7d2bcb90b62dd46e5f91ef12a35c4dc3673
+sourceHash: f1589582ea23deee38375fccdaa5c5b157b9bb193733035b064678d7c7e93a32
 ---
 
 # 霍弋（huoyi）
@@ -16,7 +16,7 @@ sourceHash: 73aee3e10a46053356f54f9928fab7d2bcb90b62dd46e5f91ef12a35c4dc3673
 - 审校优先级：2
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`73aee3e10a46`
+- 本文件源哈希：`f1589582ea23`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

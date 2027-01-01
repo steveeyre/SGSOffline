@@ -92,11 +92,11 @@ export function yanjingPhaseSkips(
         const at = general.yanjingSkipAt
         general.yanjingSkipAt = undefined
         general.yanjingSkipSetTurn = undefined
-        if (at >= 1) out.judge = true
-        if (at >= 2) out.draw = true
-        if (at >= 3) out.action = true
-        if (at >= 4) general.skipDiscardPhase = true
-        if (at >= 5) general.skipEndPhaseThisTurn = true
+        if (at === 1) out.judge = true
+        else if (at === 2) out.draw = true
+        else if (at === 3) out.action = true
+        else if (at === 4) general.skipDiscardPhase = true
+        else if (at === 5) general.skipEndPhaseThisTurn = true
         addLog(state, `【${getGeneralName(general)}】【焰靖】下回合跳过第${at}个阶段（${PHASE_NAMES[at - 1]}）`)
     }
     if (general.yanjingSelfSkipTurn === state.turnSerial && (general.yanjingSelfSkip ?? 0) > 0) {

@@ -3,7 +3,7 @@ schema: 3
 id: caoxian
 name: 曹宪
 status: auto-draft
-sourceHash: f9bcc896ab17c62b96f577c7ec356f5cf8b67f494cb5e075019a7434d446b337
+sourceHash: 994b62d7102bc8ef63de904baddd4c3639e12390ac83b1f1907f8f8d1c2de8fd
 guideCovers: ["卖血安全线·知否","代价取舍·知否"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·知否","代价取舍·知否"]
 - 审校优先级：8（长文本技能：知否）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`f9bcc896ab17`
+- 本文件源哈希：`994b62d7102b`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`

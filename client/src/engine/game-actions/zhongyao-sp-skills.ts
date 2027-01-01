@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：SP钟繇。
  *
@@ -480,7 +481,7 @@ function finishZuoding(state: GameState, ctx: ZuodingContext, canceled: number[]
         .filter(g => g?.alive) as GeneralInstance[]
     if (remain.length === 0) {
         user.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(user)}】的${card.name}被【佐定】取消`)
         return
     }
@@ -588,7 +589,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZUODING_SP}_discard`, ((s
     state.pendingResponseQueue.shift()
     for (const id of ids) {
         const i = general.hand.findIndex(c => c.id === id)
-        if (i >= 0) state.discard.push(general.hand.splice(i, 1)[0])
+        if (i >= 0) enterDiscardPile(state, general.hand.splice(i, 1)[0])
     }
     pushZuodingAsk(state, general, zuodingBase(ctx),
         [...(ctx.zhongyao_sp_zuoding_remaining ?? [])],

@@ -9,9 +9,10 @@
  */
 import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, Faction, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond } from '../../src/engine/game-actions'
+import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { aiRespond } from '../../src/engine/local-ai'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
-import { buildMatch as build, card, check, finishChecks } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[乱斗池非族系第十三批·防御/肉盾主题（界曹冲/谋淳于琼/花鬘）]')
 
@@ -147,6 +148,27 @@ function stateWith(seed: number, cool: string[]) {
     check('顽抗 AI：手里没有【杀】时不硬开，不获得“抗”',
         acted && (cy.wankangMarks ?? 0) === 0 && cy.hp === 0,
         { acted, hp: cy.hp, marks: cy.wankangMarks })
+}
+{
+    // 收尾：回合结束时仍有“抗”，停止出杀后 → 阵亡并清空标记
+    const s = stateWith(9407, ['chunyuqiong_mou', 'sunquan', 'huatuo'])
+    const cy = s.generals[0]
+    const foe = s.generals[3]
+    cy.hp = 1
+    cy.alive = true
+    cy.wankangTurn = s.turnSerial
+    cy.wankangMarks = 1
+    cy.wankangSources = [3]
+    foe.alive = true
+    runEndPhaseSkills(s, cy)
+    const ask = findPending(s, 'chunyuqiong_mou_wankang_slash')
+    check('顽抗：回合结束时挂出剩余“抗”的出杀询问', !!ask, queue(s))
+    if (ask) {
+        handleRespond(s, cy.playerId, { action: 'stop' } as any)
+        check('顽抗：停止出杀后仍有“抗” → 阵亡并清空标记',
+            !cy.alive && (cy.wankangMarks ?? 0) === 0 && cy.wankangTurn === undefined,
+            { alive: cy.alive, marks: cy.wankangMarks, hp: cy.hp, queue: queue(s) })
+    }
 }
 
 // ── 花鬘·嬉战 AI：高爆发敌人且血够 -> 失去体力保芳踪；普通敌人 -> 弃牌；选牌优先斩杀♦/过牌♥ ──

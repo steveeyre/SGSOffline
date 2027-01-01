@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 界蔡文姬 · 悲歌 / 断肠 / ☆曲终。
  *
@@ -59,7 +60,7 @@ function discardAllCards(state: GameState, general: GeneralInstance): number {
     for (const c of cards) {
         const detached = detachCardFromHandOrEquip(state, general, c.id)
         if ('error' in detached) continue
-        state.discard.push(detached)
+        enterDiscardPile(state, detached)
         moved += 1
     }
     return moved

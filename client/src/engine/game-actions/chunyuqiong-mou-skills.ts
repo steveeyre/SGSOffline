@@ -1,11 +1,14 @@
 /**
- * 谋淳于琼 · 领戍（伤害侧实现）。
+ * 谋淳于琼 · 领戍 / 顽抗。
  *
  * 领戍②：每回合首次造成或受到伤害后，可随机获得一张本回合进入弃牌堆的牌。
  * 原先这段实现（含确认响应）写在 `damage.ts` 里，核心结算因此认识 `chunyuqiong_mou_lingshu`；
  * 现在搬到本文件，由 `damage.ts` 的 `afterDamage` 锚点（order 5 / 7，均在还施 10 之前）调用。
  *
- * 顽抗（同一武将的另一个技能）仍在 `damage.ts` / `dying.ts` 的内联块里，属后续实现。
+ * 顽抗：濒死入队（本文件 registerDyingQueueHook 20）→ 确认后回复 1 体力、得一个“抗”并摸两张
+ *   （`skill-asks-branches.ts` 的 confirmWankang）→ 回合结束阶段挂出剩余“抗”的出杀询问
+ *   （`turn-end-phase.ts` / `skill-response.ts` 的 respondWankangSlash）；每张【杀】移去一个“抗”，
+ *   伤害来源死亡则移去所有“抗”，停止出杀后仍有“抗”则阵亡（settleWankangDeath）。
  */
 import { ResponseType } from 'sgsoffline-shared'
 import type { GameState, GeneralInstance } from 'sgsoffline-shared'

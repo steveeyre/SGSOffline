@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0206eecc7d8752b10aba39415df797f8d1ea63c1336610234465f6259877056c",
+  "sourceHash": "e22f216e766b656c52fec2036bc675d991e12f1b770d4ab630b3d7b7ac342a60",
   "group": {
     "id": "sunquan_zhi",
     "name": "志孙权",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e41d8f66601dba982cc090c53b9a9baf959a8219bb0b60f666238347b9d617e3",
+      "sourceHash": "f526a905fdf677229b6f7d581852f275498093d504d2efa3bac38f0d6d3b3767",
       "general": {
         "id": "sunquan_zhi",
         "name": "志孙权",
@@ -150,7 +150,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -181,7 +181,7 @@
           },
           {
             "file": "checks/engine/_checks-sunquan-zhi.ts",
-            "count": 3
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-wangyue-wenyang-sunquan-20261227.ts",

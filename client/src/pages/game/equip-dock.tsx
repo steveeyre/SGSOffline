@@ -1,12 +1,12 @@
 /**
- * 桌面左下角的装备栏：当前视角武将的四件装备，一行一件。
+ * 底边带右端、紧贴主视角卡的装备栏：当前视角武将的五件装备，一行一件。
  *
  * 以前装备挂在每张座位卡的信息条里（3 行两列的小格子），要拿装备区的牌当手牌用时，
  * 手牌区会临时多出一排「装备区：」的选择牌。两处都不好点：格子只有 15px 高，
- * 而且和手牌不在一起。现在对齐三国杀 OL 的摆法——装备单独成栏钉在左下角，
+ * 而且和手牌不在一起。现在对齐三国杀 OL 的摆法——装备单独成栏，贴在右下主视角卡左侧，
  * 技能/响应允许拿装备时，这一栏的牌自己亮起来、直接点选（走的是同一条选牌通道）。
  *
- * 不写字：栏头原来那句「装备区 + 武将名」已去掉，四行槽均分栏高、与手牌区齐平。
+ * 栏头不写字：原来那句「装备区 + 武将名」已去掉（主视角卡就在旁边），五槽均分栏高、与手牌区齐平。
  * 谁点谁翻：这一栏永远画「正在查看的那名武将」的装备，点自己的座位卡即可切换。
  */
 import { EquipSlot, type Card, type GeneralClientView } from 'sgsoffline-shared'
@@ -53,10 +53,11 @@ export function EquipDock({
                     const pickable = !!(card && selectable && selectable(card))
                     const selected = !!card && selectedIds.includes(card.id)
                     const dimmed = !!card && !!selectable && !pickable
-                    // 空槽不写字：留白本身就是「没装备」，写个「空」只是多一处噪音
+                    // 空槽也写栏位名（武器 / 防具 / +1 / -1 / 宝物）：只画图标时五个空槽长得一样，
+                    // 分不清是「马」还是「宝物」；名字走 .empty 的低对比色，不抢已装备的牌名
                     const text = card
                         ? cardNameOf(card.name)
-                        : abolished ? '已废除' : ''
+                        : abolished ? '已废除' : label
                     return (
                         <div
                             key={slot}
@@ -82,7 +83,7 @@ export function EquipDock({
                                     draggable={false}
                                 />
                             </span>
-                            {text && <span className="equip-slot-name">{text}</span>}
+                            {text && <span className={`equip-slot-name${card || abolished ? '' : ' equip-slot-hint'}`}>{text}</span>}
                             {card && (
                                 <span className="equip-slot-meta">{suitSymbol(card.suit)}{valueName(card.value)}</span>
                             )}

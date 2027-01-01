@@ -4,7 +4,8 @@
  * 镇军（准备阶段）：弃置一名角色 X 张牌（X = 其手牌数 - 体力值，至少 1），
  * 然后选择一项：①你弃置与其中非装备牌数等量张牌；②结束阶段，其摸等量张牌。
  * 口径：X 按「手牌数 - 体力值」算，但弃置时从对方的「手牌 + 装备区」里选，
- * 对方区域里的牌不足 X 时全弃；②的摸牌在「本次回合的结束阶段」结算（技能在准备阶段发动，
+ * 由发动者本人选择具体弃哪些牌（不自动代选）；对方区域里的牌不足 X 时全弃；
+ * ②的摸牌在「本次回合的结束阶段」结算（技能在准备阶段发动，
  * 结束阶段必然还在同一回合内），记账在 `zhenjunEndDraws` 上。
  *
  * 毅重（锁定技）：
@@ -22,10 +23,9 @@ import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    cardKeepValue, clearEquipSlot, discardCardsOf, findCardAnywhere, hasSkill,
+    clearEquipSlot, discardCardsOf, findCardAnywhere, hasSkill,
 } from './base'
 import { askChooseTarget, askSkill, drawForGeneral } from './damage'
-import { discardRandomHandCardOf } from './respond'
 import { askPickCard } from './skill-primitives'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
 import { registerCardUseUnavoidableHook } from './card-use-unavoidable'
@@ -143,19 +143,45 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHENJUN}_target`, ((s
         resumeZhenjunEnd(state, general, phase)
         return
     }
-    // 口径同破军：装备区是明牌，按价值从高到低先弃；手牌对发动者是暗牌，逐张随机弃
-    const discarded: Card[] = []
-    const equips = (Object.values(target.equip).filter((c): c is Card => !!c))
-        .sort((a, b) => cardKeepValue(b) - cardKeepValue(a))
-    for (const c of equips) {
-        if (discarded.length >= take) break
-        const gone = discardAreaCard(state, target, c.id)
-        if (gone) discarded.push(gone)
+    // 由发动者本人逐张选择要弃置的目标区域牌（手牌 / 装备区），不自动代选
+    askPickCard(state, general, `${ZHENJUN}_discard`, '镇军',
+        `选择弃置【${getGeneralName(target)}】的 ${take} 张牌（X=${x}）`, {
+            count: take,
+            minCount: take,
+            mode: 'discard',
+            candidateCardIds: areaCardsOf(target).map((c) => c.id),
+            extra: {
+                areaOwnerIndex: idx,
+                yujin_jie_zhenjun_target: idx,
+                yujin_jie_zhenjun_x: x,
+                yujin_jie_zhenjun_phase: phase,
+            },
+            immediate: true,
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZHENJUN}_discard`, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, ZHENJUN)
+    const phase = (ctx.yujin_jie_zhenjun_phase ?? 'prepare') as 'prepare' | 'end'
+    const idx = Number(ctx.yujin_jie_zhenjun_target ?? -1)
+    const x = Math.max(1, Number(ctx.yujin_jie_zhenjun_x ?? 1))
+    const target = state.generals[idx]
+    if (!target?.alive) {
+        state.pendingResponseQueue.shift()
+        resumeZhenjunEnd(state, general, phase)
+        return
     }
-    while (discarded.length < take && target.hand.length > 0) {
-        const gone = discardRandomHandCardOf(state, general, target)
-        if (!gone) break
-        discarded.push(gone)
+    const area = areaCardsOf(target)
+    const take = Math.min(x, area.length)
+    const rawIds = (Array.isArray(data.cardIds) ? data.cardIds : data.cardId ? [data.cardId] : []) as string[]
+    const ids = [...new Set(rawIds)]
+    if (ids.length !== take) return { error: `请选择${take}张牌` }
+    if (ids.some((id) => !area.some((c) => c.id === id))) return { error: '选择的牌不在目标区域内' }
+    state.pendingResponseQueue.shift()
+    const discarded: Card[] = []
+    for (const id of ids) {
+        const gone = discardAreaCard(state, target, id)
+        if (gone) discarded.push(gone)
     }
     const equipCount = discarded.filter((c) => c.category === CardCategory.EQUIPMENT).length
     const nonEquip = discarded.length - equipCount
@@ -166,6 +192,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHENJUN}_target`, ((s
     }
     askSkill(state, general, `${ZHENJUN}_mode`, '镇军',
         `选择一项：1.你弃置一张牌；2.【${getGeneralName(target)}】摸 ${x} 张牌`, {
+            mandatory: true,
             options: [
                 { action: 'selfDiscard', label: '你弃置一张牌' },
                 { action: 'endDraw', label: `该角色摸${x}张牌` },

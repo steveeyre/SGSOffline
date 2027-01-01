@@ -96,7 +96,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     s.generals[1].equip.armor = card('zb-armor', BasicCardName.DODGE, CardSuit.CLUB, 2, CardCategory.EQUIPMENT)
     const pTo: any = {}
     respondChooseTarget(s, AI_PLAYER_ID, {
-        skillId: 'zhanghe_qiaobian_move_to', candidateIndices: [0, 3, 4], zhanghe_jing_qiaobian_moveSource: 1,
+        skillId: 'zhanghe_qiaobian_move_to', candidateIndices: [0, 3, 4], zhanghe_jie_qiaobian_moveSource: 1,
     } as any, 0, pTo)
     check('巧变挪牌去向 AI：移队友的延时锦囊时选敌方核心，而不是把判定塞给自己',
         pTo.targetIndex === 3, pTo)
@@ -105,7 +105,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     respondSkillPickCard(s, AI_PLAYER_ID, {
         skillId: 'zhanghe_qiaobian_move_card', areaOwnerIndex: 1,
         candidateCardIds: ['zb-ind', 'zb-armor'],
-        zhanghe_jing_qiaobian_moveSource: 1, zhanghe_jing_qiaobian_moveDest: 3,
+        zhanghe_jie_qiaobian_moveSource: 1, zhanghe_jie_qiaobian_moveDest: 3,
     } as any, 0, pCard)
     check('巧变挪牌选牌 AI：队友判定牌移给敌方时选判定牌，不把队友装备送给敌人',
         pCard.cardIds?.length === 1 && pCard.cardIds[0] === 'zb-ind', pCard)
@@ -114,7 +114,7 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     s2.generals[3].equip.weapon = card('zb-foe-w', BasicCardName.ATTACK, CardSuit.SPADE, 1, CardCategory.EQUIPMENT)
     const pTo2: any = {}
     respondChooseTarget(s2, AI_PLAYER_ID, {
-        skillId: 'zhanghe_qiaobian_move_to', candidateIndices: [0, 1, 4], zhanghe_jing_qiaobian_moveSource: 3,
+        skillId: 'zhanghe_qiaobian_move_to', candidateIndices: [0, 1, 4], zhanghe_jie_qiaobian_moveSource: 3,
     } as any, 0, pTo2)
     check('巧变挪牌去向 AI：搬敌方装备给自己或己方队友', pTo2.targetIndex === 0 || pTo2.targetIndex === 1, pTo2)
 }

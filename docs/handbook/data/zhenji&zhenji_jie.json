@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "c37f7c81836bee432e58f338dc914bfaada8e5fa4c49bc741b26fcc0ed5b9d85",
+  "sourceHash": "bba4a1ba652b2c13bcab0ca23013755e33d56b615056c0d874a83aa2893cbc1f",
   "group": {
     "id": "zhenji",
     "name": "甄姬 / 界甄姬",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c43f50637ba7f582fd5d7280e42db3e2728fed6b59b7f9607cddc9c41666fedb",
+      "sourceHash": "1d7437ad4ec5743469b30d240259c3ee330e614f404186627f6292be55c4b6f7",
       "general": {
         "id": "zhenji",
         "name": "甄姬",
@@ -125,7 +125,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 8,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -163,6 +163,10 @@
               {
                 "file": "checks/engine/_checks-ai.ts",
                 "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
               }
             ]
           }
@@ -171,7 +175,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 2,
-        "checkRefs": 2906,
+        "checkRefs": 2974,
         "implFiles": [
           {
             "file": "src/engine/game-actions/respond-tail.ts",
@@ -223,11 +227,11 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 99
+            "count": 102
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 31
+            "count": 30
           },
           {
             "file": "checks/engine/_checks-ai-strategy-a.ts",
@@ -344,7 +348,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "36616287bbcb5e2444f073ff6968da11814e03a858bf5a04051eb086d3ce48d2",
+      "sourceHash": "0c16b98d0a32b945f8fa3860af55534d4b3eb39b07524133f183e12493ecd1f2",
       "general": {
         "id": "zhenji_jie",
         "name": "界甄姬",
@@ -457,7 +461,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 8,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -494,6 +498,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
                 "count": 1
               }
             ]
@@ -828,7 +836,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 8,
-            "checkRefs": 1,
+            "checkRefs": 2,
             "registered": false,
             "implFiles": [
               {
@@ -865,6 +873,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-ai.ts",
+                "count": 1
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
                 "count": 1
               }
             ]

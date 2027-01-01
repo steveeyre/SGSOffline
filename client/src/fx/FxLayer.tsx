@@ -32,6 +32,19 @@ const FLY_SKIN: Record<LineTone, string> = {
     negate: "url('/cards/frame-trick.svg')",
 }
 
+/**
+ * InkFX 图集动效的统一节拍。素材本身首尾帧的墨量并不一致：
+ * - 半数图集末帧仍带着 2.6%–3.8% 的墨（半月斩 / 卷轴 / 镜壁 / 剑雨…），直接删画布就是硬切；
+ * - 卷轴这类首帧就已有墨，不补淡入会「啪」地出现。
+ * 因此起手淡入、结尾淡出、入场时略微洇开都由这一层统一补齐，素材原帧只管画。
+ */
+const INK_ALPHA = 0.94      // 留一线透光，宣纸纹理能透出来
+const INK_IN_MS = 90        // 入场淡入
+const INK_BLOOM_MS = 280    // 墨迹洇开（0.90 → 1.0 倍）
+const INK_OUT_MS = 200      // 退场淡出下限
+const INK_OUT_RATIO = 0.16  // 退场占整段时长的比例
+const INK_MAX_LIVE = 6      // 同时在场封顶；同图集重播与全桌级动画会提前收掉旧的
+
 export type FxHandle = {
     /** 动效层的根节点，用作坐标原点 */
     root: () => HTMLDivElement | null
@@ -238,15 +251,34 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         if (!host || !fxEnabled()) return
         const def = INK_FX[key]
         if (def.screen && fxLite()) return
-        // 高优先级的牌效 / 技能效果只保留最新一条：新事件开始时立刻收掉尚未播完的旧 InkFX 图集动效，
-        // 避免连续出牌时多层墨效叠在牌桌上互相遮挡。
-        host.querySelectorAll<HTMLCanvasElement>('.fx-ink-clip').forEach((el) => { el.dataset.cancelled = '1' })
+
+        // 旧墨不瞬删：只打退场标记，由各自的 rAF 循环淡出后再移除。
+        // 同一图集重播（如连续两次判定）或全桌级动画接管场面时，让旧的先退；
+        // 不同图集的局部墨效可以并存——铁索连环多名目标、八卦阵接五行轮转都靠这一点，
+        // 以前每调一次就清空全部，前一名的墨锁与八卦环会被后一条直接掐断。
+        const retire = (el: HTMLCanvasElement, ms: number) => {
+            if (el.dataset.leaving === '1') return
+            el.dataset.leaving = '1'
+            el.dataset.leaveAt = String(performance.now())
+            el.dataset.leaveMs = String(ms)
+            el.dataset.leaveFrom = el.style.opacity || '0'
+        }
+        const live = Array.from(host.querySelectorAll<HTMLCanvasElement>('.fx-ink-clip'))
+        for (const el of live) {
+            if (el.dataset.inkKey === key || def.screen) retire(el, T.t1)
+        }
+        const staying = live.filter((el) => el.dataset.leaving !== '1')
+        if (staying.length >= INK_MAX_LIVE) {
+            for (const el of staying.slice(0, staying.length - INK_MAX_LIVE + 1)) retire(el, T.t1)
+        }
+
         const origin = at ?? { x: host.clientWidth / 2, y: host.clientHeight / 2 }
         void loadInkFx(key).then((loaded) => {
             if (!host.isConnected || !fxEnabled()) return
             const canvas = document.createElement('canvas')
             canvas.className = 'fx-ink-clip'
             canvas.setAttribute('aria-hidden', 'true')
+            canvas.dataset.inkKey = key
             const first = loaded.frames[0]
             canvas.width = first.w
             canvas.height = first.h
@@ -255,7 +287,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             canvas.style.top = `${origin.y}px`
             canvas.style.width = `${Math.round(first.w * scale)}px`
             canvas.style.height = `${Math.round(first.h * scale)}px`
-            canvas.style.opacity = delay > 0 ? '0' : '1'
+            canvas.style.opacity = '0'
             if (def.blend === 'lighter') canvas.style.mixBlendMode = 'screen'
             host.appendChild(canvas)
             const ctx = canvas.getContext('2d')
@@ -264,6 +296,9 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             const frameMs = 1000 / def.fps
             const total = loaded.frames.length * frameMs
             const start = performance.now() + Math.max(0, delay)
+            // 洇开与淡出都不超过整段时长的一定比例：帧数少的图集（如卷轴）不会刚露面就淡走
+            const bloomMs = Math.min(INK_BLOOM_MS, total * 0.3)
+            const outMs = Math.max(INK_OUT_MS, total * INK_OUT_RATIO)
             let lastIdx = -1
 
             const drawFrame = (idx: number) => {
@@ -276,14 +311,26 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
 
             const step = (now: number) => {
                 if (!canvas.isConnected) return
-                if (canvas.dataset.cancelled === '1') { canvas.remove(); return }
+                if (canvas.dataset.leaving === '1') {
+                    // 被新墨效接管：停在当前帧淡出，等待中的（还没露面）保持透明直接移除
+                    const left = 1 - (now - Number(canvas.dataset.leaveAt)) / Math.max(1, Number(canvas.dataset.leaveMs))
+                    if (left <= 0) { canvas.remove(); return }
+                    canvas.style.opacity = String((Number(canvas.dataset.leaveFrom) || 0) * left * left)
+                    requestAnimationFrame(step)
+                    return
+                }
                 if (now < start) {
                     requestAnimationFrame(step)
                     return
                 }
                 const elapsed = now - start
                 if (elapsed >= total) { canvas.remove(); return }
-                if (canvas.style.opacity !== '1') canvas.style.opacity = '1'
+                const fadeIn = Math.min(1, elapsed / INK_IN_MS)
+                const fadeOut = Math.min(1, (total - elapsed) / outMs)
+                const bloomT = Math.min(1, elapsed / bloomMs)
+                const bloom = 0.9 + 0.1 * (1 - (1 - bloomT) * (1 - bloomT))
+                canvas.style.opacity = String(INK_ALPHA * fadeIn * fadeOut)
+                canvas.style.transform = `translate(-50%, -50%) scale(${bloom.toFixed(4)})`
                 drawFrame(Math.min(loaded.frames.length - 1, Math.floor(elapsed / frameMs)))
                 requestAnimationFrame(step)
             }

@@ -2702,8 +2702,9 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 () => useSkill(fenxunId, [fenxunTarget.index], fenxunCost), skillAction(fenxunId, [fenxunTarget.index], fenxunCost))
         }
     }
-    // 黩武（诸葛恪）：按目标体力付牌换 1 点伤害，只在能斩杀或目标极残时划算
-    if (!skillBlockedReason(active, 'zhugeke_duwu', {
+    // 黩武（诸葛恪 / 界诸葛恪）：按目标体力付牌换 1 点伤害，只在能斩杀或目标极残时划算
+    const duwuSkillId = knowsSkill(active, 'zhugeke_jie_duwu') ? 'zhugeke_jie_duwu' : 'zhugeke_duwu'
+    if (knowsSkill(active, duwuSkillId) && !skillBlockedReason(active, duwuSkillId, {
         turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     }) && hand.length >= 2) {
         const duwuTarget = enemies
@@ -2715,8 +2716,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 .slice(0, duwuTarget.g.hp).map(c => c.id)
             const lethal = duwuTarget.g.hp <= 1
             offer('skill:duwu', lethal ? 62 : 34 - duwuTarget.g.hp * 3, ['burst'],
-                () => useSkill('zhugeke_duwu', [duwuTarget.index], duwuCards),
-                undefined, skillAction('zhugeke_duwu', [duwuTarget.index], duwuCards), false)
+                () => useSkill(duwuSkillId, [duwuTarget.index], duwuCards),
+                undefined, skillAction(duwuSkillId, [duwuTarget.index], duwuCards), false)
         }
     }
     // 献州（蔡夫人限定技）：把装备区牌交给一名队友，由该队友选择回血 X 或对其攻击范围内至多 X 人各造成 1 点伤害。
@@ -3296,6 +3297,81 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 offer('skill:zunwei:hp', 36, ['defense'],
                     () => useSkill('guozhao_shan_zunwei', [healthyAlly.index]),
                     skillAction('guozhao_shan_zunwei', [healthyAlly.index]))
+            }
+        }
+        // 装备劣势：搬敌方装备（选项②，未被移除时）。目标分支会优先挑最值得的敌方装备角色。
+        const zunweiEqCount = (g: any) => Object.values(g.equip ?? {}).filter(Boolean).length
+        const zunweiEquipFoe = [...enemies]
+            .filter(({ g }) => g.alive && !((active.zunweiRemoved ?? []).includes(2))
+                && zunweiEqCount(g) > zunweiEqCount(active))
+            .sort((a, b) => zunweiEqCount(b.g) - zunweiEqCount(a.g)
+                || enemyTargetScore(state, b.g) - enemyTargetScore(state, a.g))[0]
+        if (zunweiEquipFoe) {
+            offer('skill:zunwei:equip', 34, ['value'],
+                () => useSkill('guozhao_shan_zunwei', [zunweiEquipFoe.index]),
+                skillAction('guozhao_shan_zunwei', [zunweiEquipFoe.index]))
+        }
+    }
+
+    // 移势（谋董昭）：保留每个花色各一张、弃其余并移动场上牌；未弃牌时获得同花色用牌摸牌。
+    // 只在场上有可移动牌且弃牌代价可控时报价，避免把好牌白白铺掉。
+    if (knowsSkill(active, 'dongzhao_mou_yishi') && hand.length > 0
+        && state.pendingResponseQueue.length === 0
+        && active.dongzhaoMouYishiPhaseKey !== currentPhaseKey(state)) {
+        const yishiFieldFoe = [
+            ...enemies,
+            ...allies.filter(({ index }) => index !== self),
+        ].some(({ g }) => g.alive && (
+            Object.values(g.equip ?? {}).some(Boolean) || (g.judgeZone?.length ?? 0) > 0
+        ))
+        const yishiSuits = new Set(hand.map((c) => c.suit).filter((s) => s !== CardSuit.NONE)).size
+        const yishiDiscard = Math.max(0, hand.length - Math.max(1, yishiSuits))
+        if (yishiFieldFoe && (yishiDiscard === 0 || hand.length >= 4)) {
+            offer('skill:yishi', yishiDiscard === 0 ? 58 : 32, ['value'],
+                () => useSkill('dongzhao_mou_yishi', []),
+                skillAction('dongzhao_mou_yishi', []))
+        }
+    }
+
+    // 趋势（郭图）：摸一张后把一张手牌扣置于一名其他角色的武将牌上，称“趋”；
+    // 其本回合使用同类型牌时结束阶段按目标数摸牌。出牌阶段限一次。
+    if (knowsSkill(active, 'guotu_qushi') && hand.length > 0
+        && state.pendingResponseQueue.length === 0
+        && active.guotuQushiPhaseKey !== currentPhaseKey(state)) {
+        const qushiTarget = [...enemies, ...allies.filter(({ index }) => index !== self)]
+            .filter(({ g }) => g.alive)
+            .sort((a, b) => (isEnemy(state, a.g, playerId) ? 0 : 1) - (isEnemy(state, b.g, playerId) ? 0 : 1)
+                || b.g.hand.length - a.g.hand.length)[0]
+        if (qushiTarget) {
+            const qushiCard = [...hand].sort((a, b) => keepValue(a, active) - keepValue(b, active))[0]
+            if (qushiCard) {
+                offer('skill:qushi', 30, ['value'],
+                    () => useSkill('guotu_qushi', [qushiTarget.index], [qushiCard.id]),
+                    skillAction('guotu_qushi', [qushiTarget.index], [qushiCard.id]))
+            }
+        }
+    }
+
+    // 执谏（谋田丰）：摸 3-X 张并交给一名其他角色一张“谏”；本阶段首次或目标上张牌非“谏”时可再发动。
+    if (knowsSkill(active, 'tianfeng_mou_zhijian')
+        && state.pendingResponseQueue.length === 0
+        && (active.tianfengMouZhijianPhaseKey !== currentPhaseKey(state)
+            || (active.tianfengMouZhijianRepeatIdx !== undefined && active.tianfengMouZhijianRepeatIdx >= 0))) {
+        const zhijianRepeat = active.tianfengMouZhijianRepeatIdx
+        const zhijianCands = zhijianRepeat !== undefined && zhijianRepeat >= 0
+            ? [{ index: zhijianRepeat, g: state.generals[zhijianRepeat] }]
+            : [...enemies, ...allies.filter(({ index }) => index !== self)]
+        const zhijianTarget = zhijianCands.filter(({ g }) => g?.alive)
+            .sort((a, b) => (isEnemy(state, a.g, playerId) ? 0 : 1) - (isEnemy(state, b.g, playerId) ? 0 : 1)
+                || b.g.hand.length - a.g.hand.length)[0]
+        if (zhijianTarget) {
+            const zhijianX = active.tianfengMouZhijianTurn === state.turnSerial
+                ? (active.tianfengMouZhijianCount ?? 0) : 0
+            const zhijianDraw = Math.max(0, 3 - zhijianX)
+            if (zhijianDraw > 0 || hand.length > 0) {
+                offer('skill:zhijian', zhijianDraw >= 2 ? 46 : 34, ['value'],
+                    () => useSkill('tianfeng_mou_zhijian', [zhijianTarget.index]),
+                    skillAction('tianfeng_mou_zhijian', [zhijianTarget.index]))
             }
         }
     }

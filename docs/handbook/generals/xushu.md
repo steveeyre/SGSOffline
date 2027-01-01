@@ -3,7 +3,7 @@ schema: 3
 id: xushu
 name: 界徐庶
 status: auto-draft
-sourceHash: 93689370a9d3ea69973053cdb865f1742c2410de13c559e6899bd4f3c0f7062e
+sourceHash: 87e2d695a9464bb12cd371b9d8a41aa2cc8d4c84f7c30a4cd22879a1c79320b3
 ---
 
 # 界徐庶（xushu）
@@ -16,7 +16,7 @@ sourceHash: 93689370a9d3ea69973053cdb865f1742c2410de13c559e6899bd4f3c0f7062e
 - 审校优先级：10（变体（界）；无检查引用：潜心）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`93689370a9d3`
+- 本文件源哈希：`87e2d695a946`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`
@@ -30,7 +30,7 @@ sourceHash: 93689370a9d3ea69973053cdb865f1742c2410de13c559e6899bd4f3c0f7062e
 
 - 界徐庶（xushu） · `xushu_zhuhai`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：其他角色的结束阶段，若该角色本回合造成过伤害，你可以将一张手牌当【杀】或【过河拆桥】对其使用。
-  - 引用：实现 5 处（`src/engine/turn-finish.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-spec-optional-18.ts`×2、`checks/engine/_checks-core.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/turn-finish.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/skill-asks.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-spec-optional-18.ts`×2、`checks/engine/_checks-zero-assert.ts`×2、`checks/engine/_checks-brawl-cancel-batch.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 潜心（xushu_qianxin）

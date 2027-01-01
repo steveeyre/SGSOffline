@@ -3,7 +3,7 @@ schema: 3
 id: simazhao
 name: 司马昭
 status: auto-draft
-sourceHash: 1dbe0346c4960b62f52f481019f58e31948d7ecfe450c5dcad2e874adba56764
+sourceHash: a189c1550c1264a6b2a338d26332ec479ed858a1372281015ff23bb15c83a730
 guideCovers: ["发动时机·谦吞","卖血安全线·挟征","转化优先级·挟征","使用时机·昭凶","转化优先级·威肆","发动时机·威肆"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·谦吞","卖血安全线·挟征","转化优先级�
 - 审校优先级：22（主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`1dbe0346c496`
+- 本文件源哈希：`a189c1550c12`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -59,7 +59,7 @@ guideCovers: ["发动时机·谦吞","卖血安全线·挟征","转化优先级�
 
 - 司马昭（simazhao） · `simazhao_dangyi`（被动技（passive）；on_damage_dealt；主公技）
   - 权威描述：主公技，当你造成伤害时，你可以令此伤害值+1，本局游戏限X次（X为你获得此技能时已损失体力值+1）。
-  - 引用：实现 3 处（`src/engine/game-actions/damage.ts`×2、`src/engine/game-actions/simazhao-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-1221.ts`×3、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/simazhao-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-1221.ts`×3、`checks/engine/_checks-brawl-offense-86.ts`×3、`checks/engine/_checks-zhangfei-sp.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

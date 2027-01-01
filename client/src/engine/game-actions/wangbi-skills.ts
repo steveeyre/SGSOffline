@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：王必（指逆 / 炴营）。
  *
@@ -178,7 +179,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ZHINI_RECAST, ((state, gener
         const c = detachFromArea(state, target, id)
         if (c) recast.push(c)
     }
-    state.discard.push(...recast)
+    enterDiscardPile(state, ...recast)
     if (recast.length > 0) {
         const drawn = drawForGeneral(state, target, recast.length) as unknown as Card[]
         target.hand.push(...drawn)
@@ -214,7 +215,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ZHINI_DISCARD, ((state, gene
     if (target?.alive && ids.length === 1) {
         const card = detachFromArea(state, target, ids[0])
         if (card) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             addLog(state, `【${getGeneralName(general)}】【指逆】弃置【${getGeneralName(target)}】一张牌`)
         }
     }
@@ -303,7 +304,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, YINGYING_PICK, ((state, gene
             },
         })
         // 先把牌放回弃牌堆占位，蓄谋分支再从弃牌堆取出
-        state.discard.push(...picked.map(p => p.card))
+        enterDiscardPile(state, ...picked.map(p => p.card))
         return
     }
     settleYingyingRecast(state, general, picked, false)
@@ -344,7 +345,7 @@ function settleYingyingRecast(
     picked: { owner: GeneralInstance; card: Card }[],
     alreadyInDiscard: boolean,
 ): void {
-    if (!alreadyInDiscard) state.discard.push(...picked.map(p => p.card))
+    if (!alreadyInDiscard) enterDiscardPile(state, ...picked.map(p => p.card))
     const owners = new Set(picked.map(p => p.owner))
     for (const owner of owners) {
         const n = picked.filter(p => p.owner === owner).length
@@ -401,7 +402,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, YINGYING_CARD, ((state, gene
     if (ids.length !== 1 || (mode !== 'fire_slash' && mode !== 'fire_attack')) return
     const raw = detachFromArea(state, general, ids[0])
     if (!raw) return
-    state.discard.push(raw)
+    enterDiscardPile(state, raw)
     const wangbi = state.generals.find(g => g.alive && hasSkill(g, YINGYING))
     if (!wangbi) return
     const ownerIdx = indexOfGeneral(state, general)

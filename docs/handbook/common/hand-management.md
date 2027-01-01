@@ -3,7 +3,7 @@ schema: 3
 id: hand-management
 title: 手牌管理与弃牌
 status: auto-draft
-sourceHash: d43e7a7d41bec938e1f56541b2560f51e5d281c15014edb7009e113a58a59f5e
+sourceHash: ee2438b87a4671692493501e33ae952da2d4857899ba3ddacdffe2fa463fd68d
 ---
 
 # 通用操作逻辑：手牌管理与弃牌
@@ -201,6 +201,7 @@ sourceHash: d43e7a7d41bec938e1f56541b2560f51e5d281c15014edb7009e113a58a59f5e
 - [SP荀彧（xunyu_sp）](../generals/xunyu_sp.md)
 - [族荀彧（xunyu_zu）](../generals/xunyu_zu.md)
 - [许攸（xuyou）](../generals/xuyou.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
@@ -238,6 +239,7 @@ sourceHash: d43e7a7d41bec938e1f56541b2560f51e5d281c15014edb7009e113a58a59f5e
 - [谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 - [界张昭张纮（zhangzhaozhanghong_jie）](../generals/zhangzhaozhanghong_jie.md)
+- [赵昂（zhaoang）](../generals/zhaoang.md)
 - [神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)
 - [势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)
 - [郑浑（zhenghun）](../generals/zhenghun.md)

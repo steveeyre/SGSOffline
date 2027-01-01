@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3ab2acff7da703fd3a51fe84571177c8430cdacb1c1135fb5348ee088746b02e",
+  "sourceHash": "090ed1a7a5ee167f43338874fbeeb39ba85699636842a242a5b620224ad45917",
   "group": {
     "id": "zhangliao_shen",
     "name": "神张辽",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "84ac7818c65fddf7788f1f3f8a51fb204885442cfb8922995db4315239d293f8",
+      "sourceHash": "4d15dfc17660ae5b826119388deab8a201cd138fd1f51d86e1aa357dcccf4f47",
       "general": {
         "id": "zhangliao_shen",
         "name": "神张辽",
@@ -202,7 +202,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 21,
+        "checkRefs": 22,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -237,7 +237,7 @@
           },
           {
             "file": "checks/engine/_checks-zhangliao-shen.ts",
-            "count": 14
+            "count": 15
           },
           {
             "file": "checks/repo/_selectors-check.ts",

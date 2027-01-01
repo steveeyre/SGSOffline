@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：吴匡 / 势诸葛亮 / 向宠。
  *
@@ -175,7 +176,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LIANZHU}_discard`, ((stat
     state.pendingResponseQueue.shift()
     for (const id of ids) {
         const i = general.hand.findIndex(c => c.id === id)
-        if (i >= 0) state.discard.push(general.hand.splice(i, 1)[0])
+        if (i >= 0) enterDiscardPile(state, general.hand.splice(i, 1)[0])
     }
     drawToSize(state, general, size)
     markMiddle(general)
@@ -255,7 +256,7 @@ function resumeKongcheng(
         const zgl = state.generals[targetIdx]
         if (zgl) clearKongcheng(zgl)
         user.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(user)}】的${card.name}被【空城】取消`)
         return
     }

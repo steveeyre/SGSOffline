@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c",
+  "sourceHash": "3b3163e2a453a7b6d04827a73cab42e1d4fd723219d6507f638b2f1e7a0f0bab",
   "id": "card-conversion",
   "title": "转化与虚拟牌",
   "summary": "转化与虚拟牌：先核对牌名、花色、点数、牌名字数与目标合法性，再决定转化什么。",
@@ -111,6 +111,11 @@
       "id": "chentai_zu",
       "name": "族陈泰",
       "file": "chentai_zu"
+    },
+    {
+      "id": "chenwu",
+      "name": "陈武",
+      "file": "chenwu"
     },
     {
       "id": "chenzhi",
@@ -236,6 +241,11 @@
       "id": "guojia_mou",
       "name": "谋郭嘉",
       "file": "guojia_mou"
+    },
+    {
+      "id": "guotu",
+      "name": "郭图",
+      "file": "guotu"
     },
     {
       "id": "guotu_jie",
@@ -638,6 +648,11 @@
       "file": "tianfeng"
     },
     {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
+    },
+    {
       "id": "wangbi",
       "name": "王必",
       "file": "wangbi"
@@ -813,11 +828,6 @@
       "file": "yangbiao_zu"
     },
     {
-      "id": "yangfeng_mou",
-      "name": "谋杨奉",
-      "file": "yangfeng_mou"
-    },
-    {
       "id": "yanghu",
       "name": "羊祜",
       "file": "yanghu"
@@ -851,11 +861,6 @@
       "id": "yanliang_xing",
       "name": "星颜良",
       "file": "yanliang_xing"
-    },
-    {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "file": "yuanshao_sp"
     },
     {
       "id": "yuanshu_mou",
@@ -1043,6 +1048,7 @@
     "chenqun_zu",
     "chentai",
     "chentai_zu",
+    "chenwu",
     "chenzhi",
     "dengai_shan",
     "dianwei_mou",
@@ -1068,6 +1074,7 @@
     "guanyinping",
     "guanyu_mou",
     "guojia_mou",
+    "guotu",
     "guotu_jie",
     "hanhaoshihuan",
     "heqi_shi",
@@ -1148,6 +1155,7 @@
     "sunxiu_jie",
     "tianchou",
     "tianfeng",
+    "tianfeng_mou",
     "wangbi",
     "wangchang_zu",
     "wangchen_zu",
@@ -1183,7 +1191,6 @@
     "xuyou_sp",
     "yanfuren_sp",
     "yangbiao_zu",
-    "yangfeng_mou",
     "yanghu",
     "yangwan_mou",
     "yangyan",
@@ -1191,7 +1198,6 @@
     "yangzhi",
     "yangzhong_zu",
     "yanliang_xing",
-    "yuanshao_sp",
     "yuanshu_mou",
     "zerong",
     "zhangchunhua_jie",

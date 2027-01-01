@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "544829cc52f2bf308ccdb14a837415509567315120fa417bd5ba22dfcf801a86",
+  "sourceHash": "e9c06bf2997d432a732ac95c0735ce94513f9e6d7227d0dc52a5378de17840a6",
   "id": "focus-fire",
   "title": "集火",
   "summary": "多目标与连续输出的通用判断：先选能让对方减员/破核心的目标，再集中资源先破防后补刀。",
@@ -186,6 +186,11 @@
       "id": "chentai_zu",
       "name": "族陈泰",
       "file": "chentai_zu"
+    },
+    {
+      "id": "chenwu",
+      "name": "陈武",
+      "file": "chenwu"
     },
     {
       "id": "chunyuqiong_mou",
@@ -406,6 +411,11 @@
       "id": "guojia_sp",
       "name": "SP郭嘉",
       "file": "guojia_sp"
+    },
+    {
+      "id": "guotu",
+      "name": "郭图",
+      "file": "guotu"
     },
     {
       "id": "handang_jie",
@@ -918,6 +928,11 @@
       "file": "pangdegong"
     },
     {
+      "id": "pangji",
+      "name": "逄纪",
+      "file": "pangji"
+    },
+    {
       "id": "pangtong_jie",
       "name": "界庞统",
       "file": "pangtong_jie"
@@ -1101,6 +1116,11 @@
       "id": "tianfeng",
       "name": "田丰",
       "file": "tianfeng"
+    },
+    {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
     },
     {
       "id": "wangbi",
@@ -1393,6 +1413,11 @@
       "file": "xuyou"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -1416,6 +1441,11 @@
       "id": "yangfeng",
       "name": "杨奉",
       "file": "yangfeng"
+    },
+    {
+      "id": "yangfeng_mou",
+      "name": "谋杨奉",
+      "file": "yangfeng_mou"
     },
     {
       "id": "yanghu",
@@ -1471,11 +1501,6 @@
       "id": "yuanshao_jie",
       "name": "界袁绍",
       "file": "yuanshao_jie"
-    },
-    {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "file": "yuanshao_sp"
     },
     {
       "id": "yuanshu_mou",
@@ -1873,6 +1898,7 @@
     "chenqun_zu",
     "chentai",
     "chentai_zu",
+    "chenwu",
     "chunyuqiong_mou",
     "daqiao",
     "dengai",
@@ -1917,6 +1943,7 @@
     "guanyu_mou",
     "guanyu_sp",
     "guojia_sp",
+    "guotu",
     "handang_jie",
     "hanfu",
     "hanhaoshihuan",
@@ -2019,6 +2046,7 @@
     "niufu",
     "pangde",
     "pangdegong",
+    "pangji",
     "pangtong_jie",
     "pangtong_mou",
     "pangtong_shen",
@@ -2056,6 +2084,7 @@
     "taoqian",
     "tianchou",
     "tianfeng",
+    "tianfeng_mou",
     "wangbi",
     "wangchen_zu",
     "wangguan",
@@ -2114,11 +2143,13 @@
     "xushu",
     "xuwen",
     "xuyou",
+    "xuyou_mou",
     "xuyou_sp",
     "yanbaihu",
     "yanfuren",
     "yanfuren_sp",
     "yangfeng",
+    "yangfeng_mou",
     "yanghu",
     "yangwan_mou",
     "yangxiu",
@@ -2130,7 +2161,6 @@
     "yanrou",
     "yanyan",
     "yuanshao_jie",
-    "yuanshao_sp",
     "yuanshu_mou",
     "yuejin",
     "yuejiu",

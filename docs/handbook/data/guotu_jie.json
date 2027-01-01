@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d60f4a6beb6c74432f75af5ab0e5d1b0214154783c9ca55c9af0a7528e7ec7f6",
+  "sourceHash": "a14608121babdd067f40cfd62e96ba718eb9b184d4f13a6db0e1a8478c970998",
   "group": {
     "id": "guotu_jie",
     "name": "界郭图逢纪",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "63dd3e73f0e6b85d9f72d600af3c55eeebdfd3a2e85e238dfc5fe1fe2fa18977",
+      "sourceHash": "d08ec4e12f42949de6a507e0a2f6983610a6329d33e05b87b4befa16883ee4a0",
       "general": {
         "id": "guotu_jie",
         "name": "界郭图逢纪",
@@ -151,7 +151,7 @@
       "generalRefs": {
         "implRefs": 12,
         "aiRefs": 2,
-        "checkRefs": 6,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -192,6 +192,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-defense-4.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-skills-4.ts",

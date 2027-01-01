@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ec60bd95ad7e130e2bd8128e4aa6ed8f846d24816bc133d862045e96a1c8c977",
+  "sourceHash": "8ff9b4e4190dae4d60ebd9fa4e5ccbdf362bcfb2babaa7ad91786c52dd491b6d",
   "group": {
     "id": "wangjun_shan",
     "name": "闪王濬",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b6e6fecad985363412349c19f1c8c19693d8625f334999510b9c7d57372a17b2",
+      "sourceHash": "5a35314d515433a8e083ccf4c3a132b0e6f66f1c534a7aecfdd39ea3e7947c84",
       "general": {
         "id": "wangjun_shan",
         "name": "闪王濬",
@@ -119,7 +119,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 25,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -142,7 +142,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-88.ts",
-            "count": 7
+            "count": 19
           },
           {
             "file": "checks/engine/_checks-chengliu-zunjian.ts",

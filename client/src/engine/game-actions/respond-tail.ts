@@ -1,3 +1,4 @@
+import { enterDiscardPile, flushCardEnterDiscardHooks } from './card-loss-hooks'
 /**
  * 响应链共用的结算小件：闪判定与后续、求桃、无懈窗口、拼点续接、虚拟锦囊/杀的执行、各类技能的响应用牌。
  */
@@ -121,7 +122,7 @@ export function applyZhendanRespond(
     if (gezhiBlocksCategory(state, general, CardCategory.BASIC)) return { error: '【革制】：本回合只能使用指定类别的牌' }
     if (card.category === CardCategory.BASIC) return { error: '须使用一张非基本牌' }
     general.hand.splice(general.hand.indexOf(card), 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     general.basicUsedRound = roundNo
     general.basicUsedThisRound = [...usedNames, need]
     const label = need === BasicCardName.DODGE ? '闪' : '杀'
@@ -476,7 +477,7 @@ export function pushJieQingxiChoice(
         const weapon = attacker?.equip[EquipSlot.WEAPON]
         if (dropWeapon && attacker && weapon) {
             clearEquipSlot(state, attacker, EquipSlot.WEAPON)
-            state.discard.push(weapon)
+            enterDiscardPile(state, weapon)
             triggerXiaoji(state, attacker)
             triggerNishou(state, attacker, weapon)
             addLog(state, `【${getGeneralName(attacker)}】【倾袭】弃置武器${cardFullName(weapon)}`)
@@ -895,6 +896,46 @@ function maybeTriggerFunan(
     addLog(state, `【${getGeneralName(xuezong)}】可发动【复难】`)
 }
 
+/** 复难·强化版第一步：只获得响应牌，保留“最近使用的牌”记录供第二步决定是否回赠 */
+export function gainFunanResponseOnly(
+    state: GameState,
+    xuezong: GeneralInstance,
+    responderIndex: number,
+    responseCardId: string,
+): boolean {
+    const responder = state.generals[responderIndex]
+    if (!responder?.alive || !xuezong.funanLastCard) return false
+    const responseIndex = state.discard.findIndex((c) => c.id === responseCardId)
+    if (responseIndex < 0) return false
+    const responseRaw = state.discard[responseIndex]
+    const response = state.discard.splice(responseIndex, 1)[0]
+    xuezong.hand.push(response)
+    addLog(state, `【${getGeneralName(xuezong)}】发动【复难】，获得其响应的${cardFullName(responseRaw)}`)
+    return true
+}
+
+/** 复难·强化版第二步：确认令响应者获得原牌（本回合不能使用或打出）；放弃则只清空记录 */
+export function finishFunanGiveOriginal(
+    state: GameState,
+    xuezong: GeneralInstance,
+    responderIndex: number,
+    originalCardId: string,
+): void {
+    const responder = state.generals[responderIndex]
+    const lastCard = xuezong.funanLastCard
+    xuezong.funanLastCard = undefined
+    xuezong.funanLastCardTurn = undefined
+    if (!responder?.alive) return
+    const targetId = originalCardId || lastCard?.id || ''
+    const originalIndex = state.discard.findIndex((c) => c.id === targetId)
+    if (originalIndex < 0) return
+    const original = state.discard.splice(originalIndex, 1)[0]
+    responder.hand.push(original)
+    responder.funanSealedCards = [original.id]
+    responder.funanSealedTurn = state.turnSerial
+    addLog(state, `【${getGeneralName(xuezong)}】发动【复难】，令【${getGeneralName(responder)}】获得${cardFullName(original)}（本回合不能使用或打出）`)
+}
+
 /** 复难确认后的结算：按 id 重新取牌，询问期间牌已被移走则整段作废；升级后可只拿响应牌不回赠 */
 export function resolveFunan(
     state: GameState,
@@ -1020,6 +1061,7 @@ export function handleRespond(
     maybeLiyanDuliangFailure(state)
     syncCardState(state, activeBefore)
     if (!result) resumeLuanwuIfIdle(state)
+    if (!result) flushCardEnterDiscardHooks(state)
     return result
 }
 
@@ -1041,7 +1083,7 @@ export function resolveBorrowSwordSlashUse(
     const user = state.generals[bladeUserIdx]
     const killTarget = state.generals[killTargetIdx]
     targetGeneral.hand.splice(cardIdx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     addLog(state, `【${getGeneralName(targetGeneral)}】借刀杀人中对【${getGeneralName(killTarget)}】出了${cardFullName(card)}`)
     // 士则（族陈群 / 族陈泰）：使用牌被响应
     maybeShize(state, user)
@@ -1067,7 +1109,7 @@ function takeJudgeCardOf(state: GameState, owner: GeneralInstance, cardId?: stri
     const idx = cardId ? owner.judgeZone.findIndex(c => c.id === cardId) : 0
     if (idx < 0 || !owner.judgeZone[idx]) return undefined
     const [card] = owner.judgeZone.splice(idx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     return card
 }
 
@@ -1119,7 +1161,7 @@ export function settleXuanzhu(state: GameState, general: GeneralInstance): void 
     if (!placed) return
     if (placed.category === CardCategory.EQUIPMENT) {
         const removed = pile.splice(0, pile.length)
-        state.discard.push(...removed)
+        enterDiscardPile(state, ...removed)
         const drawn = drawForGeneral(state, general, removed.length)
         general.hand.push(...drawn)
         addLog(state, `【${getGeneralName(general)}】【玄注】移去${removed.length}张“玄注”牌，摸${drawn.length}张牌`)
@@ -1192,7 +1234,7 @@ export function pushFieldMoveDest(
             candidateIndices: dest,
             ...(kind === 'zundi'
                 ? { cuiyan_zundi_moveSource: srcIdx }
-                : { zhanghe_jing_qiaobian_moveSource: srcIdx }),
+                : { zhanghe_jie_qiaobian_moveSource: srcIdx }),
         },
     })
     return true
@@ -1223,7 +1265,7 @@ export function pushFieldMoveCardPick(
             areaOwnerIndex: srcIdx,
             ...(kind === 'zundi'
                 ? { cuiyan_zundi_moveSource: srcIdx, cuiyan_zundi_moveDest: destIdx }
-                : { zhanghe_jing_qiaobian_moveSource: srcIdx, zhanghe_jing_qiaobian_moveDest: destIdx }),
+                : { zhanghe_jie_qiaobian_moveSource: srcIdx, zhanghe_jie_qiaobian_moveDest: destIdx }),
         },
     })
 }
@@ -1349,7 +1391,7 @@ export function applyGuijieResponse(
 export function recastYanghuCard(state: GameState, owner: GeneralInstance, cardId: string): boolean {
     const detached = detachCardFromHandOrEquip(state, owner, cardId)
     if ('error' in detached) return false
-    state.discard.push(detached)
+    enterDiscardPile(state, detached)
     maybeWeishuDiscard(state, owner)
     const drawn = drawForGeneral(state, owner, 1)
     owner.hand.push(...drawn)
@@ -1441,7 +1483,7 @@ export function triggerKudu(
         const idx = general.hand.indexOf(c)
         if (idx >= 0) general.hand.splice(idx, 1)
     }
-    state.discard.push(...chosen)
+    enterDiscardPile(state, ...chosen)
     const drawn = drawForGeneral(state, general, 2)
     general.hand.push(...drawn)
     const diff = Math.min(5, Math.abs((chosen[0]?.value ?? 0) - (chosen[1]?.value ?? 0)))
@@ -1471,7 +1513,7 @@ export function resolveXieshu(state: GameState, owner: GeneralInstance, x: numbe
     for (const card of pool) {
         const removed = detachCardFromHandOrEquip(state, owner, card.id)
         if ('error' in removed) continue
-        state.discard.push(removed)
+        enterDiscardPile(state, removed)
     }
     const drawn = drawForGeneral(state, owner, Math.max(0, draw))
     owner.hand.push(...drawn)

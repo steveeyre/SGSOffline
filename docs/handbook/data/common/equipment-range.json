@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "314eca08278db6c0b72acf6979f4d7845db570ff3dc5c3982c9de44bf58076ed",
+  "sourceHash": "d3fbceaecc9592a31b3ad63324b5c476db695a8f0585841e1016ce58e2ab2df2",
   "id": "equipment-range",
   "title": "装备与距离",
   "summary": "装备与距离：优先保留/拆除能改变攻击范围与防御的关键装备。",
@@ -211,6 +211,11 @@
       "id": "guanyu_sp",
       "name": "SP关羽",
       "file": "guanyu_sp"
+    },
+    {
+      "id": "guotu",
+      "name": "郭图",
+      "file": "guotu"
     },
     {
       "id": "guozhao_shan",
@@ -768,6 +773,11 @@
       "file": "xuyou"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -1053,6 +1063,7 @@
     "guanyu",
     "guanyu_mou",
     "guanyu_sp",
+    "guotu",
     "guozhao_shan",
     "handang_jie",
     "hanfu",
@@ -1164,6 +1175,7 @@
     "xunguan_zu",
     "xunyu",
     "xuyou",
+    "xuyou_mou",
     "xuyou_sp",
     "yanbaihu",
     "yanfuren",

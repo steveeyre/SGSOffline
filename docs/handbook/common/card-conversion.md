@@ -3,7 +3,7 @@ schema: 3
 id: card-conversion
 title: 转化与虚拟牌
 status: auto-draft
-sourceHash: 461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c
+sourceHash: 3b3163e2a453a7b6d04827a73cab42e1d4fd723219d6507f638b2f1e7a0f0bab
 ---
 
 # 通用操作逻辑：转化与虚拟牌
@@ -48,6 +48,7 @@ sourceHash: 461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c
 - [族陈群（chenqun_zu）](../generals/chenqun_zu.md)
 - [陈泰（chentai）](../generals/chentai.md)
 - [族陈泰（chentai_zu）](../generals/chentai_zu.md)
+- [陈武（chenwu）](../generals/chenwu.md)
 - [陈祗（chenzhi）](../generals/chenzhi.md)
 - [闪邓艾（dengai_shan）](../generals/dengai_shan.md)
 - [谋典韦（dianwei_mou）](../generals/dianwei_mou.md)
@@ -73,6 +74,7 @@ sourceHash: 461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c
 - [关银屏（guanyinping）](../generals/guanyinping.md)
 - [谋关羽（guanyu_mou）](../generals/guanyu_mou.md)
 - [谋郭嘉（guojia_mou）](../generals/guojia_mou.md)
+- [郭图（guotu）](../generals/guotu.md)
 - [界郭图逢纪（guotu_jie）](../generals/guotu_jie.md)
 - [界韩浩史涣（hanhaoshihuan）](../generals/hanhaoshihuan.md)
 - [势贺齐（heqi_shi）](../generals/heqi_shi.md)
@@ -153,6 +155,7 @@ sourceHash: 461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c
 - [界孙休（sunxiu_jie）](../generals/sunxiu_jie.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [族王昶（wangchang_zu）](../generals/wangchang_zu.md)
 - [族王沈（wangchen_zu）](../generals/wangchen_zu.md)
@@ -188,7 +191,6 @@ sourceHash: 461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
-- [谋杨奉（yangfeng_mou）](../generals/yangfeng_mou.md)
 - [羊祜（yanghu）](../generals/yanghu.md)
 - [谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
 - [杨艳（yangyan）](../generals/yangyan.md)
@@ -196,7 +198,6 @@ sourceHash: 461ed7f1341f6b6acc7513184a61d643c64417241aafb7a63c1da6ccc157267c
 - [杨芷（yangzhi）](../generals/yangzhi.md)
 - [族杨众（yangzhong_zu）](../generals/yangzhong_zu.md)
 - [星颜良（yanliang_xing）](../generals/yanliang_xing.md)
-- [SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 - [谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)
 - [笮融（zerong）](../generals/zerong.md)
 - [界张春华 / SP张春华（zhangchunhua_jie）](../generals/zhangchunhua_jie&zhangchunhua_sp.md)

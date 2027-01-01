@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e5487a0a974d297af25bfa4f8f53e6d5b0e5f24ed5e427528d7955531d9e9d42",
+  "sourceHash": "b9c14b8b264ddb6db1ef067ff855f8ce7b1e042ca2e1b195c7cfa6e10b825ab1",
   "group": {
     "id": "liubei",
     "name": "刘备 / 界刘备",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c06d24628e62b83a76e0a7d92e58436cf1f6c0baa11f2da1131d7fa0e649c6e4",
+      "sourceHash": "d58e4228b50a6f29d7ae48d0b1ff3f1969ad77ee22f4e3aa723a5c18073318b4",
       "general": {
         "id": "liubei",
         "name": "刘备",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 6,
-            "checkRefs": 13,
+            "checkRefs": 14,
             "registered": false,
             "implFiles": [
               {
@@ -104,6 +104,10 @@
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
@@ -199,7 +203,7 @@
       "generalRefs": {
         "implRefs": 42,
         "aiRefs": 3,
-        "checkRefs": 702,
+        "checkRefs": 743,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -267,7 +271,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 21
+            "count": 24
           },
           {
             "file": "checks/engine/_checks-ai-strategy-aa.ts",
@@ -295,7 +299,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-strategy-h.ts",
-            "count": 3
+            "count": 5
           },
           {
             "file": "checks/engine/_checks-ai-strategy-m.ts",
@@ -382,7 +386,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "93dc23ba85d6b5f5a3ba2ddf0abbee77beb15bdf861e0617851a1fc66ac49925",
+      "sourceHash": "8bc752c8ed3fc8e6dc407a47be286e07f4583ca9303599cb34617a2114d2f3db",
       "general": {
         "id": "liubei_jie",
         "name": "界刘备",
@@ -418,7 +422,7 @@
             "baseOnlyImplRefs": 7,
             "implRefs": 14,
             "aiRefs": 9,
-            "checkRefs": 21,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
               {
@@ -488,6 +492,10 @@
               {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
@@ -762,7 +770,7 @@
             "baseOnlyImplRefs": 7,
             "implRefs": 14,
             "aiRefs": 9,
-            "checkRefs": 21,
+            "checkRefs": 22,
             "registered": false,
             "implFiles": [
               {
@@ -834,6 +842,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 1
               },
@@ -884,7 +896,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 6,
-            "checkRefs": 13,
+            "checkRefs": 14,
             "registered": false,
             "implFiles": [
               {
@@ -938,6 +950,10 @@
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-88.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-engine-rules.ts",

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../../engine/game-actions/card-loss-hooks'
 /**
  * 塔防模式：战场状态机（敌袭 / 部署 / 战斗三个阶段）。
  *
@@ -453,7 +454,7 @@ export function deployGeneral(state: TdFieldState, cardId: string, floor: TdFloo
 /** 部署阶段结束：未使用的手牌进弃牌堆（洗回只洗这一区） */
 export function endDeployPhase(state: TdFieldState): void {
     if (state.phase !== 'deploy') return
-    state.discard.push(...state.hand)
+    enterDiscardPile(state, ...state.hand)
     state.hand = []
 }
 
@@ -484,7 +485,7 @@ export function releaseUnitEquipment(state: TdFieldState, unit: TdUnit): void {
     if (!unit.equips?.length) return
     const ids = new Set(unit.equips)
     const gone = state.attached.filter(c => ids.has(c.id))
-    if (gone.length > 0) state.discard.push(...gone)
+    if (gone.length > 0) enterDiscardPile(state, ...gone)
     state.attached = state.attached.filter(c => !ids.has(c.id))
     unit.equips = []
 }

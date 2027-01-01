@@ -26,8 +26,7 @@ import { registerDamagePreventHook, type DamagePreventCtx } from './damage-preve
 import { dispatchCardUse } from './card-play'
 import { cardLegalTargets, cardUseInfoOutsideAction } from '../legal-actions'
 import { registerRecastHook } from './recast-hooks'
-import { registerCardLostHook } from './card-loss-hooks'
-
+import { registerCardLostHook, enterDiscardPile } from './card-loss-hooks'
 export interface SunquanZhiSkillDeps {
     /** 翻面（含法恩 / 酒诗等连带效果），由 index.ts 注入 */
     flipGeneral: (state: GameState, general: GeneralInstance, reason: string) => void
@@ -220,7 +219,7 @@ const ZHENXIAN_TARGET = 'sunquan_zhi_zhenxian_target'
 function abandonZhenxianCard(state: GameState, general: GeneralInstance, card: Card): void {
     const hi = general.hand.indexOf(card)
     if (hi >= 0) general.hand.splice(hi, 1)
-    if (!state.discard.includes(card)) state.discard.push(card)
+    if (!state.discard.includes(card)) enterDiscardPile(state, card)
     delete card.noRange
     delete card.noAttackLimit
     addLog(state, `【${getGeneralName(general)}】【镇舷】未能使用${cardFullName(card)}，置入弃牌堆`)

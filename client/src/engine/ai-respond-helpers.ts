@@ -21,7 +21,7 @@ import {
     TrickType,
 } from 'sgsoffline-shared'
 import { currentRound, kingdomOf, xianzhenIgnoresArmor } from './game-actions/base'
-import { chizhangBlocksCard, handCardGateReason, xiahuiLocksCard, jileiLocksCard } from './game-actions/legal-gates'
+import { chizhangBlocksCard, handCardGateReason, xiaojueRestrictsCard, xiahuiLocksCard, jileiLocksCard } from './game-actions/legal-gates'
 import { zhaoyunMouLongdanCan, zhaoyunMouLongdanInput, zhaoyunMouLongdanOutput } from './game-actions/zhaoyun-mou-skills'
 import { armorIgnoredByHook } from './game-actions/damage-hooks'
 import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/jiaxu-sp-skills'
@@ -419,6 +419,7 @@ export function handCardBlocked(state: GameState, g: GeneralView, c: Card): bool
     if (g.zhendiBlockedTurn !== undefined && g.zhendiBlockedTurn === state.turnSerial && g.hp === g.zhendiHpMark) return true
     if (g.juntunBlockedTurn !== undefined && g.juntunBlockedTurn === state.turnSerial) return true
     if (blockedByQianxiView(g, c) || xiahuiLocksCard(g, c) || jileiLocksCard(g, c)) return true
+    if (xiaojueRestrictsCard(state, g as any, c)) return true
     if (g.funanSealedTurn === state.turnSerial && !!g.funanSealedCards?.includes(c.id)) return true
     return !!(handCardGateReason('yujin', state, g, c) || handCardGateReason('xiace', state, g, c)
         || handCardGateReason('guqu', state, g, c))
@@ -739,6 +740,21 @@ export function pickZhenshanPartner(state: GameState, selfIdx: number, playerId:
         return bestEnemy.i
     }
     return bestAlly?.i
+}
+
+/** 诿解（郭图）：回合外需要基本牌时，挑一名距离 1、有手牌的其他角色弃其手牌；优先敌方 */
+export function pickWeijieTarget(state: GameState, selfIdx: number, playerId: string): number | undefined {
+    const self = state.generals[selfIdx]
+    if (!self?.alive || !knowsSkill(self, 'guotu_weijie')) return undefined
+    if (state.activeGeneralIndex === selfIdx) return undefined
+    if (self.guotuWeijieTurn === state.turnSerial) return undefined
+    const ranked = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== selfIdx && g.hand.length > 0
+            && getAttackRange(self, g, state.generals).distance === 1)
+        .sort((a, b) => (isEnemy(state, b.g, playerId) ? 1 : 0) - (isEnemy(state, a.g, playerId) ? 1 : 0)
+            || b.g.hand.length - a.g.hand.length || a.i - b.i)
+    return ranked[0]?.i
 }
 
 /** 卫境（鲁芝）：每轮限一次的视为【杀】/【闪】是否仍可用 */
@@ -1231,6 +1247,11 @@ export function bestSaveMethod(
                 && (!handIds.has(c.id) || !handCardBlocked(state, asker, c)))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (red) methods.push({ action: 'jijiu', cardId: red.id, label: '急救', cost: keepValue(red) + 12 })
+    }
+    // 诿解（郭图）：回合外弃距离 1 角色一张手牌视为桃，作为无桃时的兜底
+    const weijieTarget = pickWeijieTarget(state, askerIndex, playerId)
+    if (weijieTarget !== undefined) {
+        methods.push({ action: 'weijie', targetIndex: weijieTarget, label: '诿解', cost: 112 })
     }
     // 赈赡：交换手牌视为桃，手上没有桃时的兜底
     const partner = pickZhenshanPartner(state, askerIndex, playerId)

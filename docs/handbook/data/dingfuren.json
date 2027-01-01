@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5f358ced9b18f0ee158283b55fcf5c403e680ec6d8f84add54dd6cedbadc5539",
+  "sourceHash": "c141d5e59ed4bc3ae536f107e275610d5c8d422aa0a24588aaa2d2359aee4f27",
   "group": {
     "id": "dingfuren",
     "name": "丁夫人",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2c0fe914ff67640bd2039f96bbb1a8e4741ccd19c55fc9322e9bd2b2ed3b7a8c",
+      "sourceHash": "04c9a5a19175ce167318471078ea9bee385e7ce13bea08343836460128753c70",
       "general": {
         "id": "dingfuren",
         "name": "丁夫人",
@@ -45,16 +45,16 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/brawl-active-skills.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/brawl-card-skills.ts",
@@ -86,6 +86,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-active.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
                 "count": 2
               },
               {
@@ -155,7 +159,7 @@
       "generalRefs": {
         "implRefs": 16,
         "aiRefs": 2,
-        "checkRefs": 9,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-active-skills.ts",
@@ -204,6 +208,10 @@
           {
             "file": "checks/engine/_checks-brawl-active.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-brawl-defs.ts",
@@ -320,16 +328,16 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 5,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 5,
+            "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/brawl-active-skills.ts",
-                "count": 1
+                "count": 2
               },
               {
                 "file": "src/engine/game-actions/brawl-card-skills.ts",
@@ -361,6 +369,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-active.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
                 "count": 2
               },
               {

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d329ed33d4e8ff777e0d7b1af513607b9f8d896379fd5e8957eb927d6b8f1324",
+  "sourceHash": "742f5c2aedf42e67e13dd6db9cbe6724c3516d0eb202852040d0d608d142dca3",
   "group": {
     "id": "dongzhao",
     "name": "董昭",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7bb8964d968d8983e29d7b2f00e5bb40be03b8e8794c1b0fe440cb74ee4da247",
+      "sourceHash": "2c8d55b7378313723c3092e34557b2147b142cfa54b525416b76d86b29bba8b0",
       "general": {
         "id": "dongzhao",
         "name": "董昭",
@@ -129,9 +129,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 28,
-        "aiRefs": 0,
-        "checkRefs": 12,
+        "implRefs": 55,
+        "aiRefs": 1,
+        "checkRefs": 16,
         "implFiles": [
           {
             "file": "src/engine/ai-respond/skill-activate-confirm.ts",
@@ -152,6 +152,10 @@
           {
             "file": "src/engine/game-actions/laiyinger-skills.ts",
             "count": 9
+          },
+          {
+            "file": "src/engine/game-actions/mou-new-batch-skills.ts",
+            "count": 27
           },
           {
             "file": "src/engine/game-actions/respond-confirm.ts",
@@ -176,13 +180,14 @@
           {
             "file": "src/engine/transient-marks.ts",
             "count": 4
-          },
+          }
+        ],
+        "aiFiles": [
           {
-            "file": "src/engine/turn-advance.ts",
+            "file": "src/engine/local-ai-play.ts",
             "count": 1
           }
         ],
-        "aiFiles": [],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
@@ -198,6 +203,10 @@
           },
           {
             "file": "checks/engine/_checks-dongzhao.ts",
+            "count": 4
+          },
+          {
+            "file": "checks/engine/_checks-mou-new-batch.ts",
             "count": 4
           },
           {
@@ -507,6 +516,13 @@
       "name": "董昭",
       "memberIds": [
         "dongzhao"
+      ]
+    },
+    {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "memberIds": [
+        "dongzhao_mou"
       ]
     }
   ],

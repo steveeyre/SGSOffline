@@ -40,6 +40,7 @@ import { isWithinDistanceOne } from './game-actions/base'
 import { maybeRestoreDuorui } from './game-actions/huanjie-skills'
 import { maybeCaozhenZhendi } from './game-actions/caozhen-skills'
 import { maybeGanfurenZhijieActionStart } from './game-actions/ganfuren-skills'
+import { maybeZhaoangSushouActionStart } from './game-actions/zhaoang-skills'
 import { maybeLiuqiWenjiStart } from './game-actions/liuqi-skills'
 import { maybeXushiWenguaGive } from './game-actions/brawl-hand-skills'
 import { maybeSunyiJiqiaoActionStart, maybeLvlingqiGuowuActionStart, maybeMouzhangxiuFuxiActionStart, maybeCaoxianLingxiStartPhase, maybeGuanningDunshiActionStart } from './game-actions/brawl-passive-new-skills'
@@ -369,6 +370,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeXushiWenguaGive(state, general)
     // 倚投（胡烈）：其他角色的出牌阶段开始时
     maybeHulieYitouActionStart(state, general)
+    // 夙守（赵昂）：一名角色的出牌阶段开始时，若其手牌数为全场唯一最多
+    maybeZhaoangSushouActionStart(state, general)
     // 抚循（族王浑）：记录本阶段开始时各角色的手牌数，用于“仅以此法变化过”的判定
     for (const g of state.generals) {
         g.phaseStartHandCount = g.hand.length
@@ -490,6 +493,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
                 options: [
                     { action: 'one', label: '摸一张牌，交给其一张牌' },
                     { action: 'two', label: '摸两张牌，交给其两张牌' },
+                    { action: 'decline', label: '取消（不发动【献图】）' },
                 ],
                 zhangsong_xiantu_targetIndex: state.generals.indexOf(general),
             },

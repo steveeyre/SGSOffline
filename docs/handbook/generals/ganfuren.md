@@ -3,7 +3,7 @@ schema: 3
 id: ganfuren
 name: 甘夫人
 status: auto-draft
-sourceHash: 391ce7cbda0defbe618cc87ea30c53b5936998a844830f67a0f1e9ee8908a00f
+sourceHash: 09026a412fe53b7b6108db94fee49934d20fe964ca58c5fdf66ddac20177b35a
 guideCovers: ["代价取舍·智诫","补牌分配·智诫","补牌分配·淑慎"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·智诫","补牌分配·智诫","补牌分配·淑�
 - 审校优先级：10（长文本技能：智诫）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`391ce7cbda0d`
+- 本文件源哈希：`09026a412fe5`
 
 - 体力/性别/势力：3 / female / shu
 - 将池：`brawl`

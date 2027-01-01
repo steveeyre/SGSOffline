@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../card-loss-hooks'
 /** 牌差类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
 import { registerSkillResponse } from '../../skill-registry'
@@ -200,7 +201,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         general.bifaCards = cards.filter(c => c.id !== card.id)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(general)}】移去【笔伐】牌${cardFullName(card)}，失去1点体力`)
         loseHp(state, general, 1)
         if ((general.bifaCards?.length ?? 0) > 0) triggerBifaTurnStart(state, general)
@@ -219,7 +220,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         }
         const [used] = liang.splice(0, 1)
         general.liangCards = [...liang]
-        state.discard.push(used)
+        enterDiscardPile(state, used)
         const target = state.generals[ctx.lifeng_shuliang_targetIndex as number]
         if (target?.alive) {
             const n = drawCardsForGeneral(state, target, 2)
@@ -579,7 +580,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         for (const card of cost) {
             const idx = general.hand.indexOf(card)
             if (idx >= 0) general.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
         general.zhongyao_zu_chengqi_nameLength = (ctx.zhongyao_zu_chengqi_nameLength as number) ?? 0
         general.zhongyao_zu_chengqi_name = action
@@ -939,7 +940,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         for (const id of picked.slice(0, actualNeed)) {
             const removed = detachCardFromHandOrEquip(state, general, id)
             if ('error' in removed) return removed
-            state.discard.push(removed)
+            enterDiscardPile(state, removed)
             removedCards.push(cardFullName(removed))
         }
         state.pendingResponseQueue.shift()
@@ -1168,7 +1169,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wuxian_zu_yirong_discard', 
         if (at < 0) continue
         moved.push(...general.hand.splice(at, 1))
     }
-    state.discard.push(...moved)
+    enterDiscardPile(state, ...moved)
     addLog(state, `【${getGeneralName(general)}】【移荣】弃置${moved.map(c => cardFullName(c)).join('、')}至手牌上限`)
 }) as ResponseHandler)
 

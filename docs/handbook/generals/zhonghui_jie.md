@@ -3,7 +3,7 @@ schema: 3
 id: zhonghui_jie
 name: 界钟会
 status: auto-draft
-sourceHash: 62ecaf13b91b98057e030ed42a84492db829dd1ab5a915a6389c0f47639cdc68
+sourceHash: 8be2930e1e739689195b18a798372ae599dc11ce48be47785cf95ab2571351ae
 guideCovers: ["卖血安全线·权计","补牌分配·权计","补牌分配·自立"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·权计","补牌分配·权计","补牌分配·�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`62ecaf13b91b`
+- 本文件源哈希：`8be2930e1e73`
 - 同族其他技能组（技能组不同，不合并）：[族钟会（zhonghui_zu）](../generals/zhonghui_zu.md)
 
 - 体力/性别/势力：4 / male / wei

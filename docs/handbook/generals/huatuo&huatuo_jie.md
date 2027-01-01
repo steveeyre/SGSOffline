@@ -3,7 +3,7 @@ schema: 3
 id: huatuo
 name: 华佗 / 界华佗
 status: auto-draft
-sourceHash: 7219e4ddc847c914d4a3cd84f9537590e58809cc3b1bfa65938e19c0ba6e3923
+sourceHash: f9952801e5da4add6ca09ef3276692b0d167b0555dd04b53f7037d34aa708075
 guideCovers: ["形态差异","使用时机","发动时机","补牌分配"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","使用时机","发动时机","补牌分配"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`7219e4ddc847`
+- 本文件源哈希：`f9952801e5da`
 - 同族其他技能组（技能组不同，不合并）：[SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 
 ### 成员一览
@@ -43,17 +43,17 @@ guideCovers: ["形态差异","使用时机","发动时机","补牌分配"]
 
 - 华佗（huatuo）、界华佗（huatuo_jie） · `huatuo_jijiu`（被动技（passive）；濒死时（on_dying））
   - 权威描述：你的回合外，你可以将一张红色牌当【桃】使用。
-  - 引用：实现 3 处（`src/engine/hand-tendency.ts`×2、`src/engine/game-actions/respond-confirm.ts`×1）；AI 6 处（`src/engine/ai-synergy.ts`×3、`src/engine/ai-forecast.ts`×1、`src/engine/ai-respond-helpers.ts`×1 等 4 个文件）；检查 3 处（`checks/engine/_checks-brawl-offense-88.ts`×3）；登记：否
+  - 引用：实现 3 处（`src/engine/hand-tendency.ts`×2、`src/engine/game-actions/respond-confirm.ts`×1）；AI 7 处（`src/engine/ai-synergy.ts`×3、`src/engine/ai-forecast.ts`×1、`src/engine/ai-respond-helpers.ts`×1 等 5 个文件）；检查 3 处（`checks/engine/_checks-brawl-offense-88.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 青囊（huatuo_qingnang）
 
 - 界华佗（huatuo_jie） · `huatuo_jie_qingnang`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置一张手牌，令一名角色回复1点体力。若你弃置的牌为红色，你本阶段可以再次发动此技能（每名角色每阶段限一次）。
-  - 引用：实现 11 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/general-playbook.ts`×2、`src/engine/skill-state.ts`×2 等 6 个文件）；AI 4 处（`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2）；检查 19 处（`checks/engine/_checks-brawl-offense-88.ts`×5、`checks/modes/Roguelike/_selfplay-roguelike.ts`×4、`checks/engine/_checks-engine-rules.ts`×3 等 7 个文件）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/general-playbook.ts`×2、`src/engine/skill-state.ts`×2 等 6 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2、`src/engine/ai-respond-skill-pick.ts`×1）；检查 19 处（`checks/engine/_checks-brawl-offense-88.ts`×5、`checks/modes/Roguelike/_selfplay-roguelike.ts`×4、`checks/engine/_checks-engine-rules.ts`×3 等 7 个文件）；登记：否
 - 华佗（huatuo） · `huatuo_qingnang`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置一张手牌，令一名已受伤的角色回复1点体力。
-  - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/general-playbook.ts`×2、`src/engine/general-meta.ts`×1 等 5 个文件）；AI 4 处（`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2）；检查 13 处（`checks/engine/_checks-brawl-offense-88.ts`×5、`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2 等 6 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/general-playbook.ts`×2、`src/engine/general-meta.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play.ts`×2、`src/engine/local-ai.ts`×2、`src/engine/ai-respond-skill-pick.ts`×1）；检查 13 处（`checks/engine/_checks-brawl-offense-88.ts`×5、`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2 等 6 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 普济（huatuo_puji）

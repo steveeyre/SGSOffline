@@ -45,6 +45,7 @@ import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 import { maybeWangrongDrawPhase } from './game-actions/wangrong-skills'
 import { noteQianlongGain } from './game-actions/caomao-sp-skills'
 import { pangyuGanyiActive, resolvePangyuGanyiNeighborDraws } from './game-actions/pangyu-xiahoushang-skills'
+import { maybePangjiBiguoDrawEnd } from './game-actions/mou-new-batch-skills'
 
 export interface TurnPhaseFlowDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -431,6 +432,12 @@ export function runDrawPhaseEndSkills(
                 skipAction,
             },
         })
+        return true
+    }
+
+    // 愎果（逄纪）：摸牌阶段结束时，弃置一张牌改为从牌堆获得每个类型各一张
+    if (hasSkillById(general, 'pangji_biguo')
+        && maybePangjiBiguoDrawEnd(state, general, skipAction)) {
         return true
     }
 

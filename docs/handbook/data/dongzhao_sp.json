@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7664ab10ebc31c7ca2b90f78f75b4f5ea680959223e2c24932fc9bb1aabc9012",
+  "sourceHash": "df5d8767338dd5d536e114bddee6582548cb269991661c8cc89c5bb68712c7e5",
   "group": {
     "id": "dongzhao_sp",
     "name": "SP董昭",
@@ -425,6 +425,13 @@
       "name": "董昭",
       "memberIds": [
         "dongzhao"
+      ]
+    },
+    {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "memberIds": [
+        "dongzhao_mou"
       ]
     }
   ],

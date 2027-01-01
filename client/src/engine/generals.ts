@@ -2381,7 +2381,7 @@ export const GENERALS: GeneralDefinition[] = [
             {
                 id: 'feishi_zanhe', name: '攒和',
                 description: '当你需要使用基本牌时，可依次与你手牌数相差一、二、三的其他角色交换手牌，若因此交换了三次，你视为使用之；若你手牌数未减少，此技能本轮失效。',
-                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
                 id: 'feishi_anzuo', name: '按祚',
@@ -2794,6 +2794,22 @@ export const GENERALS: GeneralDefinition[] = [
     },
 
     {
+        id: 'zhaoang', name: '赵昂', maxHp: 4, startingHp: 3, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'zhaoang_zhongjie', name: '忠节',
+                description: '每轮限一次，当一名角色因失去体力而进入濒死状态时，你可以令其回复1点体力并摸一张牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_DYING,
+            },
+            {
+                id: 'zhaoang_sushou', name: '夙守',
+                description: '一名角色的出牌阶段开始时，若其手牌数是全场唯一最多的，你可以失去1点体力并摸X张牌。若此时不是你的回合内，你观看当前回合角色一半数量的手牌（向下取整），你可以用至多X张手牌替换其中等量的牌。（X为你已损失的体力值）',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_ACTION_START,
+            },
+        ],
+    },
+
+    {
         id: 'zhongyao_sp', name: 'SP钟繇', maxHp: 3, gender: 'male', kingdom: 'wei',
         skills: [
             {
@@ -3151,6 +3167,17 @@ export const GENERALS: GeneralDefinition[] = [
             { 
 	id: 'chenshi_qingbei', name: '擎北', 
 	description: '①每轮开始时，你选择任意种花色，令你本轮不能使用这些花色的牌；②当你使用一张有花色的手牌后，你摸X张牌（X为你本轮选择的花色数）。', type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START },
+        ],
+    },
+
+    {
+        id: 'chenwu', name: '陈武', maxHp: 4, gender: 'male', kingdom: 'wu',
+        skills: [
+            {
+                id: 'chenwu_yilie', name: '毅烈',
+                description: '锁定技，若你本回合使用基本牌和摸两张牌的次数相同，你使用【杀】无次数限制，锦囊牌视为【无中生有】。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
+            },
         ],
     },
 
@@ -3561,12 +3588,12 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'lvmeng_sp_keji', name: '克己',
-                description: '弃牌阶段，若你本回合未使用过【杀】，你可以弃置一张牌，将此阶段改为摸牌阶段。',
+                description: '弃牌阶段，若你本回合未使用过【杀】，你可以弃置1张牌，将此阶段改为摸牌阶段。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ON_DISCARD,
             },
             {
                 id: 'lvmeng_sp_botu', name: '博图',
-                description: '每轮限一次，回合结束时，若本回合有四种花色的牌进入弃牌堆，你可以执行一个额外回合。',
+                description: '每轮限1次，回合结束时，若本回合有四种花色的牌进入弃牌堆，你可以执行一个额外回合。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ON_TURN_END,
             },
             {
@@ -4174,22 +4201,6 @@ export const GENERALS: GeneralDefinition[] = [
                 id: 'yanjun_guanchao', name: '观潮',
                 description: '你使用锦囊牌后，令一名角色获得或转换“潮汐”。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
-            },
-        ],
-    },
-
-    {
-        id: 'yuanshao_sp', name: 'SP袁绍', maxHp: 4, gender: 'male', kingdom: 'qun',
-        skills: [
-            {
-                id: 'yuanshao_sp_huimeng', name: '会盟',
-                description: '当你成为牌的目标时，你可以与使用者同时明置若干张牌，若两者有相同花色，你重铸你所有明置牌或转移此牌的唯一目标。',
-                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
-            },
-            {
-                id: 'yuanshao_sp_xiongwang', name: '雄望',
-                description: '锁定技，若你使用基本牌和摸两张牌的次数相同，你使用【杀】无次数限制，锦囊牌视为【无中生有】。',
-                type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
             },
         ],
     },
@@ -5834,7 +5845,7 @@ export const GENERALS: GeneralDefinition[] = [
             {
                 id: 'menghuo_mou_jixu', name: '击虚',
                 description: '每回合限一次，你使用伤害牌时，你可观看一个目标的手牌并可用一张手牌交换其中一张。若交换牌中有能响应该伤害牌的牌，你摸两张牌。你使用伤害牌后，若造成了伤害，你可将若干张牌当【决斗】对等量角色使用。',
-                type: SkillType.ACTIVE, trigger: SkillTrigger.ON_USE_CARD,
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
                 id: 'menghuo_mou_zaili', name: '再砺',
@@ -7320,8 +7331,8 @@ export const GENERALS: GeneralDefinition[] = [
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
-                id: 'zhugeke_duwu', name: '黩武',
-                description: '出牌阶段，你可以弃置X张牌，对你攻击范围内的一名其他角色造成1点伤害（X为其体力值）；若其因此进入濒死，结算后你失去1点体力且本阶段此技能失效。',
+                id: 'zhugeke_jie_duwu', name: '黩武',
+                description: '出牌阶段，你可以选择你攻击范围内的一名其他角色并弃置X张牌（X为该角色的体力值），然后对其造成1点伤害。若其因受到此伤害而进入濒死状态，则当此濒死结算结束后，若其存活，你失去1点体力，此技能于此回合内无效。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
         ],
@@ -9176,7 +9187,7 @@ export const GENERALS: GeneralDefinition[] = [
         id: 'zhanghe_jie', name: '界张郃', maxHp: 4, gender: 'male', kingdom: 'wei',
         skills: [
             {
-                id: 'zhanghe_jing_qiaobian', name: '巧变',
+                id: 'zhanghe_jie_qiaobian', name: '巧变',
                 description: '游戏开始时，你额外摸两张牌。回合结束时，若本回合你有阶段被跳过，你摸一张牌。你可以弃置一张手牌，跳过一个阶段（准备阶段和结束阶段除外）。若你以此法跳过了：摸牌阶段，你可以获得至多两名角色的各一张手牌；出牌阶段，你可以移动场上的一张牌。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_GAME_START,
             },
@@ -9480,7 +9491,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'yangfeng_mou_xieshi', name: '挟势',
-                description: '其他角色的结束阶段，若你手牌数与本回合开始时不同，你可以视为使用一张本回合进入弃牌堆的基本牌或普通锦囊牌。',
+                description: '其他角色的结束阶段，若你手牌数与本回合开始时不同，你将一张牌当做本回合进入弃牌堆的基本牌或单目标普通锦囊牌使用。若本回合你手牌变化数不小于此牌目标手牌变化数，此牌不可被响应',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_END,
             },
             {
@@ -9985,7 +9996,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'luotong_renzheng', name: '仁政',
-                description: '锁定技，当一次伤害结算结束后，若此次伤害被减少或防止过，你摸两张牌。',
+                description: '锁定技，当一次伤害结算结束后，若此次伤害被减少或防止过，你摸一张牌。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_DAMAGE_RECEIVED,
             },
             {
@@ -10505,6 +10516,91 @@ export const GENERALS: GeneralDefinition[] = [
             },
         ],
     },
+
+    // ── 谋许攸 ──
+    {
+        id: 'xuyou_mou', name: '谋许攸', maxHp: 3, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'xuyou_mou_mouyou', name: '谟猷',
+                description: '当你每回合累计使用两张牌结算结束后，你可以摸三张牌且你本回合使用牌无距离限制，然后弃置一种花色的手牌。若你的手牌包含的类别数小于3，你本回合：使用下一张基本牌无次数限制，使用下一张锦囊牌不能被响应。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+            {
+                id: 'xuyou_mou_shiao', name: '恃傲',
+                description: '锁定技，当你的非装备牌进入弃牌堆时，若此牌：被使用且造成过伤害/被弃置而进入弃牌堆，本回合你摸牌时，摸牌数+1/-1。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
+            },
+        ],
+    },
+
+    // ── 谋董昭 ──
+    {
+        id: 'dongzhao_mou', name: '谋董昭', maxHp: 3, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'dongzhao_mou_shunji', name: '顺机',
+                description: '每轮每名角色限一次，当一名角色受到伤害后，你可摸至多两张牌，然后交给其等量张牌。若你因此失去了一个牌名的所有牌（每个牌名限一次），你对其造成一点伤害。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_DAMAGE_RECEIVED,
+            },
+            {
+                id: 'dongzhao_mou_yishi', name: '移势',
+                description: '出牌阶段限一次，你可保留手牌中每个花色各一张牌并展示，将其余牌置入弃牌堆，然后移动场上的一张牌。若你未因此失去手牌，直到你的下个回合开始，你不因使用失去与移动牌花色相同的牌后，摸一张牌。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+        ],
+    },
+
+    // ── 郭图 ──
+    {
+        id: 'guotu', name: '郭图', maxHp: 3, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'guotu_qushi', name: '趋势',
+                description: '出牌阶段限一次，你可以摸一张牌，然后将一张手牌扣置于一名其他角色的武将牌上，称为“趋”（一名武将牌上有“趋”的角色的结束阶段，其移去该“趋”，然后若其本回合使用过与“趋”类型相同的牌，你摸X张牌，X为其本回合使用牌指定过的目标数且至多为5）。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'guotu_weijie', name: '诿解',
+                description: '每回合限一次，当你于回合外需要使用或打出基本牌时，你可以弃置一名距离为1的其他角色的一张手牌，若此牌与你需要使用或打出的牌牌名相同，你视为使用或打出之。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
+            },
+        ],
+    },
+
+    // ── 逄纪 ──
+    {
+        id: 'pangji', name: '逄纪', maxHp: 3, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'pangji_biguo', name: '愎果',
+                description: '摸牌阶段结束时，你可弃置一张牌，改为从牌堆中展示并获得每个类型的牌各一张。然后你本回合成为牌的目标后，你可以迸点，没赢的角色本回合不能使用或打出与双方迸点牌类型相同的牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_DRAW_CARDS,
+            },
+            {
+                id: 'pangji_douyu', name: '斗誉',
+                description: '你的迸点牌亮出前，你可以与对方交换迸点牌，若你赢，你摸两张牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+        ],
+    },
+
+    // ── 谋田丰 ──
+    {
+        id: 'tianfeng_mou', name: '谋田丰', maxHp: 3, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'tianfeng_mou_zhijian', name: '执谏',
+                description: '出牌阶段限一次，你可以摸3-X张牌并交给一名其他角色一张牌，此牌称为“谏”至其下个回合结束时或其使用了“谏”。然后若其使用的下一张牌不为“谏”，你可再对其发动此技能（X为此技能本回合此前已发动次数）。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'tianfeng_mou_xiaojie', name: '效竭',
+                description: '当你成为【杀】的目标后，你可令你不可响应之。若如此做，你于此【杀】结算完毕后，视为使用你使用的上一张普通锦囊牌或摸一张牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
+            },
+        ],
+    },
 ];
 
 /** 没有对应武将的衍生技：斗地主的地主技，开局由模式直接授予 */
@@ -10568,6 +10664,8 @@ export const SEPARATE_BASE_SKILL_IDS: ReadonlySet<string> = new Set([
     'gongsunyuan_jie_huaiyi',
     // 闪王濬【乘流】是准备阶段的循环点伤/火杀，与本体弃牌阶段换手牌完全不同，走独立基 id
     'wangjun_shan_chengliu',
+    // 界诸葛恪【黩武】改为“濒死结算后若其存活才失去体力且本回合失效”，与本体文本/机制不同，走独立基 id
+    'zhugeke_jie_duwu',
     // 吕玲绮【无双】文本独立编号①②（杀需两闪、决斗双方每次两杀），与吕布【无双】共用判定但走独立基 id
     'lvlingqi_wushuang',
 ])
@@ -10821,7 +10919,7 @@ export const BALANCE_EXT_POOL_IDS: string[] = [
 ]
 
 /**
- * 乱斗版武将名单（559 名），按 `general-archetypes.ts` 的主分类 / 子流派分组，组内按 id 排序
+ * 乱斗版武将名单（560 名），按 `general-archetypes.ts` 的主分类 / 子流派分组，组内按 id 排序
  */
 export const BRAWL_POOL_IDS: string[] = [
     // 特殊（5 名）
@@ -10831,17 +10929,17 @@ export const BRAWL_POOL_IDS: string[] = [
     'sunshao', 'xuhuang_xing', 'xujing_sp', 'yangbiao_zu', 'yuanhuan', 'zhangsong_jie', 'zhugejin_xing',
     // 辅助 · 受伤补牌（5 名）
     'guojia_jie', 'guojia_mou', 'xiaoqiao_jie', 'xizhicai', 'xunyu',
-    // 辅助 · 条件补牌（40 名）
+    // 辅助 · 条件补牌（41 名）
     'bianyue', 'buzhi', 'caojie_jie', 'chendeng', 'chendeng_sp', 'chenqun', 'chenqun_shi', 'chenqun_sp',
     'chenqun_zu', 'cuiyan', 'dingfuren', 'donghe', 'fazheng_jie', 'ganfuren', 'huangquan', 'huangquan_mou',
     'kuailiangkuaiyue', 'liuhong', 'liwan', 'luxun_jie', 'luzhi', 'ruanyu', 'sunshangxiang_sp', 'sunziliufang',
     'tianfeng_shi', 'wangcan', 'wanghun_zu', 'weizi', 'xiahoudun_jing', 'xiahoushi', 'xizhicai_mou', 'xunyu_zu',
-    'xushi', 'xushu', 'xuxin', 'yangfeng', 'yangwan', 'zhangchangpu', 'zhongyao', 'zhoufei_jie',
+    'xushi', 'xushu', 'xuxin', 'yangfeng', 'yangwan', 'zhangchangpu', 'zhaoang', 'zhongyao', 'zhoufei_jie',
     // 辅助 · 特殊辅助（33 名）
-    'caosong', 'changxi', 'chengong_jie', 'diaochan_sp', 'feishi', 'guanning', 'guanping_jie', 'huanjie',
+    'caosong', 'changxi', 'chengong_jie', 'diaochan_sp', 'dongzhao_mou', 'feishi', 'guanning', 'guanping_jie', 'huanjie',
     'huanjie_shi', 'huban', 'hulie', 'liaohua', 'lisu', 'liulanzhi', 'liushan_jie', 'liuyao',
     'liuyong', 'lusu_mou', 'lusu_sp', 'majun', 'mazhong', 'pangdegong', 'panjun', 'ruanji',
-    'sima_hui', 'tang_zhou', 'wangchang_zu', 'xiangchong', 'yangzhong_zu', 'yuanshu_mou', 'zaozhi', 'zhangyi_sp', 'zhaoyan', 'zhongyao_sp',
+    'sima_hui', 'tang_zhou', 'tianfeng_mou', 'wangchang_zu', 'xiangchong', 'yangzhong_zu', 'yuanshu_mou', 'zaozhi', 'zhangyi_sp', 'zhaoyan', 'zhongyao_sp',
     // 辅助 · 进攻辅助（10 名）
     'caomao_sp', 'dongyun_xing', 'duanwei', 'hanfu', 'laiyinger', 'lusu_shen', 'wanniangongzhu', 'wuyi',
     'yangzhi', 'yuejiu',
@@ -10850,7 +10948,7 @@ export const BRAWL_POOL_IDS: string[] = [
     // 辅助 · 控制（1 名）
     'yangxiu',
     // 牌差 · 多摸牌（84 名）
-    'bulianshi_jie', 'caoren', 'caoxian', 'chengui', 'chenshi', 'chenzhi', 'duyu', 'feiyi',
+    'bulianshi_jie', 'caoren', 'caoxian', 'chengui', 'chenshi', 'chenwu', 'chenzhi', 'duyu', 'feiyi',
     'guohuai_jie', 'guotu_jie', 'handang_jie', 'heqi_shi', 'huangyueying_jie', 'huangyueying_mou', 'jianggan_mou', 'jiping',
     'jushou_jie', 'lidian_jie', 'lifeng', 'liuba', 'liubian', 'liubiao', 'liujinliupei', 'liuzan',
     'lukang_zu', 'luoxian', 'luoxian_sp', 'luyusheng_zu', 'lvfan', 'lvmeng_mou', 'lvmeng_sp', 'mengda',
@@ -10858,9 +10956,9 @@ export const BRAWL_POOL_IDS: string[] = [
     'sunjian_jie', 'sunquan_shen', 'sunquan_zhi', 'sunyi', 'wangchen_zu', 'wangjun', 'wangling', 'wangping',
     'wangrong', 'wuban_zu', 'wuxian_zu', 'wuyan', 'xiahouhui', 'xiahoujie', 'xizheng', 'xuelingyun',
     'xuelingyun_sp', 'xunshu_zu', 'xunshuang_zu', 'xunxu', 'xunyou_zu', 'xuwen', 'yanghu', 'yangxiu_zu',
-    'yangyan', 'yanjun', 'yuanshao_sp', 'zhanghe_sp', 'zhangni', 'zhangrang_mou', 'zhangzhi', 'zhenji_jie',
+    'yangyan', 'yanjun', 'zhanghe_sp', 'zhangni', 'zhangrang_mou', 'zhangzhi', 'zhenji_jie',
     'zhonghui_zu', 'zhongyu', 'zhongyu_zu', 'zhouchu', 'zhoufang', 'zhouyu_jie', 'zhugeguo', 'zhugezhan',
-    'zhuzhi_jie', 'zumao', 'zuoci_jie',
+    'zhuzhi_jie', 'zumao', 'zuoci_jie', 'pangji', 'xuyou_mou',
     // 牌差 · 少弃牌（5 名）
     'dengzhi', 'lvmeng_jie', 'xingganning', 'xunshi_zu', 'zhangzhaozhanghong_jie',
     // 牌差 · 利用废牌（14 名）
@@ -10934,7 +11032,7 @@ export const BRAWL_POOL_IDS: string[] = [
     'jianggan', 'jianggan_sp', 'jiangqin', 'jianyong', 'luxun_sp', 'luzhi_lu', 'lvboshe', 'masu_mou',
     'pangtong_mou', 'quhuang', 'simayi_sp', 'simazhao', 'sunshangxiang_xing', 'wangbi', 'wanglun_zu', 'wangyuanji',
     'weifeng', 'wukuang', 'xiahou_shang', 'xinxianying', 'xuhuang_sp', 'xumu', 'xuyou', 'zhangjiao_zhi', 'zhongyan_zu',
-    'zhouyu_mou',
+    'zhouyu_mou', 'guotu',
     // 控制 · 控制距离（3 名）
     'liufeng_jie', 'wenpin_jing', 'zhanghe_jie',
     // 控制 · 特殊控制（14 名）

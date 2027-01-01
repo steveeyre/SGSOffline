@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0b3af6a3dc582d90160305eeaf783258507b0aeb8d087b30767ce5819db30f0d",
+  "sourceHash": "e1169513a6d3292be579d1ec3326093de517c9fb54025d18b3ed449dc83dd674",
   "group": {
     "id": "zhangyi_sp",
     "name": "SP张翼",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7825441ce3ca1eaa7a9019fd343e043ffa3a213a5fed5194896eb074c0e3f701",
+      "sourceHash": "01f9bcc0e3e95d0d56dce62f993c5cbd3217361eb3972e343b9d388e392bcd2d",
       "general": {
         "id": "zhangyi_sp",
         "name": "SP张翼",
@@ -83,7 +83,7 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
@@ -101,6 +101,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -322,7 +326,7 @@
             "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
-            "aiRefs": 1,
+            "aiRefs": 2,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
@@ -340,6 +344,10 @@
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "17d0597e132837006b844000c97e44fc4b74519b724b736c7f813bf637d2f214",
+  "sourceHash": "f336e5a3397ff2028697c97b1cfbb6bab9ddc5785af172ea7c2e6560e0ed2a3c",
   "group": {
     "id": "caoshuang",
     "name": "曹爽",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c2ef46e308ca6330357852f9d46b26976e57d59a0bc45d18a3d8eb56c98036b7",
+      "sourceHash": "7704128a710685d2846ff9a8f669666c3639ed77c8703345c27f2d8efc8bd0d0",
       "general": {
         "id": "caoshuang",
         "name": "曹爽",
@@ -49,19 +49,15 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caoshuang-skills.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/game-actions/dying.ts",
                 "count": 1
               }
             ],
@@ -74,7 +70,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-88.ts",
-                "count": 5
+                "count": 9
               },
               {
                 "file": "checks/engine/_checks-spec-optional-9.ts",
@@ -143,7 +139,7 @@
       "generalRefs": {
         "implRefs": 5,
         "aiRefs": 0,
-        "checkRefs": 14,
+        "checkRefs": 16,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -170,7 +166,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-88.ts",
-            "count": 5
+            "count": 7
           },
           {
             "file": "checks/engine/_checks-core.ts",
@@ -204,24 +200,6 @@
           "id": "caoshuang_tuogu-trigger",
           "category": "时机",
           "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
-          "skill": "托孤",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
-          "id": "caoshuang_tuogu-limit",
-          "category": "次数",
-          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-          "skill": "托孤",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
-          "id": "caoshuang_tuogu-limited",
-          "category": "次数",
-          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
           "skill": "托孤",
           "status": "internalized",
           "confidence": "template",
@@ -317,19 +295,15 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 4,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 12,
             "registered": false,
             "implFiles": [
               {
                 "file": "src/engine/game-actions/caoshuang-skills.ts",
-                "count": 2
+                "count": 3
               },
               {
                 "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
-              },
-              {
-                "file": "src/engine/game-actions/dying.ts",
                 "count": 1
               }
             ],
@@ -342,7 +316,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-88.ts",
-                "count": 5
+                "count": 9
               },
               {
                 "file": "checks/engine/_checks-spec-optional-9.ts",
@@ -439,30 +413,6 @@
       "id": "caoshuang_tuogu-trigger",
       "category": "时机",
       "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
-      "skill": "托孤",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "曹爽"
-      ]
-    },
-    {
-      "id": "caoshuang_tuogu-limit",
-      "category": "次数",
-      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-      "skill": "托孤",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "曹爽"
-      ]
-    },
-    {
-      "id": "caoshuang_tuogu-limited",
-      "category": "次数",
-      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
       "skill": "托孤",
       "status": "internalized",
       "confidence": "template",

@@ -3,7 +3,7 @@ schema: 3
 id: sunquan
 name: 孙权 / 孙权-竞
 status: auto-draft
-sourceHash: cdf11a11ab3f52461d0dc90479db421b09f14fe59d886ec65fc9855e3754d36b
+sourceHash: f36e0860d6f390ddfa9bafca75cb9faaee15ca27b23fb33e119ba3caf5795b7e
 guideCovers: ["形态差异","发动时机·制衡","代价取舍·制衡","给牌目标·任能"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机·制衡","代价取舍·制衡","给�
 - 审校优先级：13（主公技模式差异；变体（竞））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`cdf11a11ab3f`
+- 本文件源哈希：`f36e0860d6f3`
 - 同族其他技能组（技能组不同，不合并）：[神孙权（sunquan_shen）](../generals/sunquan_shen.md)、[SP孙权（sunquan_sp）](../generals/sunquan_sp.md)
 
 ### 成员一览

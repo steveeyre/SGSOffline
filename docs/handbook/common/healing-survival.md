@@ -3,7 +3,7 @@ schema: 3
 id: healing-survival
 title: 回复与生存
 status: auto-draft
-sourceHash: ce3a1e707df7e3dcf63cb73cafa2d875410325466ab0db085b3b1688c62c86f1
+sourceHash: 50c94617a95d56d654c5e75a9a53c8a50a9e5aee64dbfa0dac132f08acc7011c
 ---
 
 # 通用操作逻辑：回复与生存
@@ -199,6 +199,7 @@ sourceHash: ce3a1e707df7e3dcf63cb73cafa2d875410325466ab0db085b3b1688c62c86f1
 - [张璇（zhangxuan）](../generals/zhangxuan.md)
 - [SP张翼（zhangyi_sp）](../generals/zhangyi_sp.md)
 - [张裕（zhangyu）](../generals/zhangyu.md)
+- [赵昂（zhaoang）](../generals/zhaoang.md)
 - [SP赵俨（zhaoyan_sp）](../generals/zhaoyan_sp.md)
 - [界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)
 - [赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)

@@ -24,7 +24,7 @@ import { cardFullName } from '../card-utils'
 import { handleBasicCard, handleSlashUse } from './card-play'
 import { askChooseTarget } from './damage'
 import { askPickCard } from './skill-primitives'
-import { registerCardLostHook } from './card-loss-hooks'
+import { registerCardLostHook, enterDiscardPile } from './card-loss-hooks'
 import { registerCardUseUnavoidableHook } from './card-use-unavoidable'
 import { registerDamageHook } from './damage-hook-registry'
 import { discardCardsOf, findCardInHandOrEquip, detachCardFromHandOrEquip, wineUsableThisTurn } from './base'
@@ -494,7 +494,7 @@ function performCaofangWeizhui(
     const idx = general.hand.findIndex(c => c.id === card.id)
     if (idx < 0) return { error: '手牌中没有这张牌' }
     general.hand.splice(idx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     addLog(state, `【${getGeneralName(general)}】【危坠】将${cardFullName(card)}当【过河拆桥】对【${getGeneralName(host)}】使用`)
     const vc: Card = {
         id: `caofang_weizhui_${state.turnSerial ?? 0}_${state.log.length}_${indexOfGeneral(state, general)}`,

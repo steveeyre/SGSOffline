@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 延时拼点（拼点的子类）。
  *
@@ -63,7 +64,7 @@ export function expireDelayedPindians(state: GameState): void {
     if (list.length === 0) return
     state.delayedPindians = []
     for (const entry of list) {
-        state.discard.push(entry.initiatorCard, entry.opponentCard)
+        enterDiscardPile(state, entry.initiatorCard, entry.opponentCard)
         addLog(state, `【${entry.skillName}】回合结束仍未公开拼点结果，拼点牌移回弃牌堆，不再执行后续`)
     }
 }

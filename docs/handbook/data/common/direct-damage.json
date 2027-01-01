@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8ec031a827750b21c7609b3449bdf80b881dd91f24f3f201fbc3420320b7beae",
+  "sourceHash": "0873ad737e77c5921d4d593deed8910de51fcdef19adb405e94a4445efaf3867",
   "id": "direct-damage",
   "title": "直伤",
   "summary": "技能伤害、属性伤害与增伤资源的通用判断：先算命中与斩杀线，再算目标卖血/觉醒收益。",
@@ -276,6 +276,11 @@
       "id": "dongzhao",
       "name": "董昭",
       "file": "dongzhao"
+    },
+    {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "file": "dongzhao_mou"
     },
     {
       "id": "dongzhuo",
@@ -1273,6 +1278,11 @@
       "file": "xuxin"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -1543,6 +1553,11 @@
       "file": "zhangyu"
     },
     {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
+    },
+    {
       "id": "zhaoyan",
       "name": "赵俨",
       "file": "zhaoyan"
@@ -1781,6 +1796,7 @@
     "dingfuren",
     "dongyuan",
     "dongzhao",
+    "dongzhao_mou",
     "dongzhuo",
     "duanwei",
     "duyu_sp",
@@ -1980,6 +1996,7 @@
     "xushao",
     "xushu",
     "xuxin",
+    "xuyou_mou",
     "xuyou_sp",
     "yanbaihu",
     "yanfuren_sp",
@@ -2034,6 +2051,7 @@
     "zhangyi",
     "zhangyi_sp",
     "zhangyu",
+    "zhaoang",
     "zhaoyan",
     "zhaoyun_jing",
     "zhaoyun_mou",

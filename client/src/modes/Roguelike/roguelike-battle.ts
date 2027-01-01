@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../../engine/game-actions/card-loss-hooks'
 /**
  * 爬塔战斗：把一场战斗接到现有引擎上。
  *
@@ -834,7 +835,7 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
             if (g.faction !== Faction.COOL) continue
             for (let i = 0; i < (tactic.preemptDiscard ?? 0) && g.hand.length > 0; i++) {
                 const [card] = g.hand.splice(randomInt(g.hand.length), 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
             }
         }
         addLog(state, `【先声夺人】敌方每人随机弃 ${tactic.preemptDiscard} 张手牌`)
@@ -854,7 +855,7 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         for (const g of allyInstances) {
             if (g.hand.length === 0) continue
             const [card] = g.hand.splice(randomInt(g.hand.length), 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
         addLog(state, `【先声夺人·敌】我方每人随机弃 1 张手牌`)
     }
@@ -890,7 +891,7 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
             if (g.faction !== Faction.COOL) continue
             const armor = g.equip.armor
             if (!armor) continue
-            state.discard.push(armor)
+            enterDiscardPile(state, armor)
             g.equip.armor = undefined
             addLog(state, `【隔山打牛】【${getGeneralById(g.generalId)?.name ?? g.generalId}】的【${armor.name}】失效`)
         }
@@ -901,7 +902,7 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         for (const g of allyInstances) {
             const armor = g.equip.armor
             if (!armor) continue
-            state.discard.push(armor)
+            enterDiscardPile(state, armor)
             g.equip.armor = undefined
             addLog(state, `【敌方战法·隔山打牛】【${nameOf(g)}】的${cardFullName(armor)}被穿透`)
         }
@@ -1513,7 +1514,7 @@ export function beginOwnRound(state: GameState, ctx: RogueContext): void {
                 if (g.faction !== Faction.COOL || !g.alive) continue
                 for (let i = 0; i < ctx.roundEndDiscard && g.hand.length > 0; i++) {
                     const [card] = g.hand.splice(randomInt(g.hand.length), 1)
-                    state.discard.push(card)
+                    enterDiscardPile(state, card)
                 }
             }
             addLog(state, `【水淹】下邳水涨，敌方每人随机弃 ${ctx.roundEndDiscard} 张手牌`)
@@ -1548,7 +1549,7 @@ export function beginOwnRound(state: GameState, ctx: RogueContext): void {
             const drop = Math.min(ctx.roundStartDiscardMost, handRichest.hand.length)
             for (let i = 0; i < drop; i++) {
                 const [card] = handRichest.hand.splice(randomInt(handRichest.hand.length), 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
             }
             addLog(state, `【渭南离间】${nameOf(handRichest)} 手握最多牌，随机弃 ${drop} 张`)
         }
@@ -1577,7 +1578,7 @@ export function beginOwnRound(state: GameState, ctx: RogueContext): void {
             const slashAt = mark.hand.findIndex(c => c.name === BasicCardName.ATTACK)
             if (slashAt >= 0) {
                 const [card] = mark.hand.splice(slashAt, 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 addLog(state, `【料敌先机】看穿【${nameOf(mark)}】的${cardFullName(card)}，已弃置`)
             } else {
                 addLog(state, `【料敌先机】看穿【${nameOf(mark)}】手牌 ${mark.hand.length} 张，其中没有【杀】`)
@@ -1595,7 +1596,7 @@ export function beginOwnRound(state: GameState, ctx: RogueContext): void {
             if (slot) {
                 const card = mark.equip[slot]
                 if (card) {
-                    state.discard.push(card)
+                    enterDiscardPile(state, card)
                     mark.equip[slot] = undefined
                     addLog(state, `【谷道转运】【${nameOf(mark)}】的${cardFullName(card)}被抛下，装备失效`)
                 }
@@ -2211,7 +2212,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 const drop = Math.min(ctx.beacon, target.hand.length)
                 for (let i = 0; i < drop; i++) {
                     const [discarded] = target.hand.splice(randomInt(target.hand.length), 1)
-                    s.discard.push(discarded)
+                    enterDiscardPile(s, discarded)
                 }
                 addLog(s, `【烽火】【${nameOf(target)}】因【杀】伤害随机弃 ${drop} 张手牌`)
             }
@@ -2219,7 +2220,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
             if (ctx.floodSeven > 0 && target.faction === Faction.COOL && target.equip.armor) {
                 const armor = target.equip.armor
                 target.equip.armor = undefined
-                s.discard.push(armor)
+                enterDiscardPile(s, armor)
                 dmg += ctx.floodSeven
                 addLog(s, `【水淹七军】冲毁【${nameOf(target)}】的${cardFullName(armor)}，伤害 +${ctx.floodSeven}`)
             }
@@ -2260,7 +2261,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 dmg += 1
                 const armor = target.equip.armor
                 target.equip.armor = undefined
-                s.discard.push(armor)
+                enterDiscardPile(s, armor)
                 addLog(s, `【水淹七军·敌】冲毁【${nameOf(target)}】的${cardFullName(armor)}，伤害 +1`)
             }
             if (enemyHas('瓮中捉鳖') && target.hand.length === 0) {
@@ -2269,7 +2270,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
             }
             if (enemyHas('烽火') && info?.fromSlash && target.hand.length > 0) {
                 const [discarded] = target.hand.splice(randomInt(target.hand.length), 1)
-                s.discard.push(discarded)
+                enterDiscardPile(s, discarded)
                 addLog(s, `【烽火·敌】【${nameOf(target)}】因【杀】伤害随机弃 1 张手牌`)
             }
             if (enemyHas('因势利导') && !info?.cardId) {
@@ -2700,7 +2701,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
             const given = pool.splice(randomInt(pool.length), 1)[0]
             const at = attacker.hand.indexOf(given)
             if (at >= 0) attacker.hand.splice(at, 1)
-            s.discard.push(given)
+            enterDiscardPile(s, given)
             addLog(s, `【疑兵之计·敌】【${nameOf(attacker)}】为${cardFullName(card)}弃 1 张牌`)
             return true
         }
@@ -2718,7 +2719,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
             const given = pool.splice(randomInt(pool.length), 1)[0]
             const at = attacker.hand.indexOf(given)
             if (at >= 0) attacker.hand.splice(at, 1)
-            s.discard.push(given)
+            enterDiscardPile(s, given)
         }
         addLog(s, `【疑兵之计】【${nameOf(attacker)}】为${cardFullName(card)}弃 ${ctx.ambush} 张牌`)
         return true
@@ -2754,7 +2755,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 && ctx.deflectRound !== ctx.ownRound && attacker.hand.length > 0) {
                 ctx.deflectRound = ctx.ownRound
                 const [discarded] = attacker.hand.splice(randomInt(attacker.hand.length), 1)
-                s.discard.push(discarded)
+                enterDiscardPile(s, discarded)
                 addLog(s, `【四两拨千斤·敌】【${nameOf(attacker)}】弃 1 张手牌`)
             }
             return
@@ -2770,7 +2771,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
             const drop = Math.min(ctx.deflectDiscard, attacker.hand.length)
             for (let i = 0; i < drop; i++) {
                 const [discarded] = attacker.hand.splice(randomInt(attacker.hand.length), 1)
-                s.discard.push(discarded)
+                enterDiscardPile(s, discarded)
             }
             addLog(s, `【四两拨千斤】【${nameOf(attacker)}】弃 ${drop} 张手牌`)
         }

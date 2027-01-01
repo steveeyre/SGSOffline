@@ -3,7 +3,7 @@ schema: 3
 id: zhenji
 name: 甄姬 / 界甄姬
 status: auto-draft
-sourceHash: c37f7c81836bee432e58f338dc914bfaada8e5fa4c49bc741b26fcc0ed5b9d85
+sourceHash: bba4a1ba652b2c13bcab0ca23013755e33d56b615056c0d874a83aa2893cbc1f
 guideCovers: ["形态差异"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异"]
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`c37f7c81836b`
+- 本文件源哈希：`bba4a1ba652b`
 - 同族其他技能组（技能组不同，不合并）：[闪甄姬（zhenji_shan）](../generals/zhenji_shan.md)
 
 ### 成员一览
@@ -54,7 +54,7 @@ guideCovers: ["形态差异"]
 
 - 甄姬（zhenji）、界甄姬（zhenji_jie） · `zhenji_qingguo`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你可以将一张黑色手牌当【闪】使用或打出。
-  - 引用：实现 4 处（`src/engine/hand-tendency.ts`×2、`src/engine/game-actions/dodge-response.ts`×1、`src/engine/general-meta.ts`×1）；AI 8 处（`src/engine/ai-synergy.ts`×4、`src/engine/ai-forecast.ts`×2、`src/engine/ai-respond-helpers.ts`×1 等 4 个文件）；检查 1 处（`checks/engine/_checks-ai.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/hand-tendency.ts`×2、`src/engine/game-actions/dodge-response.ts`×1、`src/engine/general-meta.ts`×1）；AI 8 处（`src/engine/ai-synergy.ts`×4、`src/engine/ai-forecast.ts`×2、`src/engine/ai-respond-helpers.ts`×1 等 4 个文件）；检查 2 处（`checks/engine/_checks-ai.ts`×1、`checks/engine/_checks-brawl-offense-88.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

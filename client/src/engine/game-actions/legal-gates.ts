@@ -84,6 +84,31 @@ export function yuanhuanQushuBlocksBasic(
         && (state.actionPhaseSerial ?? 0) === (holder.yuanhuanQushuActionPhaseSerial ?? 0)
 }
 
+/**
+ * 骁决（星颜良）：本回合只能使用或打出「因骁决重铸获得的牌」。
+ * 生效条件：角色带有本回合的 xiaojueRestrictTurn；放行条件是牌 id 在 xiaojueAllowedCardIds 中。
+ */
+export function xiaojueRestrictsCard(
+    state: GameState,
+    holder: GeneralInstance | null | undefined,
+    card: Pick<Card, 'id'> | null | undefined,
+): boolean {
+    if (!holder || !card) return false
+    if (holder.xiaojueRestrictTurn === undefined || holder.xiaojueRestrictTurn !== state.turnSerial) return false
+    return !(holder.xiaojueAllowedCardIds ?? []).includes(card.id)
+}
+
+/** 愎果（逄纪）：迸点没赢的角色本回合不能使用或打出与双方迸点牌类型相同的牌 */
+export function pangjiBiguoBlocksCard(
+    holder: GeneralInstance | null | undefined,
+    card: Pick<Card, 'category'> | null | undefined,
+    state?: GameState,
+): boolean {
+    if (!holder || !card || holder.pangjiBiguoBanTurn === undefined) return false
+    if (state && holder.pangjiBiguoBanTurn !== state.turnSerial) return false
+    return (holder.pangjiBiguoBanCategories ?? []).includes(String(card.category))
+}
+
 const handCardGates = new Map<HandCardGateId, HandCardGate>()
 
 /** 登记一条手牌封锁判据（同一 id 重复登记视为初始化错误） */

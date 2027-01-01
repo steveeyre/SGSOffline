@@ -3,7 +3,7 @@ schema: 3
 id: lujing_zu
 name: 族陆景
 status: auto-draft
-sourceHash: 09b2b09f705982700d2c8caa32b750f8eec07d2f356b97fff4f3ee57e37f1a44
+sourceHash: 4ee1db526b65166c3410b331a90c2a8b76b9b9e6d429986dc0885b71e85a3059
 guideCovers: ["转化优先级·探锋","发动时机·探锋","使用时机·绝围","转化优先级·绝围","补牌分配·泽烈"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·探锋","发动时机·探锋","使用时机·�
 - 审校优先级：13（变体（族））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`09b2b09f7059`
+- 本文件源哈希：`4ee1db526b65`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`
@@ -45,7 +45,7 @@ guideCovers: ["转化优先级·探锋","发动时机·探锋","使用时机·�
 
 - 族陆景（lujing_zu） · `lu_zu_zelie`（被动技（passive）；on_lose_equip）
   - 权威描述：当同族角色失去其场上最后一张牌后，你可以令一名角色本回合下一次摸牌/弃牌后，其再摸一张牌/弃一张牌。
-  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-85.ts`×3、`checks/engine/_checks-lu-zu.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/card-advantage.ts`×1、`src/engine/game-actions/skill-core.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-brawl-offense-85.ts`×6、`checks/engine/_checks-lu-zu.ts`×2、`checks/engine/_checks-spec-optional-28.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

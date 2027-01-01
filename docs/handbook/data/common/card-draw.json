@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ebb80477c6562ce4940da9e264e4c1de311170b565e55a19eb2aba098d9fef41",
+  "sourceHash": "9517b1f69f1ef0dff5bf518a87785ad77c0f94621c2c025150903bfaed3c7bf8",
   "id": "card-draw",
   "title": "补牌",
   "summary": "摸牌、观看牌堆顶、获得牌等补牌效果的通用判断：先算手牌上限与回合阶段，再决定是否发动。",
@@ -258,6 +258,11 @@
       "file": "chentai"
     },
     {
+      "id": "chenwu",
+      "name": "陈武",
+      "file": "chenwu"
+    },
+    {
       "id": "chenzhi",
       "name": "陈祗",
       "file": "chenzhi"
@@ -351,6 +356,11 @@
       "id": "dongzhao",
       "name": "董昭",
       "file": "dongzhao"
+    },
+    {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "file": "dongzhao_mou"
     },
     {
       "id": "dongzhao_sp",
@@ -526,6 +536,11 @@
       "id": "guojia_sp",
       "name": "SP郭嘉",
       "file": "guojia_sp"
+    },
+    {
+      "id": "guotu",
+      "name": "郭图",
+      "file": "guotu"
     },
     {
       "id": "guotu_jie",
@@ -1108,6 +1123,11 @@
       "file": "panghong"
     },
     {
+      "id": "pangji",
+      "name": "逄纪",
+      "file": "pangji"
+    },
+    {
       "id": "pangtong_jie",
       "name": "界庞统",
       "file": "pangtong_jie"
@@ -1336,6 +1356,11 @@
       "id": "tianfeng",
       "name": "田丰",
       "file": "tianfeng"
+    },
+    {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
     },
     {
       "id": "tianfeng_shi",
@@ -1743,6 +1768,11 @@
       "file": "xuyou"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -1856,11 +1886,6 @@
       "id": "yuanhuan",
       "name": "袁涣",
       "file": "yuanhuan"
-    },
-    {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "file": "yuanshao_sp"
     },
     {
       "id": "yuanshu",
@@ -2051,6 +2076,11 @@
       "id": "zhangzhi",
       "name": "张芝",
       "file": "zhangzhi"
+    },
+    {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
     },
     {
       "id": "zhaoyan",
@@ -2352,6 +2382,7 @@
     "chenqun_zu",
     "chenshi",
     "chentai",
+    "chenwu",
     "chenzhi",
     "chunyuqiong_mou",
     "cuiyan",
@@ -2371,6 +2402,7 @@
     "dongyun",
     "dongyun_xing",
     "dongzhao",
+    "dongzhao_mou",
     "dongzhao_sp",
     "dongzhuo",
     "dongzhuo_xing",
@@ -2406,6 +2438,7 @@
     "guojia",
     "guojia_mou",
     "guojia_sp",
+    "guotu",
     "guotu_jie",
     "guozhao_shan",
     "guyong",
@@ -2522,6 +2555,7 @@
     "pang_yu",
     "pangdegong",
     "panghong",
+    "pangji",
     "pangtong_jie",
     "pangtong_mou",
     "pangtong_shen",
@@ -2568,6 +2602,7 @@
     "taishici_sp",
     "taoqian",
     "tianfeng",
+    "tianfeng_mou",
     "tianfeng_shi",
     "wangai",
     "wangcan",
@@ -2649,6 +2684,7 @@
     "xuwen",
     "xuxin",
     "xuyou",
+    "xuyou_mou",
     "xuyou_sp",
     "yanfuren",
     "yanfuren_sp",
@@ -2672,7 +2708,6 @@
     "yanrou",
     "yanyan",
     "yuanhuan",
-    "yuanshao_sp",
     "yuanshu",
     "yuejin",
     "yuejiu",
@@ -2711,6 +2746,7 @@
     "zhangyu",
     "zhangzhaozhanghong_jie",
     "zhangzhi",
+    "zhaoang",
     "zhaoyan",
     "zhaoyan_sp",
     "zhaoyun_jie",

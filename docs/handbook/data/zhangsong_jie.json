@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "407b144ec4e6745eb92bbdeefefa692dbdcf8a80de244db9c304d551447c7566",
+  "sourceHash": "bd8d18bc30a08d776b14e82c18d5d8a036b02784a3a44c03d07183a66e2189fa",
   "group": {
     "id": "zhangsong_jie",
     "name": "界张松",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "da47a9b7ba2ea9c71f7278a6d94a674ce3dd421c550f42ddf03ec226e3521442",
+      "sourceHash": "a1185b6aba4762a4ea5e04639ba6ff2c28d7e5e4551e59f2fbdac7ab214ff041",
       "general": {
         "id": "zhangsong_jie",
         "name": "界张松",
@@ -127,7 +127,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -163,6 +163,10 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-47.ts",
                 "count": 2
               },
@@ -181,7 +185,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 2,
-        "checkRefs": 14,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -217,6 +221,10 @@
           },
           {
             "file": "checks/engine/_archetypes-check.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
             "count": 1
           },
           {
@@ -421,7 +429,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 2,
-            "checkRefs": 7,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -455,6 +463,10 @@
               {
                 "file": "checks/engine/_checks-brawl-offense-33.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-spec-optional-47.ts",

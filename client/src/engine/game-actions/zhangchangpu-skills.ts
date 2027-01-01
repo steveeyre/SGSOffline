@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 张昌蒲（魏·3 体力·女）：严教 / 省身（乱斗池）。
  *
@@ -196,7 +197,7 @@ export function resolveYanjiaoArrange(
     const leftover = cards.filter((c) => !used.has(c.id))
     if (topCards.length > 0) owner.hand.push(...topCards)
     if (bottomCards.length > 0) targetGeneral.hand.push(...bottomCards)
-    if (leftover.length > 0) state.discard.push(...leftover)
+    if (leftover.length > 0) enterDiscardPile(state, ...leftover)
     addLog(state, `【${getGeneralName(targetGeneral)}】【严教】将${topCards.length}张牌（点数和${sumTop}）分给【${getGeneralName(owner)}】，将${bottomCards.length}张牌分给自己${leftover.length > 0 ? `，剩余${leftover.length}张置入弃牌堆` : ''}`)
     if (leftover.length > 1) {
         if (kind === 'xumu') {

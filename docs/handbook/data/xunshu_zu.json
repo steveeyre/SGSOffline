@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "70b4f6c3290d8d93c6668160a38b76eee69fdfc068b86ba98a922722ac8a15ba",
+  "sourceHash": "02b00c7fe7bc072e21cfa9e5d336fe9f6f48bb61a0693b9c9ae3c24b107b1a6a",
   "group": {
     "id": "xunshu_zu",
     "name": "族荀淑",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a3b164a7d1419185c757cbd08fbff0a50c013fb5a369ddfad1233bf867111488",
+      "sourceHash": "cdd12b00d20d77e07ac8a7a8b721540a6ca09b4b13caadfd3226a2f5029838e7",
       "general": {
         "id": "xunshu_zu",
         "name": "族荀淑",
@@ -45,17 +45,13 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 1,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
-              },
               {
                 "file": "src/engine/game-actions/xunshu-zu-skills.ts",
                 "count": 1
@@ -68,10 +64,6 @@
               }
             ],
             "checkFiles": [
-              {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 2
-              },
               {
                 "file": "checks/engine/_checks-xunshu-zu.ts",
                 "count": 1
@@ -309,17 +301,13 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 1,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
-                "count": 1
-              },
               {
                 "file": "src/engine/game-actions/xunshu-zu-skills.ts",
                 "count": 1
@@ -332,10 +320,6 @@
               }
             ],
             "checkFiles": [
-              {
-                "file": "checks/engine/_checks-ai.ts",
-                "count": 2
-              },
               {
                 "file": "checks/engine/_checks-xunshu-zu.ts",
                 "count": 1

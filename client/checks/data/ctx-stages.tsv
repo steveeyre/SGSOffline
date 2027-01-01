@@ -1270,9 +1270,6 @@ yanrou_choutao_cardId	结算
 yanrou_choutao_self	结算
 yanrou_choutao_user	结算
 yanyan_juzhan_phase	询问+结算
-yuanshao_sp_huimeng_cardId	询问+结算+续跑
-yuanshao_sp_huimeng_targetIndex	询问+结算+续跑
-yuanshao_sp_huimeng_userIndex	询问+结算+续跑
 yuanshu_mou_jinming_choice	未判定
 yuanshu_mou_xiaoshi_cardId	结算
 yuanshu_mou_xiaoshi_targets	结算
@@ -1312,8 +1309,8 @@ zhangfei_sp_baohe_actor	询问+结算+续跑
 zhangfei_sp_baohe_resumeActor	询问+结算+续跑
 zhangfei_sp_baohe_targets	询问+结算+续跑
 zhangfei_tishen_recoverCount	询问+结算
-zhanghe_jing_qiaobian_moveDest	询问+结算+续跑
-zhanghe_jing_qiaobian_moveSource	询问+结算+续跑
+zhanghe_jie_qiaobian_moveDest	询问+结算+续跑
+zhanghe_jie_qiaobian_moveSource	询问+结算+续跑
 zhanghe_qiaobian_draw_skipAction	询问+结算+续跑
 zhanghe_qiaobian_phase	询问+结算+续跑
 zhanghe_shan_xianzhu_use_cardId	询问+结算
@@ -1574,3 +1571,9 @@ zhuzhi_sp_fengzhi_target	结算
 zumao_juedi_candidates	询问+结算
 zumao_yinbing_max	询问+结算
 zuoci_jie_xinsheng_skillIds	询问+结算
+zhaoang_zhongjie_dyingIndex	询问+结算
+zhaoang_sushou_active	询问+结算+续跑
+zhaoang_sushou_shown	询问+续跑
+zhaoang_sushou_own_ids	询问+续跑
+zhaoang_sushou_x	询问+续跑
+zhaoang_sushou_stage	询问

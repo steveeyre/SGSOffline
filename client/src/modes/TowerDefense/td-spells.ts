@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../../engine/game-actions/card-loss-hooks'
 /**
  * 塔防模式：术法结算（设计稿 §2.4）。
  *
@@ -146,6 +147,6 @@ export function castSpell(state: TdFieldState, cast: TdSpellCast): TdCastResult 
 
     state.fee -= CARD_COST.spell
     state.hand = state.hand.filter(c => c.id !== card.id)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     return { ok: true }
 }

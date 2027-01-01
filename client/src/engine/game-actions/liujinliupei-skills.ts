@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现。
  *
@@ -130,7 +131,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MANHOU}_discard`, ((state
     for (const id of ids.slice(0, 1)) {
         const detached = detachCardFromHandOrEquip(state, general, id)
         if (!('error' in detached)) {
-            state.discard.push(detached)
+            enterDiscardPile(state, detached)
             markCentralCard(state, detached)
             detached.discardTurn = state.turnSerial
             addLog(state, `【${getGeneralName(general)}】【蛮后】②弃置${cardFullName(detached)}`)
@@ -174,7 +175,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MANHOU}_field`, ((state, 
     for (const id of ids.slice(0, 1)) {
         const detached = detachCardFromHandOrEquip(state, victim, id)
         if (!('error' in detached)) {
-            state.discard.push(detached)
+            enterDiscardPile(state, detached)
             markCentralCard(state, detached)
             detached.discardTurn = state.turnSerial
             addLog(state, `【${getGeneralName(general)}】【蛮后】③弃置【${getGeneralName(victim)}】的${cardFullName(detached)}`)
@@ -453,7 +454,7 @@ registerSkillHandler('liujinliupei_jiusi', runLiujinJiusi)
 // 钟毓 · 智对 / 捷思
 // ─────────────────────────────────────────────────────────────
 
-/** 智对（钟毓）：与上一张牌（全场共享）的牌名字数与类别均相同则摸两张；均不同则本回合失效 */
+/** 智对（钟毓）：与上一张牌（全场共享）的牌名字数与类别均相同则二选一（摸两张 / 此牌不计入次数）；均不同则本回合失效 */
 export function maybeZhongyuZhidui(state: GameState, general: GeneralInstance, card: Card): void {
     const len = cardNameLength(card)
     const cat = String(card.category ?? '')
@@ -467,8 +468,22 @@ export function maybeZhongyuZhidui(state: GameState, general: GeneralInstance, c
     if (general.zhiduiDisabledTurn === turn) return
     if (prevLen === undefined || prevCat === undefined) return
     if (prevLen === len && prevCat === cat) {
-        const n = draw(state, general, 2)
-        addLog(state, `【${getGeneralName(general)}】【智对】与上一张牌名字数与类别均相同，摸${n}张牌`)
+        // 原文「你可以摸两张牌或令此牌不计入次数」：必须由玩家（或 AI）二选一，不能引擎直接摸牌
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: 'zhongyu_zhidui',
+                skillName: '智对',
+                description: `此牌与上一张牌牌名字数与类别均相同：摸两张牌，或令此牌不计入次数`,
+                options: [
+                    { action: 'draw2', label: '摸两张牌' },
+                    { action: 'nocount', label: '令此牌不计入次数' },
+                ],
+                zhongyu_zhidui_card_id: card.id,
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】可发动【智对】（${cardFullName(card)}）`)
         return
     }
     if (prevLen !== len && prevCat !== cat) {
@@ -476,6 +491,36 @@ export function maybeZhongyuZhidui(state: GameState, general: GeneralInstance, c
         addLog(state, `【${getGeneralName(general)}】【智对】与上一张牌均不同，本回合失效`)
     }
 }
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhongyu_zhidui', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const action = String((data as { action?: string }).action ?? 'decline')
+    if (action === 'draw2') {
+        const n = draw(state, general, 2)
+        addLog(state, `【${getGeneralName(general)}】【智对】摸${n}张牌`)
+        return
+    }
+    if (action === 'nocount') {
+        const cardId = ctx.zhongyu_zhidui_card_id
+        const used = cardId
+            ? (getCentralCards(state).find(c => c.id === cardId) ?? state.discard.find(c => c.id === cardId))
+            : undefined
+        if (used && isSlashLikeCard(used)) {
+            if (used.attackCountedThisTurn) {
+                state.attackUsedThisTurn = Math.max(0, (state.attackUsedThisTurn ?? 0) - 1)
+                used.attackCountedThisTurn = false
+            }
+            addLog(state, `【${getGeneralName(general)}】【智对】令此【杀】不计入次数`)
+        } else if (used && used.name === BasicCardName.WINE) {
+            // 仅回退本阶段刚用掉的【酒】额度，已获得的酒效果保留
+            general.wineUsedPhaseKey = undefined
+            addLog(state, `【${getGeneralName(general)}】【智对】令此【酒】不计入次数`)
+        } else {
+            addLog(state, `【${getGeneralName(general)}】【智对】令此牌不计入次数`)
+        }
+    }
+}) as ResponseHandler)
 
 /** 捷思（钟毓）：选 1~5，随机获得该牌名字数的一张牌；新牌名可弃置X张牌提高本阶段上限 */
 const JIESI = 'zhongyu_jiesi'
@@ -558,7 +603,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIESI}_discard`, ((state,
     for (const id of ids) {
         const detached = detachCardFromHandOrEquip(state, general, id)
         if ('error' in detached) continue
-        state.discard.push(detached)
+        enterDiscardPile(state, detached)
         dropped += 1
     }
     if (dropped > 0) {

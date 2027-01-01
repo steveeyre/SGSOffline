@@ -3,7 +3,7 @@ schema: 3
 id: menghuo_jie
 name: 界孟获
 status: auto-draft
-sourceHash: a70c05dcb7675f148131a86f0aa0208a885156124e40c78ef9a3251a37ef9567
+sourceHash: e8ce8fe6f354d2459efc2065a623f13e77c570a0f0c550700303062893b8adb7
 guideCovers: ["发动时机·再起","补牌分配·再起"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·再起","补牌分配·再起"]
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`a70c05dcb767`
+- 本文件源哈希：`e8ce8fe6f354`
 - 同族其他技能组（技能组不同，不合并）：[孟获（menghuo）](../generals/menghuo.md)、[谋孟获（menghuo_mou）](../generals/menghuo_mou.md)、[SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -39,7 +39,7 @@ guideCovers: ["发动时机·再起","补牌分配·再起"]
 
 - 界孟获（menghuo_jie） · `menghuo_jie_zaiqi`（主动技（active）；回合结束时（on_turn_end））
   - 权威描述：弃牌阶段结束时，你可以令至多X名角色各选择一项（X为本回合置入弃牌堆的红色牌数量）：1.摸一张牌；2.令你回复1点体力。
-  - 引用：实现 5 处（`src/engine/game-actions/weizi-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-spec-optional-31.ts`×2、`checks/engine/_checks-weizi.ts`×1、`checks/engine/_skill-confirm-policy.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/weizi-skills.ts`×4、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-spec-optional-31.ts`×2、`checks/engine/_checks-weizi.ts`×2、`checks/engine/_skill-confirm-policy.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

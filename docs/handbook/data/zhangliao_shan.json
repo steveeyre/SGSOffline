@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "42bef1f2fd327b6c61ab307b970c8df2807c0a16e831013b7955cb550947c018",
+  "sourceHash": "a0ca77ac3aed99e2dd9a6f9c738911d840178b6ef26822b8d2a32d2a31e60863",
   "group": {
     "id": "zhangliao_shan",
     "name": "闪张辽",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d6be666d7a1302a2904159c6ec02fb00847fada2b84b6d581bc2b9d9840975b9",
+      "sourceHash": "bcd3ab657edf07e65ec9b5d0ecd66231816603b4bfde371af613ba7816825ec8",
       "general": {
         "id": "zhangliao_shan",
         "name": "闪张辽",
@@ -111,13 +111,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/game-actions/base.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/activation-preselect.ts",
                 "count": 1
@@ -148,7 +152,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-skills-1.ts",
@@ -161,7 +165,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 12,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -196,7 +200,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-3b.ts",
-            "count": 4
+            "count": 6
           }
         ]
       },
@@ -401,13 +405,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 4,
+            "literalImplRefs": 6,
             "baseOnlyImplRefs": 0,
-            "implRefs": 4,
+            "implRefs": 6,
             "aiRefs": 5,
-            "checkRefs": 6,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/game-actions/base.ts",
+                "count": 2
+              },
               {
                 "file": "src/engine/activation-preselect.ts",
                 "count": 1
@@ -438,7 +446,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-3b.ts",
-                "count": 4
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-skills-1.ts",

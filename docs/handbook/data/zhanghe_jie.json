@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bdb9288f16c6647b7dddd4cb5a958bf633654a3b552bd7f599dcbc420f11db71",
+  "sourceHash": "b6593b019a2e1164b235f2e1b543f68a981f262c009a50ec53d3fb1741f67689",
   "group": {
     "id": "zhanghe_jie",
     "name": "界张郃",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3c3b56a442c7f557cfa6a7eca945ef309b182a0c1c713b30b0ff4cbc2b8fb862",
+      "sourceHash": "6671ac1cf7bbd3910ba06bdfb7af75ab989701c9d977565dc5e07ae8e410ab10",
       "general": {
         "id": "zhanghe_jie",
         "name": "界张郃",
@@ -36,7 +36,7 @@
       ],
       "skills": [
         {
-          "id": "zhanghe_jing_qiaobian",
+          "id": "zhanghe_jie_qiaobian",
           "name": "巧变",
           "description": "游戏开始时，你额外摸两张牌。回合结束时，若本回合你有阶段被跳过，你摸一张牌。你可以弃置一张手牌，跳过一个阶段（准备阶段和结束阶段除外）。若你以此法跳过了：摸牌阶段，你可以获得至多两名角色的各一张手牌；出牌阶段，你可以移动场上的一张牌。",
           "type": "passive",
@@ -197,7 +197,7 @@
           "internalized": true
         },
         {
-          "id": "zhanghe_jing_qiaobian-trigger",
+          "id": "zhanghe_jie_qiaobian-trigger",
           "category": "时机",
           "text": "触发时机 on_game_start：确认触发条件与是否值得发动，别错过响应窗口。",
           "skill": "巧变",
@@ -206,7 +206,7 @@
           "internalized": true
         },
         {
-          "id": "zhanghe_jing_qiaobian-discard-cost",
+          "id": "zhanghe_jie_qiaobian-discard-cost",
           "category": "代价",
           "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
           "skill": "巧变",
@@ -242,7 +242,7 @@
       "name": "巧变",
       "variants": [
         {
-          "id": "zhanghe_jing_qiaobian",
+          "id": "zhanghe_jie_qiaobian",
           "name": "巧变",
           "type": "passive",
           "trigger": "on_game_start",
@@ -356,7 +356,7 @@
       ]
     },
     {
-      "id": "zhanghe_jing_qiaobian-trigger",
+      "id": "zhanghe_jie_qiaobian-trigger",
       "category": "时机",
       "text": "触发时机 on_game_start：确认触发条件与是否值得发动，别错过响应窗口。",
       "skill": "巧变",
@@ -368,7 +368,7 @@
       ]
     },
     {
-      "id": "zhanghe_jing_qiaobian-discard-cost",
+      "id": "zhanghe_jie_qiaobian-discard-cost",
       "category": "代价",
       "text": "有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。",
       "skill": "巧变",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f9bcc896ab17c62b96f577c7ec356f5cf8b67f494cb5e075019a7434d446b337",
+  "sourceHash": "994b62d7102bc8ef63de904baddd4c3639e12390ac83b1f1907f8f8d1c2de8fd",
   "group": {
     "id": "caoxian",
     "name": "曹宪",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "eefb14c7771a6d9db64854d341cc023c04e3ff32baa28c8361f2434fdded2b7e",
+      "sourceHash": "6f6e327c354c636b779fe4505e184c1c516164b07142776aedf79225180334b7",
       "general": {
         "id": "caoxian",
         "name": "曹宪",
@@ -111,7 +111,7 @@
       "generalRefs": {
         "implRefs": 40,
         "aiRefs": 1,
-        "checkRefs": 54,
+        "checkRefs": 61,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-passive-new-skills.ts",
@@ -151,7 +151,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
-            "count": 30
+            "count": 37
           }
         ]
       },

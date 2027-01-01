@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7978d9383c1951144c562de87852703183c8d3f02fe7112c03b5fa3f6d7f306b",
+  "sourceHash": "86a928a79fd2a12fdb03210d976db032d3066d1e0805f34ea5a6f57dc40e0574",
   "group": {
     "id": "huangzu_shi",
     "name": "势黄祖",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "20857aac5eced40386ddbcb1456b50cd0b88f234cf3ccd2bec4fcad8e091a913",
+      "sourceHash": "8fa24eafda79b0c8789fec54f82b26cf4d70a82ffcba83c0f3474ce621e3e6c0",
       "general": {
         "id": "huangzu_shi",
         "name": "势黄祖",
@@ -53,15 +53,15 @@
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/card-play.ts",
-                "count": 1
-              },
-              {
                 "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
                 "count": 1
               },
               {
                 "file": "src/engine/legal-actions.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/target-predicates.ts",
                 "count": 1
               }
             ],
@@ -284,15 +284,15 @@
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/card-play.ts",
-                "count": 1
-              },
-              {
                 "file": "src/engine/game-actions/zu-zhuge-misc-skills.ts",
                 "count": 1
               },
               {
                 "file": "src/engine/legal-actions.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/target-predicates.ts",
                 "count": 1
               }
             ],

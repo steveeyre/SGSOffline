@@ -15,6 +15,7 @@ import {
     GameState,
     GeneralInstance,
     ResponseType,
+    TrickCardName,
     TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getHandLimit, isSlashLikeCard, maybeChunlaoPickup } from './game-state'
@@ -29,7 +30,7 @@ import { generalHasSkill as hasSkillById } from './skill-state'
 import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
 import { discardCardsOf, recoverHp, currentPhaseKey, luansuoBlocksHandDiscard } from './game-actions/base'
-import { registerCardLostHook } from './game-actions/card-loss-hooks'
+import { registerCardLostHook, enterDiscardPile } from './game-actions/card-loss-hooks'
 import { triggerDuanweiLangmieActionEnd } from './game-actions/duanwei-zhangchunhua-sp-skills'
 import { triggerCaozhenSpSidiActionEnd } from './game-actions/caozhen-sp-skills'
 import { maybeYuanhuanQushuDiscardBasics } from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
@@ -222,7 +223,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
                 lhTarget.hand.push(...lhBack)
                 addLog(state, `【${getGeneralName(general)}】【离魂】将该阶段获得的${lhBack.length}张牌交还给【${getGeneralName(lhTarget)}】`)
             } else {
-                state.discard.push(...lhBack)
+                enterDiscardPile(state, ...lhBack)
             }
             markCardStateBaseline(state, general)
         }
@@ -447,7 +448,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
             const idx = general.hand.indexOf(c)
             if (idx < 0) continue
             general.hand.splice(idx, 1)
-            state.discard.push(c)
+            enterDiscardPile(state, c)
             dropped.push(c)
             debt--
         }
@@ -773,7 +774,7 @@ const pickLihunReturn: ResponseHandler = (state, general, pending, data) => {
         target.hand.push(...picked)
         addLog(state, `【${getGeneralName(owner)}】【离魂】将${picked.map(cardFullName).join('、')}交还给【${getGeneralName(target)}】`)
     } else {
-        state.discard.push(...picked)
+        enterDiscardPile(state, ...picked)
     }
     markCardStateBaseline(state, owner)
     enterDiscardPhaseOrSkip(state, owner)
@@ -1011,31 +1012,48 @@ export function finishDiscardPhaseTail(state: GameState): void {
             && hasSkillById(g, 'zhangliao_shen_zhiti') && g.zhitiTurn !== state.turnSerial)
         if (zhitiOwner) {
             zhitiOwner.zhitiTurn = state.turnSerial
+            // 止啼拆牌优先挑敌方下一轮输出牌：杀 / 进攻锦囊 > 其他锦囊 > 装备 > 闪桃等防御牌；
+            // 手牌按价值排序后从高到低弃，装备区、判定区依次兜底。
+            const zhitiRank = (c: Card): number => {
+                if (isSlashLikeCard(c)) return 100
+                if (c.category === CardCategory.TRICK) {
+                    if ([String(TrickCardName.DUEL), String(TrickCardName.FIRE_ATTACK), String(TrickCardName.ARROWS),
+                        String(TrickCardName.BARBARIANS), String(TrickCardName.DISMANTLE), String(TrickCardName.STEAL)]
+                        .includes(String(c.name))) return 80
+                    return 50
+                }
+                if (c.category === CardCategory.EQUIPMENT) return 40
+                return 20
+            }
+            const zhitiHand = [...general.hand].sort((a, b) => zhitiRank(b) - zhitiRank(a)
+                || (b.value ?? 0) - (a.value ?? 0))
+            const zhitiEquips = Object.entries(general.equip)
+                .filter(([, c]) => !!c)
+                .map(([slot, c]) => ({ slot, c: c as Card }))
+                .sort((a, b) => zhitiRank(b.c) - zhitiRank(a.c))
             let dropped = 0
             for (let i = 0; i < abolishedCount; i++) {
-                const handCard = general.hand.shift()
+                const handCard = zhitiHand.shift()
                 if (handCard) {
-                    state.discard.push(handCard)
+                    general.hand.splice(general.hand.indexOf(handCard), 1)
+                    enterDiscardPile(state, handCard)
                     dropped += 1
                     continue
                 }
-                const slot = (Object.keys(general.equip) as Array<keyof typeof general.equip>)
-                    .find(k => !!general.equip[k])
-                if (!slot) {
-                    const judgeCard = general.judgeZone.shift()
-                    if (judgeCard) {
-                        state.discard.push(judgeCard)
-                        dropped += 1
-                        continue
-                    }
-                    break
-                }
-                const equipCard = general.equip[slot]
-                if (equipCard) {
-                    state.discard.push(equipCard)
-                    general.equip[slot] = undefined as any
+                const equipEntry = zhitiEquips.shift()
+                if (equipEntry) {
+                    enterDiscardPile(state, equipEntry.c)
+                    general.equip[equipEntry.slot as keyof typeof general.equip] = undefined as any
                     dropped += 1
+                    continue
                 }
+                const judgeCard = general.judgeZone.shift()
+                if (judgeCard) {
+                    enterDiscardPile(state, judgeCard)
+                    dropped += 1
+                    continue
+                }
+                break
             }
             if (dropped > 0) {
                 addLog(state, `【${getGeneralName(zhitiOwner)}】【止啼】弃置【${getGeneralName(general)}】的${dropped}张牌`)

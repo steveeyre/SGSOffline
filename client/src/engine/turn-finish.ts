@@ -5,6 +5,7 @@
  */
 import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
+    BasicCardName,
     CardSuit,
     GameState,
     GeneralInstance,
@@ -53,7 +54,6 @@ import { newBatchTurnEnd } from './game-actions/brawl-passive-new-skills'
 import { clearNewBatchTurnEnd, maybeYangzhiWanyiTurnEnd } from './game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { maybePianchongPhaseEnd } from './pianchong'
-import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
 import { currentPhaseKey, getCentralCards } from './game-actions/base'
 import { maybeHanfuJieyingEndPhase } from './game-actions/xiahouhui-guohuai-hanfu-skills'
 import { cleanupZhouyuShanMieguoExtraTurnEnd, maybeZhouyuShanMieguoNormalTurnEnd, maybeZhouyuShanXiangErEndPhase } from './game-actions/yanjun-luxun-zhouyu-skills'
@@ -118,7 +118,10 @@ export function initTurnFinish(deps: TurnFinishDeps): void {
     triggerZhimeng = deps.triggerZhimeng
 }
 
-/** 承诏（董承）：优先对残血、少牌的敌方核心拼点；无手牌角色不能拼，不拿队友当靶子 */
+/** 承诏（董承）：优先对残血、少牌的裸装敌方拼点；有防具/明闪的目标降权（虚拟杀无视防具，
+ *  打无防御的残血收益更高）；无手牌角色不能拼，不拿队友当靶子。
+ * 「明闪」只指已经公开在手里的【闪】：承诏本身没有“明置牌”效果，不能用 revealedCardIds
+ *  非空当明闪代理——已展示的杀/锦囊/装备不算明闪。 */
 export function pickDongchengChengzhaoTarget(
     state: GameState, general: GeneralInstance,
 ): { g: GeneralInstance; i: number } | undefined {
@@ -126,7 +129,14 @@ export function pickDongchengChengzhaoTarget(
         .map((g, i) => ({ g, i }))
         .filter(({ g }) => g.alive && g !== general && g.hand.length > 0
             && g.faction !== general.faction)
-        .sort((a, b) => (a.g.hp - b.g.hp) || (a.g.hand.length - b.g.hand.length) || (a.i - b.i))[0]
+        .map(({ g, i }) => {
+            const armored = !!g.equip?.armor
+            const revealedDodge = (g.hand ?? []).some(c =>
+                (g.revealedCardIds ?? []).includes(c.id) && c.name === BasicCardName.DODGE)
+            const score = g.hp + g.hand.length + (armored ? 6 : 0) + (revealedDodge ? 3 : 0)
+            return { g, i, score }
+        })
+        .sort((a, b) => (a.score - b.score) || (a.i - b.i))[0]
 }
 
 export function finishTurn(state: GameState): void {
@@ -180,6 +190,8 @@ export function finishTurn(state: GameState): void {
         && triggerZhiming(state, general, 'discard')) return
     // 逐日（谋姜维）：弃牌阶段结束时手牌数变化则拼点
     if (general) maybeZhuri(state, general)
+    // 弃牌阶段结束、进入结束阶段：此后触发的技能都按结束阶段记（文本对账按 turnPhase 判定）
+    state.turnPhase = TurnPhase.TURN_END
     // 坚白（族陆郁生）：每回合结束时由本回合发动过坚白的角色交出一张牌并摸X张（不限于当前回合角色）
     for (const g of state.generals) if (g.alive) maybeJianbaiEnd(state, g)
     // 高视 / 苦渡（族杨修 / 族杨众）：结束阶段
@@ -248,7 +260,6 @@ export function finishTurnTail(state: GameState): void {
 /** 结束阶段在党伐检查点之后的收尾：回答后从这里续接，避免重跑前面的结束阶段钩子。 */
 export function finishTurnTailAfterDangfa(state: GameState): void {
     const general = getActiveGeneral(state)
-    maybeJianlouGain(state)
     // 穿屋（张华）：回合结束时恢复本回合失去的技能
     restoreChuanwu(state)
     // 博览（钟琰）：本阶段结束，收回授予的技能

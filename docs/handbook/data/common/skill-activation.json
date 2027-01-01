@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3ae85123ccfa97b3382647f9bcfe723261a87b9eb899f65a7c356e0c0b61ab2c",
+  "sourceHash": "21c04d750a19b5b5e5040182c7519f7654cb661d6fc2ffc5de46fba0feebf44c",
   "id": "skill-activation",
   "title": "技能发动与代价",
   "summary": "技能发动与代价：先看时机、次数、代价与收益，不是亮了就点；限定技留给关键回合。",
@@ -368,6 +368,11 @@
       "file": "dongzhao"
     },
     {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "file": "dongzhao_mou"
+    },
+    {
       "id": "dongzhao_sp",
       "name": "SP董昭",
       "file": "dongzhao_sp"
@@ -531,6 +536,11 @@
       "id": "guojia_sp",
       "name": "SP郭嘉",
       "file": "guojia_sp"
+    },
+    {
+      "id": "guotu",
+      "name": "郭图",
+      "file": "guotu"
     },
     {
       "id": "guotu_jie",
@@ -1153,6 +1163,11 @@
       "file": "panghong"
     },
     {
+      "id": "pangji",
+      "name": "逄纪",
+      "file": "pangji"
+    },
+    {
       "id": "pangtong_jie",
       "name": "界庞统",
       "file": "pangtong_jie"
@@ -1416,6 +1431,11 @@
       "id": "tianfeng",
       "name": "田丰",
       "file": "tianfeng"
+    },
+    {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
     },
     {
       "id": "tianfeng_shi",
@@ -1803,6 +1823,11 @@
       "file": "xuyou"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -2133,6 +2158,11 @@
       "file": "zhangzhaozhanghong_jie"
     },
     {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
+    },
+    {
       "id": "zhaoyan",
       "name": "赵俨",
       "file": "zhaoyan"
@@ -2454,6 +2484,7 @@
     "dongyun",
     "dongyun_xing",
     "dongzhao",
+    "dongzhao_mou",
     "dongzhao_sp",
     "dongzhuo",
     "dongzhuo_xing",
@@ -2487,6 +2518,7 @@
     "guanyu_sp",
     "guojia_mou",
     "guojia_sp",
+    "guotu",
     "guotu_jie",
     "guozhao_shan",
     "guyong",
@@ -2611,6 +2643,7 @@
     "pangde",
     "pangdegong",
     "panghong",
+    "pangji",
     "pangtong_jie",
     "pangtong_mou",
     "pangtong_shen",
@@ -2664,6 +2697,7 @@
     "taoqian",
     "tianchou",
     "tianfeng",
+    "tianfeng_mou",
     "tianfeng_shi",
     "wangai",
     "wangbi",
@@ -2741,6 +2775,7 @@
     "xushi",
     "xuwen",
     "xuyou",
+    "xuyou_mou",
     "xuyou_sp",
     "yanfuren",
     "yanfuren_sp",
@@ -2807,6 +2842,7 @@
     "zhangyi_sp",
     "zhangyu",
     "zhangzhaozhanghong_jie",
+    "zhaoang",
     "zhaoyan",
     "zhaoyan_sp",
     "zhaoyun_jing",

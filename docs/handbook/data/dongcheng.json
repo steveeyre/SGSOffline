@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9e1c7349955c2e45fc705247282f114dd7c6cfe424e545aa40dbcf71f8a1cee4",
+  "sourceHash": "c8196470112d2bca20490f7ed5cd25cf800dc469b41897b8e29dd534b28edadf",
   "group": {
     "id": "dongcheng",
     "name": "董承",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c0e6604e32221e622a3001f9ae67a3c115edfb95b7b174247eff019d63b1987e",
+      "sourceHash": "00b63a7687a91e829434a4f8cb191c5e42b6450195ec11a554d888ae1dddecee",
       "general": {
         "id": "dongcheng",
         "name": "董承",
@@ -99,7 +99,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 9,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -118,7 +118,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-2.ts",
-            "count": 1
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-core.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: madai
 name: 界马岱
 status: auto-draft
-sourceHash: f0b79e96f9f326a6297be831e1355e933a0c809daefd291b1795ca5ab1c29a1a
+sourceHash: 7de0ef7d854fbb02943e286655e5b0c5d8ce13e1dd45f3c2133370d41c8bf411
 ---
 
 # 界马岱（madai）
@@ -16,7 +16,7 @@ sourceHash: f0b79e96f9f326a6297be831e1355e933a0c809daefd291b1795ca5ab1c29a1a
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`f0b79e96f9f3`
+- 本文件源哈希：`7de0ef7d854f`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`balance_ext`、`brawl`

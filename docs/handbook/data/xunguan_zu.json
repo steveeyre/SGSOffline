@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d4021a5f66993b0b4da66e69dab15d459727f34f62731ffa87e414f70decef4c",
+  "sourceHash": "ec4331d0bf1162e25d17f0583306eec337a98518b6cc805ff98d81269cfc41a5",
   "group": {
     "id": "xunguan_zu",
     "name": "族荀灌",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6d853299545773615a7d9d01321e43a4363bc487d3efa4f9787330ff158d5a87",
+      "sourceHash": "f7b0413525647e28f7856eef0e71f15681bf04c145383f96a19a1d6016eb3e92",
       "general": {
         "id": "xunguan_zu",
         "name": "族荀灌",
@@ -159,7 +159,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 14,
+        "checkRefs": 24,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -186,7 +186,7 @@
           },
           {
             "file": "checks/engine/_checks-xunshu-zu.ts",
-            "count": 10
+            "count": 20
           }
         ]
       },

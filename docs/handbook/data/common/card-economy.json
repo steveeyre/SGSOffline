@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "40a5c58b0a8c39e7abbd13f6c8143e0f2acc678996b5b70ba1b0ebda40ac81ec",
+  "sourceHash": "422e00a001d35f5b5e7c2b06650450049e662b08707b8069e998d453a82c2786",
   "id": "card-economy",
   "title": "过牌与牌差",
   "summary": "过牌、换牌、重铸、制衡与牌差循环：先算净牌差与手牌质量，不要只追摸牌数量。",
@@ -101,6 +101,11 @@
       "id": "chentai",
       "name": "陈泰",
       "file": "chentai"
+    },
+    {
+      "id": "chenwu",
+      "name": "陈武",
+      "file": "chenwu"
     },
     {
       "id": "chenzhi",
@@ -463,6 +468,11 @@
       "file": "pang_yu"
     },
     {
+      "id": "pangji",
+      "name": "逄纪",
+      "file": "pangji"
+    },
+    {
       "id": "pangtong_jie",
       "name": "界庞统",
       "file": "pangtong_jie"
@@ -773,6 +783,11 @@
       "file": "xuwen"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "yangbiao_zu",
       "name": "族杨彪",
       "file": "yangbiao_zu"
@@ -811,11 +826,6 @@
       "id": "yanliang_xing",
       "name": "星颜良",
       "file": "yanliang_xing"
-    },
-    {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "file": "yuanshao_sp"
     },
     {
       "id": "yuejin",
@@ -1021,6 +1031,7 @@
     "chenqun_zu",
     "chenshi",
     "chentai",
+    "chenwu",
     "chenzhi",
     "dengzhi",
     "dongbai",
@@ -1093,6 +1104,7 @@
     "menghuo_mou",
     "niufu",
     "pang_yu",
+    "pangji",
     "pangtong_jie",
     "pangtong_mou",
     "pangtong_sp",
@@ -1155,6 +1167,7 @@
     "xunxu",
     "xunyou_zu",
     "xuwen",
+    "xuyou_mou",
     "yangbiao_zu",
     "yanghu",
     "yangxiu_zu",
@@ -1163,7 +1176,6 @@
     "yangzhong_zu",
     "yanjun",
     "yanliang_xing",
-    "yuanshao_sp",
     "yuejin",
     "yufan",
     "zhanghe_sp",

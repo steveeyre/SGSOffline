@@ -3,7 +3,7 @@ schema: 3
 id: guotu_jie
 name: 界郭图逢纪
 status: auto-draft
-sourceHash: d60f4a6beb6c74432f75af5ab0e5d1b0214154783c9ca55c9af0a7528e7ec7f6
+sourceHash: a14608121babdd067f40cfd62e96ba718eb9b184d4f13a6db0e1a8478c970998
 guideCovers: ["补牌分配·急攻","转化优先级·饰非","代价取舍·饰非"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·急攻","转化优先级·饰非","代价取舍·�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`d60f4a6beb6c`
+- 本文件源哈希：`a14608121bab`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

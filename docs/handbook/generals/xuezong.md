@@ -3,7 +3,7 @@ schema: 3
 id: xuezong
 name: 薛综
 status: auto-draft
-sourceHash: 4f5027e1bd8aeda43eef392e5e1dee1f199dbe6dc079cfb5fec004d0340fd913
+sourceHash: 7cf8b18d236ac1a9e135710d9a3fda7538ab35b5da0850f9c7eee4e5e5b58f42
 guideCovers: ["发动时机·诫训","代价取舍·诫训"]
 ---
 
@@ -14,10 +14,10 @@ guideCovers: ["发动时机·诫训","代价取舍·诫训"]
 - 技能组：薛综（xuezong）
 - 定位：牌差 / 破坏手牌
 - 合并形态数：1
-- 审校优先级：9（无检查引用：复难；长文本技能：诫训）
+- 审校优先级：6（长文本技能：诫训）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`4f5027e1bd8a`
+- 本文件源哈希：`7cf8b18d236a`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["发动时机·诫训","代价取舍·诫训"]
 
 - 薛综（xuezong） · `xuezong_funan`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当其他角色使用或打出牌响应你使用的牌时，你可以令其获得你使用的牌（其本回合不能使用或打出此牌），然后你获得其使用或打出的牌。
-  - 引用：实现 7 处（`src/engine/game-actions/respond-tail.ts`×3、`src/engine/game-actions/respond-skill-activate.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/respond-tail.ts`×3、`src/engine/game-actions/respond-skill-activate.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-zero-assert.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 诫训（xuezong_jiexun）

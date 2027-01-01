@@ -10,7 +10,7 @@
 import { BasicCardName, CardSuit, CardCategory, TurnPhase, TrickCardName } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, findPending, finishChecks } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
-import { dealDamage, handleNegateRespond, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout } from '../../src/engine/game-actions'
+import { dealDamage, handleNegateRespond, handleRespond, handleUseCard, handleUseSkill, loseHp, negateWindowTimeout } from '../../src/engine/game-actions'
 import { canUseFanceAsNegate } from '../../src/engine/card-utils'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
 import { runPhaseEndHooks } from '../../src/engine/game-actions/phase-end-hooks'
@@ -78,18 +78,14 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     const foe = s.generals[FOE]
     const foeSlash = card('sj-used', BasicCardName.ATTACK, CardSuit.CLUB, 5)
     runCardUsedHooks(s, foe, foeSlash)
-    check('神君：他人用【杀】且手里有同名牌时弹出询问', !!findPending(s, SHENJUN),
-        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
-    handleRespond(s, xs.playerId, { action: 'confirm' } as any)
-    check('神君：展示后记录牌名与“神君”牌',
-        (xs.shenjunNames ?? []).includes(String(BasicCardName.ATTACK))
+    check('神君：他人用【杀】时强制展示同名牌并记为“神君”（不弹询问）',
+        !findPending(s, SHENJUN) && (xs.shenjunNames ?? []).includes(String(BasicCardName.ATTACK))
         && (xs.shenjunCards ?? []).includes('sj-1'),
-        `names=${xs.shenjunNames} cards=${xs.shenjunCards}`)
+        `pending=${s.pendingResponseQueue.map(q => (q.context as any)?.skillId)} names=${xs.shenjunNames} cards=${xs.shenjunCards}`)
     s.pendingResponseQueue = []
     runCardUsedHooks(s, foe, card('sj-virtual', BasicCardName.ATTACK, CardSuit.HEART, 8, CardCategory.BASIC, { virtual: true }))
-    check('神君：虚拟牌使用同样可记录为“神君”', !!findPending(s, SHENJUN),
+    check('神君：虚拟牌使用同样强制记录为“神君”', !findPending(s, SHENJUN),
         s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
-    handleRespond(s, xs.playerId, { action: 'confirm' } as any)
     // 改为任意阶段结束时可用：不在荀淑自己的出牌阶段也能发动
     s.pendingResponseQueue = []
     s.turnPhase = TurnPhase.TURN_END
@@ -355,6 +351,195 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     runCardStateSyncHooks(s)
     check('云影：任意入口失去手牌也记录本回合失去过手牌',
         target.yunyingHandLossTurn === 8, target.yunyingHandLossTurn)
+}
+
+{
+    // ── 遁迹：每回合首次黑色牌才触发；红色牌、同回合第二张黑牌不再询问 ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3321)
+    s.pendingResponseQueue = []
+    s.turnSerial = 12
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    xg.hand = []
+    target.hand = [card('dj-f1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    const blackFirst = card('dj-fb1', TrickCardName.DISMANTLE, CardSuit.SPADE, 6, CardCategory.TRICK)
+    s.discard.push(blackFirst)
+    runCardUsedHooks(s, xg, blackFirst)
+    check('遁迹：同回合第一张黑牌触发交换询问', !!findPending(s, DUNJI),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, xg.playerId, { targetIndex: FOE } as any)
+    handleRespond(s, target.playerId, { cardIds: ['dj-f1'] } as any)
+    // 同回合第二张黑牌：dunjiTurn 已记，不再询问
+    const blackSecond = card('dj-fb2', TrickCardName.STEAL, CardSuit.CLUB, 4, CardCategory.TRICK)
+    s.discard.push(blackSecond)
+    runCardUsedHooks(s, xg, blackSecond)
+    check('遁迹：同回合第二张黑牌不再触发', !findPending(s, DUNJI),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    // 红色牌不触发
+    const redCard = card('dj-fr', TrickCardName.DISMANTLE, CardSuit.HEART, 5, CardCategory.TRICK)
+    s.discard.push(redCard)
+    runCardUsedHooks(s, xg, redCard)
+    check('遁迹：红色牌不触发', !findPending(s, DUNJI),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+}
+
+{
+    // ── 遁迹：转化的多张黑牌以 linkedCardIds 记录，整体交换给目标 ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3322)
+    s.pendingResponseQueue = []
+    s.turnSerial = 13
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    const m1 = card('dj-m1', BasicCardName.ATTACK, CardSuit.SPADE, 2)
+    const m2 = card('dj-m2', BasicCardName.ATTACK, CardSuit.CLUB, 3)
+    s.discard.push(m1, m2)
+    const virtual = card('dj-mv', TrickCardName.DISMANTLE, CardSuit.SPADE, 6, CardCategory.TRICK,
+        { linkedCardIds: ['dj-m1', 'dj-m2'], virtual: true })
+    xg.hand = []
+    target.hand = [card('dj-mp', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    runCardUsedHooks(s, xg, virtual)
+    check('遁迹：转化黑牌同样触发交换询问', !!findPending(s, DUNJI),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, xg.playerId, { targetIndex: FOE } as any)
+    handleRespond(s, target.playerId, { cardIds: ['dj-mp'] } as any)
+    check('遁迹：多张转化黑牌整体交给目标，荀灌拿到目标一张手牌',
+        target.hand.some(c => c.id === 'dj-m1') && target.hand.some(c => c.id === 'dj-m2')
+        && xg.hand.some(c => c.id === 'dj-mp')
+        && !s.discard.some(c => c.id === 'dj-m1' || c.id === 'dj-m2'),
+        `target=${target.hand.map(c => c.id)} xg=${xg.hand.map(c => c.id)} discard=${s.discard.map(c => c.id)}`)
+}
+
+{
+    // ── 遁迹：装备牌未进入弃牌堆（留在装备区）时，目标只弃手牌、拿不到此牌 ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3323)
+    s.pendingResponseQueue = []
+    s.turnSerial = 14
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    const equip = card('dj-eq', 'qinggang_sword', CardSuit.SPADE, 2, CardCategory.EQUIPMENT)
+    xg.equip = { ...xg.equip, weapon: equip }
+    s.discard = []
+    xg.hand = []
+    target.hand = [card('dj-ep', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    runCardUsedHooks(s, xg, equip)
+    handleRespond(s, xg.playerId, { targetIndex: FOE } as any)
+    handleRespond(s, target.playerId, { cardIds: ['dj-ep'] } as any)
+    check('遁迹：装备牌未进弃牌堆时目标只弃手牌、荀灌也拿不到该手牌',
+        target.hand.length === 0 && xg.equip.weapon?.id === 'dj-eq'
+        && !xg.hand.some(c => c.id === 'dj-ep')
+        && s.discard.some(c => c.id === 'dj-ep'),
+        `target=${target.hand.map(c => c.id)} xg=${xg.hand.map(c => c.id)} discard=${s.discard.map(c => c.id)}`)
+}
+
+{
+    // ── 云影：扣减过体力含受伤（伤害）与失去体力两种入口 ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3324)
+    s.turnSerial = 15
+    const target = s.generals[FOE]
+    dealDamage(s, null, target, 1)
+    check('云影：受到伤害记录本回合扣减过体力', target.yunyingHpTurn === 15, target.yunyingHpTurn)
+
+    const s2 = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3325)
+    s2.turnSerial = 16
+    const t2 = s2.generals[FOE]
+    t2.hp = t2.maxHp
+    loseHp(s2, t2, 1)
+    check('云影：失去体力也记录本回合扣减过体力', t2.yunyingHpTurn === 16, t2.yunyingHpTurn)
+}
+
+{
+    // ── 云影：X = 本回合弃牌堆黑色牌数（上限 5），摸至 X 而非摸 X ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3326)
+    s.pendingResponseQueue = []
+    s.turnSerial = 17
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    xg.dunjiTargetIdx = FOE
+    target.dunjiOwnerIdx = ME
+    target.yunyingHandLossTurn = 17
+    const blacks = Array.from({ length: 7 }, (_, i) =>
+        card(`yy-cap-${i}`, BasicCardName.ATTACK, i % 2 ? CardSuit.CLUB : CardSuit.SPADE, (i % 9) + 1))
+    s.discard = blacks
+    for (const c of s.discard) markCentralCard(s, c)
+    xg.hand = []
+    s.deck = Array.from({ length: 7 }, (_, i) =>
+        card(`yy-cap-d${i}`, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
+    maybeYunyingEnd(s)
+    check('云影：弃牌堆黑牌超过 5 时 X 上限 5，摸至 5 张', xg.hand.length === 5, xg.hand.length)
+
+    // 手牌已不少于 X 时不补摸
+    const s2 = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3327)
+    s2.pendingResponseQueue = []
+    s2.turnSerial = 18
+    const x2 = s2.generals[ME]
+    const t2 = s2.generals[FOE]
+    x2.dunjiTargetIdx = FOE
+    t2.dunjiOwnerIdx = ME
+    t2.yunyingHandLossTurn = 18
+    s2.discard = [
+        card('yy-enough-1', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+        card('yy-enough-2', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('yy-enough-3', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+    ]
+    for (const c of s2.discard) markCentralCard(s2, c)
+    x2.hand = [
+        card('yy-enough-h1', BasicCardName.PEACH, CardSuit.HEART, 5),
+        card('yy-enough-h2', BasicCardName.PEACH, CardSuit.HEART, 6),
+        card('yy-enough-h3', BasicCardName.PEACH, CardSuit.DIAMOND, 7),
+        card('yy-enough-h4', BasicCardName.PEACH, CardSuit.DIAMOND, 8),
+    ]
+    maybeYunyingEnd(s2)
+    check('云影：手牌已不少于 X 时不补摸', x2.hand.length === 4, x2.hand.length)
+}
+
+{
+    // ── 云影：只认上次遁迹目标本回合的状态；荀灌自己掉血/失牌不触发；无标记跳过 ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3328)
+    s.pendingResponseQueue = []
+    s.turnSerial = 19
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    xg.dunjiTargetIdx = FOE
+    target.dunjiOwnerIdx = ME
+    // 荀灌自己本回合掉血、失牌，但遁迹目标没有
+    xg.yunyingHpTurn = 19
+    xg.yunyingHandLossTurn = 19
+    xg.hand = [
+        card('yy-self-h1', BasicCardName.PEACH, CardSuit.HEART, 5),
+        card('yy-self-h2', BasicCardName.PEACH, CardSuit.HEART, 6),
+    ]
+    maybeYunyingEnd(s)
+    check('云影：荀灌自己不是遁迹目标时不清算自己的状态',
+        !findPending(s, YUNYING) && xg.hand.length === 2,
+        `pending=${s.pendingResponseQueue.map(q => (q.context as any)?.skillId)} hand=${xg.hand.length}`)
+
+    // 目标上回合的扣血/失牌标记，本回合不触发
+    const s2 = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3329)
+    s2.pendingResponseQueue = []
+    s2.turnSerial = 20
+    const x2 = s2.generals[ME]
+    const t2 = s2.generals[FOE]
+    x2.dunjiTargetIdx = FOE
+    t2.dunjiOwnerIdx = ME
+    t2.yunyingHpTurn = 19
+    t2.yunyingHandLossTurn = 19
+    maybeYunyingEnd(s2)
+    check('云影：目标上回合的扣血/失牌标记本回合不触发', !findPending(s2, YUNYING),
+        s2.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+
+    // 没有上次遁迹目标时直接跳过
+    const s3 = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3330)
+    s3.pendingResponseQueue = []
+    s3.turnSerial = 21
+    maybeYunyingEnd(s3)
+    check('云影：没有遁迹目标时不询问', !findPending(s3, YUNYING),
+        s3.pendingResponseQueue.map(q => (q.context as any)?.skillId))
 }
 
 {

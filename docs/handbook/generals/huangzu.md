@@ -3,7 +3,7 @@ schema: 3
 id: huangzu
 name: 黄祖
 status: auto-draft
-sourceHash: e05f83c0499fe57b6a0f8ddc5c6f08b5d76803d2499c883bb41b9d8fe569fc71
+sourceHash: a238ac4c30a22fa40faed6eb1ba86fdc3e98db6785d8b3e67179aa88ef88c758
 ---
 
 # 黄祖（huangzu）
@@ -16,7 +16,7 @@ sourceHash: e05f83c0499fe57b6a0f8ddc5c6f08b5d76803d2499c883bb41b9d8fe569fc71
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`e05f83c0499f`
+- 本文件源哈希：`a238ac4c30a2`
 - 同族其他技能组（技能组不同，不合并）：[势黄祖（huangzu_shi）](../generals/huangzu_shi.md)
 
 - 体力/性别/势力：4 / male / qun

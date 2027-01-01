@@ -3,7 +3,7 @@ schema: 3
 id: zaozhi
 name: 枣祗
 status: auto-draft
-sourceHash: a33cc4f88d04bfb0d073c9c14c2d6a37d7abfba3c195affe683d97f5ff5b405d
+sourceHash: 1ca6f04a66a08b71df72caf591e117893a77f9867fa08339c16dc76b6876bf79
 ---
 
 # 枣祗（zaozhi）
@@ -16,7 +16,7 @@ sourceHash: a33cc4f88d04bfb0d073c9c14c2d6a37d7abfba3c195affe683d97f5ff5b405d
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a33cc4f88d04`
+- 本文件源哈希：`1ca6f04a66a0`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

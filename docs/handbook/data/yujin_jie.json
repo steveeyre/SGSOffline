@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0dbf52590d6824f2628194a425536977b218697300dec1ad8bb1561c274a4f66",
+  "sourceHash": "41640b00d98b1fffce30f8366b70d8f6b571a5fe2dcb4e8203e93de0960f32d3",
   "group": {
     "id": "yujin_jie",
     "name": "界于禁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e9a9192cf3e43a7a312b93c9234d6d1dc32a30f350d95543ee32ad3e98ea04ab",
+      "sourceHash": "237154e3ad23fc84bec95768b88943272dec53cd2f324ce59cae9566d2b87a86",
       "general": {
         "id": "yujin_jie",
         "name": "界于禁",
@@ -115,7 +115,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 14,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -134,7 +134,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-46.ts",
-            "count": 3
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-caozhen-sp-fuhuanghou-yujin-new.ts",

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：SP司马懿（蓄谋 / 伏枭 / 蓄逆）。
  *
@@ -101,7 +102,7 @@ export function dumpXumou(state: GameState, general: GeneralInstance): Card[] {
     const cards = general.xumouCards ?? []
     general.xumouCards = []
     if (cards.length > 0) {
-        state.discard.push(...cards)
+        enterDiscardPile(state, ...cards)
         addLog(state, `【${getGeneralName(general)}】的 ${cards.length} 张蓄谋牌置入弃牌堆`)
     }
     return cards
@@ -181,7 +182,7 @@ function useXumouCard(state: GameState, general: GeneralInstance, card: Card, ta
     }
     if (outcome && 'error' in outcome) {
         addLog(state, `【${getGeneralName(general)}】【蓄谋】无法使用${cardFullName(card)}：${outcome.error}`)
-        if (!state.discard.some(c => c.id === card.id)) state.discard.push(card)
+        if (!state.discard.some(c => c.id === card.id)) enterDiscardPile(state, card)
         return
     }
     general.xumouUsedNames = [...(general.xumouUsedNames ?? []), card.name]
@@ -214,7 +215,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUMOU, ((state, gener
     // 其余情况（discard / AI 默认的 decline / 已失效的牌）：把这张置入弃牌堆，继续下一张
     if (card) {
         general.xumouCards = cards.filter(c => c.id !== card.id)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         if (action !== 'use') addLog(state, `【${getGeneralName(general)}】【蓄谋】将${cardFullName(card)}置入弃牌堆`)
     }
     continueXumou(state, general)
@@ -235,7 +236,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XUMOU}_target`, ((sta
     }
     if (card) {
         general.xumouCards = (general.xumouCards ?? []).filter(c => c.id !== card.id)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     continueXumou(state, general)
 }) as ResponseHandler)
@@ -280,7 +281,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, FUXIAO, ((state, gene
     if (data.action !== 'activate') {
         if (targets.length === 0) {
             user.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             return
         }
         deps.dispatchCardUse(state, user, card, idx, targets, { __fuxiaoResume: true })
@@ -292,7 +293,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, FUXIAO, ((state, gene
     const remain = targets.filter(g => indexOfGeneral(state, g) !== selfIdx)
     if (remain.length === 0) {
         user.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(user)}】的${card.name}被【伏枭】取消，置入弃牌堆`)
         return
     }

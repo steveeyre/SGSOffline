@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "09b2b09f705982700d2c8caa32b750f8eec07d2f356b97fff4f3ee57e37f1a44",
+  "sourceHash": "4ee1db526b65166c3410b331a90c2a8b76b9b9e6d429986dc0885b71e85a3059",
   "group": {
     "id": "lujing_zu",
     "name": "族陆景",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "21922f166d603ddf10292761a6b1eba9f73d5432030dd10904b51a8074ac9d94",
+      "sourceHash": "5e18ad1b600d087a5977017c07e0e073abcdc34016d9502f4092b469bde88367",
       "general": {
         "id": "lujing_zu",
         "name": "族陆景",
@@ -178,7 +178,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -203,7 +203,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-85.ts",
-                "count": 3
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-lu-zu.ts",
@@ -224,7 +224,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 24,
+        "checkRefs": 26,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -247,7 +247,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-85.ts",
-            "count": 3
+            "count": 5
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
@@ -583,7 +583,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -608,7 +608,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-85.ts",
-                "count": 3
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-lu-zu.ts",

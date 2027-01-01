@@ -17,6 +17,13 @@ import { getSeatDistance } from '../../src/engine/game-state'
 import { clearDiaohuShadows } from '../../src/engine/game-actions/liuqi-sp-skills'
 import { resolveNegateWindow } from '../../src/engine/game-actions/skill-core'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { EX_TRICK_NAMES, isExTrickName } from '../../src/engine/cards'
+import { FUYAO_TRICKS } from '../../src/engine/game-actions/zu-zhuge-misc-skills'
+import { VIRTUAL_TRICK_NAMES } from '../../src/engine/game-actions/base'
+import { SHIXI_RECORDABLE_TRICKS, CHENGQI_NAMES, CHENGQI_AOE_NAMES } from '../../src/engine/game-actions/skill-resolve'
+import { INSTANT_TRICK_NAMES, XUFUREN_ZHIRU_NAMES, isOrdinaryTrickName } from '../../src/engine/game-actions/zaozhi-skills'
+import { SHIJI_TRICK_NAMES } from '../../src/engine/game-actions/skill-asks-branches'
+import { canBeTaoluanName, isNonDamageNormalTrickName } from '../../src/engine/game-actions/brawl-active-new-skills'
 
 const trick = (id: string, name: TrickCardName, suit: CardSuit, value: number) =>
     card(id, name, suit, value, CardCategory.TRICK)
@@ -150,6 +157,46 @@ function setup(seed: number) {
         && ['d1', 'd2', 'd3', 'd4'].every((id) => st.discard.some((c) => c.id === id))
         && st.log.some((line: any) => String(line?.text ?? line).includes('以逸待劳')),
         `${JSON.stringify(r2)} | ally=${ally.hand.map((c) => c.id)} | hidden=${hidden.hand.length} | deck=${st.deck.length} | ${queue(st)}`)
+}
+
+// ── C. 转化 / 视为使用普通锦囊的技能池：不得纳入 EX 锦囊 ──────────
+// 作者口径：【以逸待劳】【调虎离山】是 EX 锦囊，任何「转化 / 视为使用普通锦囊」的
+// 枚举名单、候选牌名列表与 AI 候选都不得包含这两张（除非技能文本明确点名 EX，当前无此类）。
+{
+    const EX_SET = new Set(EX_TRICK_NAMES.map(String))
+    check('EX 锦囊清单仅含以逸待劳 / 调虎离山',
+        EX_TRICK_NAMES.length === 2 && isExTrickName(TrickCardName.YIYI_DAILAO)
+        && isExTrickName(TrickCardName.DIAOHU_LISHAN),
+        EX_TRICK_NAMES)
+
+    const conversionPools: Array<[string, readonly string[]]> = [
+        ['扶摇 FUYAO_TRICKS', FUYAO_TRICKS],
+        ['虚拟锦囊 VIRTUAL_TRICK_NAMES', VIRTUAL_TRICK_NAMES],
+        ['拾昔 SHIXI_RECORDABLE_TRICKS', SHIXI_RECORDABLE_TRICKS],
+        ['承启 CHENGQI_NAMES', CHENGQI_NAMES],
+        ['承启 AOE CHENGQI_AOE_NAMES', CHENGQI_AOE_NAMES],
+        ['至柔/巧思 INSTANT_TRICK_NAMES', INSTANT_TRICK_NAMES],
+        ['至柔 XUFUREN_ZHIRU_NAMES', XUFUREN_ZHIRU_NAMES],
+        ['十计 SHIJI_TRICK_NAMES', SHIJI_TRICK_NAMES],
+    ]
+    for (const [label, pool] of conversionPools) {
+        const leaked = pool.filter(n => EX_SET.has(String(n)))
+        check(`${label} 不含 EX 锦囊`, leaked.length === 0, leaked)
+    }
+
+    // 派生门禁：EX 牌名不能被识别为普通锦囊，也不能作为韬乱 / 博洽的声明牌名
+    for (const ex of EX_TRICK_NAMES) {
+        check(`${ex} 不属可转化普通锦囊`, !isOrdinaryTrickName(ex))
+        check(`${ex} 不能作为韬乱声明牌名`, !canBeTaoluanName(ex))
+        check(`${ex} 不能作为博洽声明牌名`, !isNonDamageNormalTrickName(ex))
+    }
+
+    // 反向锚点：普通锦囊仍被门禁接受，避免误把全部锦囊屏蔽
+    check('普通锦囊仍属可转化普通锦囊',
+        isOrdinaryTrickName(TrickCardName.DISMANTLE) && isOrdinaryTrickName(TrickCardName.DRAW_TWO))
+    check('韬乱允许基本牌', canBeTaoluanName(BasicCardName.ATTACK))
+    check('博洽接受非伤害普通锦囊、拒绝伤害锦囊',
+        isNonDamageNormalTrickName(TrickCardName.DISMANTLE) && !isNonDamageNormalTrickName(TrickCardName.DUEL))
 }
 
 finishChecks('EX 锦囊：调虎离山 / 以逸待劳')

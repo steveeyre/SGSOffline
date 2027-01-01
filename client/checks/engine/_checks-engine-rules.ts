@@ -560,17 +560,34 @@ console.log('[结算修复]')
 }
 
 {
-    // 铁骑：借刀杀人逼着砍队友时不发动
+    // 铁骑：残血队友不发动（强压其非锁定技得不偿失）
     const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 0
+    s.generals[1].hp = 1
     s.pendingResponseQueue = [{
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 0,
         context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', machao_tieqi_targetIndex: 1, attackCardId: 'x' },
     }]
     aiAct(s, AI_PLAYER_ID)
-    check('铁骑不对队友发动', !s.pendingResponseQueue.some(
+    check('铁骑不对残血队友发动', !s.pendingResponseQueue.some(
+        (p) => pendingCtx(p).skillId === 'machao_mou_tieqi'), queue(s))
+}
+
+{
+    // 铁骑：血量健康的队友允许发动（双方均红可摸两张，不偷队友牌）
+    const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 0
+    s.generals[1].hp = 3
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: 0,
+        context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', machao_tieqi_targetIndex: 1, attackCardId: 'x' },
+    }]
+    aiAct(s, AI_PLAYER_ID)
+    check('铁骑对健康队友也会发动', !s.pendingResponseQueue.some(
         (p) => pendingCtx(p).skillId === 'machao_mou_tieqi'), queue(s))
 }
 

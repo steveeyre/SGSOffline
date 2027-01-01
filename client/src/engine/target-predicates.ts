@@ -8,8 +8,16 @@
  * 注意它和 AI 侧的 `knowsSkill` 不是一回事：AI 用的是「玩家是否知道这个技能」，
  * 这里用的是「引擎里这名角色是否真的持有」。
  */
-import type { GeneralInstance } from 'sgsoffline-shared'
+import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 import { hasSkill } from './game-actions/base'
+
+/** 使用牌无距离限制的武将判据：鸱张（黄祖）/ 谟猷（谋许攸）本回合效果 */
+export function noRangeByChizhangOrMouyou(state: Pick<GameState, 'turnSerial'>, general: GeneralInstance): boolean {
+    if (hasSkill(general, 'huangzu_shi_chizhang')) return true
+    return hasSkill(general, 'xuyou_mou_mouyou')
+        && general.xuyouMouMouyouNoRangeTurn !== undefined
+        && general.xuyouMouMouyouNoRangeTurn === state.turnSerial
+}
 
 /** 空城（诸葛亮）：没有手牌时不是【杀】/【决斗】的合法目标 */
 export function kongchengBlocksTarget(g: GeneralInstance): boolean {

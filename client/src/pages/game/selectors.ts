@@ -202,6 +202,7 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     liubei_rende: MANY,
     liubei_jie_rende: MANY,
     zhugeke_duwu: MANY,
+    zhugeke_jie_duwu: MANY,
     zumao_yinbing: MANY,
     chengji_tousui: MANY,
     // 蛮王（SP孟获）：弃任意张牌，张数决定结算前几项，必须能多选
@@ -845,7 +846,6 @@ export function activeSkillCardFilterOf(input: ActiveSkillSelectionInput): ((car
         case 'feiyi_yanru':
         case 'xuwen_fuhui':
         case 'zhugeguo_zu_fuyao':
-        case 'menghuo_mou_jixu':
         case 'peixiu_juezhi':
         case 'gaoding_pantan':
         case 'heyan_qingtan':

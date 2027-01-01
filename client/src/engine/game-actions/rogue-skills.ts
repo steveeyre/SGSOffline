@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 爬塔模式专属锦囊的结算（兵临城下 / 出其不意 / 树上开花 / 水淹七军 / 趁火打劫 / 推心置腹）。
  *
@@ -60,7 +61,7 @@ function respondShushang(state: GameState, general: GeneralInstance, pending: Pe
     }
     const equipCount = discarded.filter(c => c.category === CardCategory.EQUIPMENT).length
     if (discarded.length > 0) {
-        state.discard.push(...discarded)
+        enterDiscardPile(state, ...discarded)
         addLog(state, `【${getGeneralName(general)}】【树上开花】弃置${discarded.map(c => cardFullName(c)).join('、')}`)
         triggerXiaoji(state, general)
         checkTuntian(state, general, discarded[0])
@@ -92,7 +93,7 @@ function respondShuiyan(state: GameState, general: GeneralInstance, pending: Pen
             const card = clearEquipSlot(state, general, slot)
             if (card) lost.push(card)
         }
-        state.discard.push(...lost)
+        enterDiscardPile(state, ...lost)
         triggerXiaoji(state, general)
         checkTuntian(state, general, lost[0])
         addLog(state, `【${getGeneralName(general)}】【水淹七军】弃置装备区的${lost.map(c => cardFullName(c)).join('、')}`)

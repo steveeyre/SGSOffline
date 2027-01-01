@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "21f146407793d9b2a7f35c0616e33b46283ba1dbde0a0a12a9ec04ad11778f9a",
+  "sourceHash": "453f208cb0067630bb1269c0fc0d6864102eef6fedbed09b27ef07dfe634fbef",
   "id": "hurt-gain",
   "title": "卖血与受伤收益",
   "summary": "卖血与受伤收益：卖血前先算会不会直接进斩杀线、收益是否值得、敌方是否有后续补刀。",
@@ -191,6 +191,11 @@
       "id": "dongzhao",
       "name": "董昭",
       "file": "dongzhao"
+    },
+    {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "file": "dongzhao_mou"
     },
     {
       "id": "dongzhuo",
@@ -1003,6 +1008,11 @@
       "file": "zhangyu"
     },
     {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
+    },
+    {
       "id": "zhaoyan",
       "name": "赵俨",
       "file": "zhaoyan"
@@ -1164,6 +1174,7 @@
     "dianwei_mou",
     "diaochan_sp",
     "dongzhao",
+    "dongzhao_mou",
     "dongzhuo",
     "fazheng_jie",
     "fuhuanghou_jie",
@@ -1326,6 +1337,7 @@
     "zhangsong_jie",
     "zhangyi_sp",
     "zhangyu",
+    "zhaoang",
     "zhaoyan",
     "zhaoyun_jing",
     "zhaoyun_shan",

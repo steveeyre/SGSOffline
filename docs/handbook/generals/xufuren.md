@@ -3,7 +3,7 @@ schema: 3
 id: xufuren
 name: 徐夫人
 status: auto-draft
-sourceHash: d71f3b5fb744d61890a15ff934d8fc787bc5e5ab499d2f6892f4d82302db652a
+sourceHash: 5011cdb1fdaea149c98e0f15f452d65f332a24b1fce6bbed587ea85d5ae3c29e
 ---
 
 # 徐夫人（xufuren）
@@ -16,7 +16,7 @@ sourceHash: d71f3b5fb744d61890a15ff934d8fc787bc5e5ab499d2f6892f4d82302db652a
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`d71f3b5fb744`
+- 本文件源哈希：`5011cdb1fdae`
 
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`
@@ -36,14 +36,14 @@ sourceHash: d71f3b5fb744d61890a15ff934d8fc787bc5e5ab499d2f6892f4d82302db652a
 
 - 徐夫人（xufuren） · `xufuren_zhiro`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：你可以将【闪】当任意基本牌或普通锦囊牌使用，令你一个技能于你再使用X张牌之前或之后失效（X为此牌目标数）。
-  - 引用：实现 1 处（`src/engine/game-actions/zaozhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-offense-90.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zaozhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-cancel-batch.ts`×2、`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-offense-90.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 动刚（xufuren_donggang）
 
 - 徐夫人（xufuren） · `xufuren_donggang`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，在你的回合内，你的手牌除目标外视为弃牌堆顶的基本牌或普通锦囊牌。
-  - 引用：实现 1 处（`src/engine/game-actions/zaozhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-brawl-defs.ts`×1）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/zaozhi-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-brawl-defs.ts`×1、`checks/engine/_checks-brawl-zaozhi-batch.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 已内化通用口径（无需逐条确认）

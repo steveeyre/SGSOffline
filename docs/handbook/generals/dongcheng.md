@@ -3,7 +3,7 @@ schema: 3
 id: dongcheng
 name: 董承
 status: auto-draft
-sourceHash: 9e1c7349955c2e45fc705247282f114dd7c6cfe424e545aa40dbcf71f8a1cee4
+sourceHash: c8196470112d2bca20490f7ed5cd25cf800dc469b41897b8e29dd534b28edadf
 guideCovers: ["转化优先级·承诏"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·承诏"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`9e1c7349955c`
+- 本文件源哈希：`c8196470112d`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

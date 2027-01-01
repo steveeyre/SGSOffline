@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：步骘 / 族吴班 / 陆郁生。
  *
@@ -403,7 +404,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wuban_zu_zhanding_discard',
         if (at < 0) continue
         moved.push(...general.hand.splice(at, 1))
     }
-    state.discard.push(...moved)
+    enterDiscardPile(state, ...moved)
     addLog(state, `【${getGeneralName(general)}】【斩钉】弃置${moved.map(c => cardFullName(c)).join('、')}至手牌上限`)
 }) as ResponseHandler)
 
@@ -485,7 +486,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'luyusheng_cangxin', ((state
         const i = state.deck.findIndex(c => c.id === id)
         if (i < 0) continue
         const [c] = state.deck.splice(i, 1)
-        state.discard.push(c)
+        enterDiscardPile(state, c)
         picked.push(c)
     }
     if (picked.length > 0) {

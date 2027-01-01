@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 选项类技能的第二阶段处理器（是否发动 / 选项目之后的结算）。
  *
@@ -20,7 +21,8 @@ import { continueFromPrepPhase, enterDiscardPhaseOrSkip, finishJudgePhaseAndCont
 import { checkTuntian, changeMaxHp, clearCentralMark, clearEquipSlot, detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn, markWineUsed } from './base'
 import { askPickCard } from './responses/shared'
 import { checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeShangshi, removeCardFromHandOrEquip, triggerNishou } from './damage'
-import { settleJianbaiKeep } from './expansion-cards'
+import { markDaili, settleJianbaiKeep } from './expansion-cards'
+import { cancelActiveSkillUse } from './skill-use-cancel'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 /**
  * 依赖注入：本模块不反向 import index。index.ts 在末尾调用 createOptionHandlers
@@ -170,6 +172,14 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const name = getGeneralName(general)
         const skillId = (ctx.skillId as string | undefined) ?? 'gongsunyuan_jie_huaiyi'
         state.pendingResponseQueue.shift()
+        if (action !== 'red' && action !== 'black') {
+            cancelActiveSkillUse(state, general, skillId)
+            addLog(state, `【${name}】【怀异】取消发动（不展示手牌、不消耗本阶段限次）`)
+            return
+        }
+        general.huaiyiUsesPhase = (general.huaiyiUsesPhase ?? 0) + 1
+        addLog(state, `【${name}】发动【怀异】，展示${general.hand.length}张手牌`)
+        markDaili(state, general, [...general.hand])
         const isRed = action === 'red'
         const toDiscard = general.hand.filter(c => {
             const red = c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
@@ -178,7 +188,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         for (const card of [...toDiscard]) {
             const idx = general.hand.indexOf(card)
             if (idx >= 0) general.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             checkMingzhe(state, general, card)
         }
         const x = toDiscard.length
@@ -400,6 +410,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
 
     'zhangchunhua_jianmie_opp': (state, general, pending, action) => {
         const ctx = pendingCtx(pending)
+        const oppColor = action === 'red' ? 'red' : action === 'black' ? 'black' : undefined
+        if (!oppColor) return { error: '请选择一种颜色' }
         state.pendingResponseQueue.shift()
         const jmOwner = state.generals[ctx.zhangchunhua_jianmie_ownerIndex as number]
         if (!jmOwner?.alive || !general.alive) return
@@ -413,15 +425,15 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             }
             g.hand = kept
             if (removed.length > 0) {
-                state.discard.push(...removed)
+                enterDiscardPile(state, ...removed)
                 maybeChunlaoPickup(state, g, removed)
             }
             return removed.length
         }
         const ownerColor = takeJianmieColor(state, ctx.zhangchunhua_jianmie_ownerIndex as number) ?? 'red'
         const ownerCount = discardByColor(jmOwner, ownerColor)
-        const oppCount = discardByColor(general, action)
-        addLog(state, `【翦灭】【${getGeneralName(jmOwner)}】弃置${ownerCount}张${ownerColor === 'red' ? '红' : '黑'}色手牌，【${getGeneralName(general)}】弃置${oppCount}张${action === 'red' ? '红' : '黑'}色手牌`)
+        const oppCount = discardByColor(general, oppColor)
+        addLog(state, `【翦灭】【${getGeneralName(jmOwner)}】弃置${ownerCount}张${ownerColor === 'red' ? '红' : '黑'}色手牌，【${getGeneralName(general)}】弃置${oppCount}张${oppColor === 'red' ? '红' : '黑'}色手牌`)
         // 弃牌属于失去手牌：先按当前回合方的座次结算双方的【伤逝】，再产生【决斗】
         const ownerAsked = maybeShangshi(state, jmOwner)
         const oppAsked = maybeShangshi(state, general)
@@ -630,7 +642,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             }
             const pile = general.generalPile ?? []
             const count = pile.length
-            state.discard.push(...pile)
+            enterDiscardPile(state, ...pile)
             general.generalPile = []
             const need = Math.max(0, general.maxHp - general.hand.length)
             const drawn = need > 0 ? drawCards(state, need) : []
@@ -895,7 +907,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 state.deck.unshift(gxCard)
                 addLog(state, `【${name}】【攻心】将${cardFullName(gxCard)}置于牌堆顶`)
             } else {
-                state.discard.push(gxCard)
+                enterDiscardPile(state, gxCard)
                 addLog(state, `【${name}】【攻心】弃置${cardFullName(gxCard)}`)
             }
             return
@@ -992,7 +1004,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             if (action === 'discard' && general.equip[EquipSlot.WEAPON]) {
                 const weapon = general.equip[EquipSlot.WEAPON]!
                 clearEquipSlot(state, general, EquipSlot.WEAPON)
-                state.discard.push(weapon)
+                enterDiscardPile(state, weapon)
                 triggerXiaoji(state, general)
                 triggerNishou(state, general, weapon)
                 addLog(state, `【${name}】因【解烦】弃置武器${cardFullName(weapon)}`)
@@ -1146,6 +1158,11 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
+            if (action !== 'discard' && action !== 'draw') {
+                cancelActiveSkillUse(state, general, 'dongyun_bingzheng')
+                addLog(state, `【${name}】放弃发动【秉正】`)
+                return
+            }
             const bzT = state.generals[ctx.dongyun_bingzheng_targetIndex as number]
             if (!bzT?.alive) return
             if (action === 'draw') {
@@ -1203,6 +1220,10 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
+            if (action === 'decline') {
+                addLog(state, `【${name}】放弃发动【献图】`)
+                return
+            }
             const xtTargetIdx = ctx.zhangsong_xiantu_targetIndex as number
             const xtTarget = state.generals[xtTargetIdx]
             const xtCount = action === 'two' ? 2 : 1
@@ -1255,8 +1276,18 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
+            if (action !== 'draw' && action !== 'damage') {
+                cancelActiveSkillUse(state, general, 'zhonghui_paiyi')
+                addLog(state, `【${name}】放弃发动【排异】`)
+                return
+            }
             const pyT = state.generals[ctx.zhonghui_paiyi_targetIndex as number]
             if (!pyT?.alive) return
+            if ((general.generalPile?.length ?? 0) === 0) return
+            general.paiyiUsesPhase = (general.paiyiUsesPhase ?? 0) + 1
+            const pyCard = general.generalPile!.pop()!
+            enterDiscardPile(state, pyCard)
+            addLog(state, `【${name}】发动【排异】，移去一张“权”（剩余${general.generalPile?.length ?? 0}），选择【${getGeneralName(pyT)}】`)
             const runPaiyiItem = (draw: boolean) => {
                 if (!pyT.alive) return
                 if (draw) {
@@ -1712,7 +1743,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 const ci = qzOther.hand.indexOf(c)
                 if (ci < 0) continue
                 qzOther.hand.splice(ci, 1)
-                state.discard.push(c)
+                enterDiscardPile(state, c)
                 checkMingzhe(state, qzOther, c)
                 checkTuntian(state, qzOther)
                 triggerLianying(state, qzOther)
@@ -1840,7 +1871,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 for (let i = 0; i < need; i++) {
                     if (zgTarget.hand.length === 0) break
                     const card = zgTarget.hand.splice(randomInt(zgTarget.hand.length), 1)[0]
-                    state.discard.push(card)
+                    enterDiscardPile(state, card)
                     checkMingzhe(state, zgTarget, card)
                 }
                 if (need > 0) triggerLianying(state, zgTarget)
@@ -2024,7 +2055,12 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             state.pendingResponseQueue.shift()
             const dsTarget = state.generals[ctx.zhuran_danshou_targetIndex as number]
             const dsItem = Number(action)
-            if (!dsTarget?.alive || !dsItem) return
+            if (!dsTarget?.alive) return
+            if (![1, 2, 3, 4].includes(dsItem)) {
+                cancelActiveSkillUse(state, general, 'zhuran_danshou')
+                addLog(state, `【${name}】放弃发动【胆守】`)
+                return
+            }
             general.danshouItems = [...(general.danshouItems ?? []), dsItem]
             const dsName = getGeneralName(dsTarget)
             if (dsItem === 1) {
@@ -2068,6 +2104,11 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
+            if (action !== 'red' && action !== 'black') {
+                cancelActiveSkillUse(state, general, 'zhangchunhua_jianmie')
+                addLog(state, `【${name}】放弃发动【翦灭】`)
+                return
+            }
             const jmOpp = state.generals[ctx.zhangchunhua_jianmie_opponentIndex as number]
             if (!jmOpp?.alive) return
             setJianmieColor(state, state.generals.indexOf(general), action)
@@ -2079,6 +2120,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     skillId: 'zhangchunhua_jianmie_opp',
                     skillName: '翦灭',
                     description: '选择一种颜色，弃置该颜色的所有手牌',
+                    mandatory: true,
                     options: [
                         { action: 'red', label: '红色' },
                         { action: 'black', label: '黑色' },

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 董昭。4 体力 · 魏。
  *
@@ -349,7 +350,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, PICK_YINGJIA_COST, ((state, 
     const idx = id ? general.hand.findIndex(c => c.id === id) : -1
     if (idx >= 0) {
         const [card] = general.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(general)}】【迎驾】弃置${cardFullName(card)}`)
     }
     const candidates = ctx.dongzhao_yingjia_candidates ?? []

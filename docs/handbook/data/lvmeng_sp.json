@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "eaa7df44b69d374df2b41999eeae1e623339a315134f229a575ac724256c3f0c",
+  "sourceHash": "c07587af7dc0213d68dac368fb4fa61f5437381b73a114b1802e240e60ed7e3f",
   "group": {
     "id": "lvmeng_sp",
     "name": "SP吕蒙",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "286880ee57364b429c85a1f14b17fe3b49d09e26df8e2f0919a2c16ebac9a283",
+      "sourceHash": "afadfd660d0c1a380d501cc18f99f3339d6d010f1d134dabd49238807e2a56ce",
       "general": {
         "id": "lvmeng_sp",
         "name": "SP吕蒙",
@@ -38,7 +38,7 @@
         {
           "id": "lvmeng_sp_keji",
           "name": "克己",
-          "description": "弃牌阶段，若你本回合未使用过【杀】，你可以弃置一张牌，将此阶段改为摸牌阶段。",
+          "description": "弃牌阶段，若你本回合未使用过【杀】，你可以弃置1张牌，将此阶段改为摸牌阶段。",
           "type": "active",
           "trigger": "on_discard",
           "commanderOnly": false,
@@ -69,20 +69,24 @@
         {
           "id": "lvmeng_sp_botu",
           "name": "博图",
-          "description": "每轮限一次，回合结束时，若本回合有四种花色的牌进入弃牌堆，你可以执行一个额外回合。",
+          "description": "每轮限1次，回合结束时，若本回合有四种花色的牌进入弃牌堆，你可以执行一个额外回合。",
           "type": "active",
           "trigger": "on_turn_end",
           "commanderOnly": false,
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/sunquan-sp-skills.ts",
                 "count": 1
@@ -95,6 +99,14 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-86.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-skills-23.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_rule-reconcile-check.ts",
                 "count": 1
@@ -150,7 +162,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 1,
-        "checkRefs": 14,
+        "checkRefs": 16,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -190,7 +202,7 @@
           },
           {
             "file": "checks/engine/_checks-sunquan-sp.ts",
-            "count": 6
+            "count": 8
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
@@ -230,15 +242,6 @@
           "id": "lvmeng_sp_botu-turn-end",
           "category": "时机",
           "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
-          "skill": "博图",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
-          "id": "lvmeng_sp_botu-limit",
-          "category": "次数",
-          "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
           "skill": "博图",
           "status": "internalized",
           "confidence": "template",
@@ -315,7 +318,7 @@
           "trigger": "on_discard",
           "commanderOnly": false,
           "descriptions": [
-            "弃牌阶段，若你本回合未使用过【杀】，你可以弃置一张牌，将此阶段改为摸牌阶段。"
+            "弃牌阶段，若你本回合未使用过【杀】，你可以弃置1张牌，将此阶段改为摸牌阶段。"
           ],
           "owners": [
             {
@@ -358,7 +361,7 @@
           "trigger": "on_turn_end",
           "commanderOnly": false,
           "descriptions": [
-            "每轮限一次，回合结束时，若本回合有四种花色的牌进入弃牌堆，你可以执行一个额外回合。"
+            "每轮限1次，回合结束时，若本回合有四种花色的牌进入弃牌堆，你可以执行一个额外回合。"
           ],
           "owners": [
             {
@@ -367,13 +370,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 1,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/game-actions/sunquan-sp-skills.ts",
                 "count": 1
@@ -386,6 +393,14 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-brawl-offense-86.ts",
+                "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-skills-23.ts",
+                "count": 1
+              },
               {
                 "file": "checks/engine/_rule-reconcile-check.ts",
                 "count": 1
@@ -493,18 +508,6 @@
       "id": "lvmeng_sp_botu-turn-end",
       "category": "时机",
       "text": "回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。",
-      "skill": "博图",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "SP吕蒙"
-      ]
-    },
-    {
-      "id": "lvmeng_sp_botu-limit",
-      "category": "次数",
-      "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
       "skill": "博图",
       "status": "internalized",
       "confidence": "template",

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能响应：各武将技能自己的响应与后续结算。
  * 依赖下层模块，不反向引用 index.ts。
@@ -731,7 +732,7 @@ export const respondLipanBackfire: ResponseHandler = (state, general, pending, d
         lipanBackfireNext(state, xIdx, rest, 0)
         return
     }
-    state.discard.push(detached)
+    enterDiscardPile(state, detached)
     addLog(state, `【${getGeneralName(general)}】【离叛】将${cardFullName(detached)}当【决斗】对【${getGeneralName(state.generals[xIdx])}】使用`)
     useVirtualDuel(state, general, xIdx, '（离叛）')
     lipanBackfireNext(state, xIdx, rest, 0)
@@ -839,7 +840,7 @@ export const respondTongxieSlash: ResponseHandler = (state, general, pending, da
         return
     }
     general.hand.splice(cardIdx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     // 同协①的跟进【杀】只免距离、不免次数：计入“使用过【杀】”，是当前回合角色时还占出杀次数
     state.slashUsedThisTurn = (state.slashUsedThisTurn ?? 0) + 1
     if (state.turnPhase === TurnPhase.ACTION && state.activeGeneralIndex === indexOfGeneral(state, general)) {

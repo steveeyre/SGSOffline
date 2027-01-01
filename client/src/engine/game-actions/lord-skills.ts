@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗主公技补充：
  * - 举才（界曹丕）：其他魏势力角色跳过阶段或回合时，可令主公摸一张牌。
@@ -185,7 +186,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIJIANG_RESPONSE_SKIL
         if (!victim?.alive || !slash) return
         const allyIdx = indexOfGeneral(state, ally)
         ally.hand.splice(ally.hand.indexOf(slash), 1)
-        state.discard.push(slash)
+        enterDiscardPile(state, slash)
         addLog(state, `【${getGeneralName(ally)}】因主公【${getGeneralName(owner)}】【激将】，对【${getGeneralName(victim)}】使用${cardFullName(slash)}`)
         state.pendingResponseQueue.unshift({
             type: ResponseType.DODGE,

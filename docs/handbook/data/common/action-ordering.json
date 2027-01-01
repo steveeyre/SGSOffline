@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "eab5ae06ec9cf57f784abb23285330cf65f0a7af49906adb085d613db919ddba",
+  "sourceHash": "0fb3637f852876c1cf5f439fe3ddb56d261a344a791453004c65f2046e911b28",
   "id": "action-ordering",
   "title": "牌序与动作顺序",
   "summary": "牌序与动作顺序：先拆后杀、先补后爆、先装备后出杀，按阶段与响应窗口排动作。",
@@ -383,6 +383,11 @@
       "file": "dongyun_xing"
     },
     {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "file": "dongzhao_mou"
+    },
+    {
       "id": "dongzhao_sp",
       "name": "SP董昭",
       "file": "dongzhao_sp"
@@ -561,6 +566,11 @@
       "id": "guojia_mou",
       "name": "谋郭嘉",
       "file": "guojia_mou"
+    },
+    {
+      "id": "guotu",
+      "name": "郭图",
+      "file": "guotu"
     },
     {
       "id": "guotu_jie",
@@ -1238,6 +1248,11 @@
       "file": "panghong"
     },
     {
+      "id": "pangji",
+      "name": "逄纪",
+      "file": "pangji"
+    },
+    {
       "id": "pangtong_jie",
       "name": "界庞统",
       "file": "pangtong_jie"
@@ -1506,6 +1521,11 @@
       "id": "tianfeng",
       "name": "田丰",
       "file": "tianfeng"
+    },
+    {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
     },
     {
       "id": "tianfeng_shi",
@@ -1938,6 +1958,11 @@
       "file": "xuyou"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -2291,6 +2316,11 @@
       "id": "zhangzhi",
       "name": "张芝",
       "file": "zhangzhi"
+    },
+    {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
     },
     {
       "id": "zhaoyan",
@@ -2647,6 +2677,7 @@
     "dongyuan",
     "dongyun",
     "dongyun_xing",
+    "dongzhao_mou",
     "dongzhao_sp",
     "dongzhuo",
     "dongzhuo_xing",
@@ -2683,6 +2714,7 @@
     "guohuai_sp",
     "guojia",
     "guojia_mou",
+    "guotu",
     "guotu_jie",
     "guozhao_shan",
     "guyong",
@@ -2818,6 +2850,7 @@
     "pang_yu",
     "pangdegong",
     "panghong",
+    "pangji",
     "pangtong_jie",
     "pangtong_mou",
     "pangtong_sp",
@@ -2872,6 +2905,7 @@
     "taoqian",
     "tianchou",
     "tianfeng",
+    "tianfeng_mou",
     "tianfeng_shi",
     "wangai",
     "wangbi",
@@ -2958,6 +2992,7 @@
     "xuwen",
     "xuxin",
     "xuyou",
+    "xuyou_mou",
     "xuyou_sp",
     "yanbaihu",
     "yanfuren",
@@ -3029,6 +3064,7 @@
     "zhangyu",
     "zhangzhaozhanghong_jie",
     "zhangzhi",
+    "zhaoang",
     "zhaoyan",
     "zhaoyan_sp",
     "zhaoyun",

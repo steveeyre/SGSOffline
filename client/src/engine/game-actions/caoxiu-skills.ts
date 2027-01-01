@@ -69,6 +69,7 @@ registerDamagePreventHook('qingxi', 10, (ctx: DamagePreventCtx) => {
             skillId: 'caoxiu_qingxi',
             skillName: '倾袭',
             description: `弃置 ${qingxiRange} 张手牌（其弃置武器），或令此伤害+1`,
+            mandatory: true,
             options: [
                 { action: 'discard', label: `弃置 ${qingxiRange} 张手牌` },
                 { action: 'damage', label: '令伤害 +1' },

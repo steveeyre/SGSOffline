@@ -3,7 +3,7 @@ schema: 3
 id: trick-usage
 title: 锦囊使用
 status: auto-draft
-sourceHash: 288f892d8bd484e7437d488a04e552d267438c3081b90f047d48695f23e82a93
+sourceHash: cebd6515e1d0026d8caad627c17641be0247f8b8473d88d9c22d3a9cbfc2798a
 ---
 
 # 通用操作逻辑：锦囊使用
@@ -41,6 +41,7 @@ sourceHash: 288f892d8bd484e7437d488a04e552d267438c3081b90f047d48695f23e82a93
 - [成济（chengji）](../generals/chengji.md)
 - [陈宫 / 界陈宫（chengong）](../generals/chengong&chengong_jie.md)
 - [陈泰（chentai）](../generals/chentai.md)
+- [陈武（chenwu）](../generals/chenwu.md)
 - [闪邓艾（dengai_shan）](../generals/dengai_shan.md)
 - [貂蝉 / 界貂蝉（diaochan）](../generals/diaochan&diaochan_jie.md)
 - [星丁奉（dingfeng_xing）](../generals/dingfeng_xing.md)
@@ -128,6 +129,7 @@ sourceHash: 288f892d8bd484e7437d488a04e552d267438c3081b90f047d48695f23e82a93
 - [蹋顿（tadun）](../generals/tadun.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [王瓘（wangguan）](../generals/wangguan.md)
 - [族王广（wangguang_zu）](../generals/wangguang_zu.md)
@@ -163,6 +165,7 @@ sourceHash: 288f892d8bd484e7437d488a04e552d267438c3081b90f047d48695f23e82a93
 - [族荀彧（xunyu_zu）](../generals/xunyu_zu.md)
 - [界徐庶（xushu）](../generals/xushu.md)
 - [徐妏（xuwen）](../generals/xuwen.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
 - [严白虎（yanbaihu）](../generals/yanbaihu.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
@@ -175,7 +178,6 @@ sourceHash: 288f892d8bd484e7437d488a04e552d267438c3081b90f047d48695f23e82a93
 - [界颜良文丑（yanliangwenchou_jie）](../generals/yanliangwenchou_jie.md)
 - [袁涣（yuanhuan）](../generals/yuanhuan.md)
 - [界袁绍（yuanshao_jie）](../generals/yuanshao_jie.md)
-- [SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 - [谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)
 - [乐就（yuejiu）](../generals/yuejiu.md)
 - [笮融（zerong）](../generals/zerong.md)

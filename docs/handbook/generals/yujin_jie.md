@@ -3,7 +3,7 @@ schema: 3
 id: yujin_jie
 name: 界于禁
 status: auto-draft
-sourceHash: 0dbf52590d6824f2628194a425536977b218697300dec1ad8bb1561c274a4f66
+sourceHash: 41640b00d98b1fffce30f8366b70d8f6b571a5fe2dcb4e8203e93de0960f32d3
 guideCovers: ["代价取舍·镇军"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·镇军"]
 - 审校优先级：7（变体（界））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：2 条操作逻辑
-- 本文件源哈希：`0dbf52590d68`
+- 本文件源哈希：`41640b00d98b`
 - 同族其他技能组（技能组不同，不合并）：[SP于禁（yujin_sp）](../generals/yujin_sp.md)、[谋于禁（yujin_mou）](../generals/yujin_mou.md)
 
 - 体力/性别/势力：4 / male / wei

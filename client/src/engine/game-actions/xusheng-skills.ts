@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：徐盛 · 破军（改版，疑城已删）。
  *
@@ -125,7 +126,7 @@ function settlePojunReturn(
             target.hand.push(...giveBack)
             addLog(state, `【${getGeneralName(g)}】【破军】交给【${getGeneralName(target)}】${giveBack.map(cardFullName).join('、')}`)
         } else {
-            state.discard.push(...giveBack)
+            enterDiscardPile(state, ...giveBack)
         }
     }
     if (rest.length > 0) {
@@ -133,7 +134,7 @@ function settlePojunReturn(
             g.hand.push(...rest)
             addLog(state, `【${getGeneralName(g)}】【破军】获得剩余的${rest.map(cardFullName).join('、')}`)
         } else {
-            state.discard.push(...rest)
+            enterDiscardPile(state, ...rest)
         }
     }
     g.pojunCards = []

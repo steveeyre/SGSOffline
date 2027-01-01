@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fd3d0352cde6d20472ba7c48e693bbb1ca5bf7eb371cb64a8be539d7fa03ca6f",
+  "sourceHash": "618a3e9d682d25972fad93329d3fe9f6118d142d3a43544a255b8d9d23bc371d",
   "group": {
     "id": "gongsundu",
     "name": "公孙度",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e8d31c49dc129c5723b7ae7ed805f420b99202261a7b50aac819caa3ea2521ad",
+      "sourceHash": "5f10dfc6ba4aab6bfdb741d7614d30684150e3af738fc239a57fe3a424325dfb",
       "general": {
         "id": "gongsundu",
         "name": "公孙度",
@@ -48,8 +48,8 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -59,11 +59,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 1
@@ -119,7 +127,7 @@
       "generalRefs": {
         "implRefs": 10,
         "aiRefs": 0,
-        "checkRefs": 4,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/game-actions/brawl-active-new-skills.ts",
@@ -147,6 +155,10 @@
           {
             "file": "checks/engine/_checks-brawl-state.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-skills-4b.ts",
+            "count": 3
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
@@ -242,8 +254,8 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 1,
-            "checkRefs": 1,
+            "aiRefs": 2,
+            "checkRefs": 4,
             "registered": false,
             "implFiles": [
               {
@@ -253,11 +265,19 @@
             ],
             "aiFiles": [
               {
+                "file": "src/engine/ai-skill-option.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-skills-4b.ts",
+                "count": 3
+              },
               {
                 "file": "checks/engine/_checks-brawl-state.ts",
                 "count": 1

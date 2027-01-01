@@ -13,6 +13,7 @@ import { aiAct, aiRespond, takePlayTrace } from '../../src/engine/local-ai'
 import { slashMaxTargets } from '../../src/engine/game-actions/card-play'
 import { discardCardsOf, currentPhaseKey } from '../../src/engine/game-actions/base'
 import { judgeFavorable, planGuanxing } from '../../src/engine/ai-guanxing'
+import { cardUseInfo } from '../../src/engine/legal-actions'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[神孙权]')
@@ -1146,7 +1147,7 @@ console.log('[闪张辽：突围]')
             !(res && 'error' in res) && zj.hand.length === 0 && zl.hand.length === 2,
             `${zj.hand.length}/${zl.hand.length}`)
         check('突围：记录目标（未受伤要还牌）', (zl.tuweiDebt ?? []).includes(2), zl.tuweiDebt)
-        check('突围：下一张牌无次数限制', (zl.extraSlashCount ?? 0) >= 1, zl.extraSlashCount)
+        check('突围：下一张牌无次数限制（单牌免次数标记）', zl.tuweiFreeNextCardTurn === s.turnSerial, zl.tuweiFreeNextCardTurn)
 
         const again = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'zhangliao_shan_tuwei' } as any)
         check('突围：同一角色本阶段不能重复拿牌', !!again && 'error' in again, again)
@@ -1182,6 +1183,54 @@ console.log('[闪张辽：突围]')
     check('突围：造成伤害后解除该角色的限制', !(zl3.tuweiUsed ?? []).includes(2), zl3.tuweiUsed)
     const again3 = handleUseSkill(s3, HUMAN_PLAYER_ID, { skillId: 'zhangliao_shan_tuwei' } as any)
     check('突围：可以再对该角色发动一次', !(again3 && 'error' in again3), again3)
+}
+{
+    // 下一张非杀基本牌（酒）也豁免阶段额度；用掉后标记清除，第二口酒不再豁免
+    const s = build(['zhangliao_shan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 714)
+    const zl = s.generals[3]
+    const zj = s.generals[2]
+    s.pendingResponseQueue = []
+    s.turnSerial = 3
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    zl.kingdomOverride = 'wei'
+    zl.hand = [
+        card('tw-w1', BasicCardName.WINE, CardSuit.SPADE, 3),
+        card('tw-w2', BasicCardName.WINE, CardSuit.CLUB, 4),
+    ]
+    for (const g of s.generals) if (g !== zl) g.hand = []
+    zj.hand = [card('tw-zj', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    // 模拟本阶段已经喝过一口酒：正常口径第二口被「每阶段限一次」拦住
+    zl.wineUsedPhaseKey = currentPhaseKey(s)
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'zhangliao_shan_tuwei' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [2] } as any)
+    check('突围：免次数标记已挂上', zl.tuweiFreeNextCardTurn === s.turnSerial, zl.tuweiFreeNextCardTurn)
+    const wineInfo = cardUseInfo(s, HUMAN_PLAYER_ID, 'tw-w1')
+    check('突围：下一张【酒】无视本阶段额度', wineInfo.usable, wineInfo)
+    const first = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'tw-w1', targetIndices: [] } as any)
+    check('突围：这口酒可以用出', !(first && 'error' in first), first)
+    check('突围：下一张牌结算后标记清除', zl.tuweiFreeNextCardTurn === undefined, zl.tuweiFreeNextCardTurn)
+    const second = cardUseInfo(s, HUMAN_PLAYER_ID, 'tw-w2')
+    check('突围：标记消耗后第二口酒不再豁免', !second.usable, second)
+}
+{
+    // 出杀次数已用完时，下一张【杀】仍被免次数标记放行
+    const s = build(['zhangliao_shan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 715)
+    const zl = s.generals[3]
+    const zj = s.generals[2]
+    s.pendingResponseQueue = []
+    s.turnSerial = 4
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    zl.kingdomOverride = 'wei'
+    zl.hand = [card('tw-s1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    for (const g of s.generals) if (g !== zl) g.hand = []
+    zj.hand = [card('tw-zj2', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    s.attackUsedThisTurn = 1 // 基础出杀额度 1，本回合杀已用完
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'zhangliao_shan_tuwei' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [2] } as any)
+    const slashInfo = cardUseInfo(s, HUMAN_PLAYER_ID, 'tw-s1')
+    check('突围：下一张【杀】无视出杀次数', slashInfo.usable, slashInfo)
 }
 
 console.log('[疠火：目标上限 / 转化口径 / AI 报价]')

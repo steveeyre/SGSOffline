@@ -3,7 +3,7 @@ schema: 3
 id: zhurong_mou
 name: 谋祝融
 status: auto-draft
-sourceHash: cbb878e100183b41b59559266c4387c2db010a59c09a0ad9d132e7d44a823b25
+sourceHash: 724783841b35f37fbb402cf559d2d1ad374b85b59bb7555a7bfb535f2d282494
 guideCovers: ["发动时机·刃掣","代价取舍·刃掣","转化优先级·牙镰"]
 ---
 
@@ -14,10 +14,10 @@ guideCovers: ["发动时机·刃掣","代价取舍·刃掣","转化优先级·�
 - 技能组：谋祝融（zhurong_mou）
 - 定位：直伤 / 技能直伤
 - 合并形态数：1
-- 审校优先级：12（变体（谋）；无检查引用：牙镰）
+- 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`cbb878e10018`
+- 本文件源哈希：`724783841b35`
 - 同族其他技能组（技能组不同，不合并）：[SP祝融（zhurong_sp）](../generals/zhurong_sp.md)、[界祝融（zhurong_jie）](../generals/zhurong_jie.md)
 
 - 体力/性别/势力：4 / female / qun
@@ -39,7 +39,7 @@ guideCovers: ["发动时机·刃掣","代价取舍·刃掣","转化优先级·�
 
 - 谋祝融（zhurong_mou） · `zhurong_mou_yalian`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：每阶段结束时，若你此阶段失去过【杀】（不因使用），你可以视为对任意名手牌数小于等于X的角色使用一张火【杀】（X为本回合弃牌堆中【杀】的数量且至少为1）。
-  - 引用：实现 2 处（`src/engine/game-actions/wangyun-zu-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/wangyun-zu-skills.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-86.ts`×2、`checks/engine/_checks-skills-4b.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池：王凌（4 体力 / 魏）秘备；辛宪英（3 体力 / 魏）才鉴 + 诫节。
  *
@@ -153,7 +154,7 @@ function askMibeiChoice(state: GameState, chooserIdx: number, skillId: string, d
 function discardMi(state: GameState): void {
     const mb = state.pendingWanglingMibei
     if (!mb) return
-    if (mb.miCard) state.discard.push(mb.miCard)
+    if (mb.miCard) enterDiscardPile(state, mb.miCard)
     mb.miCard = undefined
     const next = drawCards(state, 1)[0]
     if (next) mb.miCard = next
@@ -232,7 +233,7 @@ function revealMibei(state: GameState): void {
     const tc = mb.targetCard
     const mi = mb.miCard
     if (!owner?.alive || !target || !oc || !tc) {
-        if (mi) state.discard.push(mi)
+        if (mi) enterDiscardPile(state, mi)
         return
     }
     let ov = oc.value ?? 0
@@ -241,8 +242,8 @@ function revealMibei(state: GameState): void {
     addLog(state, `【秘备】展示扣置的牌：${getGeneralName(owner)}的${cardDisplayName(oc)}(${ov})，${getGeneralName(target)}的${cardDisplayName(tc)}(${tv})，“密”点数${miV}`)
     if (ov < tv) ov += miV
     else if (tv < ov) tv += miV
-    state.discard.push(oc, tc)
-    if (mi) state.discard.push(mi)
+    enterDiscardPile(state, oc, tc)
+    if (mi) enterDiscardPile(state, mi)
     if (ov > tv) {
         const drawn = drawCards(state, 2)
         owner.hand.push(...drawn)

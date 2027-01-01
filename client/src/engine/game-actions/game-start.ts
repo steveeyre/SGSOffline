@@ -81,7 +81,7 @@ export function applyStartHandBonuses(state: GameState, onlyIndex?: number): voi
             general.jujiaDrawn = true
             addLog(state, `【${name}】发动【巨贾】，游戏开始时多摸${cards.length}张牌`)
         }
-        if (hasSkillOnGeneral(general, 'zhanghe_jing_qiaobian') && !general.qiaobianStartDrawn) {
+        if (hasSkillOnGeneral(general, 'zhanghe_jie_qiaobian') && !general.qiaobianStartDrawn) {
             const cards = drawCards(state, 2)
             general.hand.push(...cards)
             general.qiaobianStartDrawn = true

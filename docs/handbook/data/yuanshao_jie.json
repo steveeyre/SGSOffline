@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2cc3c006832fc33d050f17f4a627a57096b0e71de8beb24c5cc99c28e9579893",
+  "sourceHash": "ad86f0593983bc5a6bde4f7fe24751d203d106907fe3c12eeaddcf477852df85",
   "group": {
     "id": "yuanshao_jie",
     "name": "界袁绍",
@@ -432,13 +432,6 @@
     "skill-activation"
   ],
   "familyGroups": [
-    {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "memberIds": [
-        "yuanshao_sp"
-      ]
-    },
     {
       "id": "yuanshao_jie",
       "name": "界袁绍",

@@ -31,7 +31,8 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { currentPhaseKey, getCentralCards, hasSkill, indexOfGeneral, markCentralCard } from './base'
 import { askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { askPickCard } from './skill-primitives'
-import { skillPendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
+import { advanceTurnGuarded } from './skill-core'
 
 /** 由 turn-discard-phase 注入：克己把弃牌阶段换成摸牌阶段后要结束本回合 */
 
@@ -318,29 +319,51 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LVMENG_SP_KEJI}_discard`,
 export function maybeLvmengSpBotu(state: GameState, general: GeneralInstance): boolean {
     if (!hasSkill(general, LVMENG_SP_BOTU)) return false
     if (general.skillsUsedThisTurn.includes(LVMENG_SP_BOTU)) return false
-    // 博图的每轮限次用 roundSerial（不能用行动单元大回合 roundNumber）
+    if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === LVMENG_SP_BOTU)) return false
+    // 博图的每轮限次用 roundSerial（不能用行动单元大回合 roundNumber）；揭江后 1→2
     const round = state.roundSerial ?? 0
     const used = general.spBotuRound === round ? (general.spBotuUses ?? 0) : 0
     const limit = 1 + (general.jiejiangBoost ?? 0)
     if (used >= limit) return false
     const suits = new Set(getCentralCards(state).map((c) => c.suit))
     if (suits.size < 4) return false
-    general.spBotuRound = round
-    general.spBotuUses = used + 1
-    general.skillsUsedThisTurn.push(LVMENG_SP_BOTU)
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
-            // 复用界吕蒙【博图】的确认入口（只做「结束本回合、置额外回合」两件事）
-            skillId: 'lvmeng_jie_botu',
+            // SP吕蒙【博图】独立技能 id 与结算，不与界吕蒙【博图】共用确认入口
+            skillId: LVMENG_SP_BOTU,
             skillName: '博图',
             description: '本回合四种花色均已进入弃牌堆，可执行一个额外回合',
+            options: [
+                { action: 'confirm', label: '发动：执行一个额外回合' },
+                { action: 'decline', label: '不发动' },
+            ],
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【博图】`)
     return true
 }
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LVMENG_SP_BOTU, ((state, general, _pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') === 'confirm') {
+        const round = state.roundSerial ?? 0
+        const used = general.spBotuRound === round ? (general.spBotuUses ?? 0) : 0
+        const limit = 1 + (general.jiejiangBoost ?? 0)
+        if (used < limit) {
+            general.spBotuRound = round
+            general.spBotuUses = used + 1
+            if (!general.skillsUsedThisTurn.includes(LVMENG_SP_BOTU)) {
+                general.skillsUsedThisTurn.push(LVMENG_SP_BOTU)
+            }
+            state.fangquanFor = indexOfGeneral(state, general)
+            state.fangquanLabel = '博图'
+            addLog(state, `【${getGeneralName(general)}】发动【博图】，本回合结束后执行一个额外回合`)
+        }
+    }
+    advanceTurnGuarded(state)
+}) as ResponseHandler)
 
 const runJiejiang: SkillHandler = (state, general) => {
     if (!hasSkill(general, LVMENG_SP_JIEJIANG)) return { error: '你没有此技能' }

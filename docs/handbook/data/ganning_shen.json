@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "525eef3c8f262df4fa33abd00fb44f9a384892987490092f369f70cd293ea2fb",
+  "sourceHash": "f45bf0675ac11c039872d6c1c41f5e1c99bf487985f0c84d5b637facbc9031f5",
   "group": {
     "id": "ganning_shen",
     "name": "神甘宁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "73ec4020144a3d2e620ffa96dacad7618baab64d029533d57b5c658bb95c502e",
+      "sourceHash": "25c3851892c6cd05f04f1cafdf4014954d7c100680f5996aab748e7f334e292a",
       "general": {
         "id": "ganning_shen",
         "name": "神甘宁",
@@ -138,7 +138,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 12,
+        "checkRefs": 15,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -165,7 +165,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-strategy-e.ts",
-            "count": 1
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-core.ts",

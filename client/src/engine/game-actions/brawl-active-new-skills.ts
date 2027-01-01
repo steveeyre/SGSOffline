@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池 · 出牌阶段主动技 / 转化技。
  * 技能文本以 generals.ts 为准。
@@ -20,6 +21,7 @@ import { flipGeneral } from './respond'
 import { ensureDeck } from '../deck'
 import { registerSkillUseCase } from './use-case-registry'
 import { noteSkillUsesReset } from '../rule-reconciler'
+import { isExTrickName } from '../cards'
 
 const LINGLIE_SHOUHU = 'linglie_shouhu'
 const ZHANGRANG_TAOLUAN = 'zhangrang_taoluan'
@@ -62,13 +64,15 @@ function isDamageTrickName(name: string): boolean {
         || name === TrickCardName.ARROWS || name === TrickCardName.FIRE_ATTACK
 }
 
-function isNonDamageNormalTrickName(name: string): boolean {
+export function isNonDamageNormalTrickName(name: string): boolean {
     if (!(Object.values(TrickCardName) as string[]).includes(name)) return false
+    if (isExTrickName(name)) return false
     return trickTypeOfName(name) === TrickType.INSTANT && !isDamageTrickName(name)
 }
 
-function canBeTaoluanName(name: string): boolean {
+export function canBeTaoluanName(name: string): boolean {
     if ((Object.values(BasicCardName) as string[]).includes(name)) return true
+    if (isExTrickName(name)) return false
     return (Object.values(TrickCardName) as string[]).includes(name) && trickTypeOfName(name) === TrickType.INSTANT
 }
 
@@ -468,7 +472,7 @@ export function performXuelingyunAnzhi(state: GameState, general: GeneralInstanc
     general.xuelingyunAnzhiPhaseKey = phaseKey
     if (!ensureDeck(state)) return
     const top = state.deck.shift()!
-    state.discard.push(top)
+    enterDiscardPile(state, top)
     markCentralCard(state, top)
     addLog(state, `【${getGeneralName(general)}】【暗织】判定：${cardFullName(top)}`)
     if (isRedSuit(top.suit)) {

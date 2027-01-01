@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1dbe0346c4960b62f52f481019f58e31948d7ecfe450c5dcad2e874adba56764",
+  "sourceHash": "a189c1550c1264a6b2a338d26332ec479ed858a1372281015ff23bb15c83a730",
   "group": {
     "id": "simazhao",
     "name": "司马昭",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4af38729b1f7d4e5ca64c3a1100e002165c369304f381209f634420026031204",
+      "sourceHash": "582d466df690017a334792d5ef6e2557bf8ad31ab5dbc6bc8c4d9a52edce044b",
       "general": {
         "id": "simazhao",
         "name": "司马昭",
@@ -241,17 +241,13 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/game-actions/damage.ts",
-                "count": 2
-              },
               {
                 "file": "src/engine/game-actions/simazhao-skills.ts",
                 "count": 1
@@ -269,6 +265,10 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-brawl-offense-86.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_checks-zhangfei-sp.ts",
                 "count": 1
               }
@@ -279,7 +279,7 @@
       "generalRefs": {
         "implRefs": 5,
         "aiRefs": 0,
-        "checkRefs": 10,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -315,6 +315,10 @@
           {
             "file": "checks/engine/_checks-brawl-offense-80.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-86.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
@@ -743,17 +747,13 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 3,
+            "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
-            "implRefs": 3,
+            "implRefs": 1,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
-              {
-                "file": "src/engine/game-actions/damage.ts",
-                "count": 2
-              },
               {
                 "file": "src/engine/game-actions/simazhao-skills.ts",
                 "count": 1
@@ -768,6 +768,10 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-1221.ts",
+                "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-brawl-offense-86.ts",
                 "count": 3
               },
               {

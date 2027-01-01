@@ -24,17 +24,17 @@ function holder(generalId: string, slashes: number) {
     return g
 }
 
-// ── 无限杀来源识别：咆哮（谋张飞）/ 雄望（平衡态）/ 武翊标记，AI 的防御估算必须按“可突破一张”计 ──
+// ── 无限杀来源识别：咆哮（谋张飞）/ 毅烈（陈武·平衡态）/ 武翊标记，AI 的防御估算必须按“可突破一张”计 ──
 {
     const mou = holder('zhangfei_mou', 6)
     const mouAttempts = enemySlashAttempts(mou)
     check('谋张飞【咆哮】被识别为不限杀次数（防御估算 ≥2）', mouAttempts >= 2, mouAttempts)
 
-    const xiongwang = holder('yuanshao_sp', 6)
+    const xiongwang = holder('chenwu', 6)
     ;(xiongwang as any).xiongwangBasic = 2
     ;(xiongwang as any).xiongwangDrawTwo = 2
     const xiongwangAttempts = enemySlashAttempts(xiongwang)
-    check('SP袁绍【雄望】平衡态被识别为不限杀次数（防御估算 ≥2）', xiongwangAttempts >= 2, xiongwangAttempts)
+    check('陈武【毅烈】计数相等时被识别为不限杀次数（防御估算 ≥2）', xiongwangAttempts >= 2, xiongwangAttempts)
 
     const wuyi = holder('caocao', 6)
     ;(wuyi as any).wuyiNoLimit = true

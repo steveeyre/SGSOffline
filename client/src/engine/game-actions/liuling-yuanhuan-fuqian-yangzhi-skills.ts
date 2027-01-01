@@ -24,7 +24,7 @@ import {
     drinkVirtualWine, findCardInHandOrEquip, getDiscardPileCards, hasSkill,
     indexOfGeneral, markCentralCard, recoverHp,
 } from './base'
-import { registerCardLostHook } from './card-loss-hooks'
+import { registerCardLostHook, enterDiscardPile } from './card-loss-hooks'
 import { registerCardUsedHook } from './card-used-hooks'
 import { engineDeps } from './generals-shared'
 
@@ -197,7 +197,7 @@ function resumeShizuiUse(state: GameState, use: ShizuiUse): void {
         if (card) {
             user.hand.splice(user.hand.indexOf(card), 1)
             if (!card.virtual) {
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 markCentralCard(state, card)
             }
         } else {
@@ -498,7 +498,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, YUANHUAN_QUSHU, ((sta
         } else if (card.name === BasicCardName.WINE) {
             drinkVirtualWine(state, general)
         }
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         markCentralCard(state, card)
         addLog(state, `【${getGeneralName(general)}】【取书】使用${cardFullName(card)}`)
     }
@@ -625,7 +625,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, FUQIAN_POJIANG, ((state: Gam
     const jue = general.fuqianJueCards ?? []
     if (jue.length > 0) {
         for (const c of jue) {
-            state.discard.push(c)
+            enterDiscardPile(state, c)
             markCentralCard(state, c)
         }
         addLog(state, `【${getGeneralName(general)}】【破降】移去所有“绝”（${jue.length}张）`)
@@ -677,7 +677,7 @@ export function maybeFuqianJueyongEndPhase(state: GameState, general: GeneralIns
         const card = cards[i]
         const owner = state.generals[owners[i] ?? -1]
         if (!owner?.alive) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
             addLog(state, `【${getGeneralName(general)}】【绝勇】原使用者不在场，${cardFullName(card)}置入弃牌堆`)
             continue
@@ -694,7 +694,7 @@ export function maybeFuqianJueyongEndPhase(state: GameState, general: GeneralIns
                 card.suit, card.value, targetIndices, false)
         }
         general.fuqianJueyongResolving = false
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         markCentralCard(state, card)
         addLog(state, `【${getGeneralName(general)}】【绝勇】结算“绝”${cardFullName(card)}（原使用者【${getGeneralName(owner)}】）`)
     }
@@ -858,7 +858,7 @@ export function tryYangzhiWanyiDodge(state: GameState, responder: GeneralInstanc
     const card = owner.hand[handIdx]
     if (card.name !== BasicCardName.DODGE) return false
     owner.hand.splice(handIdx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     markCentralCard(state, card)
     removeYangzhiRevealedCard(state, owner, cardId)
     addLog(state, `【${getGeneralName(responder)}】【婉嫕】暗置【${getGeneralName(owner)}】的${cardFullName(card)}并视为使用【闪】`)

@@ -3,7 +3,7 @@ schema: 3
 id: guozhao_shan
 name: 闪郭照
 status: auto-draft
-sourceHash: 7759760a6cfba8aef1f33e3d155dc4155686fad5471f4fa9f2b7df62bc8ff9c3
+sourceHash: 10a188ddb61754e1012a67f1b74c75f8da211d62c0b162479648bb084c3183d6
 guideCovers: ["发动时机·尊位","补牌分配·尊位"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·尊位","补牌分配·尊位"]
 - 审校优先级：11（变体（闪））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`7759760a6cfb`
+- 本文件源哈希：`10a188ddb617`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`
@@ -35,14 +35,14 @@ guideCovers: ["发动时机·尊位","补牌分配·尊位"]
 
 - 闪郭照（guozhao_shan） · `guozhao_shan_pianchong`（被动技（passive）；判定时（on_judge））
   - 权威描述：每回合限一次，每阶段结束时，若你于此阶段内失去过牌，你可以进行一次判定，若结果为：红色/黑色，你摸此阶段进入弃牌堆的红色/黑色牌数量的牌。
-  - 引用：实现 1 处（`src/engine/pianchong.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-shan18.ts`×1、`checks/engine/_checks-skills-19.ts`×1、`checks/repo/_skill-spec-check.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/pianchong.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-ai-strategy-e.ts`×2、`checks/engine/_checks-shan18.ts`×1、`checks/engine/_checks-skills-19.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 尊位（guozhao_shan_zunwei）
 
 - 闪郭照（guozhao_shan） · `guozhao_shan_zunwei`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名其他角色并选择一项，然后移除该项：1.将手牌数摸至与该角色相同（最多摸五张）；2.将其装备牌移至你的装备区直到你装备区的牌不少于其；3.将体力回复至与该角色相同。
-  - 引用：实现 1 处（`src/engine/game-actions/guozhao-shan-skills.ts`×1）；AI 7 处（`src/engine/local-ai-play.ts`×6、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-shan18.ts`×2）；登记：否
+  - 引用：实现 1 处（`src/engine/game-actions/guozhao-shan-skills.ts`×1）；AI 9 处（`src/engine/local-ai-play.ts`×8、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-shan18.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

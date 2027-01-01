@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "391ce7cbda0defbe618cc87ea30c53b5936998a844830f67a0f1e9ee8908a00f",
+  "sourceHash": "09026a412fe53b7b6108db94fee49934d20fe964ca58c5fdf66ddac20177b35a",
   "group": {
     "id": "ganfuren",
     "name": "甘夫人",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "02e05e8a7453f836908d87fcf6de8b99ea2f26badaa933611ce9926fd4db389f",
+      "sourceHash": "5545aae88fea6c91cd448a6ff175c7edce79aae46b72484fbbfb15ca9389b55d",
       "general": {
         "id": "ganfuren",
         "name": "甘夫人",
@@ -147,7 +147,7 @@
       "generalRefs": {
         "implRefs": 44,
         "aiRefs": 0,
-        "checkRefs": 43,
+        "checkRefs": 44,
         "implFiles": [
           {
             "file": "src/engine/game-actions/ganfuren-skills.ts",
@@ -198,7 +198,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-state.ts",
-            "count": 6
+            "count": 7
           }
         ]
       },

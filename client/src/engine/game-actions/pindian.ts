@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 拼点流程：发起、选牌、急辩 / 天辩 / 酣战等前置、结算与各技能的拼点结果分支。
  *
@@ -324,18 +325,65 @@ export function pindianStartWithCard(
             extra: { pindianStage: 'initiator' } })
 }
 
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangji_douyu', ((state, general, pending, data) => {
+    const pin = state.pindian
+    if (!pin) { state.pendingResponseQueue.shift(); return }
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    let iCard = pin.extra?.douyuInitiatorCard as Card | undefined
+    let oCard = pin.extra?.douyuOpponentCard as Card | undefined
+    if (!iCard || !oCard) return
+    const side = String(ctx.pangji_douyu_side ?? '')
+    if (String(data.action ?? '') === 'confirm') {
+        [iCard, oCard] = [oCard, iCard]
+        pin.extra = {
+            ...(pin.extra ?? {}),
+            douyuInitiatorCard: iCard,
+            douyuOpponentCard: oCard,
+            [side === 'initiator' ? 'douyuActivatedInitiator' : 'douyuActivatedOpponent']: true,
+        }
+        addLog(state, `【${getGeneralName(general)}】【斗誉】与对方交换迸点牌`)
+    }
+    resolvePindian(state, iCard, oCard)
+}) as ResponseHandler)
+
 /** 拼点结算：比较点数并执行各技能后续 */
 export function resolvePindian(state: GameState, initiatorCard: Card, opponentCard?: Card): void {
     const pin = state.pindian
     if (!pin) return
+    // 斗誉（逄纪）：拼点牌亮出前，逢纪可以与对方交换拼点牌；若其赢，摸两张牌
+    if (opponentCard) {
+        const askedDouyu = (pin.extra?.douyuAsked as number[] | undefined) ?? []
+        for (const idx of [pin.initiatorIndex, pin.opponentIndex]) {
+            const g = state.generals[idx]
+            if (!g?.alive || !hasSkill(g, 'pangji_douyu')) continue
+            if (askedDouyu.includes(idx)) continue
+            pin.extra = {
+                ...(pin.extra ?? {}),
+                douyuAsked: [...askedDouyu, idx],
+                douyuInitiatorCard: initiatorCard,
+                douyuOpponentCard: opponentCard,
+            }
+            askSkill(state, g, 'pangji_douyu', '斗誉',
+                '你的迸点牌亮出前，你可以与对方交换迸点牌；若你赢，你摸两张牌', {
+                    options: [
+                        { action: 'confirm', label: '交换迸点牌' },
+                        { action: 'decline', label: '不交换' },
+                    ],
+                    pangji_douyu_side: idx === pin.initiatorIndex ? 'initiator' : 'opponent',
+                })
+            addLog(state, `【${getGeneralName(g)}】可发动【斗誉】`)
+            return
+        }
+    }
     state.pindian = undefined
     const initiator = state.generals[pin.initiatorIndex]
     const opponent = state.generals[pin.opponentIndex]
     // 延时拼点：两张牌扣置并移出游戏，等技能给出公开条件时再比较（见 ./delayed-pindian）
     if (pin.extra?.delayed) {
         if (!initiator || !opponent || !opponentCard) {
-            state.discard.push(initiatorCard)
-            if (opponentCard) state.discard.push(opponentCard)
+            enterDiscardPile(state, initiatorCard)
+            if (opponentCard) enterDiscardPile(state, opponentCard)
             addLog(state, `【${pin.skillName}】延时拼点无法成立，拼点牌进入弃牌堆`)
             return
         }
@@ -352,8 +400,8 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         notifyDelayedPindianStashed(state, state.delayedPindians![state.delayedPindians!.length - 1])
         return
     }
-    if (opponentCard) state.discard.push(opponentCard)
-    state.discard.push(initiatorCard)
+    if (opponentCard) enterDiscardPile(state, opponentCard)
+    enterDiscardPile(state, initiatorCard)
     if (!initiator || !opponent) return
     // 天辩（秦宓）：拼点牌花色为♥时，点数视为K
     const iRed = (pin.extra?.jibianReduceInitiator as number | undefined) ?? 0
@@ -364,6 +412,28 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         : 0
     const won = iVal > oVal
     addLog(state, `【${getGeneralName(initiator)}】与【${getGeneralName(opponent)}】拼点：${valueName(iVal)} vs ${opponentCard ? valueName(oVal) : '无牌'}，${won ? '赢' : '没赢'}`)
+    // 愎果（逄纪）：没赢的角色本回合不能使用或打出与双方迸点牌类型相同的牌
+    if (pin.skillId === 'pangji_biguo' && opponentCard) {
+        const cats = [...new Set([String(initiatorCard.category), String(opponentCard.category)])]
+        const applyBan = (g: GeneralInstance, label: string) => {
+            g.pangjiBiguoBanTurn = state.turnSerial
+            g.pangjiBiguoBanCategories = cats
+            addLog(state, `【${getGeneralName(g)}】【愎果】${label}，本回合不能使用或打出与双方迸点牌类型相同的牌`)
+        }
+        if (!won) applyBan(initiator, '没赢')
+        if (!(oVal > iVal)) applyBan(opponent, '没赢')
+    }
+    // 斗誉：发动者赢则摸两张牌
+    if (pin.extra?.douyuActivatedInitiator && won && initiator.alive) {
+        const d = drawForGeneral(state, initiator, 2)
+        initiator.hand.push(...d)
+        addLog(state, `【${getGeneralName(initiator)}】【斗誉】赢，摸${d.length}张牌`)
+    }
+    if (pin.extra?.douyuActivatedOpponent && opponentCard && oVal > iVal && opponent.alive) {
+        const d = drawForGeneral(state, opponent, 2)
+        opponent.hand.push(...d)
+        addLog(state, `【${getGeneralName(opponent)}】【斗誉】赢，摸${d.length}张牌`)
+    }
     const initiatorSeat = state.generals.indexOf(initiator)
     const opponentSeat = state.generals.indexOf(opponent)
     if (initiatorSeat >= 0 && opponentSeat >= 0) {

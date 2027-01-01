@@ -400,6 +400,78 @@ console.log('[复难·强化版：可以只获得响应牌而不回赠原牌]')
         { hand: other.hand.map(c => c.id), discard: s.discard.map(c => c.id) })
 }
 
+console.log('[复难·强化版：先获得响应牌，再独立确认是否回赠原牌]')
+{
+    const s = build(['xuezong', 'caocao', 'huatuo'], [], 8120)
+    const xz = s.generals[0]
+    const other = s.generals[1]
+    s.turnSerial = 909
+    const orig = card('fn3-orig', BasicCardName.ATTACK, CardSuit.SPADE, 9)
+    const resp = card('fn3-resp', BasicCardName.DODGE, CardSuit.HEART, 4)
+    s.discard = [orig, resp]
+    xz.hand = []
+    other.hand = []
+    xz.funanUpgraded = true
+    xz.funanLastCard = orig
+    xz.funanLastCardTurn = 909
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: 0,
+        context: {
+            skillId: 'xuezong_funan', skillName: '复难',
+            xuezong_funan_responderIndex: 1,
+            xuezong_funan_responseCardId: 'fn3-resp',
+            xuezong_funan_upgraded: true,
+        },
+    }]
+    handleRespond(s, xz.playerId, { action: 'confirm' } as any)
+    check('复难强化版：第一步确认后先获得响应牌，不直接回赠原牌',
+        xz.hand.some(c => c.id === 'fn3-resp')
+        && !other.hand.some(c => c.id === 'fn3-orig')
+        && s.discard.some(c => c.id === 'fn3-orig'),
+        { xz: xz.hand.map(c => c.id), other: other.hand.map(c => c.id), discard: s.discard.map(c => c.id) })
+    check('复难强化版：弹出独立的“是否令其获得原牌”确认窗口',
+        s.pendingResponseQueue.some(p => (p.context as any)?.skillId === 'xuezong_funan_give'),
+        s.pendingResponseQueue.map(p => (p.context as any)?.skillId))
+    handleRespond(s, xz.playerId, { action: 'decline' } as any)
+    check('复难强化版：第二步放弃后对方不获得原牌，原牌留在弃牌堆',
+        !other.hand.some(c => c.id === 'fn3-orig')
+        && s.discard.some(c => c.id === 'fn3-orig')
+        && !xz.funanLastCard,
+        { other: other.hand.map(c => c.id), discard: s.discard.map(c => c.id) })
+
+    const s2 = build(['xuezong', 'caocao', 'huatuo'], [], 8121)
+    const xz2 = s2.generals[0]
+    const other2 = s2.generals[1]
+    s2.turnSerial = 910
+    const orig2 = card('fn4-orig', BasicCardName.ATTACK, CardSuit.SPADE, 10)
+    const resp2 = card('fn4-resp', BasicCardName.DODGE, CardSuit.HEART, 5)
+    s2.discard = [orig2, resp2]
+    xz2.hand = []
+    other2.hand = []
+    xz2.funanUpgraded = true
+    xz2.funanLastCard = orig2
+    xz2.funanLastCardTurn = 910
+    s2.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: 0,
+        context: {
+            skillId: 'xuezong_funan', skillName: '复难',
+            xuezong_funan_responderIndex: 1,
+            xuezong_funan_responseCardId: 'fn4-resp',
+            xuezong_funan_upgraded: true,
+        },
+    }]
+    handleRespond(s2, xz2.playerId, { action: 'confirm' } as any)
+    handleRespond(s2, xz2.playerId, { action: 'confirm' } as any)
+    check('复难强化版：第二步确认后对方获得原牌并被封到本回合结束',
+        other2.hand.some(c => c.id === 'fn4-orig')
+        && !s2.discard.some(c => c.id === 'fn4-orig')
+        && (other2.funanSealedCards ?? []).includes('fn4-orig')
+        && other2.funanSealedTurn === 910,
+        { other: other2.hand.map(c => c.id), sealed: other2.funanSealedCards, turn: other2.funanSealedTurn })
+}
+
 console.log('[复难：只保留薛综最近使用的一张牌]')
 {
     const s = build(['xuezong', 'caocao', 'huatuo'], [], 8117)
@@ -2508,7 +2580,14 @@ console.log('[镇军：准备阶段弃一名角色 X 张牌，然后二选一]')
     handleRespond(s, yj.playerId, { action: 'accept' } as any)
     check('镇军：选择一名有牌的角色', !!findPending(s, 'yujin_jie_zhenjun_target'), queue(s))
     handleRespond(s, yj.playerId, { targetIndices: [1] } as any)
-    check('镇军：X = 手牌数 - 体力值（5-3=2），弃置 2 张', lb.hand.length === 3, lb.hand.length)
+    const zjDiscard = findPending(s, 'yujin_jie_zhenjun_discard')
+    check('镇军：X = 手牌数 - 体力值（5-3=2），由发动者选 2 张牌弃置',
+        !!zjDiscard && Number((zjDiscard.context as any).count) === 2
+        && ((zjDiscard.context as any).candidateCardIds as string[]).length === 5, queue(s))
+    if (zjDiscard) handleRespond(s, yj.playerId, { cardIds: ['zj-b', 'zj-e'] } as any)
+    check('镇军：弃置发动者所选的 2 张目标手牌',
+        lb.hand.length === 3 && !lb.hand.some(c => c.id === 'zj-b' || c.id === 'zj-e'),
+        { hand: lb.hand.map(c => c.id), queue: queue(s) })
     check('镇军：无装备牌时随后二选一', !!findPending(s, 'yujin_jie_zhenjun_mode'), queue(s))
     const modeStr = JSON.stringify(s.pendingResponseQueue[0])
     check('镇军：选项二按 X 计算为 2 张', modeStr.includes('"yujin_jie_zhenjun_x":2'), modeStr.slice(0, 300))
@@ -3624,4 +3703,71 @@ console.log('[箜声⑤：结束阶段界周妃可选择不使用，声留在武
         && (cc.kongshengCardIds ?? []).includes('ks-eq2') && !zf.equip.weapon,
         JSON.stringify({ active: cc.kongshengActive, pile: (cc.generalPile ?? []).map(c => c.id), weapon: zf.equip.weapon?.id }))
     s.pendingResponseQueue = []
-}finishChecks('零断言技能（替身 / 自立 / 平寇 / 奋励 / 千驹 / 励战 / 资援 / 设变 / 正朔 / 伏间 / 点虎 / 据守 / 复难 / 极奢 / 丰积 / 贲育 / 慎断 / 勇略 / 惴恐 / 盗书 / 伪诚 / 急辩 / 明访 / 谏征 / 天辩 / 专对 / 芳踪 / 象阵 / 嬉战 / 魅步 / 穆穆 / ☆止息 / 筹策 / 安恤 / 鸩毒 / 禁酒 / 精策 / 断津 / 焚心 / 焚城 / 自书 / 巨贾 / 观微 / 行图 / 贤膺 / 去疾 / 切谏 / 兴化 / 备诛 / 掣政 / 剑合 / 谬焰 / 去惑 / 泽烈 / 势斩 / 双雄 / 绝境 / 镇军 / 毅重 / 固政 / 良姻 / 酣战 / 解悬 / 铭戒 / 溃诛 / 昊宠 / 榻谟 / 享乐 / 保京 / 骤临 / 夺首 / 虓雄 / 剿狄 / 刃掣 / 共谋 / 同协 / 箜声）')
+}console.log('[诛害：由界徐庶本人选牌名与手牌，不再自动挑牌]')
+{
+    const s = build(['xushu', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 8460)
+    const xs = s.generals[3]
+    const foe = s.generals[0]
+    xs.hand = [
+        card('zh-a', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('zh-b', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    foe.hand = []
+    foe.hp = 1
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: 3,
+        context: { skillId: 'xushu_zhuhai', skillName: '诛害', xushu_zhuhai_targetIndex: 0 },
+    }]
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const choice = findPending(s, 'xushu_zhuhai_choice')
+    check('诛害：确认后先问当【杀】还是当【过河拆桥】',
+        !!choice && Array.isArray(pendingCtx(choice).options)
+        && (pendingCtx(choice).options as any[]).some(o => o.action === 'slash')
+        && (pendingCtx(choice).options as any[]).some(o => o.action === 'dismantle'),
+        queue(s))
+    if (choice) {
+        s.pendingResponseQueue = [choice]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'slash' } as any)
+        const pick = findPending(s, 'xushu_zhuhai_pick')
+        check('诛害：选定牌名后打开选牌窗口（两张手牌都可选）',
+            !!pick && ((pendingCtx(pick).candidateCardIds as string[]) ?? []).includes('zh-a')
+            && ((pendingCtx(pick).candidateCardIds as string[]) ?? []).includes('zh-b'),
+            JSON.stringify({ queue: queue(s), pick: pick ? pendingCtx(pick) : null }))
+        if (pick) {
+            s.pendingResponseQueue = [pick]
+            handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['zh-a'] } as any)
+            check('诛害：选牌后该手牌被当【杀】使用（不再按是否有杀自动分支）',
+                !xs.hand.some(c => c.id === 'zh-a') && s.log.some(l => (l as any).text.includes('【诛害】') && (l as any).text.includes('当【杀】')),
+                JSON.stringify({ hand: xs.hand.map(c => c.id), logTail: s.log.slice(-3).map(l => (l as any).text) }))
+        }
+    }
+}
+{
+    const s = build(['xushu', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 8461)
+    const xs = s.generals[3]
+    const foe = s.generals[0]
+    xs.hand = [card('zh-c', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    foe.hand = [card('zh-f', BasicCardName.DODGE, CardSuit.DIAMOND, 6)]
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: 3,
+        context: { skillId: 'xushu_zhuhai', skillName: '诛害', xushu_zhuhai_targetIndex: 0 },
+    }]
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const choice = findPending(s, 'xushu_zhuhai_choice')
+    if (choice) {
+        s.pendingResponseQueue = [choice]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'dismantle' } as any)
+        const pick = findPending(s, 'xushu_zhuhai_pick')
+        if (pick) {
+            s.pendingResponseQueue = [pick]
+            handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['zh-c'] } as any)
+        }
+    }
+    check('诛害：即便手里是【杀】也可由玩家选择当【过河拆桥】使用',
+        !xs.hand.some(c => c.id === 'zh-c') && s.log.some(l => (l as any).text.includes('【诛害】') && (l as any).text.includes('当【过河拆桥】')),
+        JSON.stringify({ hand: xs.hand.map(c => c.id), logTail: s.log.slice(-3).map(l => (l as any).text) }))
+}
+
+finishChecks('零断言技能（替身 / 自立 / 平寇 / 奋励 / 千驹 / 励战 / 资援 / 设变 / 正朔 / 伏间 / 点虎 / 据守 / 复难 / 极奢 / 丰积 / 贲育 / 慎断 / 勇略 / 惴恐 / 盗书 / 伪诚 / 急辩 / 明访 / 谏征 / 天辩 / 专对 / 芳踪 / 象阵 / 嬉战 / 魅步 / 穆穆 / ☆止息 / 筹策 / 安恤 / 鸩毒 / 禁酒 / 精策 / 断津 / 焚心 / 焚城 / 自书 / 巨贾 / 观微 / 行图 / 贤膺 / 去疾 / 切谏 / 兴化 / 备诛 / 掣政 / 剑合 / 谬焰 / 去惑 / 泽烈 / 势斩 / 双雄 / 绝境 / 镇军 / 毅重 / 固政 / 良姻 / 酣战 / 解悬 / 铭戒 / 溃诛 / 昊宠 / 榻谟 / 享乐 / 保京 / 骤临 / 夺首 / 虓雄 / 剿狄 / 刃掣 / 共谋 / 同协 / 箜声）')

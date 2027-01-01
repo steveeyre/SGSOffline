@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 出牌阶段的武将主动技分支（丹争 / 强识 / 反间 / 战决 / 溃围 … 直到文件末尾），由 `aiPlayOne` 的候选生成与出牌结算共同调用。
  */
@@ -300,6 +301,39 @@ export function runDuwuSkill(
         loseHp(state, general, 1)
         addLog(state, `【${name}】【黩武】导致濒死，失去1点体力且本阶段【黩武】失效`)
     }
+}
+
+
+/**
+ * 黩武（界诸葛恪）：选择攻击范围内一名其他角色，弃置 X 张牌（X为该角色体力值），对其造成1点伤害。
+ * 若其因受到此伤害进入濒死状态，则当此濒死结算结束后，若其存活，你失去1点体力，此技能于此回合内无效。
+ */
+export function runDuwuJieSkill(
+    state: GameState,
+    general: GeneralInstance,
+    name: string,
+    cardIds: string[],
+    targets: GeneralInstance[],
+): { error: string } | void {
+    const blocked = skillBlockedReason(general, 'zhugeke_jie_duwu', {
+        turnSerial: state.turnSerial,
+        roundNumber: state.roundSerial ?? 0,
+        state,
+    })
+    if (blocked) return { error: blocked }
+    if (targets.length !== 1) return { error: '请选择1名其他角色' }
+    const target = targets[0]
+    if (target === general) return { error: '不能指定自己' }
+    if (!getAttackRange(general, target, state.generals).inRange) return { error: '目标不在攻击范围内' }
+    const x = target.hp
+    if (x <= 0) return { error: '目标体力值不足' }
+    if (cardIds.length !== x) return { error: `须弃置 ${x} 张牌` }
+    for (const cid of cardIds) {
+        if (!findCardInHandOrEquip(general, cid)) return { error: '找不到选择的牌' }
+    }
+    for (const cid of cardIds) removeCardFromHandOrEquip(state, general, cid)
+    addLog(state, `【${name}】发动【黩武】选择【${getGeneralName(target)}】并弃置 ${x} 张牌，对其造成1点伤害`)
+    dealDamage(state, general, target, 1, undefined, { duwuJieOwnerIndex: indexOfGeneral(state, general) })
 }
 
 
@@ -616,7 +650,7 @@ export function resolveGanningShenPoxiPick(
         const ci = owner.hand.indexOf(card)
         if (ci < 0) continue
         owner.hand.splice(ci, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         if (owner === general) pxMine += 1
     }
     addLog(state, `【${getGeneralName(general)}】【魄袭】弃置${picks.length}张不同花色的牌，其中你自己的${pxMine}张`)
@@ -1109,7 +1143,7 @@ export function useCaseZhoufangDuanfa(a: SkillUseCaseArgs): { error: string } | 
     for (const c of dfCards) {
         const di = general.hand.indexOf(c)
         if (di >= 0) general.hand.splice(di, 1)
-        state.discard.push(c)
+        enterDiscardPile(state, c)
     }
     const dfDrawn = drawForGeneral(state, general, dfCards.length)
     general.hand.push(...dfDrawn)
@@ -1325,7 +1359,7 @@ export function useCasePangtongLianhuan(a: SkillUseCaseArgs): { error: string } 
         lhBump()
         const lhRecastIdx = general.hand.indexOf(lhCard)
         general.hand.splice(lhRecastIdx, 1)
-        state.discard.push(lhCard)
+        enterDiscardPile(state, lhCard)
         const lhRecastDrawn = drawCards(state, 1)
         general.hand.push(...lhRecastDrawn)
         addLog(state, `【${name}】发动【连环】，重铸${cardFullName(lhCard)}，摸${lhRecastDrawn.length}张牌`)
@@ -1998,7 +2032,7 @@ export function noteSlashTargetResolved(state: GameState, card: Card | undefined
             delete card.zhongyiOwnerIndex
             delete card.zhongyiPending
             if (zyOwner?.alive && (zyOwner.zhongyiCards?.length ?? 0) > 0) {
-                state.discard.push(...zyOwner.zhongyiCards!)
+                enterDiscardPile(state, ...zyOwner.zhongyiCards!)
                 zyOwner.zhongyiCards = []
                 addLog(state, `【${getGeneralName(zyOwner)}】【忠义】的【杀】结算完毕，“忠义”牌置入弃牌堆`)
             }
@@ -2676,7 +2710,7 @@ export function maybeTuishiNullify(
     if (!card.virtual) {
         card.usedTurnSerial = state.turnSerial
         card.usedByIndex = indexOfGeneral(state, general)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
     general.usedCardTurnSerial = state.turnSerial
@@ -2704,6 +2738,9 @@ registerSkillHandler('liuchen_zhanjue', (state, general, data) =>
 
 registerSkillHandler('zhugeke_duwu', (state, general, data) =>
     runDuwuSkill(state, general, getGeneralName(general), data.cardIds ?? [], resolveTargets(state, data)))
+
+registerSkillHandler('zhugeke_jie_duwu', (state, general, data) =>
+    runDuwuJieSkill(state, general, getGeneralName(general), data.cardIds ?? [], resolveTargets(state, data)))
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'ganning_shen_poxi_pick', resolveGanningShenPoxiPick)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xushu_jianyan_kind', confirmXushuJianyanKind)

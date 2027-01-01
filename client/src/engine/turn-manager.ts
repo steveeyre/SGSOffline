@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './game-actions/card-loss-hooks'
 import { triggerRoundEndHooks, triggerRoundStartHooks } from './round-hooks'
 import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
@@ -49,7 +50,6 @@ import { applyZhenxianPhaseEnd } from './game-actions/sunquan-zhi-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { maybeZongshiJudge, maybeZongshiTurnStart } from './game-actions/liubiao-skills'
 import { maybePianchongPhaseEnd } from './pianchong'
-import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
 import { maybeCuibingActionEnd } from './game-actions/zhugedan-shan-skills'
 import { randomInt } from './rng'
 import { noteDeckDraws } from './combat-stats'
@@ -370,7 +370,7 @@ export function resolveDufeng(
             const card = general.equip[target]
             if (card) {
                 clearEquipSlot(state, general, target)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 triggerXiaoji(state, general)
                 triggerNishou(state, general, card)
             }
@@ -713,7 +713,6 @@ export function handleEndTurn(
     runPhaseEndHooks(state)
     if (maybeKuizhuPhaseEnd(state, general)) return
 
-    maybeJianlouGain(state)
     // 党伐（SP孙鲁班）：出牌阶段结束时
     if (maybeSunlubanSpDangfaPhaseEnd(state, 'action')) return
     enterDiscardPhaseOrSkip(state, general)
@@ -753,7 +752,7 @@ export function resolveXiaoguo(state: GameState, yuejin: GeneralInstance, target
     if (equipSlot) {
         const card = target.equip[equipSlot]!
         clearEquipSlot(state, target, equipSlot)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         triggerXiaoji(state, target)
         triggerNishou(state, target, card)
         if (!drawOnEquip) {

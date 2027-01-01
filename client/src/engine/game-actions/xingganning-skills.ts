@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：星甘宁 · 锦帆 / 射却。
  *
@@ -156,7 +157,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xingganning_sheque',
         // 用掉的若是“铃”，交由 syncJinfanLing 补同花色牌
         general.lingCards = (general.lingCards ?? []).filter(c => c.id !== slash.id)
     }
-    state.discard.push(slash)
+    enterDiscardPile(state, slash)
     addLog(state, `【${getGeneralName(general)}】【射却】使用${cardFullName(slash)}（无视防具）`)
     xingganningDeps.useVirtualSlash(state, general, victimIdx, {
         ignoreArmor: true,

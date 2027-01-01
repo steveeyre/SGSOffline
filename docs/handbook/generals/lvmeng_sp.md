@@ -3,7 +3,7 @@ schema: 3
 id: lvmeng_sp
 name: SP吕蒙
 status: auto-draft
-sourceHash: eaa7df44b69d374df2b41999eeae1e623339a315134f229a575ac724256c3f0c
+sourceHash: c07587af7dc0213d68dac368fb4fa61f5437381b73a114b1802e240e60ed7e3f
 guideCovers: ["发动时机·克己","代价取舍·克己","发动时机·博图","使用时机·揭江","发动时机·揭江"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·克己","代价取舍·克己","发动时机·博�
 - 审校优先级：16（变体（SP）；无检查引用：克己）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`eaa7df44b69d`
+- 本文件源哈希：`c07587af7dc0`
 - 同族其他技能组（技能组不同，不合并）：[谋吕蒙（lvmeng_mou）](../generals/lvmeng_mou.md)、[界吕蒙（lvmeng_jie）](../generals/lvmeng_jie.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -31,15 +31,15 @@ guideCovers: ["发动时机·克己","代价取舍·克己","发动时机·博�
 ### 克己（lvmeng_sp_keji）
 
 - SP吕蒙（lvmeng_sp） · `lvmeng_sp_keji`（主动技（active）；弃牌阶段（on_discard））
-  - 权威描述：弃牌阶段，若你本回合未使用过【杀】，你可以弃置一张牌，将此阶段改为摸牌阶段。
+  - 权威描述：弃牌阶段，若你本回合未使用过【杀】，你可以弃置1张牌，将此阶段改为摸牌阶段。
   - 引用：实现 1 处（`src/engine/game-actions/sunquan-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
 - 文本一致性：一致
 
 ### 博图（lvmeng_sp_botu）
 
 - SP吕蒙（lvmeng_sp） · `lvmeng_sp_botu`（主动技（active）；回合结束时（on_turn_end））
-  - 权威描述：每轮限一次，回合结束时，若本回合有四种花色的牌进入弃牌堆，你可以执行一个额外回合。
-  - 引用：实现 1 处（`src/engine/game-actions/sunquan-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_rule-reconcile-check.ts`×1）；登记：否
+  - 权威描述：每轮限1次，回合结束时，若本回合有四种花色的牌进入弃牌堆，你可以执行一个额外回合。
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/sunquan-sp-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-brawl-offense-86.ts`×4、`checks/engine/_checks-skills-23.ts`×1、`checks/engine/_rule-reconcile-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 揭江（lvmeng_sp_jiejiang）
@@ -79,7 +79,6 @@ guideCovers: ["发动时机·克己","代价取舍·克己","发动时机·博�
 - **时机 · 克己**（SP吕蒙）：触发时机 on_discard：确认触发条件与是否值得发动，别错过响应窗口。
 - **代价 · 克己**（SP吕蒙）：有弃置代价：发动前确认可弃的牌与机会成本，别弃掉本回合还要用的关键牌。
 - **时机 · 博图**（SP吕蒙）：回合结束前检查剩余手牌与未发动效果：能留回合外防御就不要为了小收益打空。
-- **次数 · 博图**（SP吕蒙）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。
 - **留牌 · 博图**（SP吕蒙）：注意颜色/花色条件：留牌时保留满足条件的牌，别全用于弃置/转化。
 - **时机 · 揭江**（SP吕蒙）：出牌阶段主动技：先确认发动条件/次数/代价；能改变斩杀线或关键目标时优先。
 - **次数 · 揭江**（SP吕蒙）：有限次/首次条件：记录已使用次数，关键回合再交，不要空放。

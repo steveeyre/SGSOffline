@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b47eb1e4af86c19b716c2bc4f29f43a89c1b6eb220f9e68218f442153a542f26",
+  "sourceHash": "296c733fab07d47ef9847e9e1aa5092235f56f9f04de33a0f80ad341d65378fd",
   "group": {
     "id": "liwan",
     "name": "李婉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1507f296db057d173833604c2284b5f21cf1d45db151d892110d4de1ee0c82ee",
+      "sourceHash": "6b1dd850604288595f917c2347d18ca58e802506cdf4c50132db93a6471c3040",
       "general": {
         "id": "liwan",
         "name": "李婉",
@@ -89,7 +89,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -113,6 +113,10 @@
                 "count": 2
               },
               {
+                "file": "checks/engine/_checks-ai-strategy-ai.ts",
+                "count": 1
+              },
+              {
                 "file": "checks/engine/_checks-core.ts",
                 "count": 1
               },
@@ -131,7 +135,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 1,
-        "checkRefs": 6,
+        "checkRefs": 7,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -151,6 +155,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-ai.ts",
             "count": 1
           },
           {
@@ -317,7 +325,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 6,
             "aiRefs": 1,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -339,6 +347,10 @@
               {
                 "file": "checks/engine/_checks-spec-optional-28.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ai.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-core.ts",

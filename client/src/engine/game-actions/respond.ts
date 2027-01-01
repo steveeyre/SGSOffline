@@ -26,7 +26,7 @@ import '../transient-marks'
 import '../damage-opts'
 import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
-import { xiahuiLocksCard, jileiLocksCard, zhangbaoLocksCard } from './legal-gates'
+import { xiaojueRestrictsCard, xiahuiLocksCard, jileiLocksCard, pangjiBiguoBlocksCard, zhangbaoLocksCard } from './legal-gates'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
 import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
 import { anranCardBlocked, GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, getCentralCards, gezhiBlocksCard, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
@@ -50,7 +50,7 @@ import { finalizeBloodyReplacement, validateBloodyKeepIds } from '../../modes/Bl
 import { runBloodyStartOfGameSeat } from '../../modes/BloodyBattle/bloody-start'
 // 龙吟（SP关平）：打出【杀】时的询问
 import { maybeAskGuanpingSpLongyinOnPlay } from './guanping-sp-skills'
-import { runCardLostHooks } from './card-loss-hooks'
+import { runCardLostHooks, enterDiscardPile } from './card-loss-hooks'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
@@ -72,7 +72,7 @@ import './responses/support'
 import { respondSkillFankuiPick, applyQiaobianSkip, respondSkillGuanxingArrange, respondFireAttackShow, respondSkillTuxiChoose, respondJudgeIntervene, respondSkillMijiGive, respondSkillLuanwuResponse, respondSkillShuomengCard } from './respond-simple'
 import { handleConfirmDecline, respondTrickTargetCardPick, respondPeachSaveAsk } from './respond-confirm'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
-import { handleNegateRespondImpl, tryAoeVirtualDodge, confirmCaseZhangliaoTuxi, confirmCaseDaqiaoLiuli, applyZhenshanResponse } from './respond-batch'
+import { handleNegateRespondImpl, tryAoeVirtualDodge, confirmCaseZhangliaoTuxi, confirmCaseDaqiaoLiuli, applyZhenshanResponse, applyWeijieResponse, applyZanheResponse } from './respond-batch'
 import { advanceTurnGuarded, applyKaigongSwap, cannotUseHandCards, continueXingxue, maybeShize, negateWindowTimeoutImpl, pushFenchengStep, resumeLuanwuIfIdle, syncCardState, triggerChongzhen, triggerFenji, triggerJianying, triggerLiangyin } from './skill-core'
 import { countTuishiFailures, dispatchCardUse, gainRandomCardFrom, handleBasicCard, handleEquipCard, handleSlashUse, handleTrickCard, isCardUsableAsAttack, markBasicUsed, maybeDoubleSwords, maybeZhongyong, noteSlashTargetResolved, pushToGeneralPile, resumeSheyanUse, slashConvertSkill, slashDamageOpts, useVirtualSlash } from './card-play'
 import { respondSkillChooseTarget, respondSkillPickCard } from './respond-target-pick'
@@ -317,6 +317,12 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
         if (playedXiahui && zhangbaoLocksCard(targetGeneral, playedXiahui)) {
             return { error: "【授符】：不能使用或打出与“箓”同类型的牌" };
         }
+        if (playedXiahui && pangjiBiguoBlocksCard(targetGeneral, playedXiahui, state)) {
+            return { error: "【愎果】：本回合不能使用或打出此类牌" };
+        }
+        if (playedXiahui && xiaojueRestrictsCard(state, targetGeneral, playedXiahui)) {
+            return { error: "【骁决】：本回合只能使用或打出重铸获得的牌" };
+        }
         // 鸱张（黄祖）：其他角色不能使用或打出与弃置牌颜色相同的牌响应此牌
         if (playedXiahui && chizhangBlocks(state, pending, targetGeneral, playedXiahui)) {
             return { error: '【鸱张】：不能使用或打出该颜色的牌响应此牌' };
@@ -350,10 +356,21 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
         const zsResult = applyZhenshanResponse(state, targetGeneral, pending, data);
         if (zsResult) return zsResult;
     }
+    if (data.action === 'weijie') {
+        const wjResult = applyWeijieResponse(state, targetGeneral, pending, data);
+        if (wjResult) return wjResult;
+    }
     // 义烈（周处）：两张同色手牌当所需基本牌
     if (data.action === 'yilie') {
         const ylResult = applyYilieResponse(state, targetGeneral, pending, data)
         if (ylResult) return ylResult
+    }
+    // 攒和（费诗）：链式整手交换后视为使用/打出所需基本牌
+    if (data.action === 'zanhe') {
+        const zhResult = applyZanheResponse(state, targetGeneral, pending, data)
+        if (zhResult) return zhResult
+        // 攒和已接管本次响应（后续走链式交换询问），跳过通用出【闪】流程
+        return
     }
     // 瑰杰（田丰）：弃两张同色手牌、摸一张，视为打出【闪】
     if (data.action === 'guijie') {
@@ -579,7 +596,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 for (const id of cardIds) {
                     const idx = targetGeneral.hand.findIndex(c => c.id === id)
                     if (idx === -1) return { error: '手牌中找不到指定的牌' }
-                    state.discard.push(targetGeneral.hand.splice(idx, 1)[0])
+                    enterDiscardPile(state, targetGeneral.hand.splice(idx, 1)[0])
                 }
                 addLog(state, `【${getGeneralName(targetGeneral)}】弃置了2张手牌`)
                 state.pendingResponseQueue.shift()
@@ -649,7 +666,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 const equipCard = targetGeneral.equip[slot]
                 if (!equipCard) return { error: '该装备栏为空' }
                 clearEquipSlot(state, targetGeneral, slot)
-                state.discard.push(equipCard)
+                enterDiscardPile(state, equipCard)
                 triggerXiaoji(state, targetGeneral)
                 triggerNishou(state, targetGeneral, equipCard)
                 addLog(state, `【${getGeneralName(targetGeneral)}】发动【神速二】，弃置装备${cardFullName(equipCard)}`)
@@ -660,7 +677,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 const card = targetGeneral.hand[cardIdx]
                 if (card.category !== CardCategory.EQUIPMENT) return { error: '此牌不是装备牌' }
                 targetGeneral.hand.splice(cardIdx, 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 addLog(state, `【${getGeneralName(targetGeneral)}】发动【神速二】，弃置手牌中的装备牌${cardFullName(card)}`)
             } else {
                 return { error: '请选择要弃置的装备' }
@@ -921,7 +938,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 const idx = targetGeneral.hand.findIndex(c => c.id === cid)
                 if (idx === -1) return { error: '手牌中找不到该牌' }
                 const card = targetGeneral.hand.splice(idx, 1)[0]
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 discardedNames.push(cardDisplayName(card))
             }
 
@@ -931,7 +948,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 const equipCard = targetGeneral.equip[s]
                 if (!equipCard) return { error: `装备栏 ${slot} 为空` }
                 clearEquipSlot(state, targetGeneral, s)
-                state.discard.push(equipCard)
+                enterDiscardPile(state, equipCard)
                 discardedNames.push(cardDisplayName(equipCard))
                 triggerXiaoji(state, targetGeneral)
                 triggerNishou(state, targetGeneral, equipCard)
@@ -1305,7 +1322,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 for (const card of pair.cards) {
                     const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
                     if (idx >= 0) targetGeneral.hand.splice(idx, 1)
-                    state.discard.push(card)
+                    enterDiscardPile(state, card)
                 }
                 addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(pair.cards[0])}、${cardFullName(pair.cards[1])}当【闪】打出抵挡万箭齐发`)
                 state.pendingResponseQueue.shift()
@@ -1330,7 +1347,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 if (!isCardUsableAsDodge(targetGeneral, card)) return { error: '此牌不能当【闪】使用' }
                 if (blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
                 targetGeneral.hand.splice(cardIdx, 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 playedCard = card
                 addLog(state, `【${getGeneralName(targetGeneral)}】出${cardFullName(card)}抵挡万箭齐发`)
             } else {
@@ -1468,7 +1485,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 for (const card of pair.cards) {
                     const idx = targetGeneral.hand.findIndex(c => c.id === card.id)
                     if (idx >= 0) targetGeneral.hand.splice(idx, 1)
-                    state.discard.push(card)
+                    enterDiscardPile(state, card)
                 }
                 addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(pair.cards[0])}、${cardFullName(pair.cards[1])}当【杀】打出抵挡南蛮入侵`)
                 state.pendingResponseQueue.shift()
@@ -1490,7 +1507,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 if (!isCardUsableAsAttack(targetGeneral, card) && !wanshaSpAllowsSlash(state, targetGeneral, card)) return { error: '此牌不能当【杀】使用' }
                 if (blockedByQianxi(targetGeneral, card)) return { error: targetGeneral.caozhenSpSidiBanColor ? '【司敌】：本阶段不能打出此颜色的牌' : '【潜袭】：不能打出该颜色的手牌' }
                 targetGeneral.hand.splice(cardIdx, 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 playedCard = card
                 // 龙胆（赵云 / SP赵云）：用【闪】当【杀】抵挡南蛮，日志要说清是哪条转化
                 addLog(state, card.name === BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_longdan')
@@ -1534,7 +1551,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 const cardIdx = targetGeneral.hand.findIndex(c => c.id === data.cardId)
                 if (cardIdx === -1) return { error: '手牌中找不到此牌' }
                 const card = targetGeneral.hand.splice(cardIdx, 1)[0]
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 addLog(state, `【${getGeneralName(targetGeneral)}】弃置了1张手牌：${cardFullName(card)}（雌雄双股剑）`)
             } else {
                 // draw：让攻击者摸1牌
@@ -1583,9 +1600,9 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 }
                 consumeSkillUse(state, targetGeneral, 'weapon:kylin_bow')
                 targetGeneral.hand.splice(kbHandIdx, 1)
-                state.discard.push(kbHandCard)
+                enterDiscardPile(state, kbHandCard)
                 clearEquipSlot(state, kbTarget, kbSlot)
-                state.discard.push(kbEquip)
+                enterDiscardPile(state, kbEquip)
                 triggerXiaoji(state, kbTarget)
                 triggerNishou(state, kbTarget, kbEquip)
                 addLog(state, `【${getGeneralName(targetGeneral)}】发动【麒麟弓】弃${cardFullName(kbHandCard)}，弃置【${getGeneralName(kbTarget)}】的${cardFullName(kbEquip)}`)
@@ -1602,21 +1619,21 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                     const equipCard = slot ? kbTarget.equip[slot] : undefined
                     if (slot && equipCard) {
                         clearEquipSlot(state, kbTarget, slot)
-                        state.discard.push(equipCard)
+                        enterDiscardPile(state, equipCard)
                         triggerXiaoji(state, kbTarget)
                         triggerNishou(state, kbTarget, equipCard)
                         addLog(state, `【${getGeneralName(targetGeneral)}】发动【麒麟弓】弃了【${getGeneralName(kbTarget)}】的装备${cardFullName(equipCard)}`)
                     }
                 } else if (horseChoice === 'plus' && kbTarget.equip.plus_horse) {
                     const plusHorse = kbTarget.equip.plus_horse
-                    state.discard.push(plusHorse)
+                    enterDiscardPile(state, plusHorse)
                     clearEquipSlot(state, kbTarget, 'plus_horse')
                     triggerXiaoji(state, kbTarget)
                     triggerNishou(state, kbTarget, plusHorse)
                     addLog(state, `【${getGeneralName(targetGeneral)}】发动【麒麟弓】弃了【${getGeneralName(kbTarget)}】的+1马${cardFullName(plusHorse)}`)
                 } else if (horseChoice === 'minus' && kbTarget.equip.minus_horse) {
                     const minusHorse = kbTarget.equip.minus_horse
-                    state.discard.push(minusHorse)
+                    enterDiscardPile(state, minusHorse)
                     clearEquipSlot(state, kbTarget, 'minus_horse')
                     triggerXiaoji(state, kbTarget)
                     triggerNishou(state, kbTarget, minusHorse)
@@ -1670,7 +1687,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 // 随机弃一张手牌
                 const randIdx = randomInt(iceTarget.hand.length)
                 const card = iceTarget.hand.splice(randIdx, 1)[0]
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 addLog(state, `【${getGeneralName(targetGeneral)}】弃了【${getGeneralName(iceTarget)}】的手牌${cardFullName(card)}`)
                 checkMingzhe(state, iceTarget, card)
                 maybeZongxuan(state, iceTarget, [card])
@@ -1679,7 +1696,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 const equipCard = iceTarget.equip[slot]
                 if (!equipCard) return { error: '目标该装备栏为空' }
                 clearEquipSlot(state, iceTarget, slot)
-                state.discard.push(equipCard)
+                enterDiscardPile(state, equipCard)
                 triggerXiaoji(state, iceTarget)
                 triggerNishou(state, iceTarget, equipCard)
                 addLog(state, `【${getGeneralName(targetGeneral)}】弃了【${getGeneralName(iceTarget)}】的装备${cardFullName(equipCard)}`)
@@ -1727,7 +1744,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 || (pendingCtx(p).skillId === 'yangxiu_danlao'
                     && pendingCtx(p).yangxiu_danlao_aoe?.responseType === ResponseType.HARVEST_PICK))
             if (!hasMore && pool.length > 0) {
-                state.discard.push(...pool)
+                enterDiscardPile(state, ...pool)
                 addLog(state, `五谷丰登剩余 ${pool.length} 张牌进入弃牌堆`)
                 state.harvestPool = undefined
             }
@@ -2106,7 +2123,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 indices.push(i)
             }
             const discarded = indices.sort((a, b) => b - a).map(i => targetGeneral.hand.splice(i, 1)[0])
-            state.discard.push(...discarded)
+            enterDiscardPile(state, ...discarded)
             state.pendingResponseQueue.shift()
             addLog(state, `【${getGeneralName(targetGeneral)}】将手牌弃置至 ${pendingCtx(pending).wangji_jinqu_qizhiTarget ?? 0} 张（进趋）`)
             advanceTurnGuarded(state)
@@ -2132,7 +2149,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             return
         }
 
-        // ── 潜袭（马岱）：弃一张牌，令一名距离1的角色不能用/打出同色手牌
+        // ── 潜袭（界马岱）：展示一张手牌，令距离1的其他角色不能使用/打出同色手牌（不判定、不猜牌）
         case ResponseType.SKILL_QIANXI_PICK: {
             if (data.cardId === 'decline' || data.action === 'decline') {
                 addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【潜袭】`)
@@ -2176,7 +2193,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 let discarded = 0
                 for (const c of targetGeneral.hand) {
                     if (c.suit === suit) {
-                        state.discard.push(c)
+                        enterDiscardPile(state, c)
                         discarded++
                     } else {
                         kept.push(c)
@@ -2299,7 +2316,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             slashCard.usedByIndex = selfIdx
             slashCard.__hejiUser = selfIdx
             targetGeneral.hand.splice(handIdx, 1)
-            state.discard.push(slashCard)
+            enterDiscardPile(state, slashCard)
             state.pendingResponseQueue.shift()
             addLog(state, `【${getGeneralName(targetGeneral)}】通过【忠勇】视为对【${getGeneralName(slashTarget)}】使用【杀】`)
             state.pendingResponseQueue.unshift({

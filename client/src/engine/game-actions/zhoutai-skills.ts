@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 周泰 · 不屈（濒死入口实现）。
  *
@@ -18,7 +19,7 @@ registerDyingStartHook(20, (state, target) => {
     const pile = target.generalPile ?? (target.generalPile = [])
     const chuangDup = pile.some(c => c.value === chuang.value)
     if (chuangDup) {
-        state.discard.push(chuang)
+        enterDiscardPile(state, chuang)
         addLog(state, `【${getGeneralName(target)}】【不屈】翻出${cardFullName(chuang)}，点数与已有“创”重复，置入弃牌堆`)
         return false
     }

@@ -3,7 +3,7 @@ schema: 3
 id: yangci_zu
 name: 族杨赐
 status: auto-draft
-sourceHash: 46dd49531a6d1695b1aa39685b7a360f4335034702c4671a8e3e5f8d47640073
+sourceHash: 76e5a2692aca6c1d44d0273de2f90f64cdc329a54a1529bb2b779459864a9495
 guideCovers: ["判定与控顶·切议","补牌分配·切议","给牌目标·谏直","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["判定与控顶·切议","补牌分配·切议","给牌目标·�
 - 审校优先级：17（变体（族）；长文本技能：谏直）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`46dd49531a6d`
+- 本文件源哈希：`76e5a2692aca`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

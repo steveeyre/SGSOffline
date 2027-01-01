@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 使用牌的统一入口：前置合法性校验（禁手牌 / 止息 / 屯储 / 次数与目标限制）、
  * 技能转化渠道分流（武圣 / 龙胆 / 奇策等）、以及普通牌/锦囊/杀的分发。
@@ -37,7 +38,7 @@ import { maybeDouzhenIntercept, useDouzhenCard } from './liyixiejing-skills'
 import { isDamageCard } from './generals-shared'
 import { notifyRecast } from './recast-hooks'
 import { xiahuiBlocksCard } from './dongbai-skills'
-import { caozhenSpSidiBlocksCard, jileiLocksCard, yuanhuanQushuBlocksBasic, zhangbaoLocksCard } from './legal-gates'
+import { caozhenSpSidiBlocksCard, jileiLocksCard, pangjiBiguoBlocksCard, xiaojueRestrictsCard, yuanhuanQushuBlocksBasic, zhangbaoLocksCard } from './legal-gates'
 import {
     maybeLiulingShizuiDefer, resolveFuqianJueyongIntercept,
 } from './liuling-yuanhuan-fuqian-yangzhi-skills'
@@ -211,6 +212,12 @@ export function handleUseCardImpl(
     if (zhangbaoLocksCard(general, card)) {
         return { error: '【授符】：不能使用与“箓”同类型的牌' }
     }
+    if (pangjiBiguoBlocksCard(general, card, state)) {
+        return { error: '【愎果】：本回合不能使用此类牌' }
+    }
+    if (xiaojueRestrictsCard(state, general, card)) {
+        return { error: '【骁决】：本回合只能使用或打出重铸获得的牌' }
+    }
     // 取书（袁涣）：本阶段内不能使用基本牌
     if (hasSkill(general, 'yuanhuan_qushu') && yuanhuanQushuBlocksBasic(general, card, state)) {
         return { error: '【取书】：本阶段内不能使用基本牌' }
@@ -241,7 +248,7 @@ export function handleUseCardImpl(
         general.xianzhenCancelTurn = undefined
         general.hand.splice(cardIdx, 1)
         if (!card.virtual) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
         }
         addLog(state, `【${getGeneralName(general)}】【陷阵】${cardFullName(card)}被取消`)
@@ -283,7 +290,7 @@ export function handleUseCardImpl(
         if (targets.length === 0) {
             general.hand.splice(cardIdx, 1)
             if (!card.virtual) {
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 markCentralCard(state, card)
             }
             addLog(state, `【称象】目标全部被取消，${cardFullName(card)}不产生效果`)
@@ -316,7 +323,7 @@ export function handleUseCardImpl(
         if (targets.length === 0) {
             general.hand.splice(cardIdx, 1)
             if (!card.virtual) {
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 markCentralCard(state, card)
             }
             addLog(state, `【威势】目标全部被取消，${cardFullName(card)}不产生效果`)
@@ -333,7 +340,7 @@ export function handleUseCardImpl(
         if (targets.length === 0) {
             general.hand.splice(cardIdx, 1)
             if (!card.virtual) {
-                state.discard.push(card)
+                enterDiscardPile(state, card)
                 markCentralCard(state, card)
             }
             addLog(state, `【酾醉】目标全部被取消，${cardFullName(card)}不产生效果`)
@@ -367,7 +374,7 @@ export function handleUseCardImpl(
             onlyTarget.hand.push(card)
             addLog(state, `【${getGeneralName(general)}】【弼昏】取消${cardFullName(card)}，【${getGeneralName(onlyTarget)}】获得之`)
         } else {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
             addLog(state, `【${getGeneralName(general)}】【弼昏】手牌数大于上限，取消${cardFullName(card)}`)
         }
@@ -646,7 +653,7 @@ export function handleUseCardImpl(
     // 这是牌自己的效果，不是武将能力——统计里不计入「过牌」（技能的重铸才算）。
     if (data.extra?.recast && card.name === TrickCardName.IRON_CHAIN) {
         general.hand.splice(cardIdx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         markCentralCard(state, card)
         const drawn = drawCards(state, 1)
         noteDeckDraws(state, drawn, { cause: 'card' })

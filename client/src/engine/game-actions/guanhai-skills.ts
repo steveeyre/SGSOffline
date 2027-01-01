@@ -1,8 +1,10 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：管亥。
  *
- * 卸尾：把两张手牌置于武将牌上称为“饵”，视为使用一张【杀】（目标走 askChooseTarget）。
- *   「视为使用一张【闪】」要挂在响应流程上，本次实现未接，只实装了【杀】的一半。
+ * 卸尾：把两张手牌置于武将牌上称为“饵”，主动视为使用一张【杀】（目标走 askChooseTarget）；
+ *   响应侧视为使用一张【闪】由 `guanhai-response.ts` 实现，接入【杀】的 DODGE 与
+ *   【万箭齐发】的 AOE_DODGE 两处响应入口（`dodge-response.ts` 的 `xiewan_dodge` 分支）。
  * 诱阙：出牌阶段，用点数最小的一张“饵”与一名角色拼点（没有♠“饵”时本阶段失效）。
  *   对方拼点的牌由对方自己选（SKILL_PICK_CARD，修备生效时只能选装备区的牌），
  *   没赢的角色弃置点数大于自己拼点牌的所有手牌，并视为对赢家使用一张【杀】；
@@ -128,7 +130,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanhai_youque_target',
     const oppUseEquip = xiubei && equipCardsOf(opponent).length > 0
     const pool = oppUseEquip ? equipCardsOf(opponent) : opponent.hand
     if (pool.length === 0) {
-        state.discard.push(er)
+        enterDiscardPile(state, er)
         general.erCards = (general.erCards ?? []).filter(c => c.id !== er.id)
         return { error: '【诱阙】：目标没有可拼点的牌' }
     }
@@ -162,7 +164,7 @@ function finishYouque(
     const foeVal = foeCard.value ?? 0
     const won = erVal > foeVal
     addLog(state, `【${getGeneralName(general)}】【诱阙】拼点：${valueName(erVal)} vs ${valueName(foeVal)}，${won ? '赢' : '没赢'}`)
-    state.discard.push(er, foeCard)
+    enterDiscardPile(state, er, foeCard)
 
     const winner = won ? general : opponent
     const loser = won ? opponent : general
@@ -171,7 +173,7 @@ function finishYouque(
     const dropped = loser.hand.filter(c => (c.value ?? 0) > loserVal)
     for (const card of dropped) {
         loser.hand = loser.hand.filter(c => c.id !== card.id)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     if (dropped.length > 0) {
         addLog(state, `【诱阙】${getGeneralName(loser)}弃置${dropped.length}张点数大于${valueName(loserVal)}的手牌`)

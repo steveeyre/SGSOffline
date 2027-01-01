@@ -3,7 +3,7 @@ schema: 3
 id: sunshangxiang
 name: 孙尚香 / 界孙尚香
 status: auto-draft
-sourceHash: ea148e01a3e8d5f16011ffaed9d0e10c8d6d1665eb686be5b2a9fc2a7b3c7486
+sourceHash: fdeb4a48202874cd67d7b3e560f1b2edc325d27220bf5435ea69617086a374fe
 guideCovers: ["形态差异","发动时机·结姻","代价取舍·结姻","补牌分配·枭姬"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机·结姻","代价取舍·结姻","补�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`ea148e01a3e8`
+- 本文件源哈希：`fdeb4a482028`
 - 同族其他技能组（技能组不同，不合并）：[SP孙尚香（sunshangxiang_sp）](../generals/sunshangxiang_sp.md)
 
 ### 成员一览
@@ -43,10 +43,10 @@ guideCovers: ["形态差异","发动时机·结姻","代价取舍·结姻","补�
 
 - 界孙尚香（sunshangxiang_jie） · `sunshangxiang_jie_jieyin`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以选择一名男性角色，然后你弃置一张手牌或将一张装备牌置入其装备区。若如此做，你与其之中体力值较高的角色摸一张牌，体力值较低的角色回复1点体力。
-  - 引用：实现 12 处（`src/engine/game-actions/skill-use.ts`×9、`src/modes/FightTheLandlord/landlord-draft.ts`×2、`src/modes/Roguelike/roguelike-campaigns.ts`×1）；AI 12 处（`src/engine/local-ai-play.ts`×8、`src/engine/local-ai.ts`×4）；检查 17 处（`checks/engine/_checks-skills-4.ts`×5、`checks/engine/_checks-phase-limit-95.ts`×4、`checks/modes/Roguelike/_selfplay-roguelike.ts`×4 等 6 个文件）；登记：否
+  - 引用：实现 12 处（`src/engine/game-actions/skill-use.ts`×9、`src/modes/FightTheLandlord/landlord-draft.ts`×2、`src/modes/Roguelike/roguelike-campaigns.ts`×1）；AI 13 处（`src/engine/local-ai-play.ts`×8、`src/engine/local-ai.ts`×4、`src/engine/ai-respond-skill-pick.ts`×1）；检查 17 处（`checks/engine/_checks-skills-4.ts`×5、`checks/engine/_checks-phase-limit-95.ts`×4、`checks/modes/Roguelike/_selfplay-roguelike.ts`×4 等 6 个文件）；登记：否
 - 孙尚香（sunshangxiang） · `sunshangxiang_jieyin`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可弃置两张手牌并选择一名已受伤的男性角色，你与其各回复1点体力。
-  - 引用：实现 5 处（`src/engine/game-actions/skill-use.ts`×4、`src/modes/FightTheLandlord/landlord-draft.ts`×1）；AI 5 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×2）；检查 5 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4.ts`×2、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/skill-use.ts`×4、`src/modes/FightTheLandlord/landlord-draft.ts`×1）；AI 6 处（`src/engine/local-ai-play.ts`×3、`src/engine/local-ai.ts`×2、`src/engine/ai-respond-skill-pick.ts`×1）；检查 5 处（`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-skills-4.ts`×2、`checks/engine/_variant-text-data.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 枭姬（sunshangxiang_xiaoji）

@@ -40,7 +40,7 @@ import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { pendingCtx } from '../pending-context'
 import { askPickCard } from './skill-primitives'
-import { registerCardLostHook } from './card-loss-hooks'
+import { registerCardLostHook, enterDiscardPile } from './card-loss-hooks'
 import { skillPendingCtx } from '../pending-context'
 
 export const ZHANGNI_JUANWANG = 'zhangni_juanwang'
@@ -149,7 +149,7 @@ function usePindianDamageCard(
     // 按实体牌结算：拼点牌已不在手牌/装备区，走 dispatchCardUse 的非手牌入口，保留花色点数与实体牌钩子。
     const outcome = deps.dispatchCardUse(state, user, card, -1, [state.generals[targetIndex]], { __usedFromNonHand: true })
     if (outcome && 'error' in outcome) {
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(user)}】将拼点牌【${card.name}】当作伤害牌使用未成立：${outcome.error}`)
         return
     }
@@ -236,7 +236,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHANGNI_JUANWANG}_
         if (card && winner?.alive) {
             usePindianDamageCard(state, general, card, winnerIdx)
         } else if (card) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
     } else {
         deps.loseHp(state, general, 1)

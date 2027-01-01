@@ -3,7 +3,7 @@ schema: 3
 id: sunquan_zhi
 name: 志孙权
 status: auto-draft
-sourceHash: 0206eecc7d8752b10aba39415df797f8d1ea63c1336610234465f6259877056c
+sourceHash: e22f216e766b656c52fec2036bc675d991e12f1b770d4ab630b3d7b7ac342a60
 ---
 
 # 志孙权（sunquan_zhi）
@@ -16,7 +16,7 @@ sourceHash: 0206eecc7d8752b10aba39415df797f8d1ea63c1336610234465f6259877056c
 - 审校优先级：10（长文本技能：镇舷）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`0206eecc7d87`
+- 本文件源哈希：`e22f216e766b`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "93689370a9d3ea69973053cdb865f1742c2410de13c559e6899bd4f3c0f7062e",
+  "sourceHash": "87e2d695a9464bb12cd371b9d8a41aa2cc8d4c84f7c30a4cd22879a1c79320b3",
   "group": {
     "id": "xushu",
     "name": "界徐庶",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "022a0d0e9c4e5a03788f2f4db2a1e30d9b7f97b01c91643aaca6230491b04a01",
+      "sourceHash": "3c62552b55a0a56153a073e8b76b8ecd796c41e88af7faa841d03795e3c8d2e1",
       "general": {
         "id": "xushu",
         "name": "界徐庶",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -79,6 +79,14 @@
               {
                 "file": "checks/engine/_checks-spec-optional-18.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-zero-assert.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-core.ts",
@@ -122,7 +130,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 14,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -144,6 +152,14 @@
             "count": 2
           },
           {
+            "file": "checks/engine/_checks-ai.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+            "count": 1
+          },
+          {
             "file": "checks/engine/_checks-core.ts",
             "count": 1
           },
@@ -158,6 +174,10 @@
           {
             "file": "checks/engine/_checks-spec-optional-18.ts",
             "count": 6
+          },
+          {
+            "file": "checks/engine/_checks-zero-assert.ts",
+            "count": 2
           }
         ]
       },
@@ -237,7 +257,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -267,6 +287,14 @@
               {
                 "file": "checks/engine/_checks-spec-optional-18.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-zero-assert.ts",
+                "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-brawl-cancel-batch.ts",
+                "count": 1
               },
               {
                 "file": "checks/engine/_checks-core.ts",

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：SP诸葛亮 / 谋周瑜 / 界左慈 / SP甘宁 / 星丁奉 / 星诸葛瑾 / 势赵云。
  *
@@ -1117,7 +1118,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dingfeng_xing_dangch
     if (x <= 0) return
     if (state.deck.length === 0) return
     const judge = state.deck.shift()!
-    state.discard.push(judge)
+    enterDiscardPile(state, judge)
     markCentralCard(state, judge)
     judge.discardTurn = state.turnSerial ?? 0
     const ok = judge.value % x === 0
@@ -1308,7 +1309,7 @@ function resumeHongyaUse(state: GameState, use: HongyaUse): void {
         const card = user.hand.find(c => c.id === use.cardId)
         if (card) {
             user.hand.splice(user.hand.indexOf(card), 1)
-            if (!card.virtual) state.discard.push(card)
+            if (!card.virtual) enterDiscardPile(state, card)
         }
         addLog(state, `【${getGeneralName(user)}】的${card ? cardFullName(card) : '牌'}因目标全部被【弘雅】无效而被取消`)
         return

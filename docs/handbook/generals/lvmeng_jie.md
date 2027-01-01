@@ -3,7 +3,7 @@ schema: 3
 id: lvmeng_jie
 name: 界吕蒙
 status: auto-draft
-sourceHash: aed39f91080257cfff1c73a4fa249bdaca42355abf7fd5904a2264e26a4d1ee9
+sourceHash: 696a6386889042bb775737df182890d88ef0b28e963575176a3280a0e5ec1fb8
 guideCovers: ["补牌分配·勤学"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·勤学"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`aed39f910802`
+- 本文件源哈希：`696a63868890`
 - 同族其他技能组（技能组不同，不合并）：[谋吕蒙（lvmeng_mou）](../generals/lvmeng_mou.md)、[SP吕蒙（lvmeng_sp）](../generals/lvmeng_sp.md)
 
 - 体力/性别/势力：4 / male / wu
@@ -33,21 +33,21 @@ guideCovers: ["补牌分配·勤学"]
 
 - 界吕蒙（lvmeng_jie） · `lvmeng_jie_keji`（锁定技（locked）；弃牌阶段（on_discard））
   - 权威描述：锁定技，若你未于本回合的出牌阶段内使用或打出过【杀】，你跳过弃牌阶段。
-  - 引用：实现 8 处（`src/engine/general-meta.ts`×6、`src/engine/hand-tendency.ts`×1、`src/engine/turn-discard-phase.ts`×1）；AI 3 处（`src/engine/ai-locked-play.ts`×1、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 9 处（`src/engine/general-meta.ts`×7、`src/engine/hand-tendency.ts`×1、`src/engine/turn-discard-phase.ts`×1）；AI 3 处（`src/engine/ai-locked-play.ts`×1、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 勤学（lvmeng_qinxue）
 
 - 界吕蒙（lvmeng_jie） · `lvmeng_jie_qinxue`（awakened；回合开始时（on_turn_start））
   - 权威描述：觉醒技，准备阶段或结束阶段，若你的手牌数减体力值至少为2，你减1点体力上限并选择一项：1.摸两张牌；2.回复1点体力。若如此做，你获得技能“攻心”。
-  - 引用：实现 3 处（`src/engine/turn-judge-phase.ts`×2、`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-brawl-offense-86.ts`×3、`checks/engine/_checks-core.ts`×3、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/turn-judge-phase.ts`×2、`src/engine/game-actions/options.ts`×1）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-brawl-offense-86.ts`×5、`checks/engine/_checks-core.ts`×3、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 博图（lvmeng_botu）
 
 - 界吕蒙（lvmeng_jie） · `lvmeng_jie_botu`（被动技（passive）；回合结束时（on_turn_end））
   - 权威描述：每轮限X次（X为存活角色数且至多为3），回合结束时，若本回合置入弃牌堆的牌中包含四种花色，你可以执行一个额外的回合。
-  - 引用：实现 11 处（`src/engine/turn-finish.ts`×5、`src/engine/game-actions/skill-asks.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-brawl-offense-86.ts`×3、`checks/engine/_checks-spec-optional-12.ts`×2 等 5 个文件）；登记：否
+  - 引用：实现 10 处（`src/engine/turn-finish.ts`×5、`src/engine/game-actions/skill-asks.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-brawl-offense-86.ts`×3、`checks/engine/_checks-spec-optional-12.ts`×2 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

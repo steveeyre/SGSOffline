@@ -48,7 +48,9 @@
     height: 100%;
     /* 底边带高度（手牌条 / 左下装备栏 / 右下主视角三者共用同一个值）：
        定义在容器上，右栏虽然不在 .game-main 里也能读到它，三块的下沿才对得齐 */
-    --hand-band-h: clamp(184px, 25cqh, 234px);
+    /* 底边带加高一档（25cqh→27cqh，下限 184→196）：底边带原本已被手牌吃满，
+       工具行放大到 34px / 按钮 32px 后，牌面仍要比原来高 10px 左右——牌是玩家读得最多的东西 */
+    --hand-band-h: clamp(196px, 27cqh, 248px);
     /* 尺寸容器：对局内的 cq 单位、固定定位都以本界面为基准，
        左右手对弈时每个分屏按自己的半屏尺寸排版 */
     container: game-page / size;
@@ -343,6 +345,44 @@ html[data-fx="0"] .general-dead-overlay {
 
 .hp-gem.charging { animation: fxGemCharge 0.28s ease-out; }
 
+/* 紧凑口径（名条 / 高体力）：一枚勾玉 logo + ×数量，logo 保持原样不缩放，读数永远一行 */
+.hp-gems.compact {
+    align-items: center;
+    gap: 1px;
+    padding: 0;
+    min-height: 0;
+}
+
+.hp-gems.compact .hp-gem {
+    width: 13px;
+    height: 16px;
+    flex: none;
+}
+
+.hp-gems.vertical.compact {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1px;
+}
+
+.hp-count {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--ink-700);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* 主视角卡是深底：数量字改纸色，不带浅底高光 */
+.hp-gems.vertical.compact .hp-count {
+    color: var(--paper-200);
+    text-shadow: none;
+}
+
 .general-panel {
     position: relative;
     display: flex;
@@ -446,13 +486,15 @@ html[data-fx="0"] .general-panel.target { animation: none; }
     filter: saturate(0.94) contrast(1.04) brightness(1.0);
 }
 
-/* 武将名与勾玉同一排：名字靠左、体力靠右，下缘一条细线把这排和手牌数分开。
-   勾玉原来独占一行，名字那行左半条一直空着，两行合一行直接省一张卡的高度。 */
+/* 武将名与体力同一排：名字靠左、体力靠右，下缘一条细线把这排和手牌数分开。
+   体力 ≤5 点时是一颗一点的原呈现（15×18），名条放不下就整排落到第二行并贴右（wrap），
+   名字永远不收缩、不被省略号截断；上限 >5 点走「勾玉 logo × 数量」，一枚 + ×N 始终跟名字同排。 */
 .general-name-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 1px 6px;
     min-width: 0;
     padding-bottom: 2px;
     border-bottom: 1px solid rgba(95, 79, 46, 0.26);
@@ -462,7 +504,8 @@ html[data-fx="0"] .general-panel.target { animation: none; }
     font-weight: 700;
     display: flex;
     align-items: center;
-    min-width: 0;
+    flex: 0 0 auto;
+    max-width: 100%;
     font-family: var(--font-body);
     font-size: var(--text-14);
     color: var(--ink-700);
@@ -477,6 +520,8 @@ html[data-fx="0"] .general-panel.target { animation: none; }
     padding: 0;
     min-height: 0;
     flex: none;
+    /* 与名字同一排时由 space-between 推右，这里再兜一层贴右 */
+    margin-left: auto;
 }
 
 .general-hand-count {

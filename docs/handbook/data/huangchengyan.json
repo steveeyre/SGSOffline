@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "aff09ee9ad5b4202e9ee5352088a74418409a5e8421f49a29d643b96b8030cbb",
+  "sourceHash": "449a05b53db3d6e760b221ab270c431117f508f9b6306e416dfac1eecbff5c51",
   "group": {
     "id": "huangchengyan",
     "name": "黄承彦",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "30e7ce090fa22926f910ecc8df853412cc286f20dadd823e7d7c73cc41fe2275",
+      "sourceHash": "5c0edc5c34837ce638632472537b6a88103c9202d25c03f7d2c558fa7e3fd1fe",
       "general": {
         "id": "huangchengyan",
         "name": "黄承彦",
@@ -217,15 +217,6 @@
           "id": "huangchengyan_jiezhen-limit",
           "category": "次数",
           "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-          "skill": "解阵",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
-          "id": "huangchengyan_jiezhen-limited",
-          "category": "次数",
-          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
           "skill": "解阵",
           "status": "internalized",
           "confidence": "template",
@@ -510,18 +501,6 @@
       "id": "huangchengyan_jiezhen-limit",
       "category": "次数",
       "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-      "skill": "解阵",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "黄承彦"
-      ]
-    },
-    {
-      "id": "huangchengyan_jiezhen-limited",
-      "category": "次数",
-      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
       "skill": "解阵",
       "status": "internalized",
       "confidence": "template",

@@ -233,6 +233,26 @@ const logText = (s: any) => s.log.map((l: any) => l.text ?? '').join('\n')
         vz.judgeZone.length === 0 && sz.discard.some((c: any) => c.id === 'zt-judge'),
         { judge: vz.judgeZone.map((c) => c.id), discard: sz.discard.map((c) => c.id) })
 
+    // 止啼②：手牌按输出价值排序——先拆杀等下一轮输出牌，闪/桃等防御牌留下
+    const sz2 = build(['zhangliao_shen', 'sunquan', 'zhenji'], ['zhoufei_jie', 'caocao', 'guojia'], 4185)
+    const oz2 = sz2.generals[3]
+    const vz2 = sz2.generals[0]
+    sz2.activeGeneralIndex = 0
+    sz2.turnSerial = 8
+    sz2.turnPhase = TurnPhase.DISCARD
+    oz2.zhitiTurn = undefined
+    vz2.abolishedSlots = ['weapon'] as any
+    vz2.equip = {} as any
+    vz2.judgeZone = []
+    const ztSlash = card('zt-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    const ztDodge = card('zt-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)
+    vz2.hand = [ztDodge, ztSlash]
+    sz2.pendingResponseQueue = []
+    finishDiscardPhaseTail(sz2)
+    check('止啼②：优先拆敌方下一轮输出牌（杀），闪等防御牌留下',
+        vz2.hand.length === 1 && vz2.hand[0].id === 'zt-dodge',
+        { hand: vz2.hand.map((c) => c.id), slashId: ztSlash.id })
+
     // 阵亡时把挂在神张辽身上的夺锐询问一并撤掉，并清空废除栏
     const s3 = build(['zhangliao_shen', 'sunquan', 'zhenji'], ['zhoufei_jie', 'caocao', 'guojia'], 4181)
     const o3 = s3.generals[3]

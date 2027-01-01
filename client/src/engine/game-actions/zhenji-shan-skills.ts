@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 闪甄姬：济乡 / 称贤。
  *
@@ -109,7 +110,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGXIAN}_name`, 
     if (!card) return { error: '那张手牌已不在手里' }
     // 成本：这张手牌置入弃牌堆
     general.hand = general.hand.filter((c) => c.id !== cardId)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     general.chengxianCount = (general.chengxianCount ?? 0) + 1
     general.chengxianUsedNames = [...(general.chengxianUsedNames ?? []), name]
     const label = cardDisplayName({ name })
@@ -274,13 +275,13 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXIANG}_discard`, ((stat
     let paid: Card | undefined
     if (handIdx >= 0) {
         paid = general.hand.splice(handIdx, 1)[0]
-        state.discard.push(paid)
+        enterDiscardPile(state, paid)
     } else {
         for (const slot of Object.values(EquipSlot)) {
             if (general.equip[slot]?.id !== ids[0]) continue
             paid = general.equip[slot]!
             clearEquipSlot(state, general, slot)
-            state.discard.push(paid)
+            enterDiscardPile(state, paid)
             break
         }
     }

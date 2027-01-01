@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池：族王明山 / 族王昶 / 族杨赐 / 族杨彪。
  *
@@ -436,7 +437,7 @@ function dispatchKaijiCard(
     if (di >= 0) state.discard.splice(di, 1)
     const outcome = deps.dispatchCardUse(state, owner, card, -1, targets, { __usedFromNonHand: true })
     if (outcome && 'error' in outcome) {
-        if (!state.discard.includes(card)) state.discard.push(card)
+        if (!state.discard.includes(card)) enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(owner)}】【开济】使用${cardFullName(card)}未成立：${outcome.error}`)
         return outcome
     }

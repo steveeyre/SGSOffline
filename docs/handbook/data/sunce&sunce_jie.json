@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b7e34244b51deaad8de384ef18b12cb89b081c291b6f391b0cd49fcd0b2c78cc",
+  "sourceHash": "dcc9020c03bb01eff6f2e25f10ac9b9704edbf5f373e96affb54724d07d8e937",
   "group": {
     "id": "sunce",
     "name": "孙策 / 界孙策",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a6ac576f43d01480bc71b75e1983269d3719717c2984550f8f8ccafc0165f42a",
+      "sourceHash": "3da09bbbd7086e35498bde014758d016e241552a8be3be189dc3ba88d128485a",
       "general": {
         "id": "sunce",
         "name": "孙策",
@@ -208,7 +208,7 @@
       "generalRefs": {
         "implRefs": 7,
         "aiRefs": 9,
-        "checkRefs": 59,
+        "checkRefs": 75,
         "implFiles": [
           {
             "file": "src/engine/game-actions/lord-more-skills.ts",
@@ -271,6 +271,10 @@
             "count": 2
           },
           {
+            "file": "checks/engine/_checks-mou-new-batch.ts",
+            "count": 16
+          },
+          {
             "file": "checks/engine/_checks-pang-yu-xiahou-shang.ts",
             "count": 17
           },
@@ -293,10 +297,6 @@
           {
             "file": "checks/engine/_checks-taunt-profile.ts",
             "count": 18
-          },
-          {
-            "file": "checks/engine/_position-check.ts",
-            "count": 2
           }
         ]
       },

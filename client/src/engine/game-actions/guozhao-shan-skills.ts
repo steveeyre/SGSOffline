@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 闪郭照：偏宠 / 尊位。
  *
@@ -57,7 +58,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, PIANCHONG, ((state, g
         return
     }
     const judgeCard = state.deck.shift()!
-    state.discard.push(judgeCard)
+    enterDiscardPile(state, judgeCard)
     markCentralCard(state, judgeCard)
     const isRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
     const count = isRed ? red : black

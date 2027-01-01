@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：谋黄盖（烈计 / 趋舟）。
  *
@@ -108,7 +109,7 @@ registerSkillHandler(HUANGGAI_MOU_QUZHOU, (state, general) => {
         && (last.name === BasicCardName.ATTACK || isSlashCard(last))
     if (lastIsSlash) {
         // 之前亮出的非【杀】牌进入弃牌堆，最后亮出的【杀】置入手牌后使用
-        for (const c of revealed.slice(0, -1)) state.discard.push(c)
+        for (const c of revealed.slice(0, -1)) enterDiscardPile(state, c)
         general.hand.push(last)
         const cands = slashTargetsInRange(state, general)
         if (cands.length === 0) {

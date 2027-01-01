@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f0b79e96f9f326a6297be831e1355e933a0c809daefd291b1795ca5ab1c29a1a",
+  "sourceHash": "7de0ef7d854fbb02943e286655e5b0c5d8ce13e1dd45f3c2133370d41c8bf411",
   "group": {
     "id": "madai",
     "name": "界马岱",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1870ecc4ac9b2296e7e3de79250efb64b19348dcc5bf58503735115f4df2a271",
+      "sourceHash": "a6839ea4d07cea5a7fd86d84cd066a4b927fc7fecf2f67be2a5fa8a667e72479",
       "general": {
         "id": "madai",
         "name": "界马岱",
@@ -141,7 +141,7 @@
       "generalRefs": {
         "implRefs": 8,
         "aiRefs": 1,
-        "checkRefs": 6,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/game-actions/skill-packs-load.ts",
@@ -181,7 +181,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-21.ts",
-            "count": 2
+            "count": 4
           },
           {
             "file": "checks/engine/_checks-spec-optional-49.ts",

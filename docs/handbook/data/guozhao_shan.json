@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7759760a6cfba8aef1f33e3d155dc4155686fad5471f4fa9f2b7df62bc8ff9c3",
+  "sourceHash": "10a188ddb61754e1012a67f1b74c75f8da211d62c0b162479648bb084c3183d6",
   "group": {
     "id": "guozhao_shan",
     "name": "闪郭照",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b2a22e90e55729ad54941ca7ff1e5ebe53efddd041706db0e673bad9eac44d6b",
+      "sourceHash": "bea8e6afd158d5a463bb00a10b596d92223d9d8fbf47a3a0551add3948f6fe3e",
       "general": {
         "id": "guozhao_shan",
         "name": "闪郭照",
@@ -45,13 +45,17 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/pianchong.ts",
                 "count": 1
@@ -64,6 +68,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-e.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-shan18.ts",
                 "count": 1
@@ -92,7 +100,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 7,
+            "aiRefs": 9,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
@@ -104,7 +112,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "src/engine/local-ai.ts",
@@ -127,7 +135,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 5,
+        "checkRefs": 8,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -147,6 +155,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-e.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-shan18.ts",
@@ -273,13 +285,17 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 1,
+            "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
-            "implRefs": 1,
+            "implRefs": 2,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
+              },
               {
                 "file": "src/engine/pianchong.ts",
                 "count": 1
@@ -292,6 +308,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-e.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-shan18.ts",
                 "count": 1
@@ -332,7 +352,7 @@
             "literalImplRefs": 1,
             "baseOnlyImplRefs": 0,
             "implRefs": 1,
-            "aiRefs": 7,
+            "aiRefs": 9,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
@@ -344,7 +364,7 @@
             "aiFiles": [
               {
                 "file": "src/engine/local-ai-play.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "src/engine/local-ai.ts",

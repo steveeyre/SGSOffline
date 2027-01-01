@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：孟获 / 族钟琰 / 张芝。
  *
@@ -224,7 +225,7 @@ registerSkillHandler(PANQIN, (state, general, data) => {
     general.mangCards = []
     general.panqinDamage = 0
     general.panqinManCount = man.length
-    state.discard.push(...man)
+    enterDiscardPile(state, ...man)
     const idx = indexOfGeneral(state, general)
     const vc: Card = {
         id: `panqin_${state.log.length}_${idx}`,
@@ -310,7 +311,7 @@ function guanguPutBack(state: GameState, general: GeneralInstance, card: Card, r
         source.hand.splice(at, 0, card)
         return
     }
-    state.discard.push(card)
+    enterDiscardPile(state, card)
 }
 
 /** 观骨：用这张临时手牌结算（失败时复位并记日志） */
@@ -730,7 +731,7 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: Card['
         if (i >= 0) cards.push(general.hand.splice(i, 1)[0])
     }
     if (cards.length === 0) return
-    state.discard.push(...cards)
+    enterDiscardPile(state, ...cards)
     const name = getGeneralName(general)
     if (basic === BasicCardName.PEACH) {
         if (general.hp >= general.maxHp) {

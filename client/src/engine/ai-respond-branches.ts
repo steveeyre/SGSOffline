@@ -9,10 +9,10 @@
  *
  * 再导出保持既有 import 路径可用（local-ai.ts / checks 仍从本文件取符号）。
  */
-import { aliveEnemies, equipCardValue, equippedCards, getRolloutDepth, guanxingDrawValue, isDelayedTrickInJudgeZone, isEnemy, isPeach, isRedCard, isSlash, lowestValueCards, myGenerals, xiaofanResponseCandidates, xiaofanResponseWorth } from './ai-respond/deps'
+import { aliveEnemies, equipCardValue, equippedCards, getRolloutDepth, guanxingDrawValue, isDelayedTrickInJudgeZone, isDodge, isEnemy, isPeach, isRedCard, isSlash, lowestValueCards, myGenerals, xiaofanResponseCandidates, xiaofanResponseWorth } from './ai-respond/deps'
 import { planGuanxing } from './ai-guanxing'
 import { analyzeStrategy } from './ai-strategy'
-import { guessHand } from './ai-memory'
+import { guessHand, knownHand } from './ai-memory'
 import { keepValue } from './ai-keep-context'
 import { chainSplashValue } from './ai-forecast'
 import { damageSeverity, effectiveDamage } from './ai-damage'
@@ -111,7 +111,8 @@ export function respondSkillInteractions(
         }
         case ResponseType.SKILL_QIANXI_PICK: {
             // 潜袭（界马岱）：展示一张手牌（不是弃牌），优先展示能打伤害的牌让本回合伤害+1：
-            // 群体伤害（万箭/南蛮）>【杀】>【决斗】；同档优先红色（封对方红【闪】/【桃】），其次黑色
+            // 群体伤害（万箭/南蛮）>【杀】>【决斗】；颜色按目标手牌结构选——已知红防御（闪/桃）
+            // 多就封红，已知黑杀/锦囊多就封黑，同档内取保留价值最低的。
             const qxSelf = state.generals[targetIndex]
             const qxIds = (ctx.candidateCardIds as string[] | undefined) ?? []
             const qxPool = (qxSelf?.hand ?? []).filter(c => qxIds.length === 0 || qxIds.includes(c.id))
@@ -120,14 +121,26 @@ export function respondSkillInteractions(
                 payload.action = 'decline'
                 break
             }
+            let qxRedLean = 0
+            let qxBlackLean = 0
+            for (let gi = 0; gi < state.generals.length; gi++) {
+                const qxTarget = state.generals[gi]
+                if (!qxTarget.alive || gi === targetIndex || !isEnemy(state, qxTarget, qxSelf.playerId)) continue
+                if (getAttackRange(qxSelf, qxTarget, state.generals).distance > 1) continue
+                for (const c of knownHand(state, gi)) {
+                    if (isDodge(c) || isPeach(c)) qxRedLean += 1
+                    else if (isSlash(c) || c.category === CardCategory.TRICK) qxBlackLean += 1
+                }
+            }
+            const qxWantRed = qxRedLean >= qxBlackLean
             const qxRank = (c: Card) => {
                 let score = 0
                 if (c.category === CardCategory.TRICK && (c.name === TrickCardName.ARROWS || c.name === TrickCardName.BARBARIANS)) score = 130
                 else if (isSlash(c)) score = 110
                 else if (c.name === TrickCardName.DUEL) score = 80
-                else if (isRedCard(c)) score = 40
-                else score = 20
-                if (isRedCard(c)) score += 8
+                else score = 30
+                if (isRedCard(c) === qxWantRed) score += 12
+                else score -= 4
                 return score
             }
             const qxPick = [...qxPool].sort((a, b) => qxRank(b) - qxRank(a)
@@ -701,12 +714,20 @@ export function respondSkillInteractions(
                 break
             }
             if (ctx.mode === 'yuhua') {
-                // 羽化：手牌价值高的置顶留给己方/自己摸到，低价值牌置底控顶；如即将判定可按 keepValue 优先给高价值判定
-                const ranked = [...cards].sort((a, b) => keepValue(b) - keepValue(a))
-                const topN = Math.max(1, Math.ceil(ranked.length / 2))
-                const top = ranked.slice(0, topN)
-                payload.topCardIds = top.map((c) => c.id)
-                payload.bottomCardIds = cards.filter((c) => !top.includes(c)).map((c) => c.id)
+                // 羽化（结束阶段）：本人本回合不再判定/摸牌，控顶只看下一存活角色——
+                // 下家是队友：好牌置顶给其判定/摸到；下家是敌人：废牌置顶让其先摸，好牌置底。
+                const yuhuaPlan = planGuanxing({
+                    state,
+                    selfIndex: targetIndex,
+                    cards,
+                    score: (c) => keepValue(c),
+                    drawScore: (c) => guanxingDrawValue(state, targetIndex, c),
+                    nextDrawScore: (c, nextIndex) => guanxingDrawValue(state, nextIndex, c),
+                    endPhase: true,
+                })
+                payload.topCardIds = yuhuaPlan.top.map((c) => c.id)
+                payload.bottomCardIds = yuhuaPlan.bottom.map((c) => c.id)
+                if (getRolloutDepth() === 0) rememberDeckTop(state, payload.topCardIds)
                 break
             }
             if (ctx.mode === 'yingshi') {

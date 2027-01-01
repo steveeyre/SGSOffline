@@ -2184,6 +2184,88 @@ console.log('[诸葛恪：黩武的失效只看本次伤害]')
         !(res && 'error' in res) && target.hp <= 0 && zg.duwuLockedThisPhase === true,
         { res, hp: target.hp, locked: zg.duwuLockedThisPhase })
 }
+{
+    // 界诸葛恪黩武：因本次伤害进入濒死，濒死结算结束后目标存活，才失去1点体力且本回合失效
+    const s = build(['zhugeke_jie', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 8361)
+    const zg = s.generals[3]
+    const target = s.generals[0]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 751
+    s.attackUsedThisTurn = 0
+    s.pendingResponseQueue = []
+    zg.equip.weapon = card('dwj-w', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
+    zg.hand = [
+        card('dwj-a', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('dwj-b', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+    ]
+    target.hp = 1
+    s.deck = [card('dwj-d1', BasicCardName.DODGE, CardSuit.CLUB, 2)]
+    const res = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'zhugeke_jie_duwu', cardIds: ['dwj-b'], targetIndices: [0] } as any)
+    check('界黩武：目标进入濒死时等待求桃，暂未失去体力/失效',
+        !(res && 'error' in res) && target.hp === 0 && target.alive
+            && zg.duwuLockedThisPhase !== true && zg.hp === zg.maxHp
+            && !!s.pendingResponseQueue.some((p) => p.type === ResponseType.PEACH_SAVE_ASK),
+        { res, hp: target.hp, alive: target.alive, locked: zg.duwuLockedThisPhase, ownerHp: zg.hp, q: queue(s) })
+    const ask = s.pendingResponseQueue.find((p) => p.type === ResponseType.PEACH_SAVE_ASK)!
+    const asker = s.generals[ask.targetGeneralIndex]
+    handleRespond(s, asker.playerId, { action: 'peach', cardId: 'dwj-a' } as any)
+    check('界黩武：濒死结算后目标存活，诸葛恪失去1点体力且本回合失效',
+        target.hp === 1 && target.alive && zg.duwuLockedThisPhase === true && zg.hp === zg.maxHp - 1,
+        { hp: target.hp, alive: target.alive, locked: zg.duwuLockedThisPhase, ownerHp: zg.hp, q: queue(s) })
+}
+{
+    // 界诸葛恪黩武：目标濒死结算后阵亡，不失去体力、不锁技能；未濒死也不触发
+    const s = build(['zhugeke_jie', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 8362)
+    const zg = s.generals[3]
+    const target = s.generals[0]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 752
+    s.attackUsedThisTurn = 0
+    s.pendingResponseQueue = []
+    zg.equip.weapon = card('dwj2-w', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
+    zg.hand = [card('dwj2-a', BasicCardName.DODGE, CardSuit.DIAMOND, 4)]
+    target.hp = 1
+    const res = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'zhugeke_jie_duwu', cardIds: ['dwj2-a'], targetIndices: [0] } as any)
+    let guard = 0
+    while (s.pendingResponseQueue.some((p) => p.type === ResponseType.PEACH_SAVE_ASK) && guard++ < 12) {
+        const ask = s.pendingResponseQueue.find((p) => p.type === ResponseType.PEACH_SAVE_ASK)!
+        const asker = s.generals[ask.targetGeneralIndex]
+        handleRespond(s, asker.playerId, { action: 'decline' } as any)
+    }
+    check('界黩武：目标濒死结算后阵亡，诸葛恪不失去体力且技能不失效',
+        !(res && 'error' in res) && !target.alive && zg.duwuLockedThisPhase !== true && zg.hp === zg.maxHp,
+        { res, alive: target.alive, locked: zg.duwuLockedThisPhase, ownerHp: zg.hp, q: queue(s) })
+}
+{
+    // 界诸葛恪黩武：目标未进入濒死，不失去体力、不锁技能
+    const s = build(['zhugeke_jie', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 8363)
+    const zg = s.generals[3]
+    const target = s.generals[0]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 753
+    s.attackUsedThisTurn = 0
+    s.pendingResponseQueue = []
+    zg.equip.weapon = card('dwj3-w', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
+    zg.hand = [
+        card('dwj3-a', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+        card('dwj3-b', BasicCardName.DODGE, CardSuit.CLUB, 5),
+    ]
+    target.hp = 2
+    const res = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'zhugeke_jie_duwu', cardIds: ['dwj3-a', 'dwj3-b'], targetIndices: [0] } as any)
+    check('界黩武：目标未濒死时不失去体力且技能不失效',
+        !(res && 'error' in res) && target.hp === 1 && target.alive
+            && zg.duwuLockedThisPhase !== true && zg.hp === zg.maxHp,
+        { res, hp: target.hp, locked: zg.duwuLockedThisPhase, ownerHp: zg.hp })
+}
 
 console.log('[曹性：流矢与红颜]')
 {

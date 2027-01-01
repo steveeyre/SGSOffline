@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 杨修【啖酪】【鸡肋】 / 严白虎【雉盗】【寄篱】
  *
@@ -203,7 +204,7 @@ export function cleanupDanlaoHarvestPool(state: GameState): void {
     const pool = state.harvestPool
     state.harvestPool = undefined
     if (pool.length > 0) {
-        state.discard.push(...pool)
+        enterDiscardPile(state, ...pool)
         addLog(state, `五谷丰登剩余 ${pool.length} 张牌进入弃牌堆`)
     }
 }

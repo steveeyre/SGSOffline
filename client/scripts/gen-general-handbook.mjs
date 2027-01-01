@@ -293,10 +293,12 @@ function buildSkillRuleCandidates(skill, sharedBy = []) {
         add('trigger', '时机', `触发时机 ${raw}：确认触发条件与是否值得发动，别错过响应窗口。`)
     }
 
-    if (/限一次|每回合|每阶段|首次|限定技/.test(desc)) {
+    // 「限定技、觉醒技、主公技除外」是候选池排除说明，不是本技能为限定技
+    const descForLimit = desc.replace(/（[^）]*限定技[^）]*除外[^）]*）/g, '')
+    if (/限一次|每回合|每阶段|首次|限定技/.test(descForLimit)) {
         add('limit', '次数', '有限次/首次条件：记录已使用次数，关键回合再交，不要空放。')
     }
-    if (/限定技/.test(desc) || skill.type === 'limited') {
+    if (/限定技/.test(descForLimit) || skill.type === 'limited') {
         add('limited', '次数', '限定技用后永久失效：留给能直接改变胜负或斩杀的回合。')
     }
     if (/弃置/.test(desc)) {

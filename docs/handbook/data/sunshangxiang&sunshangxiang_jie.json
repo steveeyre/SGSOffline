@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ea148e01a3e8d5f16011ffaed9d0e10c8d6d1665eb686be5b2a9fc2a7b3c7486",
+  "sourceHash": "fdeb4a48202874cd67d7b3e560f1b2edc325d27220bf5435ea69617086a374fe",
   "group": {
     "id": "sunshangxiang",
     "name": "孙尚香 / 界孙尚香",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6df03a0d684117e88ee4216b15b37c0756afe50f7f6ccb91cede031db2c53b48",
+      "sourceHash": "e38d07131e855d1d83cd0c4608ef0e9c763b1f8072e99f86726f0428e36a9d3c",
       "general": {
         "id": "sunshangxiang",
         "name": "孙尚香",
@@ -51,7 +51,7 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 5,
+            "aiRefs": 6,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
@@ -72,6 +72,10 @@
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
               }
             ],
             "checkFiles": [
@@ -333,7 +337,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "377ddc379286e1767d099cac73da4e127921874f565a35627a9b6d24717d68f5",
+      "sourceHash": "9da2c8384381230f88d161ce41ec7a98b7c770a6a1576abb9c7b2e2a2d3c68c2",
       "general": {
         "id": "sunshangxiang_jie",
         "name": "界孙尚香",
@@ -366,7 +370,7 @@
             "literalImplRefs": 7,
             "baseOnlyImplRefs": 5,
             "implRefs": 12,
-            "aiRefs": 12,
+            "aiRefs": 13,
             "checkRefs": 17,
             "registered": false,
             "implFiles": [
@@ -391,6 +395,10 @@
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
               }
             ],
             "checkFiles": [
@@ -681,7 +689,7 @@
             "literalImplRefs": 7,
             "baseOnlyImplRefs": 5,
             "implRefs": 12,
-            "aiRefs": 12,
+            "aiRefs": 13,
             "checkRefs": 17,
             "registered": false,
             "implFiles": [
@@ -706,6 +714,10 @@
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 4
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
               }
             ],
             "checkFiles": [
@@ -755,7 +767,7 @@
             "literalImplRefs": 5,
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
-            "aiRefs": 5,
+            "aiRefs": 6,
             "checkRefs": 5,
             "registered": false,
             "implFiles": [
@@ -776,6 +788,10 @@
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
               }
             ],
             "checkFiles": [

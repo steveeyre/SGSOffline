@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fa25da6b82197c4db819b52d92661de940314455ab676bb569d9e0a7bdc01b1f",
+  "sourceHash": "c2d0be03ef11e9c69cab30b06275e5d769d875cb566246c9a061c5b2cc483e44",
   "group": {
     "id": "zhangyu",
     "name": "张裕",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0e62b9b451594423b2b024dfc908eedadf0a426ade4a0f86186d428f4340dde7",
+      "sourceHash": "1d5559fe67e5e35b72e2a7d521d106d484aeb2ee9568360d26d068333b8ecf83",
       "general": {
         "id": "zhangyu",
         "name": "张裕",
@@ -234,15 +234,6 @@
           "id": "zhangyu_xiangchen-limit",
           "category": "次数",
           "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-          "skill": "相谶",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
-          "id": "zhangyu_xiangchen-limited",
-          "category": "次数",
-          "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
           "skill": "相谶",
           "status": "internalized",
           "confidence": "template",
@@ -488,18 +479,6 @@
       "id": "zhangyu_xiangchen-limit",
       "category": "次数",
       "text": "有限次/首次条件：记录已使用次数，关键回合再交，不要空放。",
-      "skill": "相谶",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "张裕"
-      ]
-    },
-    {
-      "id": "zhangyu_xiangchen-limited",
-      "category": "次数",
-      "text": "限定技用后永久失效：留给能直接改变胜负或斩杀的回合。",
       "skill": "相谶",
       "status": "internalized",
       "confidence": "template",

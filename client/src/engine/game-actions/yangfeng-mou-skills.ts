@@ -20,13 +20,16 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { hasSkill, indexOfGeneral, recoverHp } from './base'
+import { detachCardFromHandOrEquip, hasSkill, indexOfGeneral, recoverHp } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp } from './damage';
 import { registerDamageInterceptHook } from './damage-hook-registry';
 import { cardsDiscardedThisTurn } from './generals-shared'
 import { registerDyingQueueHook } from './dying-hooks'
 import { clearDyingRescuePrompts, enterDyingState } from './dying'
 import { triggerDamagePassiveSkills } from './damage-triggers'
+import { askPickCard } from './skill-primitives'
+import { cardLegalTargets } from '../legal-actions'
+import { enterDiscardPile } from './card-loss-hooks'
 
 /** 引擎回调注入：挟势「视为使用」一张弃牌堆里的牌（避免本包 → index 的环） */
 export interface YangfengMouSkillDeps {
@@ -142,7 +145,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHOBO, ((state, gener
     resume(false)
 }) as ResponseHandler)
 
-// ── 挟势：其他角色的结束阶段，可用本回合进入弃牌堆的基本牌 / 普通锦囊 ──
+// ── 挟势：其他角色的结束阶段，将一张牌当做本回合进入弃牌堆的基本牌 / 单目标普通锦囊使用 ──
+const XIESHI_COST = 'yangfeng_mou_xieshi_cost'
 const XIESHI_EXCLUDED = new Set<string>([
     String(BasicCardName.DODGE), String(TrickCardName.NEGATE),
 ])
@@ -152,12 +156,24 @@ const XIESHI_TARGET_TRICKS = new Set<string>([
     String(TrickCardName.FIRE_ATTACK), String(TrickCardName.IRON_CHAIN), String(TrickCardName.BORROW_SWORD),
 ])
 
-/** 可作为「挟势」使用的牌：本回合进入弃牌堆的基本牌 / 普通锦囊（闪与无懈不能用） */
+/** 单目标普通锦囊：排除延时锦囊、无懈与多目标锦囊 */
+const XIESHI_SINGLE_TARGET_TRICKS = new Set<string>([
+    ...XIESHI_TARGET_TRICKS,
+    String(TrickCardName.DRAW_TWO),
+])
+
+function isSingleTargetNormalTrick(c: Card): boolean {
+    if (c.category !== CardCategory.TRICK) return false
+    if (c.trickType === TrickType.DELAYED) return false
+    return XIESHI_SINGLE_TARGET_TRICKS.has(String(c.name))
+}
+
+/** 可作为「挟势」转化对象的本回合进入弃牌堆的牌 */
 function xieshiCandidates(state: GameState): Card[] {
     return cardsDiscardedThisTurn(state).filter((c) => {
         if (XIESHI_EXCLUDED.has(String(c.name))) return false
         if (c.category === CardCategory.BASIC) return true
-        return c.category === CardCategory.TRICK && c.trickType !== TrickType.DELAYED
+        return isSingleTargetNormalTrick(c)
     })
 }
 
@@ -165,6 +181,10 @@ function xieshiCandidates(state: GameState): Card[] {
 function needsTarget(card: Card): boolean {
     if (isSlashLikeCard(card)) return true
     return XIESHI_TARGET_TRICKS.has(String(card.name))
+}
+
+function xieshiOwnCards(general: GeneralInstance): Card[] {
+    return [...general.hand, ...Object.values(general.equip).filter((c): c is Card => !!c)]
 }
 
 export function maybeYangfengMouXieshi(state: GameState, endedGeneral: GeneralInstance): void {
@@ -176,7 +196,8 @@ export function maybeYangfengMouXieshi(state: GameState, endedGeneral: GeneralIn
         if (start === undefined || g.hand.length === start) continue
         const cards = xieshiCandidates(state)
         if (cards.length === 0) continue
-        // 同名牌只列一次（选哪张只是花色点数不同），按价值从高到低排，方便一眼挑
+        if (xieshiOwnCards(g).length === 0) continue
+        // 同名牌只列一次，按牌面取一张代表
         const seen = new Set<string>()
         const uniq: Card[] = []
         for (const c of cards) {
@@ -187,9 +208,9 @@ export function maybeYangfengMouXieshi(state: GameState, endedGeneral: GeneralIn
         }
         g.xieshiAskedTurn = state.turnSerial
         askSkill(state, g, XIESHI, '挟势',
-            `你本回合手牌数由 ${start} 变为 ${g.hand.length}：视为使用一张本回合进入弃牌堆的牌？`, {
+            `你本回合手牌数由 ${start} 变为 ${g.hand.length}：将一张牌当做本回合进入弃牌堆的牌使用？`, {
                 options: [
-                    ...uniq.map((c) => ({ action: `use:${c.id}`, label: `视为使用${cardFullName(c)}` })),
+                    ...uniq.map((c) => ({ action: `use:${c.id}`, label: `当做${cardFullName(c)}使用` })),
                     { action: 'decline', label: '不发动' },
                 ],
             })
@@ -204,56 +225,99 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIESHI, ((state, gene
     const cardId = action.slice(4)
     const card = xieshiCandidates(state).find((c) => c.id === cardId)
     if (!card) return { error: '这张牌已不在本回合的弃牌堆里' }
-    if (!needsTarget(card)) {
-        useXieshiCard(state, general, card, [])
+    const own = xieshiOwnCards(general)
+    if (own.length === 0) return { error: '你没有可以当做此牌使用的牌' }
+    const selfIdx = indexOfGeneral(state, general)
+    askPickCard(state, general, XIESHI_COST, '挟势',
+        `选择一张牌当做${cardFullName(card)}使用`, {
+            count: 1, minCount: 1, mode: 'pick',
+            candidateCardIds: own.map(c => c.id),
+            extra: { yangfeng_mou_xieshi_card_id: card.id },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, XIESHI_COST, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const ids = Array.isArray(data.cardIds) ? (data.cardIds as string[]) : (typeof data.cardId === 'string' ? [data.cardId] : [])
+    if (ids.length !== 1) return { error: '请选择一张牌' }
+    const effectId = String(ctx.yangfeng_mou_xieshi_card_id ?? '')
+    const effectCard = xieshiCandidates(state).find(c => c.id === effectId)
+    if (!effectCard) { state.pendingResponseQueue.shift(); return { error: '这张牌已不在本回合的弃牌堆里' } }
+    state.pendingResponseQueue.shift()
+    const detached = detachCardFromHandOrEquip(state, general, ids[0])
+    if ('error' in detached) return { error: detached.error }
+    const costCard = detached
+    if (!needsTarget(effectCard)) {
+        useXieshiCard(state, general, effectCard, [], costCard)
         return
     }
-    const selfIdx = indexOfGeneral(state, general)
-    const candidates = state.generals
-        .map((g, i) => ({ g, i }))
-        .filter(({ g, i }) => g.alive && i !== selfIdx)
-        .filter(({ g }) => isSlashLikeCard(card) ? getAttackRange(general, g, state.generals).inRange : true)
-        .map(({ i }) => i)
-    if (candidates.length === 0) {
+    const fake: Card = {
+        ...effectCard,
+        id: `xieshi_fake_${effectCard.id}_${state.log.length}`,
+        virtual: true,
+    }
+    const legal = cardLegalTargets(state, general, fake).filter(i => {
+        const t = state.generals[i]
+        return !!t?.alive && t !== general
+    })
+    if (legal.length === 0) {
+        general.hand.push(costCard)
         addLog(state, `【${getGeneralName(general)}】【挟势】没有合法目标，取消发动`)
         return
     }
-    general.xieshiCardId = card.id
     askChooseTarget(state, general, XIESHI_TARGET, '挟势',
-        `【挟势】视为使用${cardFullName(card)}：选择目标`, candidates)
+        `【挟势】将${cardFullName(costCard)}当做${cardFullName(effectCard)}使用：选择目标`, legal, {
+            yangfeng_mou_xieshi_card_id: effectCard.id,
+            yangfeng_mou_xieshi_cost_card: costCard,
+        })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIESHI_TARGET, ((state, general, pending, data) => {
-    const ctx = skillPendingCtx(pending, XIESHI)
+    const ctx = pendingCtx(pending)
     const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法目标' }
-    const cardId = general.xieshiCardId
-    const card = cardId ? xieshiCandidates(state).find((c) => c.id === cardId) : undefined
+    const cardId = String(ctx.yangfeng_mou_xieshi_card_id ?? general.xieshiCardId ?? '')
+    const card = xieshiCandidates(state).find((c) => c.id === cardId)
+    const costCard = ctx.yangfeng_mou_xieshi_cost_card as Card | undefined
     state.pendingResponseQueue.shift()
     general.xieshiCardId = undefined
-    if (!card) return
+    if (!card || !costCard) return
     const target = state.generals[idx]
     if (!target?.alive) return
-    useXieshiCard(state, general, card, [target])
+    useXieshiCard(state, general, card, [target], costCard)
 }) as ResponseHandler)
 
 function useXieshiCard(
     state: GameState,
     general: GeneralInstance,
-    card: Card,
+    effectCard: Card,
     targets: GeneralInstance[],
+    costCard: Card,
 ): void {
-    const at = state.discard.indexOf(card)
-    if (at >= 0) state.discard.splice(at, 1)
-    addLog(state, `【${getGeneralName(general)}】【挟势】视为使用${cardFullName(card)}`
+    addLog(state, `【${getGeneralName(general)}】【挟势】将${cardFullName(costCard)}当做${cardFullName(effectCard)}使用`
         + (targets.length > 0 ? `（目标【${targets.map(getGeneralName).join('】【')}】）` : ''))
-    const res = card.category === CardCategory.BASIC
-        ? deps.handleBasicCard(state, general, { ...card }, -1, targets.length > 0 ? targets : [general])
-        : deps.handleTrickCard(state, general, { ...card }, -1, targets, { __fromDiscard: true })
+    const virtual: Card = {
+        ...costCard,
+        name: effectCard.name,
+        category: effectCard.category,
+        trickType: effectCard.category === CardCategory.TRICK ? TrickType.INSTANT : undefined,
+        virtual: true,
+    }
+    if (targets.length > 0) {
+        const myChange = Math.abs(general.hand.length - (general.xieshiHandStart ?? general.hand.length))
+        const targetChange = Math.max(...targets.map(t => Math.abs(t.hand.length - (t.xieshiHandStart ?? t.hand.length))))
+        if (myChange >= targetChange) {
+            virtual.unavoidable = true
+            addLog(state, `【${getGeneralName(general)}】【挟势】本回合手牌变化数不小于目标，此牌不可被响应`)
+        }
+    }
+    const res = effectCard.category === CardCategory.BASIC
+        ? deps.handleBasicCard(state, general, virtual, -1, targets.length > 0 ? targets : [general])
+        : deps.handleTrickCard(state, general, virtual, -1, targets, { __fromDiscard: true })
     if (res && 'error' in res) {
         addLog(state, `【挟势】${res.error}`)
-        state.discard.push(card)
+        enterDiscardPile(state, virtual)
     }
 }
 

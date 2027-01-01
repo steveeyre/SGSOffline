@@ -199,6 +199,78 @@ function giveReach(g: any) {
     }
 }
 
+// ── H. 称象：放弃发动②（取消目标）→ 不摸两张、代价牌也不弃 ──
+{
+    const st = build(['caocao', 'zhenji', 'guojia'], ['liubei', 'caochong_shu', 'sunquan'], 1308)
+    const cx = st.generals[1]
+    const atk = st.generals[3]
+    st.activeGeneralIndex = 3
+    st.turnSerial = 1
+    giveReach(atk)
+    atk.hand = [card('cx-slash-d', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    cx.hp = 2
+    cx.hand = [
+        card('cx-cost-d3', BasicCardName.DODGE, CardSuit.SPADE, 3),
+        card('cx-cost-d4', BasicCardName.DODGE, CardSuit.CLUB, 4),
+        card('cx-cost-d5', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+    ]
+    st.deck = [
+        card('cx-dd1', BasicCardName.PEACH, CardSuit.CLUB, 1),
+        card('cx-dd2', BasicCardName.PEACH, CardSuit.CLUB, 2),
+    ]
+    handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'cx-slash-d', targetIndices: [1] } as any)
+    const ask = findPending(st, 'caochong_shu_chengxiang')
+    check('称象：放弃前仍先询问', !!ask, queue(st))
+    if (ask) {
+        st.pendingResponseQueue = [ask]
+        const handBefore = cx.hand.length
+        const deckBefore = st.deck.length
+        handleRespond(st, AI_PLAYER_ID, { action: 'decline' } as any)
+        check('称象：放弃发动②不摸两张、代价牌也不弃',
+            cx.hand.length === handBefore
+            && cx.hand.every((c: any) => ['cx-cost-d3', 'cx-cost-d4', 'cx-cost-d5'].includes(c.id))
+            && st.deck.length === deckBefore,
+            `hand=${cx.hand.map((c: any) => c.id)} deck=${st.deck.length}`)
+    }
+}
+
+// ── I. 称象：②未实际取消任何目标（交空）→ 不摸两张 ──
+{
+    const st = build(['caocao', 'zhenji', 'guojia'], ['liubei', 'caochong_shu', 'sunquan'], 1309)
+    const cx = st.generals[1]
+    const atk = st.generals[3]
+    st.activeGeneralIndex = 3
+    st.turnSerial = 1
+    giveReach(atk)
+    atk.hand = [card('cx-slash-e', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    cx.hp = 2
+    cx.hand = [
+        card('cx-cost-e3', BasicCardName.DODGE, CardSuit.SPADE, 3),
+        card('cx-cost-e4', BasicCardName.DODGE, CardSuit.CLUB, 4),
+        card('cx-cost-e5', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+    ]
+    st.deck = [
+        card('cx-de1', BasicCardName.PEACH, CardSuit.CLUB, 1),
+        card('cx-de2', BasicCardName.PEACH, CardSuit.CLUB, 2),
+    ]
+    handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'cx-slash-e', targetIndices: [1] } as any)
+    const ask = findPending(st, 'caochong_shu_chengxiang')
+    if (ask) {
+        st.pendingResponseQueue = [ask]
+        handleRespond(st, AI_PLAYER_ID, { action: 'calc', expr: '3*4-5', cardIds: ['cx-cost-e3', 'cx-cost-e4', 'cx-cost-e5'] } as any)
+        const targets = findPending(st, 'caochong_shu_chengxiang_targets')
+        check('称象：弃代价牌后进入取消目标步骤', !!targets, queue(st))
+        if (targets) {
+            st.pendingResponseQueue = [targets]
+            const deckBefore = st.deck.length
+            const err = handleRespond(st, AI_PLAYER_ID, { targetIndices: [] } as any) as any
+            check('称象：取消目标交空被拒、不摸两张',
+                !!(err && err.error) && cx.hand.length === 0 && st.deck.length === deckBefore,
+                `${JSON.stringify(err)} | hand=${cx.hand.map((c: any) => c.id)} deck=${st.deck.length}`)
+        }
+    }
+}
+
 // ── G. 仁心（SP曹冲）：翻面并弃装备，把体力回复至 1 点 ──
 {
     const st = build(['caocao', 'huatuo', 'caochong_shu'], ['liubei', 'guojia', 'zhenji'], 1307)

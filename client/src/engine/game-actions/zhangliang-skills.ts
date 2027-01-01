@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池：张梁（群 / 男 / 4 体力）。
  *
@@ -220,7 +221,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, FANGTONG_REMOVE, ((st
         const idx = fang.findIndex(c => c.id === cardId)
         if (idx < 0) return
         const [card] = fang.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         removedSum += card.value
         removedCount += 1
         addLog(state, `【${getGeneralName(general)}】【方统】移去“方”${cardFullName(card)}（点数${card.value}，累计${removedSum}）`)

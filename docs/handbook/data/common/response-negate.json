@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "223115d3ce126fc024bb0f7b4d8fb76139076d29c0ac8059680262ecd8b0966a",
+  "sourceHash": "7866f2b4f6bcb8c1bad08bfb782abb039553e900a3e323e2cfae3a693b81c16c",
   "id": "response-negate",
   "title": "响应与无懈",
   "summary": "响应与无懈：在响应窗口先算救谁/挡哪张，不要本能出闪/无懈或见牌就救。",
@@ -201,6 +201,11 @@
       "id": "guojia_sp",
       "name": "SP郭嘉",
       "file": "guojia_sp"
+    },
+    {
+      "id": "guotu",
+      "name": "郭图",
+      "file": "guotu"
     },
     {
       "id": "guotu_jie",
@@ -413,6 +418,11 @@
       "file": "pangde&pangde_jie"
     },
     {
+      "id": "pangji",
+      "name": "逄纪",
+      "file": "pangji"
+    },
+    {
       "id": "pengyang",
       "name": "彭羕",
       "file": "pengyang"
@@ -471,6 +481,11 @@
       "id": "tianfeng",
       "name": "田丰",
       "file": "tianfeng"
+    },
+    {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
     },
     {
       "id": "wangbi",
@@ -553,6 +568,11 @@
       "file": "xunyu_sp"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "yangbiao_zu",
       "name": "族杨彪",
       "file": "yangbiao_zu"
@@ -561,6 +581,11 @@
       "id": "yangci_zu",
       "name": "族杨赐",
       "file": "yangci_zu"
+    },
+    {
+      "id": "yangfeng_mou",
+      "name": "谋杨奉",
+      "file": "yangfeng_mou"
     },
     {
       "id": "yangwan",
@@ -806,6 +831,7 @@
     "guanyu_mou",
     "guanyu_sp",
     "guojia_sp",
+    "guotu",
     "guotu_jie",
     "huaman",
     "huanggai_jie",
@@ -848,6 +874,7 @@
     "menghuo_mou",
     "pang_yu",
     "pangde",
+    "pangji",
     "pengyang",
     "qinmi",
     "quancong",
@@ -860,6 +887,7 @@
     "sunluyu",
     "tang_zhou",
     "tianfeng",
+    "tianfeng_mou",
     "wangbi",
     "wangyi",
     "wangyue",
@@ -876,8 +904,10 @@
     "xufuren",
     "xuncai_zu",
     "xunyu_sp",
+    "xuyou_mou",
     "yangbiao_zu",
     "yangci_zu",
+    "yangfeng_mou",
     "yangwan",
     "yangxiu",
     "yangxiu_zu",

@@ -3,7 +3,7 @@ schema: 3
 id: xuyou
 name: 许攸
 status: auto-draft
-sourceHash: 97aaab535755225b0ae297dc9fee63c28e60439167b30532b374323188f74b30
+sourceHash: 2d469133005ab0c1b8b0296c71fa5dcc9eaf2054c70d7a1bfa5befae709bf516
 guideCovers: ["发动时机·成略","代价取舍·成略","判定与控顶·恃才","补牌分配·恃才"]
 ---
 
@@ -17,8 +17,8 @@ guideCovers: ["发动时机·成略","代价取舍·成略","判定与控顶·�
 - 审校优先级：11（无检查引用：寸目）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`97aaab535755`
-- 同族其他技能组（技能组不同，不合并）：[SP许攸（xuyou_sp）](../generals/xuyou_sp.md)
+- 本文件源哈希：`2d469133005a`
+- 同族其他技能组（技能组不同，不合并）：[SP许攸（xuyou_sp）](../generals/xuyou_sp.md)、[谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

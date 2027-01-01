@@ -3,7 +3,7 @@ schema: 3
 id: machao
 name: 马超 / 界马超 / 谋马超
 status: auto-draft
-sourceHash: 385073374012022ec1fa98b137ea139960d3e09ce105fbb8dec5657f7679b583
+sourceHash: 75aba199cd3753ad66861db4053f69f20a51ac75e6ab0ae0be9395d7d1ac69a3
 guideCovers: ["形态差异","代价取舍·铁骑","补牌分配·铁骑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","代价取舍·铁骑","补牌分配·铁骑"]
 - 审校优先级：9（变体（界）；变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`385073374012`
+- 本文件源哈希：`75aba199cd37`
 - 同族其他技能组（技能组不同，不合并）：[SP马超（machao_sp）](../generals/machao_sp.md)、[闪马超（machao_shan）](../generals/machao_shan.md)
 
 ### 成员一览
@@ -66,7 +66,7 @@ guideCovers: ["形态差异","代价取舍·铁骑","补牌分配·铁骑"]
 
 - 谋马超（machao_mou） · `machao_mou_tieqi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用【杀】指定一名角色为目标后，你可以令此【杀】不可响应并令该角色非锁定技于本回合内失效，然后你与其同时展示一张手牌，若你与其展示牌的颜色均为：红，你摸两张牌；黑，你获得其一张牌。
-  - 引用：实现 9 处（`src/engine/game-actions/card-play.ts`×4、`src/engine/game-actions/respond-confirm-cases.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-synergy.ts`×2、`src/engine/local-ai-play-candidates.ts`×2、`src/engine/local-ai.ts`×2）；检查 16 处（`checks/engine/_checks-engine-rules.ts`×10、`checks/engine/_checks-zhouyu-jie.ts`×3、`checks/engine/_checks-spec-optional-7.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/card-play.ts`×4、`src/engine/game-actions/respond-confirm-cases.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-synergy.ts`×2、`src/engine/local-ai-play-candidates.ts`×2、`src/engine/local-ai.ts`×2）；检查 18 处（`checks/engine/_checks-engine-rules.ts`×12、`checks/engine/_checks-zhouyu-jie.ts`×3、`checks/engine/_checks-spec-optional-7.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

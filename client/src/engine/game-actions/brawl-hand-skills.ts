@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池技能实现 · 手牌摸弃交牌与手牌数变化。
  * 按技能机制归类；文本以 generals.ts 为准。
@@ -697,7 +698,7 @@ export function maybeYiyingTaxDefer(
         const idx = user.hand.findIndex((c) => c.id === card.id)
         if (idx >= 0) {
             user.hand.splice(idx, 1)
-            if (!card.virtual) state.discard.push(card)
+            if (!card.virtual) enterDiscardPile(state, card)
         }
         addLog(state, `【${taxOwnerName}】【抑盈】令【${getGeneralName(user)}】使用${cardFullName(card)}时须弃置一张手牌，其无手牌可弃，此牌无效`)
         return true

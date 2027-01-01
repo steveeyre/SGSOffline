@@ -202,6 +202,14 @@ console.log('[横槊：确认 / 选目标取舍]')
     check('横槊：无敌方魏将但场上有卖血魏队友时确认发动', pc.action === 'confirm', pc.action)
     const pt = targetAt(s, 0, { skillId: 'caocao_hengshuo_target', candidateIndices: [1, 2] })
     check('横槊：此时选目标落到卖血魏队友（2 号郭嘉）', pt.targetIndex === 2, pt.targetIndex)
+
+    // 149135：卖血魏队友范围扩充到其他魏势力卖血技能（界荀彧【节命】受伤触发）——确认并优先选其为目标
+    const sx = prep(149135, ['caocao_jie', 'zhenji', 'xunyu'], ['sunquan', 'huatuo', 'machao'])
+    sx.generals[0].hand = [card('hs-sl5', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    const px = confirmAt(sx, 0, { skillId: 'caocao_hengshuo' })
+    check('横槊：场上有非四名单的魏势力卖血队友（界荀彧）时确认发动', px.action === 'confirm', px.action)
+    const pxt = targetAt(sx, 0, { skillId: 'caocao_hengshuo_target', candidateIndices: [1, 2] })
+    check('横槊：按通用卖血判定把界荀彧选为出杀目标', pxt.targetIndex === 2, pxt.targetIndex)
 }
 
 finishChecks('brawl-offense-89')

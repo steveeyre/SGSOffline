@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：卫兹 / 界孟获 / 刘巴。
  *
@@ -101,7 +102,7 @@ function discardOwnCards(state: GameState, general: GeneralInstance, ids: string
             }
         }
     }
-    state.discard.push(...dropped)
+    enterDiscardPile(state, ...dropped)
     return dropped
 }
 
@@ -329,29 +330,61 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'menghuo_jie_zaiqi', 
     if (data.action === 'decline') return
     const count = Math.max(0, ctx.menghuo_jie_zaiqi_count ?? 0)
     if (count === 0) return
-    // 引擎代选：友方优先、手牌少优先；界孟获已受伤时友方选「回复」否则选「摸一张」
-    const picks = state.generals
-        .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive)
-        .sort((a, b) => {
-            const fa = a.g.faction === general.faction ? 0 : 1
-            const fb = b.g.faction === general.faction ? 0 : 1
-            return fa - fb || a.g.hand.length - b.g.hand.length || a.i - b.i
-        })
-        .slice(0, count)
-    let healed = 0
-    let drawnTotal = 0
-    for (const { g } of picks) {
-        const friendly = g.faction === general.faction
-        if (friendly && general.hp < general.maxHp) {
-            healed += recoverHp(state, general, 1)
-            continue
+    const candidates = state.generals.map((g, i) => ({ g, i })).filter(({ g }) => g.alive).map(({ i }) => i)
+    if (candidates.length === 0) return
+    const ownerIdx = Number(ctx.menghuo_jie_zaiqi_owner ?? indexOfGeneral(state, general))
+    // 原文「令至多X名角色各选择一项」：先由界孟获选角色，再由每名被选角色自己选
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: ownerIdx,
+        context: {
+            skillId: 'menghuo_jie_zaiqi_pick',
+            skillName: '再起',
+            description: `选择至多${count}名角色（可放弃选择）`,
+            candidateIndices: candidates,
+            maxPicks: count,
+            menghuo_jie_zaiqi_owner: ownerIdx,
+            menghuo_jie_zaiqi_count: count,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】【再起】选择至多${count}名角色`)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'menghuo_jie_zaiqi_choice', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    const owner = state.generals[Number(ctx.menghuo_jie_zaiqi_owner ?? -1)]
+    const action = String((data as { action?: string }).action ?? 'draw')
+    if (action === 'heal') {
+        if (owner?.alive) {
+            const healed = recoverHp(state, owner, 1)
+            addLog(state, `【${getGeneralName(general)}】【再起】选择令【${getGeneralName(owner)}】回复1点体力（实际${healed}）`)
         }
-        const drawn = drawForGeneral(state, g, 1)
-        g.hand.push(...drawn)
-        drawnTotal += drawn.length
+    } else if (action === 'draw') {
+        const drawn = drawForGeneral(state, general, 1)
+        general.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【再起】选择摸一张牌（${drawn.length}张）`)
     }
-    addLog(state, `【${getGeneralName(general)}】【再起】令${picks.length}名角色结算：摸牌${drawnTotal}张，回复${healed}点体力`)
+    const rest = [...((ctx.menghuo_jie_zaiqi_targets as number[] | undefined) ?? [])]
+    const next = rest.shift()
+    if (next !== undefined && state.generals[next]?.alive) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: next,
+            context: {
+                skillId: 'menghuo_jie_zaiqi_choice',
+                skillName: '再起',
+                description: '选择一项：1.摸一张牌；2.令界孟获回复1点体力',
+                options: [
+                    { action: 'draw', label: '摸一张牌' },
+                    { action: 'heal', label: '令界孟获回复1点体力' },
+                ],
+                menghuo_jie_zaiqi_owner: Number(ctx.menghuo_jie_zaiqi_owner ?? -1),
+                menghuo_jie_zaiqi_targets: rest,
+                menghuo_jie_zaiqi_count: ctx.menghuo_jie_zaiqi_count,
+            },
+        })
+    }
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════

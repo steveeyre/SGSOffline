@@ -3,7 +3,7 @@ schema: 3
 id: liubei
 name: 刘备 / 界刘备
 status: auto-draft
-sourceHash: e5487a0a974d297af25bfa4f8f53e6d5b0e5f24ed5e427528d7955531d9e9d42
+sourceHash: b9c14b8b264ddb6db1ef067ff855f8ce7b1e042ca2e1b195c7cfa6e10b825ab1
 guideCovers: ["形态差异","给牌目标","转化优先级"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","给牌目标","转化优先级"]
 - 审校优先级：13（无 AI 引用：激将；主公技模式差异；变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`e5487a0a974d`
+- 本文件源哈希：`b9c14b8b264d`
 - 同族其他技能组（技能组不同，不合并）：[神刘备（liubei_shen）](../generals/liubei_shen.md)、[SP刘备（liubei_sp）](../generals/liubei_sp.md)、[闪刘备（liubei_shan）](../generals/liubei_shan.md)
 
 ### 成员一览
@@ -43,10 +43,10 @@ guideCovers: ["形态差异","给牌目标","转化优先级"]
 
 - 界刘备（liubei_jie） · `liubei_jie_rende`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可以交给一名其他角色若干张手牌，然后若你此次给出了本阶段的第二张“仁德”牌，你可以视为使用一张基本牌
-  - 引用：实现 14 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/respond-batch.ts`×2、`src/engine/game-actions/skill-use.ts`×2 等 8 个文件）；AI 9 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-damage.ts`×2、`src/engine/ai-skill-option.ts`×2 等 4 个文件）；检查 21 处（`checks/engine/_checks-skills-2.ts`×7、`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-brawl-offense-70.ts`×2 等 11 个文件）；登记：否
+  - 引用：实现 14 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/respond-batch.ts`×2、`src/engine/game-actions/skill-use.ts`×2 等 8 个文件）；AI 9 处（`src/engine/local-ai-play.ts`×4、`src/engine/ai-damage.ts`×2、`src/engine/ai-skill-option.ts`×2 等 4 个文件）；检查 22 处（`checks/engine/_checks-skills-2.ts`×7、`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-brawl-offense-70.ts`×2 等 12 个文件）；登记：否
 - 刘备（liubei） · `liubei_rende`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段，你可将若干张手牌给予其他角色。每通过此技能给出第二张牌时，回复1点体力。
-  - 引用：实现 7 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/respond-batch.ts`×1、`src/engine/game-actions/skill-use.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai-play.ts`×2、`src/engine/ai-damage.ts`×1 等 4 个文件）；检查 13 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-brawl-offense-70.ts`×2、`checks/engine/_checks-skills-2.ts`×2 等 9 个文件）；登记：否
+  - 引用：实现 7 处（`src/engine/general-meta.ts`×3、`src/engine/game-actions/respond-batch.ts`×1、`src/engine/game-actions/skill-use.ts`×1 等 5 个文件）；AI 6 处（`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai-play.ts`×2、`src/engine/ai-damage.ts`×1 等 4 个文件）；检查 14 处（`checks/engine/_checks-brawl-offense-78.ts`×3、`checks/engine/_checks-brawl-offense-70.ts`×2、`checks/engine/_checks-skills-2.ts`×2 等 10 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 激将（liubei_jijiang）

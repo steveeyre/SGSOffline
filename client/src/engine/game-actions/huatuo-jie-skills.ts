@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：界华佗【普济】。
  *
@@ -142,7 +143,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUATUO_JIE_PUJI}_pick`, (
         const idx = general.hand.findIndex((c) => c.id === card.id)
         if (idx === -1) continue
         general.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     const got = drawCards(state, general, 1)
     addLog(state, `【${getGeneralName(general)}】【普济】重铸${picked.length}张黑色牌，摸${got}张牌`)

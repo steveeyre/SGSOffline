@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../card-loss-hooks'
 /** 防御类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
 import { cardDisplayName, cardFullName } from '../../card-utils'
@@ -33,7 +34,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
             const idx = general.hand.findIndex(c => c.id === id)
             if (idx < 0) continue
             const removed = general.hand.splice(idx, 1)[0]
-            state.discard.push(removed)
+            enterDiscardPile(state, removed)
             discarded++
         }
         addLog(state, `【${getGeneralName(general)}】【贲育】将手牌数调整至${general.hand.length}张，弃置${discarded}张手牌`)
@@ -60,7 +61,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
             const idx = general.hand.findIndex(c => c.id === id)
             if (idx < 0) continue
             const removed = general.hand.splice(idx, 1)[0]
-            state.discard.push(removed)
+            enterDiscardPile(state, removed)
             discarded++
         }
         addLog(state, `【${getGeneralName(general)}】【贲育】将手牌数调整至${general.hand.length}张，弃置${discarded}张手牌`)
@@ -153,7 +154,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         const targetIdx = ctx.targetIndex as number | undefined
         const targets = xianzhuReuseTargets(card, targetIdx)
         if ('error' in targets) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             addLog(state, `【先著】本次弃置的${cardFullName(card)}无法使用（${targets.error}）`)
             return
         }
@@ -164,7 +165,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
             const handIdx = general.hand.findIndex(c => c.id === card.id)
             if (handIdx >= 0) {
                 general.hand.splice(handIdx, 1)
-                state.discard.push(card)
+                enterDiscardPile(state, card)
             }
             addLog(state, `【先著】本次弃置的${cardFullName(card)}无法使用（${result.error}）`)
         }

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：SP蒋干 · 纵横。
  *
@@ -187,7 +188,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'jianggan_sp_zongheng_discar
         const di = other.hand.findIndex(c => c.id === cardIds[0])
         if (di >= 0) {
             const [dropped] = other.hand.splice(di, 1)
-            state.discard.push(dropped)
+            enterDiscardPile(state, dropped)
             addLog(state, `【${getGeneralName(general)}】【纵横】弃置【${getGeneralName(other)}】的${cardFullName(dropped)}`)
         }
     }

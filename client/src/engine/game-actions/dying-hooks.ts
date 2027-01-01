@@ -158,7 +158,7 @@ export function runDyingQueueHooks(state: GameState, target: GeneralInstance): v
  * 保族（`maybeBaozu`）仍是 dying.ts 内联，所以分两段。
  * 钩子自行为每个符合条件的所有者 `unshift` 一条询问。
  */
-type DyingRescueAskHook = (state: GameState, dying: GeneralInstance) => void
+type DyingRescueAskHook = (state: GameState, dying: GeneralInstance, fromDamage?: boolean) => void
 const dyingRescueAskHooks: Array<{ order: number; fn: DyingRescueAskHook }> = []
 const dyingRescueAskTailHooks: Array<{ order: number; fn: DyingRescueAskHook }> = []
 
@@ -172,12 +172,12 @@ export function registerDyingRescueAskTailHook(order: number, fn: DyingRescueAsk
     dyingRescueAskTailHooks.sort((a, b) => a.order - b.order)
 }
 
-export function runDyingRescueAskHooks(state: GameState, dying: GeneralInstance): void {
-    for (const { fn } of dyingRescueAskHooks) fn(state, dying)
+export function runDyingRescueAskHooks(state: GameState, dying: GeneralInstance, fromDamage?: boolean): void {
+    for (const { fn } of dyingRescueAskHooks) fn(state, dying, fromDamage)
 }
 
-export function runDyingRescueAskTailHooks(state: GameState, dying: GeneralInstance): void {
-    for (const { fn } of dyingRescueAskTailHooks) fn(state, dying)
+export function runDyingRescueAskTailHooks(state: GameState, dying: GeneralInstance, fromDamage?: boolean): void {
+    for (const { fn } of dyingRescueAskTailHooks) fn(state, dying, fromDamage)
 }
 
 /**

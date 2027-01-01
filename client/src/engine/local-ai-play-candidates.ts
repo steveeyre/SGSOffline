@@ -26,7 +26,7 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit, getSeatDistance, isSlashLikeCard } from './game-state'
-import { huojunSkillBudget, qiaosiSideOf, qiaosiSides, XUFUREN_ZHIRU, xufurenSkillUsable } from './game-actions/zaozhi-skills'
+import { huojunSkillBudget, qiaosiSideOf, qiaosiSides, XUFUREN_DONGGANG, XUFUREN_ZHIRU, xufurenSkillUsable } from './game-actions/zaozhi-skills'
 import { getGeneralById } from './generals'
 import { isLordRole } from './lord-role'
 import { isBlackCard, isDodgeCard, isPeachCard, isRedCard, isSlashCard, longnuConvertedSlash } from './card-utils'
@@ -2505,23 +2505,6 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 skillAction(tiaoxinSkillIdOf(active), [txFoe.index]))
         }
     }
-    // 攒和（费诗）：依次与手牌数差 1/2/3 的角色交换手牌，凑满三次视为使用一张基本牌。
-    // 口径（用户定）：主要目标是**己方牌差**——换完自己手牌不能变少；「手牌未减少导致本轮失效」是可接受的，
-    // 所以**凑不满三次也报价**。模拟一次交换链，看最终落在谁手里、自己还剩几张：
-    //   最终张数 = 自己当前张数 → 无牌差损失，发；变多 → 牌差为正，优先发；变少 → 不发。
-    if (knowsSkill(active, 'feishi_zanhe') && active.feishiZanheRound !== currentRound(state)
-        && hand.length > 0) {
-        const zhPlan = zanhePreviewPlan(state, active)
-        const zhDelta = zhPlan.finalSize - hand.length
-        // 必须真换过一次：0 次交换既不给基本牌、也不触发「本轮失效」，再报就是原地重复
-        // （seed 3637 的 3000 步死循环就是这么来的）。
-        if (zhPlan.swaps >= 1 && zhDelta >= 0) {
-            // 三次都凑满 = 白拿一张基本牌；带伤时那张是【桃】，价值更高
-            const zhBonus = zhPlan.swaps >= 3 ? (active.hp < active.maxHp ? 20 : 10) : 0
-            offer('feishi_zanhe', 44 + zhDelta * 6 + zhBonus, ['value'],
-                () => useSkill('feishi_zanhe'), skillAction('feishi_zanhe'))
-        }
-    }
     // 营盈（马伦）：把手牌数调到上限，视为使用一张【杀】。调高＝白摸牌再白送一刀，
     // 调低＝把溢出的牌当【杀】打出去，两者都划算。杀的目标由引擎弹面板（`malun_yingying_target`），
     // 出牌阶段只报「有敌人可打」这一条闸，真正的集火目标在回应面板里挑。
@@ -2921,21 +2904,6 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             offer('zhangjiao_zhi_tianqi', 30, ['control'], () => useSkill('zhangjiao_zhi_tianqi', [tqTarget.index]))
         }
     }
-    // ── 技能实现：五条出牌阶段主动技的候选（其余八条是阶段触发/响应，不在这里报价）──
-    // 击虚（谋孟获）：使用伤害牌时先看目标手牌并换一张，造成伤害后还能把牌当【决斗】续一刀。
-    // 【杀】要够得着，所以按「有非杀伤害牌，或射程内有敌人」报价；交换由 AI 选牌分支负责。
-    if (knowsSkill(active, 'menghuo_mou_jixu') && active.jixuTurn !== state.turnSerial) {
-        const jxCard = [...hand].filter(isDamageCardShared)
-            .filter((c) => !isSlashCard(c) || enemies.some(({ g }) => g.alive
-                && getAttackRange(active, g, state.generals).inRange))
-            .sort((a, b) => keepValue(a) - keepValue(b))[0]
-        const jxFoe = enemies.filter(({ g }) => g.alive).sort((a, b) => a.g.hp - b.g.hp || a.index - b.index)[0]
-        if (jxCard && jxFoe) {
-            offer('menghuo_mou_jixu', 56 + Math.min(48, jxFoe.g.hand.length * 16) + (jxFoe.g.hp <= 2 ? 6 : 0), ['burst', 'value'], () =>
-                useSkill('menghuo_mou_jixu', [jxFoe.index], [jxCard.id]),
-                skillAction('menghuo_mou_jixu', [jxFoe.index], [jxCard.id]))
-        }
-    }
     // 再砺（谋孟获）：本回合弃牌堆里的【杀】数正好等于已损体力，才能把这些【杀】收回来并重开【击虚】。
     // 收回来是纯赚（还能重置击虚），所以条件一满足就报。
     if (knowsSkill(active, 'menghuo_mou_zaili') && active.zailiTurn !== state.turnSerial) {
@@ -3191,28 +3159,67 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             }
         }
     }
-    // 至柔（徐夫人）：把一张【闪】转成【杀】/【桃】/【无中生有】，按局面收益报价
+    // 至柔（徐夫人）：把一张【闪】按文本转成任意基本牌/普通锦囊；按局面报价并选择失效对象
     if (knowsSkill(active, XUFUREN_ZHIRU) && xufurenSkillUsable(active, XUFUREN_ZHIRU)) {
         const zrDodge = hand.find((c) => c.name === BasicCardName.DODGE)
         if (zrDodge) {
             const zrQuotaOk = (state.attackUsedThisTurn ?? 0) < slashQuota(state, active)
-            const zrFoe = (inRangeFoes.length > 0 ? inRangeFoes : enemies.filter(({ g }) => g.alive))[0]
+            const zrFoePool = inRangeFoes.length > 0 ? inRangeFoes : enemies.filter(({ g }) => g.alive)
+            const zrFoe = zrFoePool[0]
+            const zrEnemies = enemies.filter(({ g }) => g.alive)
             const zrHasPeach = hand.some((c) => c.name === BasicCardName.PEACH)
-            if (zrFoe && zrQuotaOk) {
-                const zrExtra = { xufurenAs: BasicCardName.ATTACK }
-                offer(`skill:${XUFUREN_ZHIRU}:slash`, 46, ['burst'],
-                    () => useSkill(XUFUREN_ZHIRU, [zrFoe.index], [zrDodge.id], zrExtra),
-                    skillAction(XUFUREN_ZHIRU, [zrFoe.index], [zrDodge.id], zrExtra))
-            } else if (active.hp < active.maxHp && !zrHasPeach) {
-                const zrExtra = { xufurenAs: BasicCardName.PEACH }
-                offer(`skill:${XUFUREN_ZHIRU}:peach`, 42, ['defense', 'value'],
-                    () => useSkill(XUFUREN_ZHIRU, [state.activeGeneralIndex], [zrDodge.id], zrExtra),
-                    skillAction(XUFUREN_ZHIRU, [state.activeGeneralIndex], [zrDodge.id], zrExtra))
-            } else {
-                const zrExtra = { xufurenAs: TrickCardName.DRAW_TWO }
-                offer(`skill:${XUFUREN_ZHIRU}:draw`, 36, ['value'],
-                    () => useSkill(XUFUREN_ZHIRU, [state.activeGeneralIndex], [zrDodge.id], zrExtra),
-                    skillAction(XUFUREN_ZHIRU, [state.activeGeneralIndex], [zrDodge.id], zrExtra))
+            const zrTop = getCentralCards(state).slice(-1)[0] ?? getDiscardPileCards(state).slice(-1)[0]
+            const zrTopUseful = !!zrTop && (isSlashLikeCard(zrTop) || [
+                BasicCardName.PEACH, BasicCardName.DODGE, BasicCardName.WINE,
+                TrickCardName.DRAW_TWO, TrickCardName.DUEL, TrickCardName.DISMANTLE, TrickCardName.STEAL,
+            ].includes(String(zrTop.name) as any))
+            const zrMoreDodge = hand.some((c) => c.id !== zrDodge.id && c.name === BasicCardName.DODGE)
+            // 失效对象按局面：牌堆顶有用且有动刚/后续还有【闪】时不封至柔 → 封动刚；否则封至柔保留动刚
+            const zrDisable = zrTopUseful && !zrMoreDodge ? XUFUREN_ZHIRU : XUFUREN_DONGGANG
+            // 口径：「之前」常规限制动刚；手里还有多张【闪】需连续爆发时用「之后」，保留前 X 张的技能可用
+            const zrMode: 'before' | 'after' = zrMoreDodge ? 'after' : 'before'
+            const zrOffer = (suffix: string, asName: string, targets: number[], score: number, tags: string[]) => {
+                const extra = { xufurenAs: asName, xufurenDisableSkill: zrDisable, xufurenDisableMode: zrMode }
+                offer(`skill:${XUFUREN_ZHIRU}:${suffix}`, score, tags as any,
+                    () => useSkill(XUFUREN_ZHIRU, targets, [zrDodge.id], extra),
+                    skillAction(XUFUREN_ZHIRU, targets, [zrDodge.id], extra))
+            }
+            if (zrFoe && zrQuotaOk) zrOffer('slash', BasicCardName.ATTACK, [zrFoe.index], 46, ['burst'])
+            if (active.hp < active.maxHp && !zrHasPeach) {
+                zrOffer('peach', BasicCardName.PEACH, [state.activeGeneralIndex], 42, ['defense', 'value'])
+            }
+            zrOffer('draw', TrickCardName.DRAW_TWO, [state.activeGeneralIndex], 36, ['value'])
+            // 酒：手里另有多张【杀】且敌人残血、有可达目标时，闪转酒为下一张杀增伤
+            const zrHasSlash = hand.some((c) => isSlashCard(c) && c.id !== zrDodge.id)
+            if (zrHasSlash && inRangeFoes.some(({ g }) => g.hp <= 2)) {
+                zrOffer('wine', BasicCardName.WINE, [state.activeGeneralIndex], 45, ['burst'])
+            }
+            // 决斗：敌方手牌少或残血时收益高
+            const zrDuelFoe = [...zrEnemies]
+                .filter(({ g }) => g.hand.length <= 1 || g.hp <= 2)
+                .sort((a, b) => a.g.hp - b.g.hp)[0]
+            if (zrDuelFoe) zrOffer('duel', TrickCardName.DUEL, [zrDuelFoe.index], 40, ['burst', 'control'])
+            // 过河拆桥：拆敌方手牌/装备最多的目标
+            const zrCardCount = (g: any) => g.hand.length + Object.values(g.equip ?? {}).filter(Boolean).length
+            const zrDismantleFoe = [...zrEnemies].filter(({ g }) => zrCardCount(g) > 0)
+                .sort((a, b) => zrCardCount(b.g) - zrCardCount(a.g))[0]
+            if (zrDismantleFoe) {
+                zrOffer('dismantle', TrickCardName.DISMANTLE, [zrDismantleFoe.index], 38, ['control'])
+            }
+            // 顺手牵羊：距离 1 且有牌可拿的敌人
+            const zrStealFoe = [...zrEnemies]
+                .filter(({ g }) => distanceTo(state, active, g) <= 1 && zrCardCount(g) > 0)
+                .sort((a, b) => zrCardCount(b.g) - zrCardCount(a.g))[0]
+            if (zrStealFoe) zrOffer('steal', TrickCardName.STEAL, [zrStealFoe.index], 39, ['control'])
+            // 借刀杀人：敌方带武器且另有其他敌人可作被杀目标
+            const zrBorrowOwner = zrEnemies.find(({ g }) => !!g.equip?.weapon && zrEnemies.length >= 2)
+            if (zrBorrowOwner) {
+                const zrBorrowVictim = zrEnemies.filter(({ g }) => g !== zrBorrowOwner.g)
+                    .sort((a, b) => a.g.hp - b.g.hp)[0]
+                if (zrBorrowVictim) {
+                    zrOffer('borrow', TrickCardName.BORROW_SWORD,
+                        [zrBorrowOwner.index, zrBorrowVictim.index], 41, ['burst', 'control'])
+                }
             }
         }
     }
@@ -3242,43 +3249,6 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
 }
 
 
-
-
-
-
-
-
-/**
- * 攒和预演：与引擎 performSwaps 同一规则——每个差值（1/2/3）在命中的候选里挑手牌最多的那位
- * （并列时先敌人），换完后自己的手牌数变成对方的手牌数，算出能交换几次、最后落在什么手牌量。
- * 少于三次时引擎不给基本牌，但「手牌没变少」也是可接受的（那不亏牌，只是本轮失效），
- * 所以报价闸门看的是 finalSize 不低于当前手牌数，而不是交换次数够不够三次。
- */
-function zanhePreviewPlan(state: GameState, me: GeneralInstance): { swaps: number; finalSize: number; lastIndex: number } {
-    const myIdx = state.generals.indexOf(me)
-    let size = me.hand.length
-    let lastIndex = myIdx
-    const used = new Set<number>([myIdx])
-    let swaps = 0
-    for (const delta of [1, 2, 3]) {
-        const cand = state.generals
-            .map((g, i) => ({ g, i }))
-            .filter(({ g, i }) => i !== myIdx && !used.has(i) && g.alive
-                // 不能换来一手更少的牌：交换是双向的，对方手牌比我们少就等于自减手牌，
-                // 那会把「本轮失效」的代价一起背上（差值 3 的空手牌角色最典型）。
-                && g.hand.length >= size
-                && Math.abs(g.hand.length - size) === delta)
-            .sort((a, b) => (b.g.hand.length - a.g.hand.length)
-                || (Number(b.g.faction !== me.faction) - Number(a.g.faction !== me.faction))
-                || (a.i - b.i))[0]
-        if (!cand) continue
-        used.add(cand.i)
-        size = cand.g.hand.length
-        lastIndex = cand.i
-        swaps++
-    }
-    return { swaps, finalSize: size, lastIndex }
-}
 
 
 

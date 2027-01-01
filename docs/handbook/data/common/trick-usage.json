@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "288f892d8bd484e7437d488a04e552d267438c3081b90f047d48695f23e82a93",
+  "sourceHash": "cebd6515e1d0026d8caad627c17641be0247f8b8473d88d9c22d3a9cbfc2798a",
   "id": "trick-usage",
   "title": "锦囊使用",
   "summary": "锦囊使用判断：先看目标、距离、无懈与误伤，再决定单目标/群体锦囊。",
@@ -76,6 +76,11 @@
       "id": "chentai",
       "name": "陈泰",
       "file": "chentai"
+    },
+    {
+      "id": "chenwu",
+      "name": "陈武",
+      "file": "chenwu"
     },
     {
       "id": "dengai_shan",
@@ -513,6 +518,11 @@
       "file": "tianfeng"
     },
     {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
+    },
+    {
       "id": "wangbi",
       "name": "王必",
       "file": "wangbi"
@@ -688,6 +698,11 @@
       "file": "xuwen"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -746,11 +761,6 @@
       "id": "yuanshao_jie",
       "name": "界袁绍",
       "file": "yuanshao_jie"
-    },
-    {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "file": "yuanshao_sp"
     },
     {
       "id": "yuanshu_mou",
@@ -921,6 +931,7 @@
     "chengji",
     "chengong",
     "chentai",
+    "chenwu",
     "dengai_shan",
     "diaochan",
     "dingfeng_xing",
@@ -1008,6 +1019,7 @@
     "tadun",
     "tianchou",
     "tianfeng",
+    "tianfeng_mou",
     "wangbi",
     "wangguan",
     "wangguang_zu",
@@ -1043,6 +1055,7 @@
     "xunyu_zu",
     "xushu",
     "xuwen",
+    "xuyou_mou",
     "xuyou_sp",
     "yanbaihu",
     "yanfuren_sp",
@@ -1055,7 +1068,6 @@
     "yanliangwenchou_jie",
     "yuanhuan",
     "yuanshao_jie",
-    "yuanshao_sp",
     "yuanshu_mou",
     "yuejiu",
     "zerong",

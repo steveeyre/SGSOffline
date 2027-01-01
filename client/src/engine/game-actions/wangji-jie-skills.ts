@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 界王基（wangji_jie）：奇制 / 进趋。
  *
@@ -208,7 +209,7 @@ function makeQizhiDiscardHandler(self: boolean) {
         const id = (data?.cardIds?.[0] ?? data?.cardId) as string | undefined
         const card = id ? detachCardFromHandOrEquip(state, general, id) : undefined
         if (card && !('error' in card)) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
             addLog(state, `【${getGeneralName(general)}】【奇制】弃置${cardFullName(card)}`)
         }

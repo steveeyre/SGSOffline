@@ -181,12 +181,27 @@ export function magatamaLevelOf(hp: number, maxHp: number): number {
     return 1
 }
 
-export function HpGems({ hp, maxHp, layout = 'row' }: { hp: number; maxHp: number; layout?: 'row' | 'column' }) {
+export function HpGems({ hp, maxHp, layout = 'row' }: {
+    hp: number
+    maxHp: number
+    layout?: 'row' | 'column'
+}) {
     // 首帧不播动画：只在体力变化时让变动的那颗血珠闪一下
     const mounted = useRef(false)
     useEffect(() => { mounted.current = true }, [])
     // 剩余的勾玉按「当前体力 / 上限」的比例取色，和实体牌的勾玉读法一致
     const litSrc = magatamaSrc(magatamaLevelOf(hp, maxHp))
+    // 体力上限超过 5 才折成「勾玉 logo × 数量」：1~5 点仍是一颗一点的原呈现，
+    // 6 点以上（界董卓 8、兀突骨 15 等）逐颗排会撑出 15px×15 的行宽，必须收成标志 + 数量
+    const compact = maxHp > 5
+    if (compact) {
+        return (
+            <div className={`hp-gems compact${layout === 'column' ? ' vertical' : ''}`} title={`体力 ${hp}/${maxHp}`}>
+                <img className={`hp-gem ${hp > 0 ? 'on' : 'off'}`} src={litSrc} alt="" draggable={false} />
+                <span className="hp-count">{hp >= maxHp ? `×${maxHp}` : `×${hp}/${maxHp}`}</span>
+            </div>
+        )
+    }
     return (
         <div className={`hp-gems${layout === 'column' ? ' vertical' : ''}`} title={`${hp}/${maxHp}`}>
             {Array.from({ length: Math.max(0, maxHp) }, (_, i) => {
@@ -452,6 +467,7 @@ export function GeneralMarkTokens({ general, tip, showStates = true }: {
 
 export function GeneralPanel({
     general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', identityLabel, showEquip = true,
+    hideIdentity = false,
     isCandidate = false, isUnreachable = false, isUntargetable = false, targetOrder, ping = false, onRightClick, thinking = false,
     activePhaseLabel,
     onTooltipEnter, onTooltipMove, onTooltipLeave, onEquipTooltip, onTextTooltip,
@@ -483,6 +499,12 @@ export function GeneralPanel({
      * 点哪个己方武将，那一栏就换谁的装备（同一时刻只展示当前视角的那一副）。
      */
     showEquip?: boolean
+    /**
+     * 不画信息条（名条 + 装备区）。只在「己方仅一名武将」时开：名字 / 体力 / 手牌上限已由右下主视角卡
+     * 完整展示，座位卡再画一遍就是同一份信息在同一屏上出现两次；省掉后己方座位卡只剩立绘、判定区与标记，
+     * 高度从 ~224 降到 ~130，中央出牌区也不再压住它。
+     */
+    hideIdentity?: boolean
     /** 本卡是当前询问的可选目标：点亮描边、点卡即选（选目标不再在询问条里列按钮） */
     isCandidate?: boolean
     /** 手里正选着距离受限的牌（杀 / 顺手牵羊 / 兵粮寸断）却够不到这张卡：整张半透明 */
@@ -637,6 +659,7 @@ export function GeneralPanel({
                     </div>
                 )}
             </div>
+            {!hideIdentity && (
             <div className="general-info">
                 {/* 武将名与勾玉同一排：名字本来只占左半条，勾玉单独一行会白吃一行高度 */}
                 <div className="general-name-row">
@@ -687,6 +710,7 @@ export function GeneralPanel({
                 </div>
                 )}
             </div>
+            )}
             {!general.alive && (
                 <div className="general-dead-overlay">
                     <img className="dead-stamp" src="/image/ui/sgsol/table/game__seatDead/Seat_Dead_0.png" alt="阵亡" draggable={false} />

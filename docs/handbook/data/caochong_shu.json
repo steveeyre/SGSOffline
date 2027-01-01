@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "aab0ea32f91ecaafd6a70b9c0fedf448760a62af73c64e6963ca5c5dfae7cfb6",
+  "sourceHash": "adc9d3865bc8af82194fcebbb5a23d1c6cd62d4580ec3114a5cbd481bf9ad01f",
   "group": {
     "id": "caochong_shu",
     "name": "数曹冲",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "83872a6ebe288bd87ff46c6b048488b58324e309167293e962c2951854a59f1d",
+      "sourceHash": "7089aaa1883debfc0b20fed676f7dc3779e35a40f4fbba9d099b2040e188d41b",
       "general": {
         "id": "caochong_shu",
         "name": "数曹冲",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -74,7 +74,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-b22.ts",
-                "count": 2
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-brawl-1221.ts",
@@ -151,7 +151,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 7,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -174,7 +174,7 @@
           },
           {
             "file": "checks/engine/_checks-b22.ts",
-            "count": 3
+            "count": 5
           },
           {
             "file": "checks/engine/_checks-brawl-1221.ts",
@@ -315,7 +315,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 4,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -340,7 +340,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-b22.ts",
-                "count": 2
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-brawl-1221.ts",

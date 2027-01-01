@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f54f85b9f07eb7b672a3de988fe7fcfbe3fea0593985c984310a6829c1031bb4",
+  "sourceHash": "4cb5df39dbe35cc587105cd9d1d6ef54f02eb5dd167bb6e5282069a49defbe1b",
   "id": "burst-tempo",
   "title": "蓄爆与节奏",
   "summary": "蓄爆与节奏：想清楚这回合是消耗、铺垫还是收官，不要每回合均匀用力。",
@@ -273,6 +273,11 @@
       "file": "chentai_zu"
     },
     {
+      "id": "chenwu",
+      "name": "陈武",
+      "file": "chenwu"
+    },
+    {
       "id": "chenzhi",
       "name": "陈祗",
       "file": "chenzhi"
@@ -381,6 +386,11 @@
       "id": "dongzhao",
       "name": "董昭",
       "file": "dongzhao"
+    },
+    {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "file": "dongzhao_mou"
     },
     {
       "id": "dongzhao_sp",
@@ -576,6 +586,11 @@
       "id": "guojia_sp",
       "name": "SP郭嘉",
       "file": "guojia_sp"
+    },
+    {
+      "id": "guotu",
+      "name": "郭图",
+      "file": "guotu"
     },
     {
       "id": "guotu_jie",
@@ -1253,6 +1268,11 @@
       "file": "panghong"
     },
     {
+      "id": "pangji",
+      "name": "逄纪",
+      "file": "pangji"
+    },
+    {
       "id": "pangtong_jie",
       "name": "界庞统",
       "file": "pangtong_jie"
@@ -1511,6 +1531,11 @@
       "id": "tianfeng",
       "name": "田丰",
       "file": "tianfeng"
+    },
+    {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
     },
     {
       "id": "tianfeng_shi",
@@ -1918,6 +1943,11 @@
       "file": "xuyou"
     },
     {
+      "id": "xuyou_mou",
+      "name": "谋许攸",
+      "file": "xuyou_mou"
+    },
+    {
       "id": "xuyou_sp",
       "name": "SP许攸",
       "file": "xuyou_sp"
@@ -2041,11 +2071,6 @@
       "id": "yuanshao_jie",
       "name": "界袁绍",
       "file": "yuanshao_jie"
-    },
-    {
-      "id": "yuanshao_sp",
-      "name": "SP袁绍",
-      "file": "yuanshao_sp"
     },
     {
       "id": "yuanshu",
@@ -2271,6 +2296,11 @@
       "id": "zhangzhi",
       "name": "张芝",
       "file": "zhangzhi"
+    },
+    {
+      "id": "zhaoang",
+      "name": "赵昂",
+      "file": "zhaoang"
     },
     {
       "id": "zhaoyan",
@@ -2605,6 +2635,7 @@
     "chenshi",
     "chentai",
     "chentai_zu",
+    "chenwu",
     "chenzhi",
     "chunyuqiong_mou",
     "cuiyan",
@@ -2627,6 +2658,7 @@
     "dongyun",
     "dongyun_xing",
     "dongzhao",
+    "dongzhao_mou",
     "dongzhao_sp",
     "dongzhuo_xing",
     "duanwei",
@@ -2666,6 +2698,7 @@
     "guojia",
     "guojia_mou",
     "guojia_sp",
+    "guotu",
     "guotu_jie",
     "guozhao_shan",
     "guyong",
@@ -2801,6 +2834,7 @@
     "pangde",
     "pangdegong",
     "panghong",
+    "pangji",
     "pangtong_jie",
     "pangtong_mou",
     "pangtong_shen",
@@ -2853,6 +2887,7 @@
     "taoqian",
     "tianchou",
     "tianfeng",
+    "tianfeng_mou",
     "tianfeng_shi",
     "wangai",
     "wangcan",
@@ -2934,6 +2969,7 @@
     "xuwen",
     "xuxin",
     "xuyou",
+    "xuyou_mou",
     "xuyou_sp",
     "yanbaihu",
     "yanfuren_sp",
@@ -2959,7 +2995,6 @@
     "yanyan",
     "yuanhuan",
     "yuanshao_jie",
-    "yuanshao_sp",
     "yuanshu",
     "yuanshu_mou",
     "yuejin",
@@ -3005,6 +3040,7 @@
     "zhangyu",
     "zhangzhaozhanghong_jie",
     "zhangzhi",
+    "zhaoang",
     "zhaoyan",
     "zhaoyan_sp",
     "zhaoyun_jie",

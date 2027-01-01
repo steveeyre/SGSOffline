@@ -3,7 +3,7 @@ schema: 3
 id: ganning_shen
 name: 神甘宁
 status: auto-draft
-sourceHash: 525eef3c8f262df4fa33abd00fb44f9a384892987490092f369f70cd293ea2fb
+sourceHash: f45bf0675ac11c039872d6c1c41f5e1c99bf487985f0c84d5b637facbc9031f5
 guideCovers: ["发动时机·魄袭","代价取舍·魄袭","给牌目标·劫营"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·魄袭","代价取舍·魄袭","给牌目标·劫�
 - 审校优先级：18（变体（神）；长文本技能：魄袭；无检查引用：劫营；长文本技能：劫营）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`525eef3c8f26`
+- 本文件源哈希：`f45bf0675ac1`
 - 同族其他技能组（技能组不同，不合并）：[甘宁（ganning）](../generals/ganning.md)、[界甘宁（ganning_jie）](../generals/ganning_jie.md)、[SP甘宁（ganning_sp）](../generals/ganning_sp.md)
 
 - 体力/性别/势力：6 / male / wu

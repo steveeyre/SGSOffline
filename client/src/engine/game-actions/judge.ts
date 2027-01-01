@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 判定流程：技能判定的发起、判定牌结算与各技能的判定结果分支
  * （洛神 / 天妒 / 雷击 / 鬼道 / 铁骑 / 观星类判定的结果处理）。
@@ -89,7 +90,7 @@ export function performSkillJudge(
     if (!ensureDeck(state)) return false
 
     const judgeCard = state.deck.shift()!
-    state.discard.push(judgeCard)
+    enterDiscardPile(state, judgeCard)
     markCentralCard(state, judgeCard)
 
     const name = getGeneralName(judgingGeneral)

@@ -74,7 +74,7 @@ registerDamagePreHook('jinjian', 10, (ctx: DamagePreCtx) => {
 })
 
 // ────────────────────────────────────────────────────────────
-// 仁政（骆统）：一次伤害被减少或防止后摸两张牌
+// 仁政（骆统）：一次伤害被减少或防止后摸一张牌
 //   原为 `damage.ts` 的整函数 `notifyRenzhengOnce`，被扣血中段两处调（吸收/防止与减伤）。
 //   核心现在只留同名出口，本包在模块求值时用 `initRenzhengHook` 注册实现。
 // ────────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ initRenzhengHook((state: GameState, done: Set<string>) => {
     done.add('renzheng')
     const owner = state.generals.find(g => g.alive && hasSkill(g, 'luotong_renzheng'))
     if (!owner) return
-    const drawn = drawForGeneral(state, owner, 2)
+    const drawn = drawForGeneral(state, owner, 1)
     owner.hand.push(...drawn)
     addLog(state, `【${getGeneralName(owner)}】【仁政】此次伤害被减少或防止，摸${drawn.length}张牌`)
 })

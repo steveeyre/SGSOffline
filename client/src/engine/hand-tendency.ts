@@ -386,6 +386,10 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { dodge: 0.95, other: 1.15 },
     },
     {
+        skills: ['zhugeke_jie_aocai', 'zhugeke_jie_duwu'],
+        weight: { dodge: 0.95, other: 1.15 },
+    },
+    {
         // 骁果（乐进）：其他角色结束阶段弃一张手牌换对方掉血或弃装备 —— 廉价散牌就是弹药
         skills: ['yuejin_xiaoguo'],
         weight: { other: 1.1 },
@@ -1117,7 +1121,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
     },
     {
         // 巧变（界张郃）：弃一张手牌换一个阶段 —— 手牌是可花掉的资源
-        skills: ['zhanghe_jing_qiaobian'],
+        skills: ['zhanghe_jie_qiaobian'],
         weight: { other: 1.05 },
     },
     {

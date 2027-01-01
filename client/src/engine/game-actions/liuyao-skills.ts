@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 刘繇。3 体力 · 群 · 男。
  *
@@ -476,7 +477,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAJU_USE, ((stat
         : deps.handleTrickCard(state, owner, { ...card }, -1, [], { __fromDiscard: true })
     if (outcome && 'error' in outcome) {
         addLog(state, `【${getGeneralName(owner)}】【狭局】不能使用${cardFullName(card)}：${outcome.error}`)
-        if (!state.discard.includes(card) && !state.discard.some(c => c.id === card.id)) state.discard.push(card)
+        if (!state.discard.includes(card) && !state.discard.some(c => c.id === card.id)) enterDiscardPile(state, card)
     }
     askXiajuUseCard(state, owner)
 }) as ResponseHandler)
@@ -509,7 +510,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_XIAJU_USE_TARGET, ((
         : deps.handleTrickCard(state, owner, { ...card }, -1, [target], { __fromDiscard: true })
     if (outcome && 'error' in outcome) {
         addLog(state, `【${getGeneralName(owner)}】【狭局】不能使用${cardFullName(card)}：${outcome.error}`)
-        if (!state.discard.some(c => c.id === card.id)) state.discard.push(card)
+        if (!state.discard.some(c => c.id === card.id)) enterDiscardPile(state, card)
     }
     askXiajuUseCard(state, owner)
 }) as ResponseHandler)

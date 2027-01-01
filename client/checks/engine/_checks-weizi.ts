@@ -19,6 +19,8 @@ import {
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { markCentralCard } from '../../src/engine/game-actions/base'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
+import { respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'
+import { respondChooseTarget } from '../../src/engine/ai-respond-targets'
 
 console.log('[卫兹：援资 / 烈节]')
 {
@@ -154,8 +156,60 @@ console.log('[界孟获：祸首 / 再起]')
     check('再起：X 取本回合红色弃牌数 2', pending?.context?.menghuo_jie_zaiqi_count === 2,
         pending?.context?.menghuo_jie_zaiqi_count)
     const hpBefore = mh2.hp
+    const userHandBefore = s2.generals[5].hand.length
     handleRespond(s2, HUMAN_PLAYER_ID, { action: 'activate' } as any)
-    check('再起：已受伤时友方选择令其回复体力', mh2.hp > hpBefore, [hpBefore, mh2.hp])
+    const pickPending = findPending(s2, 'menghuo_jie_zaiqi_pick') as any
+    check('再起：发动后先弹选目标窗口，不再由引擎直接代选角色',
+        !!pickPending && pickPending.context?.maxPicks === 2
+        && (pickPending.context?.candidateIndices ?? []).includes(3)
+        && mh2.hp === hpBefore && s2.generals[5].hand.length === userHandBefore,
+        `${s2.pendingResponseQueue.map((p: any) => p.context?.skillId)} hp=${mh2.hp}`)
+    handleRespond(s2, HUMAN_PLAYER_ID, { targetIndices: [3, 5] } as any)
+    const choice1 = findPending(s2, 'menghuo_jie_zaiqi_choice') as any
+    const choiceOpts = ((choice1?.context?.options as any[] | undefined) ?? []).map(o => o.action)
+    check('再起：被选角色逐个弹“摸一张 / 令界孟获回复”选项，选人后尚未自动结算',
+        !!choice1 && choice1.targetGeneralIndex === 3
+        && choiceOpts.includes('draw') && choiceOpts.includes('heal')
+        && mh2.hp === hpBefore && s2.generals[5].hand.length === userHandBefore,
+        `${s2.pendingResponseQueue.map((p: any) => p.context?.skillId)} opts=${choiceOpts}`)
+    handleRespond(s2, HUMAN_PLAYER_ID, { action: 'heal' } as any)
+    check('再起：界孟获自己选“令你回复体力”后回复1点', mh2.hp === hpBefore + 1, [hpBefore, mh2.hp])
+    const choice2 = findPending(s2, 'menghuo_jie_zaiqi_choice') as any
+    check('再起：接着询问下一名被选角色（不跳过）', choice2?.targetGeneralIndex === 5, choice2?.targetGeneralIndex)
+    handleRespond(s2, HUMAN_PLAYER_ID, { action: 'draw' } as any)
+    check('再起：选择“摸一张牌”由该角色自己摸一张', s2.generals[5].hand.length === userHandBefore + 1,
+        [userHandBefore, s2.generals[5].hand.length])
+    check('再起：全部被选角色结算完毕后无残留询问', !findPending(s2, 'menghuo_jie_zaiqi'), s2.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    // 再起 AI：选目标只给己方且优先手牌少的；选项由界孟获是否为己方、是否残血决定
+    const sAi = build(['sunquan', 'zhenji', 'guojia'], ['menghuo_jie', 'caocao', 'huatuo'], 1606)
+    const mhAi = sAi.generals[0]
+    mhAi.hp = 1; mhAi.maxHp = 4; mhAi.hand = []
+    sAi.generals[1].hand = [card('mz-a1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    sAi.generals[2].hand = [card('mz-a2', BasicCardName.DODGE, CardSuit.HEART, 3), card('mz-a2b', BasicCardName.DODGE, CardSuit.HEART, 4)]
+    const mzPayload: any = {}
+    respondChooseTarget(sAi, AI_PLAYER_ID, {
+        skillId: 'menghuo_jie_zaiqi_pick',
+        candidateIndices: [0, 1, 2, 3, 4, 5],
+        maxPicks: 2,
+        menghuo_jie_zaiqi_owner: 0,
+        menghuo_jie_zaiqi_count: 2,
+    } as any, 0, mzPayload)
+    check('再起 AI：只选己方、优先手牌少的，不选敌方',
+        JSON.stringify(mzPayload.targetIndices) === JSON.stringify([0, 1]), mzPayload)
+    const mzHealPayload: any = {}
+    respondSkillActivateConfirm(sAi, AI_PLAYER_ID, {
+        skillId: 'menghuo_jie_zaiqi_choice',
+        options: [{ action: 'draw' }, { action: 'heal' }],
+        menghuo_jie_zaiqi_owner: 0,
+    } as any, 0, mzHealPayload)
+    check('再起 AI：界孟获是己方且残血时选“令界孟获回复”', mzHealPayload.action === 'heal', mzHealPayload)
+    const mzDrawPayload: any = {}
+    respondSkillActivateConfirm(sAi, HUMAN_PLAYER_ID, {
+        skillId: 'menghuo_jie_zaiqi_choice',
+        options: [{ action: 'draw' }, { action: 'heal' }],
+        menghuo_jie_zaiqi_owner: 0,
+    } as any, 0, mzDrawPayload)
+    check('再起 AI：敌方被选时绝不替界孟获回血，只摸牌', mzDrawPayload.action === 'draw', mzDrawPayload)
     red1.discardTurn = 8
     red2.discardTurn = 8
     red1.centralTurn = 8

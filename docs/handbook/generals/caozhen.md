@@ -3,7 +3,7 @@ schema: 3
 id: caozhen
 name: 曹真
 status: auto-draft
-sourceHash: a3282f5d64a684423de445e257b2a154fe899b1e1a755b464753cc9a5fb14220
+sourceHash: d7613bf7ba8834a3289f5bf52f281fcc93a5544ff4d569286b301bca4edf5cf9
 ---
 
 # 曹真（caozhen）
@@ -16,7 +16,7 @@ sourceHash: a3282f5d64a684423de445e257b2a154fe899b1e1a755b464753cc9a5fb14220
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a3282f5d64a6`
+- 本文件源哈希：`d7613bf7ba88`
 - 同族其他技能组（技能组不同，不合并）：[势曹真（caozhen_shi）](../generals/caozhen_shi.md)、[SP曹真（caozhen_sp）](../generals/caozhen_sp.md)
 
 - 体力/性别/势力：4 / male / wei

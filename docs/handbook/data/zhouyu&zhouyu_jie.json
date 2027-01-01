@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8930afe1706c953ee666f1602f97321e8b7c425bdbcdb717060506b565050203",
+  "sourceHash": "106280da016957d3380302e13f08fe26bcc6ddb05e18043b636c99e0e3b3a10e",
   "group": {
     "id": "zhouyu",
     "name": "周瑜 / 界周瑜",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8370fa205abd66dbd831b63095a0358b2d18a2237758f15b073b886a3b3f67d9",
+      "sourceHash": "6c4ce7c50aa74d102d5b97dbce55568a5a24c717d367733a9a030cf9a62ace38",
       "general": {
         "id": "zhouyu",
         "name": "周瑜",
@@ -172,7 +172,7 @@
       "generalRefs": {
         "implRefs": 57,
         "aiRefs": 5,
-        "checkRefs": 56,
+        "checkRefs": 66,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -251,6 +251,10 @@
             "count": 2
           },
           {
+            "file": "checks/engine/_checks-mou-new-batch.ts",
+            "count": 10
+          },
+          {
             "file": "checks/engine/_checks-pang-yu-xiahou-shang.ts",
             "count": 9
           },
@@ -281,10 +285,6 @@
           {
             "file": "checks/engine/_checks-yanjun-luxun-zhouyu.ts",
             "count": 13
-          },
-          {
-            "file": "checks/engine/_skill-confirm-policy.ts",
-            "count": 2
           }
         ]
       },
@@ -354,7 +354,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "035d1537652c8951b0ff16fcfffe3c4bacaef0bab8d4d00376a8c814d841e18a",
+      "sourceHash": "f8f25c6b925defff9bad7bf58fb424b89830d80e04e1875e6ff41421cc51dbd2",
       "general": {
         "id": "zhouyu_jie",
         "name": "界周瑜",
@@ -536,7 +536,7 @@
       "generalRefs": {
         "implRefs": 6,
         "aiRefs": 2,
-        "checkRefs": 12,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -576,7 +576,7 @@
           },
           {
             "file": "checks/engine/_checks-ai.ts",
-            "count": 3
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-zhouyu-jie.ts",

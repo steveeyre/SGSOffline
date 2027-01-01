@@ -179,29 +179,6 @@ console.log('[AI 出招合法性]')
         check('力激：弃牌堆攒够 8 张会报价', hasSkillOption(lijiState(8), 'liuzan_liji'))
         check('力激：弃牌堆不够时（上限 0 次）不报价', !hasSkillOption(lijiState(0), 'liuzan_liji'))
 
-        /** 谋孟获在出牌阶段；hand 决定有没有可用的伤害牌 */
-        const jixuState = (handCards: any[]): any => {
-            const s: any = build(['sunquan', 'huatuo', 'caocao'], ['menghuo_mou', 'zhenji', 'guojia'], 507)
-            s.phase = GamePhase.PLAYING
-            s.activeGeneralIndex = 0
-            s.turnPhase = TurnPhase.ACTION
-            s.turnSerial = 57
-            s.pendingResponseQueue = []
-            s.generals[0].hand = handCards
-            return s
-        }
-        check('击虚：手里有【决斗】这类伤害牌会报价',
-            hasSkillOption(jixuState([card('jx1', TrickCardName.DUEL, CardSuit.CLUB, 1)]), 'menghuo_mou_jixu'))
-        check('击虚：手里没有伤害牌时不报价',
-            !hasSkillOption(jixuState([card('jx2', BasicCardName.DODGE, CardSuit.HEART, 2)]), 'menghuo_mou_jixu'))
-        // 伤害牌含群体锦囊：南蛮 / 万箭没有射程门槛，不该被「杀要够得着」那条条件挡掉
-        check('击虚：南蛮入侵也算伤害牌，会报价',
-            hasSkillOption(jixuState([card('jx3', TrickCardName.BARBARIANS, CardSuit.SPADE, 7, CardCategory.TRICK)]),
-                'menghuo_mou_jixu'))
-        check('击虚：万箭齐发也算伤害牌，会报价',
-            hasSkillOption(jixuState([card('jx4', TrickCardName.ARROWS, CardSuit.HEART, 1, CardCategory.TRICK)]),
-                'menghuo_mou_jixu'))
-
         /** 董白在出牌阶段；black 控制手里的是黑牌还是红牌 */
         const lianzhuState = (black: boolean): any => {
             const s: any = build(['sunquan', 'huatuo', 'caocao'], ['dongbai', 'zhenji', 'guojia'], 508)

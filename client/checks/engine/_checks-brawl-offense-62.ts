@@ -68,7 +68,7 @@ console.log('[第八十四批：势曹真【伺锋】]')
         { choiceRes, hp: victim.hp, stack: victim.caozhenShiSifeng })
 }
 
-// 2. AI：结束阶段集中给手牌最少的敌人；回合结束按敌我与残血/缺牌选择伤害或收牌
+// 2. AI：结束阶段集中给手牌最厚的敌人核心；回合结束按敌我与残血/缺牌选择伤害或收牌
 {
     const s = build(['caocao', 'sunquan', 'liubei'], ['caozhen_shi', 'zhenji', 'guojia'], 122003)
     const owner = s.generals[0]
@@ -88,10 +88,10 @@ console.log('[第八十四批：势曹真【伺锋】]')
         caozhen_shi_sifeng_owner: 0,
         targetCandidates: [1, 2, 3, 4, 5],
     } as any, 0, actPayload)
-    check('伺锋 AI：结束阶段选择发动并把三张伺锋集中给敌人（优先少牌）',
+    check('伺锋 AI：结束阶段选择发动并把三张伺锋集中给手牌最厚的敌人（4号位）',
         actPayload.action === 'confirm'
         && Array.isArray(actPayload.targetIndices) && actPayload.targetIndices.length === 1
-        && [3, 4, 5].includes(actPayload.targetIndices[0]), actPayload)
+        && actPayload.targetIndices[0] === 4, actPayload)
 
     owner.hand = [
         card('oh1', BasicCardName.ATTACK, CardSuit.SPADE, 2),

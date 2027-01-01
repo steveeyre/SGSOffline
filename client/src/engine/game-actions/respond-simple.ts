@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 简单的响应/续接处理器：灾祸类与「选一张/选一个人」的询问分支，
  * 依赖面小、逻辑线性，
@@ -358,7 +359,7 @@ export function respondSkillGuanxingArrange(
         }
         const deckIdx = state.deck.findIndex(c => c.id === picked.id)
         if (deckIdx >= 0) state.deck.splice(deckIdx, 1)
-        state.discard.push(picked)
+        enterDiscardPile(state, picked)
         if (ctx.zhugeke_aocai_source === 'aoe') {
             const underlying = state.pendingResponseQueue[0]
             if (underlying) {
@@ -521,7 +522,7 @@ export function respondSkillGuanxingArrange(
         } else {
             addLog(state, `【${getGeneralName(targetGeneral)}】【称象】未获得任何牌`)
         }
-        if (bottomCards.length > 0) state.discard.push(...bottomCards)
+        if (bottomCards.length > 0) enterDiscardPile(state, ...bottomCards)
         if (cxSum === sumLimit) {
             // 文本只说“下一次发动此技能亮出的牌数+1”：标记不可叠加，最多亮 5 张
             targetGeneral.chengxiangBonus = 1
@@ -630,7 +631,7 @@ export function respondFireAttackShow(
         const discardCard = targetGeneral.hand[pickIdx]
         if (discardCard.suit !== shownCard.suit) return { error: '需要弃置与展示牌同花色的手牌' }
         targetGeneral.hand.splice(pickIdx, 1)
-        state.discard.push(discardCard)
+        enterDiscardPile(state, discardCard)
         maybeZongxuan(state, targetGeneral, [discardCard])
         addLog(state, `【${getGeneralName(targetGeneral)}】弃置【${cardFullName(discardCard)}】，【火攻】对【${getGeneralName(victim)}】造成1点火焰伤害`)
         state.pendingResponseQueue.shift()
@@ -818,14 +819,14 @@ export function respondJudgeIntervene(
                 if (aRed === bRed) return { error: '神品须打出一张与判定牌颜色不同的牌' }
             }
             targetGeneral.hand.splice(ci, 1)
-            state.discard.push(picked)
+            enterDiscardPile(state, picked)
             replacementCard = picked
         } else {
             // 鬼才：只能用手牌
             const cardIdx = targetGeneral.hand.findIndex(c => c.id === data.cardId)
             if (cardIdx === -1) return { error: '手牌中没有此牌' }
             replacementCard = targetGeneral.hand.splice(cardIdx, 1)[0]
-            state.discard.push(replacementCard)
+            enterDiscardPile(state, replacementCard)
         }
 
         const skillName = isHuanshi ? '缓释' : judgeInterveneSkillName(targetGeneral)
@@ -1030,7 +1031,7 @@ export function resolveLuanwuSlashUse(
     if (!targetGeneral?.alive || cardIdx < 0) return
     const card = targetGeneral.hand[cardIdx]
     targetGeneral.hand.splice(cardIdx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
 
     if (jiaxu_luanwu_nearestIndices.length === 1) {
         // 唯一最近 → 直接对该角色使用杀
@@ -1182,7 +1183,7 @@ export function respondSkillShuomengCard(
             return
         }
         const card = targetGeneral.hand.splice(cardIdx, 1)[0]
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         state.pendingResponseQueue.shift()
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_SHUOMENG_CARD,
@@ -1203,7 +1204,7 @@ export function respondSkillShuomengCard(
     }
 
     const card = targetGeneral.hand.splice(cardIdx, 1)[0]
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     state.pendingResponseQueue.shift()
 
     const sunqian_shuomeng_firstCard = sctx.sunqian_shuomeng_firstCard as Card

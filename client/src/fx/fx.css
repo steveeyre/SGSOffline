@@ -26,14 +26,17 @@
     z-index: 1;
 }
 
-/* InkFX 图集逐帧动效：一张临时 canvas，落点中心对齐 */
+/* InkFX 图集逐帧动效：一张临时 canvas，落点中心对齐。
+   淡入/洇开/淡出由 FxLayer 的 rAF 逐帧写入 opacity 与 transform，这里不要再加过渡，
+   否则每帧写入都会被 90ms 过渡再平滑一次，反而拖尾。 */
 .fx-ink-clip {
     position: absolute;
     transform: translate(-50%, -50%);
     pointer-events: none;
     user-select: none;
     z-index: 2;
-    transition: opacity var(--t0) linear;
+    opacity: 0;
+    will-change: opacity, transform;
 }
 
 /* ── 技能名标签，落在引导线中点 ── */

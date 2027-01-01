@@ -3,7 +3,7 @@ schema: 3
 id: huojun
 name: 霍峻
 status: auto-draft
-sourceHash: 234cece732bb2518f2e36da57c729547ce0a6383dd5cd064c957687b3850665f
+sourceHash: 96aa5070a9f1ea8c146a2bd512ff46ba2367b9c2d35839ec8c8c82c013459934
 ---
 
 # 霍峻（huojun）
@@ -16,7 +16,7 @@ sourceHash: 234cece732bb2518f2e36da57c729547ce0a6383dd5cd064c957687b3850665f
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`234cece732bb`
+- 本文件源哈希：`96aa5070a9f1`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

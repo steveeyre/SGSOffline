@@ -3,7 +3,7 @@ schema: 3
 id: caochong_shu
 name: 数曹冲
 status: auto-draft
-sourceHash: aab0ea32f91ecaafd6a70b9c0fedf448760a62af73c64e6963ca5c5dfae7cfb6
+sourceHash: adc9d3865bc8af82194fcebbb5a23d1c6cd62d4580ec3114a5cbd481bf9ad01f
 guideCovers: ["代价取舍·仁心"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·仁心"]
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：2 条操作逻辑
-- 本文件源哈希：`aab0ea32f91e`
+- 本文件源哈希：`adc9d3865bc8`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`
@@ -36,7 +36,7 @@ guideCovers: ["代价取舍·仁心"]
 
 - 数曹冲（caochong_shu） · `caochong_shu_chengxiang`（被动技（passive）；on_used_as_target）
   - 权威描述：你的手牌上限 +2。当你成为其他角色使用牌的目标时，你可以弃置至少两张 能通过加、减、乘、除和括号（每张牌恰好使用一次）算出此牌点数的 牌，以取消此牌的任意个目标，然后你摸两张牌
-  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/caochong-sp-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-b22.ts`×2、`checks/engine/_checks-brawl-1221.ts`×2）；登记：否
+  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/caochong-sp-skills.ts`×1、`src/engine/game-state.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-b22.ts`×4、`checks/engine/_checks-brawl-1221.ts`×2）；登记：否
 - 文本一致性：一致
 
 ### 仁心（caochong_shu_renxin）

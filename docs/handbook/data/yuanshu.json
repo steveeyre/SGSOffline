@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a31c91087b66779b94fcd21e7c74a6a76d3a264296d71cf1d229775ed8847ec6",
+  "sourceHash": "b80d3eff3c1e673e59257152b99b71ff2477197497e7684c0dbd651d137d2444",
   "group": {
     "id": "yuanshu",
     "name": "袁术",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1619ac1fde647c183af687b33d8011d127b9559e1e60164747c09819f6a2c656",
+      "sourceHash": "dbcad4e7ca4462f4f40b5ba15edb2d08fbbe0630421503704756f07937216308",
       "general": {
         "id": "yuanshu",
         "name": "袁术",
@@ -97,12 +97,12 @@
             "count": 1
           },
           {
-            "file": "checks/engine/_checks-locked-ai.ts",
-            "count": 3
+            "file": "checks/engine/_checks-chenwu.ts",
+            "count": 4
           },
           {
-            "file": "checks/engine/_checks-yuanshao-sp.ts",
-            "count": 4
+            "file": "checks/engine/_checks-locked-ai.ts",
+            "count": 3
           }
         ]
       },

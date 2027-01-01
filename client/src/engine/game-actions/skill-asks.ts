@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能询问：确认、选择、取牌与收尾提示。
  * 依赖下层模块，不反向引用 index.ts。
@@ -64,7 +65,7 @@ import {
     turnDiscardSuitCount,
 } from './skill-core'
 import {
-    dispatchCardUse, gainRandomCardFrom, getDirectionalTargets, handleEquipCard,
+    dispatchCardUse, gainRandomCardFrom, getDirectionalTargets, handleBasicCard, handleEquipCard,
     handleTrickCard, isCardUsableAsAttack, markBasicUsed, slashDamageOpts,
     slashQuotaThisTurn, triggerCongshi, triggerJianjiang, useVirtualSlash,
     virtualSlashTargetIndices,
@@ -622,7 +623,7 @@ export function confirmLukangKeshou(
         if (c1 && c2 && isRed(c1) === isRed(c2)) {
             for (const c of [c1, c2]) {
                 const i = targetGeneral.hand.findIndex(x => x.id === c.id)
-                if (i >= 0) state.discard.push(targetGeneral.hand.splice(i, 1)[0])
+                if (i >= 0) enterDiscardPile(state, targetGeneral.hand.splice(i, 1)[0])
             }
             ok = true
         }
@@ -758,6 +759,42 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'guanping_jie_longyin_discar
 }) as ResponseHandler)
 
 
+/** 诛害：由玩家选定“当【杀】/当【过河拆桥】”以及具体手牌后执行转化 */
+export function resolveXushuZhuhaiChoice(
+    state: GameState,
+    general: GeneralInstance,
+    targetIndex: number,
+    choice: 'slash' | 'dismantle',
+    cardId: string,
+): { error: string } | void {
+    const zhTarget = state.generals[targetIndex]
+    if (!zhTarget?.alive) return { error: '目标已死亡' }
+    const handIdx = general.hand.findIndex(c => c.id === cardId)
+    if (handIdx < 0) return { error: '请选择一张手牌' }
+    const zhCost = general.hand.splice(handIdx, 1)[0]
+    if (choice === 'slash') {
+        // 原文「对其使用」点名了目标：无距离限制且不计入次数
+        const zhSlash: Card = {
+            ...zhCost,
+            name: BasicCardName.ATTACK,
+            category: CardCategory.BASIC,
+            trickType: undefined,
+            noRange: true,
+            noAttackLimit: true,
+        } as Card
+        addLog(state, `【${getGeneralName(general)}】【诛害】将${cardFullName(zhCost)}当【杀】对【${getGeneralName(zhTarget)}】使用`)
+        return handleBasicCard(state, general, zhSlash, -1, [zhTarget])
+    }
+    addLog(state, `【${getGeneralName(general)}】【诛害】将${cardFullName(zhCost)}当【过河拆桥】对【${getGeneralName(zhTarget)}】使用`)
+    const zhTrick: Card = {
+        ...zhCost,
+        name: TrickCardName.DISMANTLE,
+        category: CardCategory.TRICK,
+        trickType: 'instant' as any,
+    }
+    return handleTrickCard(state, general, zhTrick, -1, [zhTarget], { __fromDiscard: true })
+}
+
 /** xushu_zhuhai 的发动确认结算（自 handleSkillActivateConfirm 前置链提取） */
 export function confirmXushuZhuhai(
     state: GameState,
@@ -768,31 +805,99 @@ export function confirmXushuZhuhai(
     const ctx = pendingCtx(pending)
     const action = data.action
     state.pendingResponseQueue.shift()
-    if (action === 'confirm') {
-        const zhTarget = state.generals[ctx.xushu_zhuhai_targetIndex as number]
-        if (zhTarget?.alive && targetGeneral.hand.length > 0) {
-            const zhSlash = targetGeneral.hand.find(c => isSlashLikeCard(c))
-            if (zhSlash) {
-                // 原文「对其使用」点名了目标：无距离限制且不计入次数
-                useVirtualSlash(state, targetGeneral, state.generals.indexOf(zhTarget), {
-                    noRange: true, noLimit: true, label: '（诛害）',
-                })
-            } else {
-                // 没有【杀】：将一张手牌当【过河拆桥】对其使用
-                const zhCost = [...targetGeneral.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
-                targetGeneral.hand.splice(targetGeneral.hand.indexOf(zhCost), 1)
-                addLog(state, `【${getGeneralName(targetGeneral)}】【诛害】将${cardFullName(zhCost)}当【过河拆桥】对【${getGeneralName(zhTarget)}】使用`)
-                const zhTrick: Card = {
-                    ...zhCost,
-                    name: TrickCardName.DISMANTLE,
-                    category: CardCategory.TRICK,
-                    trickType: 'instant' as any,
-                }
-                handleTrickCard(state, targetGeneral, zhTrick, -1, [zhTarget], { __fromDiscard: true })
-            }
+    if (action === 'confirm' || action === 'slash' || action === 'dismantle') {
+        const targetIndex = ctx.xushu_zhuhai_targetIndex as number
+        const zhTarget = state.generals[targetIndex]
+        if (!zhTarget?.alive || targetGeneral.hand.length === 0) return
+        if (action === 'slash' || action === 'dismantle') {
+            pushXushuZhuhaiPick(state, targetGeneral, targetIndex, action)
+            return
         }
+        // 人类与 AI 均先选转化牌名，再选具体手牌（不允许引擎自动挑牌）
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: indexOfGeneral(state, targetGeneral),
+            context: {
+                skillId: 'xushu_zhuhai_choice',
+                skillName: '诛害',
+                description: `将一张手牌当【杀】或【过河拆桥】对【${getGeneralName(zhTarget)}】使用`,
+                xushu_zhuhai_targetIndex: targetIndex,
+                options: [
+                    { action: 'slash', label: '当【杀】使用' },
+                    { action: 'dismantle', label: '当【过河拆桥】使用' },
+                    { action: 'decline', label: '取消（不发动【诛害】）' },
+                ],
+            },
+        })
     }
     return
+}
+
+/** 诛害第二步：选择转化所用的手牌 */
+export function pushXushuZhuhaiPick(
+    state: GameState,
+    general: GeneralInstance,
+    targetIndex: number,
+    choice: 'slash' | 'dismantle',
+): void {
+    if (general.hand.length === 0) return
+    askPickCard(state, general, 'xushu_zhuhai_pick', '诛害',
+        `选择一张手牌当【${choice === 'slash' ? '杀' : '过河拆桥'}】使用`,
+        {
+            count: 1,
+            mode: 'use',
+            candidateCardIds: general.hand.map(c => c.id),
+            extra: { xushu_zhuhai_targetIndex: targetIndex, xushu_zhuhai_choice: choice },
+            immediate: true,
+        })
+}
+
+/** 诛害第二步确认：玩家选定转化牌名后打开选牌窗口 */
+export function confirmXushuZhuhaiChoice(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+): { error: string } | void {
+    const ctx = pendingCtx(pending)
+    const choice = data.action
+    if (choice === 'decline') {
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【诛害】`)
+        return
+    }
+    if (choice !== 'slash' && choice !== 'dismantle') return { error: '请选择转换的牌名' }
+    const targetIndex = ctx.xushu_zhuhai_targetIndex as number
+    const zhTarget = state.generals[targetIndex]
+    if (!zhTarget?.alive || targetGeneral.hand.length === 0) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    state.pendingResponseQueue.shift()
+    pushXushuZhuhaiPick(state, targetGeneral, targetIndex, choice)
+}
+
+/** 诛害第三步：按玩家所选的手牌与牌名执行转化 */
+export function confirmXushuZhuhaiPick(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+): { error: string } | void {
+    const ctx = pendingCtx(pending)
+    const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    if (data.action === 'decline') {
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【诛害】`)
+        return
+    }
+    const cardId = ids.find(id => targetGeneral.hand.some(c => c.id === id))
+    if (!cardId) return { error: '请选择一张手牌' }
+    const choice = ctx.xushu_zhuhai_choice as 'slash' | 'dismantle' | undefined
+    const targetIndex = ctx.xushu_zhuhai_targetIndex as number
+    state.pendingResponseQueue.shift()
+    if (choice !== 'slash' && choice !== 'dismantle') return
+    resolveXushuZhuhaiChoice(state, targetGeneral, targetIndex, choice, cardId)
 }
 
 
@@ -2636,7 +2741,7 @@ export const pickJueTuDiscard: ResponseHandler = (state, general, pending, data)
     if (card) {
         const idx = general.hand.indexOf(card)
         if (idx >= 0) general.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         addLog(state, `【${getGeneralName(general)}】因【绝途】弃置${cardFullName(card)}`)
         if (owner?.alive && !owner.hand.some(c => String(c.suit) === String(card.suit))) {
             addLog(state, `【绝途】【${getGeneralName(owner)}】手牌中没有此花色的牌，对【${getGeneralName(general)}】造成1点伤害`)
@@ -2925,6 +3030,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caiwenji_jie_beige',
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongcheng_chengzhao', confirmDongchengChengzhao)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanping_jie_longyin', confirmGuanpingLongyin)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xushu_zhuhai', confirmXushuZhuhai)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xushu_zhuhai_choice', confirmXushuZhuhaiChoice)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xushu_zhuhai_pick', confirmXushuZhuhaiPick)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhoutai_fenji', confirmZhoutaiFenji)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luzhi_qingzhong', confirmLuzhiQingzhong)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dengzhi_xiuhao', confirmDengzhiXiuhao)

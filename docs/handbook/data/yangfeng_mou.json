@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "282fa68ddf7dadbb8ec18266125ec9ef3c1b87a396fd5c4f464028a25da0da46",
+  "sourceHash": "5cad9511b3711b2f2759174f1df55aef011c2ab3dbb49cece0dd6222cfbb5ade",
   "group": {
     "id": "yangfeng_mou",
     "name": "谋杨奉",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "fa428e07ae886373c391ab6876a9b9d77c17ddfe0533e1659fee40cbb2a228ea",
+      "sourceHash": "bd9077aefa7a4acd9ed36e6343e8bcef36cb0d1e10a595ce49f46e2537179bff",
       "general": {
         "id": "yangfeng_mou",
         "name": "谋杨奉",
@@ -82,7 +82,7 @@
         {
           "id": "yangfeng_mou_xieshi",
           "name": "挟势",
-          "description": "其他角色的结束阶段，若你手牌数与本回合开始时不同，你可以视为使用一张本回合进入弃牌堆的基本牌或普通锦囊牌。",
+          "description": "其他角色的结束阶段，若你手牌数与本回合开始时不同，你将一张牌当做本回合进入弃牌堆的基本牌或单目标普通锦囊牌使用。若本回合你手牌变化数不小于此牌目标手牌变化数，此牌不可被响应",
           "type": "passive",
           "trigger": "on_turn_end",
           "commanderOnly": false,
@@ -237,15 +237,6 @@
           "internalized": true
         },
         {
-          "id": "yangfeng_mou_xieshi-convert",
-          "category": "结算",
-          "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
-          "skill": "挟势",
-          "status": "internalized",
-          "confidence": "template",
-          "internalized": true
-        },
-        {
           "id": "yangfeng_mou_qijue-trigger",
           "category": "时机",
           "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
@@ -291,7 +282,7 @@
           "internalized": true
         }
       ],
-      "reviewScore": 17,
+      "reviewScore": 15,
       "reviewReasons": [
         "变体（谋）",
         "长文本技能：歧抉"
@@ -380,7 +371,7 @@
           "trigger": "on_turn_end",
           "commanderOnly": false,
           "descriptions": [
-            "其他角色的结束阶段，若你手牌数与本回合开始时不同，你可以视为使用一张本回合进入弃牌堆的基本牌或普通锦囊牌。"
+            "其他角色的结束阶段，若你手牌数与本回合开始时不同，你将一张牌当做本回合进入弃牌堆的基本牌或单目标普通锦囊牌使用。若本回合你手牌变化数不小于此牌目标手牌变化数，此牌不可被响应"
           ],
           "owners": [
             {
@@ -536,18 +527,6 @@
       ]
     },
     {
-      "id": "yangfeng_mou_xieshi-convert",
-      "category": "结算",
-      "text": "转化牌前核对牌名、花色、点数与目标合法性；火/雷/冰/刺杀均按【杀】族口径。",
-      "skill": "挟势",
-      "status": "internalized",
-      "confidence": "template",
-      "internalized": true,
-      "appliesTo": [
-        "谋杨奉"
-      ]
-    },
-    {
       "id": "yangfeng_mou_qijue-trigger",
       "category": "时机",
       "text": "触发时机 on_dying：确认触发条件与是否值得发动，别错过响应窗口。",
@@ -613,13 +592,14 @@
   "commonTopicIds": [
     "card-draw",
     "direct-damage",
+    "focus-fire",
     "retain-defense",
     "control-disrupt",
     "trick-usage",
     "healing-survival",
     "hand-management",
     "hurt-gain",
-    "card-conversion",
+    "response-negate",
     "team-targeting",
     "action-ordering",
     "endgame-lethal",
@@ -642,7 +622,7 @@
       ]
     }
   ],
-  "reviewScore": 17,
+  "reviewScore": 15,
   "reviewReasons": [
     "变体（谋）",
     "长文本技能：歧抉"

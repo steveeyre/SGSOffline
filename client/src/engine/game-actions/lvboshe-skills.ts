@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 吕伯奢【请君】。
  *
@@ -168,7 +169,7 @@ export function maybeLvbosheQingjunTurnEnd(state: GameState): boolean {
     let removed = 0
     for (const g of state.generals) {
         for (const fubing of g.fubing ?? []) {
-            if (!fubing.card.virtual) state.discard.push(fubing.card)
+            if (!fubing.card.virtual) enterDiscardPile(state, fubing.card)
             removed += 1
         }
         if ((g.fubing?.length ?? 0) > 0) g.fubing = []

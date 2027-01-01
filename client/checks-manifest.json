@@ -156,6 +156,10 @@
     "note": "AI 策略增强 AH：捷悟可见目标手牌最多优先+威胁分；胆守首目标按可击杀/有牌可拆获/威胁分排序"
   },
   {
+    "entry": "checks/engine/_checks-ai-strategy-ai.ts",
+    "note": "AI 策略增强 AI：别君翻面安全线 / 苟得选项加权 / 苦渡重铸牌与菜刀目标 / 绝途逼弃压敌核心"
+  },
+  {
     "entry": "checks/engine/_ai-experiments-check.ts",
     "note": "实验开关账本：死名字与空开关"
   },
@@ -1014,8 +1018,12 @@
     "note": "乱斗池第十四批：神君/八龙/蹈节（族荀淑）、遁迹/云影/蹈节（族荀灌）、灼然（荀粲）、反侧交换/远交近攻（昌豨）、相赴/一心（刘兰芝）、暮锐/鏖刃（张翼改版）、弘德/定叛（步骘改版）"
   },
   {
-    "entry": "checks/engine/_checks-yuanshao-sp.ts",
-    "note": "乱斗池第十三批：会盟/雄望（SP袁绍）、义从（公孙瓒）、倾鼎（袁术）"
+    "entry": "checks/engine/_checks-chenwu.ts",
+    "note": "陈武（原 SP袁绍，毅烈）、义从（公孙瓒）、倾鼎（袁术）"
+  },
+  {
+    "entry": "checks/engine/_checks-zhaoang.ts",
+    "note": "赵昂：忠节（失去体力濒死救援）、夙守（手牌唯一最多失血摸牌并观看替换）"
   },
   {
     "entry": "checks/engine/_checks-zhongyao-sp.ts",
@@ -1837,6 +1845,10 @@
     "note": "乱斗第一百一十二批：鹰视排列按下家阵营取舍；至柔闪转杀/桃/无中报价；论世资格、藏器共享 fankui 分支回归"
   },
   {
+    "entry": "checks/engine/_checks-brawl-offense-91.ts",
+    "note": "乱斗第一百一十三批：诸葛果羽化局势化排列——下家敌我好牌/废牌置顶置底、乐不思蜀控判定"
+  },
+  {
     "entry": "checks/engine/_checks-brawl-reference-96.ts",
     "note": "乱斗第一百零八批：可参照补齐 96 将运行期 AI（SP鲁肃/SP袁绍/数张梁/SP公孙瓒/星颜良/SP司马懿/SP徐晃/星孙尚香/文聘/SP文聘/谋黄盖/闪周瑜/星董允/星黄忠/谋张让/SP曹真等确认/选目标/选牌策略）"
   },
@@ -1875,6 +1887,18 @@
   {
     "entry": "checks/engine/_checks-tang-zhou.ts",
     "note": "新增唐周（泄机）"
+  },
+  {
+    "entry": "checks/engine/_checks-mou-new-batch.ts",
+    "note": "新增谋许攸/谋董昭/郭图/逄纪/谋田丰，修改谋杨奉挟势"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-zaozhi-batch.ts",
+    "note": "枣祗积粟/徐夫人至柔·动刚/马钧巧思/霍弋继锋/霍峻竭御·伺攻口径回归"
+  },
+  {
+    "entry": "checks/engine/_checks-brawl-cancel-batch.ts",
+    "note": "主动技能选项窗口取消/放弃出口回归（讽言/秉正/怀异/排异/翦灭/胆守/献图/诛害/至柔/巧思）"
   }
 ]
 

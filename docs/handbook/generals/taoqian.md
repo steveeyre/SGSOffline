@@ -3,7 +3,7 @@ schema: 3
 id: taoqian
 name: 陶谦
 status: auto-draft
-sourceHash: 905404eb0d86a8c7704149984bf2d39cba0933cf0d29ab1c0cf30203997686f8
+sourceHash: 8db3eee59e1147f78cb3f8779d006858eafecf32956ad3696d2f1ddb66da4702
 guideCovers: ["给牌目标·揖让"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·揖让"]
 - 审校优先级：10
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`905404eb0d86`
+- 本文件源哈希：`8db3eee59e11`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -43,7 +43,7 @@ guideCovers: ["给牌目标·揖让"]
 
 - 陶谦（taoqian） · `taoqian_yixiang`（被动技（passive）；on_used_as_target）
   - 权威描述：每回合限一次，当你成为一名体力值大于你的角色使用牌的目标后，你可以从牌堆中随机获得一张你没有的基本牌。
-  - 引用：实现 3 处（`src/engine/game-actions/brawl-passive-new-skills.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-state.ts`×3）；登记：否
+  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×2）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-brawl-state.ts`×3、`checks/engine/_checks-ai-strategy-e.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 揖让（taoqian_yirang）

@@ -3,7 +3,7 @@ schema: 3
 id: zhangchunhua_jie
 name: 界张春华 / SP张春华
 status: auto-draft
-sourceHash: cc96c33feda177728a79ec920e66814c367e3c2b27d6979fc0f7462e31f242f1
+sourceHash: 85935a52b1a6897b1b5fddcb75b9c5b134894659875f68405482d8747acc8618
 guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·伤逝","卖血安全线·绝情","代价取舍·绝情"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·�
 - 审校优先级：11（变体（界）；变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`cc96c33feda1`
+- 本文件源哈希：`85935a52b1a6`
 
 ### 成员一览
 
@@ -46,21 +46,21 @@ guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·�
 
 - 界张春华（zhangchunhua_jie） · `zhangchunhua_jueqing`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：每当你造成或受到伤害后，你可以弃置伤害来源和受伤害角色各一张牌。
-  - 引用：实现 4 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhangchunhua-skills.ts`×1、`src/engine/general-meta.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-4.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/general-meta.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhangchunhua-skills.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-4.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 伤逝（zhangchunhua_shangshi）
 
 - 界张春华（zhangchunhua_jie）、SP张春华（zhangchunhua_sp） · `zhangchunhua_shangshi`（被动技（passive）；on_hp_changed）
   - 权威描述：当你的手牌数小于X时，你可以将手牌摸至X张（X为你已损失的体力值）。
-  - 引用：实现 23 处（`src/engine/general-meta.ts`×10、`src/engine/game-actions/damage-triggers.ts`×4、`src/engine/turn-discard-phase.ts`×4 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-engine-rules.ts`×9、`checks/engine/_checks-sunluban-sp.ts`×4、`checks/modes/_checks-oddity.ts`×3）；登记：否
+  - 引用：实现 24 处（`src/engine/general-meta.ts`×11、`src/engine/game-actions/damage-triggers.ts`×4、`src/engine/turn-discard-phase.ts`×4 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-engine-rules.ts`×9、`checks/engine/_checks-sunluban-sp.ts`×4、`checks/modes/_checks-oddity.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 翦灭（zhangchunhua_jianmie）
 
 - 界张春华（zhangchunhua_jie） · `zhangchunhua_jianmie`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以与一名其他角色同时在红色或黑色中选择一种颜色，你与其各弃置此颜色的所有手牌，然后弃牌数较多的角色视为对弃牌数较少的角色使用一张【决斗】。
-  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×5、`src/engine/game-actions/options.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 7 处（`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2、`checks/engine/_checks-ai-b.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/options.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 7 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 10 处（`checks/engine/_checks-brawl-cancel-batch.ts`×3、`checks/engine/_checks-engine-rules.ts`×3、`checks/engine/_checks-phase-limit-95.ts`×2 等 5 个文件）；登记：否
 - 文本一致性：一致
 
 ### 绝情（zhangchunhua_sp_jueqing）

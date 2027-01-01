@@ -17,7 +17,7 @@ import { currentPhaseKey } from '../../src/engine/game-actions/base'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
 import { runResponseCardUseHooks } from '../../src/engine/game-actions/response-card-use-hooks'
 import { negateWindowTimeout } from '../../src/engine/game-actions/respond-tail'
-import { fuyaoAvailableNames, fuyaoShownCardIds, fuyaoUsedNamesOf } from '../../src/engine/game-actions/zu-zhuge-misc-skills'
+import { FUYAO_TRICKS, fuyaoAvailableNames, fuyaoShownCardIds, fuyaoUsedNamesOf } from '../../src/engine/game-actions/zu-zhuge-misc-skills'
 import { respondChooseTarget, respondSkillActivateConfirm, respondSkillPickCard } from '../../src/engine/ai-respond-branches'
 import { fenshiExtraAllowed } from '../../src/engine/game-actions/fenshi-predicates'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
@@ -259,6 +259,24 @@ const fuyaoIsYang = (g: any) => g.fuyaoYang !== false
 
 // ── 扶摇（族诸葛果） ──
 {
+    // 单目标普通锦囊全集口径：群体 / 延时 / 无懈 / 铁索连环均不在内
+    const canonical = [
+        TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DRAW_TWO,
+        TrickCardName.DUEL, TrickCardName.FIRE_ATTACK, TrickCardName.BORROW_SWORD,
+    ]
+    const excluded = new Set<TrickCardName>([
+        TrickCardName.BARBARIANS, TrickCardName.ARROWS, TrickCardName.PEACH_GARDEN,
+        TrickCardName.HARVEST, TrickCardName.YIYI_DAILAO, TrickCardName.DIAOHU_LISHAN,
+        TrickCardName.OVERINDULGENCE, TrickCardName.SUPPLY_SHORTAGE, TrickCardName.LIGHTNING,
+        TrickCardName.NEGATE, TrickCardName.IRON_CHAIN,
+    ])
+    check('扶摇：可视为使用的单目标普通锦囊与口径全集一致',
+        FUYAO_TRICKS.length === canonical.length
+        && canonical.every(n => FUYAO_TRICKS.includes(n)), FUYAO_TRICKS)
+    check('扶摇：不含群体 / 延时 / 无懈 / 铁索连环',
+        FUYAO_TRICKS.every(n => !excluded.has(n)), FUYAO_TRICKS)
+}
+{
     // 奇数手牌永远无法用阳使两类数量相同
     const s = build(['zhugeguo_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 9740)
     const zg = s.generals[3]
@@ -310,6 +328,9 @@ const fuyaoIsYang = (g: any) => g.fuyaoYang !== false
         { used: fuyaoUsedNamesOf(s, zg), yang: zg.fuyaoYang, hand: zg.hand.length, log: (s.log ?? []).slice(-5).map((l: any) => String(l?.text ?? l)), queue: queue(s) })
     check('扶摇：视为使用锦囊后进入重铸一张手牌的询问',
         !!findPending(s, 'zhugeguo_zu_fuyao_target_recast'), queue(s))
+    check('扶摇：本阶段已用过的牌名不再出现在可选列表',
+        !fuyaoAvailableNames(s, zg).includes(TrickCardName.DRAW_TWO),
+        { available: fuyaoAvailableNames(s, zg), used: fuyaoUsedNamesOf(s, zg) })
 }
 {
     // 阴：可弃置全部手牌使两类都为 0（数量相同）；转回阳并继续提供锦囊选项

@@ -194,9 +194,11 @@ check('骁果：目标是队友，不逼队友弃装备/挨打', askXiaoguo(FRIE
 
 // 进趋（王基）：结束阶段摸两张再弃至 X 张（X = 本回合奇制次数）。
 // 发动后手牌变成 X 张，净变化 = X - 当前手牌；X=0 时等于摸完再把自己手牌全扔了。
-function askJinqu(limit: number, handCount: number): string {
+// 攻略口径：摸牌后最多弃 3 张可接受，残血要留 ≥2 张兜底。
+function askJinqu(limit: number, handCount: number, hp?: number): string {
     state.generals[seat].hand = Array.from({ length: handCount },
         (_, i) => card(`jq_${i}`, 'dodge', 'heart', 2))
+    state.generals[seat].hp = hp ?? state.generals[seat].maxHp
     const payload: any = {}
     respondSkillActivateConfirm(state, state.generals[seat].playerId,
         { skillId: 'wangji_jinqu', wangji_jinqu_qizhiLimit: limit } as any, seat, payload)
@@ -204,6 +206,10 @@ function askJinqu(limit: number, handCount: number): string {
 }
 check('进趋：奇制 0 次，摸了也要全弃，不发动', askJinqu(0, 3) === 'decline', 'X=0')
 check('进趋：奇制 3 次、手牌 3 张，净不亏', askJinqu(3, 3) === 'confirm', 'X=3/H=3')
+check('进趋：奇制 1 次、手牌 3 张，要弃 4 张超过上限，不发动', askJinqu(1, 3) === 'decline', 'X=1/H=3')
+check('进趋：奇制 2 次、手牌 3 张，弃 3 张可接受', askJinqu(2, 3) === 'confirm', 'X=2/H=3')
+check('进趋：奇制 1 次、手牌 1 张，血线健康可发动', askJinqu(1, 1) === 'confirm', 'X=1/H=1/满血')
+check('进趋：残血（1点）时奇制 1 次留不住兜底牌，不发动', askJinqu(1, 1, 1) === 'decline', 'X=1/H=1/1血')
 
 // 引兵（祖茂）：把非基本牌置于武将牌上。手牌没有非基本牌时不该发动——
 // 否则只能去存已装备的武器/防具，等于自废装备换一次摸牌。
@@ -226,7 +232,7 @@ check('引兵：手牌没有非基本牌，不动装备区', ask('zumao_yinbing'
 // 窃听（蔡夫人）：回合结束的是队友时只摸一张，不去拿队友的装备；是敌方时才拿装备。
 // 界版 caifuren_jie_qieting 一直有这条 `isEnemy`，基础版原来漏了。
 state.generals[FRIENDLY_ATTACKER].equip.armor = card('qt_armor', 'armor', 'spade', 2, CardCategory.EQUIPMENT, { armorRange: 1 })
-state.generals[ENEMY_ATTACKER].equip.weapon = card('qt_w', 'weapon', 'spade', 1, CardCategory.EQUIPMENT, { attackRange: 2 })
+state.generals[ENEMY_ATTACKER].equip.weapon = card('qt_w', 'weapon', 'spade', 1, CardCategory.EQUIPMENT, { attackRange: 2, equipSlot: EquipSlot.WEAPON })
 const qietingOptions = [{ action: 'equip', label: '拿装备' }, { action: 'draw', label: '摸一张' }]
 const qtAlly = pickSkillOption(state, state.generals[seat] as any, state.generals[seat].playerId,
     'caifuren_qieting', qietingOptions, { caifuren_qieting_endingIndex: FRIENDLY_ATTACKER })

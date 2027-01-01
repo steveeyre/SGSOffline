@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：族王沈。
  *
@@ -259,7 +260,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_gaobian_tar
     if (di >= 0) state.discard.splice(di, 1)
     const outcome = deps.dispatchCardUse(state, general, slash, -1, [state.generals[idx]], { __usedFromNonHand: true })
     if (outcome && 'error' in outcome) {
-        state.discard.push(slash)
+        enterDiscardPile(state, slash)
         addLog(state, `【告变】使用${cardFullName(slash)}未成立：${outcome.error}`)
     } else {
         addLog(state, `【告变】${getGeneralName(general)}使用本回合进入弃牌堆的${cardFullName(slash)}`)

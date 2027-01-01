@@ -8,6 +8,7 @@ import {
     respondSkillActivateConfirm, respondSkillInteractions, respondSkillPickCard,
 } from '../../src/engine/ai-respond-branches'
 import { handleRespond } from '../../src/engine/game-actions'
+import { rememberCards } from '../../src/engine/ai-memory'
 import { dealDamage } from '../../src/engine/game-actions/damage'
 import { aiPlayOne } from '../../src/engine/local-ai-play'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
@@ -179,6 +180,51 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
         && s2.generals.some((g, i) => i !== 0 && g.qianxiColor === 'red')
         && s2.generals.filter((g, i) => i !== 0 && s2.generals[i] && g.qianxiColor === 'red').length > 0,
         { qianxiCardId: md2.qianxiCardId, colors: s2.generals.map((g, i) => i === 0 ? '-' : g.qianxiColor) })
+}
+
+// ── 潜袭选牌颜色：目标已知手牌以黑杀/锦囊为主时封黑，已知红防御（闪/桃）多时封红 ──
+{
+    const s3 = prep(['madai', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'guojia'], 99307)
+    const md3 = s3.generals[0]
+    md3.faction = Faction.COOL
+    const foe1 = s3.generals[1]
+    foe1.faction = Faction.WARM
+    const foeBlack = card('qx-foe-black', BasicCardName.ATTACK, CardSuit.SPADE, 5)
+    foe1.hand = [foeBlack]
+    rememberCards(s3, 1, [foeBlack], 'test')
+    md3.hand = [
+        card('qx-r-slash', BasicCardName.ATTACK, CardSuit.HEART, 7),
+        card('qx-b-slash', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+    ]
+    const pPickBlack: any = {}
+    respondSkillInteractions(s3, AI_PLAYER_ID, {
+        type: ResponseType.SKILL_QIANXI_PICK, targetGeneralIndex: 0, context: {},
+    } as any, {
+        candidateCardIds: md3.hand.map(c => c.id),
+    } as any, 0, pPickBlack, [], {})
+    check('潜袭选牌 AI：目标已知黑杀为主时展示黑牌封黑',
+        Array.isArray(pPickBlack.cardIds) && pPickBlack.cardIds[0] === 'qx-b-slash', pPickBlack)
+
+    const s4 = prep(['madai', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'guojia'], 99308)
+    const md4 = s4.generals[0]
+    md4.faction = Faction.COOL
+    const foe2 = s4.generals[1]
+    foe2.faction = Faction.WARM
+    const foeDodge = card('qx-foe-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)
+    foe2.hand = [foeDodge]
+    rememberCards(s4, 1, [foeDodge], 'test')
+    md4.hand = [
+        card('qx-r2-slash', BasicCardName.ATTACK, CardSuit.HEART, 7),
+        card('qx-b2-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+    ]
+    const pPickRed: any = {}
+    respondSkillInteractions(s4, AI_PLAYER_ID, {
+        type: ResponseType.SKILL_QIANXI_PICK, targetGeneralIndex: 0, context: {},
+    } as any, {
+        candidateCardIds: md4.hand.map(c => c.id),
+    } as any, 0, pPickRed, [], {})
+    check('潜袭选牌 AI：目标已知留闪（红防御）时展示红牌封红',
+        Array.isArray(pPickRed.cardIds) && pPickRed.cardIds[0] === 'qx-r2-slash', pPickRed)
 }
 
 // ── 陆凯·玄注：只能在“使用”基本牌时发动，不能用于“打出”（决斗/南蛮/万箭） ──

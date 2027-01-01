@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 主动技与「使用牌后」触发。
  *
@@ -278,7 +279,7 @@ function dispatchMingjieCard(
     const outcome = deps.dispatchCardUse(state, general, card, -1, targets, { __usedFromNonHand: true })
     if (outcome && 'error' in outcome) {
         if (!state.discard.includes(card)) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             markCentralCard(state, card)
         }
         addLog(state, `【铭戒】使用${cardFullName(card)}未成立：${outcome.error}`)
@@ -763,7 +764,7 @@ const confirmZhujunShanJujiang: ResponseHandler = (state, general, pending, data
         const idx = general.hand.findIndex(c => c.id === id)
         if (idx < 0) continue
         const [card] = general.hand.splice(idx, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
         markCentralCard(state, card)
         count += 1
     }
@@ -856,13 +857,16 @@ function runZhurongMouRenche(
 }
 registerSkillHandler('zhurong_mou_renche', runZhurongMouRenche)
 
-/** 牙镰（谋祝融）：阶段结束时，若此阶段失去过【杀】（不因使用），视为对任意名手牌数≤X的角色使用火【杀】 */
+export const ZHURONG_MOU_YALIAN = 'zhurong_mou_yalian'
+export const ZHURONG_MOU_YALIAN_TARGET = 'zhurong_mou_yalian_target'
+
+/** 牙镰（谋祝融）：阶段结束时，若此阶段失去过【杀】（不因使用），可视为对任意名手牌数≤X的角色使用火【杀】 */
 export function maybeZhurongMouYalian(
     state: GameState,
     general: GeneralInstance,
     endedPhase: string,
 ): void {
-    if (!hasSkill(general, 'zhurong_mou_yalian') || !general.alive) return
+    if (!hasSkill(general, ZHURONG_MOU_YALIAN) || !general.alive) return
     const key = `${state.turnSerial ?? 0}:${endedPhase}`
     if (general.yalianPhaseKey === key) return
     const lostSlash = getCentralCards(state).some(c => isSlashLikeCard(c)
@@ -870,16 +874,67 @@ export function maybeZhurongMouYalian(
     if (!lostSlash) return
     general.yalianPhaseKey = key
     const x = slashInDiscardThisTurn(state)
-    const targets = state.generals
+    const candidates = state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, general)
             && g.hand.length <= x)
-    if (targets.length === 0) return
-    addLog(state, `【${getGeneralName(general)}】【牙镰】此阶段失去过【杀】，视为对${targets.length}名角色使用火【杀】`)
-    for (const { i } of targets) {
+        .map(({ i }) => i)
+    if (candidates.length === 0) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: ZHURONG_MOU_YALIAN,
+            skillName: '牙镰',
+            description: `此阶段失去过【杀】，视为对任意名手牌数≤${x}的角色使用火【杀】？`,
+            candidateIndices: candidates,
+            zhurong_mou_yalian_x: x,
+            options: [
+                { action: 'confirm', label: '发动：选择目标使用火【杀】' },
+                { action: 'decline', label: '不发动' },
+            ],
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【牙镰】`)
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHURONG_MOU_YALIAN, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') !== 'confirm') return
+    const x = Number(ctx.zhurong_mou_yalian_x ?? 1)
+    const candidates = ((ctx.candidateIndices as number[] | undefined) ?? [])
+        .filter(i => state.generals[i]?.alive)
+    if (candidates.length === 0) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: ZHURONG_MOU_YALIAN_TARGET,
+            skillName: '牙镰',
+            description: `选择任意名手牌数≤${x}的角色：视为对其使用火【杀】`,
+            candidateIndices: candidates,
+            multi: true,
+            maxPicks: candidates.length,
+            mandatory: true,
+        },
+    })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ZHURONG_MOU_YALIAN_TARGET, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const idxs = ((data.targetIndices as number[] | undefined)
+        ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])).map(Number)
+    const candidates = ((ctx.candidateIndices as number[] | undefined) ?? [])
+    if (idxs.length === 0) return { error: '请至少选择一名目标' }
+    if (new Set(idxs).size !== idxs.length) return { error: '目标不能重复' }
+    if (idxs.some(i => !candidates.includes(i) || !state.generals[i]?.alive)) return { error: '目标无效' }
+    state.pendingResponseQueue.shift()
+    addLog(state, `【${getGeneralName(general)}】【牙镰】视为对${idxs.map(i => `【${getGeneralName(state.generals[i])}】`).join('、')}使用火【杀】`)
+    for (const i of idxs) {
         deps.useVirtualSlash(state, general, i, { label: '【牙镰】', nature: 'fire', noRange: true, noLimit: true })
     }
-}
+}) as ResponseHandler)
 
 // ─────────────────────────────────────────────────────────────
 // 王瓘
@@ -1046,7 +1101,7 @@ function resolveWangaiQinliEnd(state: GameState, owner: GeneralInstance): void {
         const idx = owner.hand.findIndex(c => c.id === id)
         if (idx < 0) continue
         const [card] = owner.hand.splice(idx, 1)
-        if (card) state.discard.push(card)
+        if (card) enterDiscardPile(state, card)
         count++
     }
     owner.qinliCardIds = []
@@ -1156,7 +1211,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qinlang_sp_haochong'
         for (const c of picked) {
             const idx = general.hand.findIndex(x => x.id === c.id)
             if (idx >= 0) general.hand.splice(idx, 1)
-            state.discard.push(c)
+            enterDiscardPile(state, c)
         }
         general.handLimitDelta = (general.handLimitDelta ?? 0) + 1
         addLog(state, `【${getGeneralName(general)}】【昊宠】弃置${picked.length}张牌，手牌上限+1`)
@@ -1258,7 +1313,7 @@ export function maybeCangzhuoNullify(state: GameState, user: GeneralInstance, ca
         const idx = user.hand.findIndex(c => c.id === card.id)
         if (idx >= 0) {
             user.hand.splice(idx, 1)
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
         addLog(state, `【${getGeneralName(owner)}】【藏拙】移去“${name}”的记录，${cardFullName(card)}无效，摸${drawn.length}张牌`)
         return true
@@ -1391,7 +1446,7 @@ export function maybeKuangbiEnd(state: GameState, general: GeneralInstance): voi
     general.kuangbiJieTargetIndex = undefined
     if (back.length === 0) return
     if (target?.alive) target.hand.push(...back)
-    else state.discard.push(...back)
+    else enterDiscardPile(state, ...back)
     addLog(state, `【${getGeneralName(general)}】【匡弼】本阶段结束，${back.length}张“匡弼”牌归还【${target ? getGeneralName(target) : '弃牌堆'}】`)
 }
 
@@ -1405,7 +1460,7 @@ export function maybeKuangbiUse(state: GameState, general: GeneralInstance, card
     if (!removed) return
     const pileIdx = pile.findIndex(c => c.id === removed.id)
     if (pileIdx >= 0) pile.splice(pileIdx, 1)
-    state.discard.push(removed)
+    enterDiscardPile(state, removed)
     general.kuangbiJieCardIds = ids.filter(id => id !== removed.id)
     const drawn = drawForGeneral(state, general, 1)
     general.hand.push(...drawn)

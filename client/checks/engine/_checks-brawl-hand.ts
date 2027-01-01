@@ -283,6 +283,9 @@ function trick(id: string, name: any = TrickCardName.DRAW_TWO, suit: any = CardS
     target.hand = [t1, t2] as never
     maybeGanfurenZhijieActionStart(s, target)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const showPending = findPending(s, 'ganfuren_zhijie_show')
+    check('智诫：弹出目标自选展示窗口', !!showPending, s.pendingResponseQueue.map(p => p.type))
+    handleRespond(s, target.playerId, { cardIds: [t1.id] } as any)
     const handBefore = target.hand.length
     handleUseCard(s, HUMAN_PLAYER_ID, { cardId: t1.id } as any)
     declineResponses(s)

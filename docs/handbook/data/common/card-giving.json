@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "559953f2637cacd315040725ad99841b6e30e25710faa7542fcf60561b63d560",
+  "sourceHash": "c3f0a68b3e6a72dd76e2b0bd5b6d9c35868a4df1e4e34bc97a76bfafac354eb3",
   "id": "card-giving",
   "title": "给牌",
   "summary": "把牌交给队友或其他角色时的通用判断：先保自己、再补核心、算手牌上限与队友技能需求。",
@@ -116,6 +116,11 @@
       "id": "dongyun_xing",
       "name": "星董允",
       "file": "dongyun_xing"
+    },
+    {
+      "id": "dongzhao_mou",
+      "name": "谋董昭",
+      "file": "dongzhao_mou"
     },
     {
       "id": "dongzhao_sp",
@@ -388,6 +393,11 @@
       "file": "taoqian"
     },
     {
+      "id": "tianfeng_mou",
+      "name": "谋田丰",
+      "file": "tianfeng_mou"
+    },
+    {
       "id": "tianfeng_shi",
       "name": "势田丰",
       "file": "tianfeng_shi"
@@ -614,6 +624,7 @@
     "donghe",
     "dongyun",
     "dongyun_xing",
+    "dongzhao_mou",
     "dongzhao_sp",
     "fazheng_jie",
     "fuhuanghou_jie",
@@ -668,6 +679,7 @@
     "sunquan",
     "sunquan_sp",
     "taoqian",
+    "tianfeng_mou",
     "tianfeng_shi",
     "wangcan",
     "wanghun_zu",

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：糜芳 · 火厄 / 贪惰（乱斗池新增）。
  *
@@ -134,7 +135,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'mifang_huoe_show', (state, 
     state.pendingResponseQueue.shift()
     if (!owner?.alive) {
         // 糜芳已阵亡：展示区直接进弃牌堆
-        if (pool.length > 0) state.discard.push(...pool)
+        if (pool.length > 0) enterDiscardPile(state, ...pool)
         resumeEndPhase(state)
         return
     }
@@ -214,7 +215,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'mifang_huoe_give', (sta
         recipient.hand.push(card)
         addLog(state, `【${getGeneralName(general)}】【火厄】将${cardFullName(card)}交给【${getGeneralName(recipient)}】`)
     } else {
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     huoeDistribute(state, general, pool, pips)
 })
@@ -251,7 +252,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'mifang_huoe_discard', ((
     const at = general.hand.findIndex((c) => c.id === picked.ids[0])
     if (at < 0) return { error: '手牌中没有此牌' }
     const [cost] = general.hand.splice(at, 1)
-    state.discard.push(cost)
+    enterDiscardPile(state, cost)
     addLog(state, `【${getGeneralName(general)}】【火厄】弃置${cardFullName(cost)}，取消剩余目标`)
     const victim = state.generals[ctx.mifang_huoe_targetIndex ?? -1]
     const pool = ctx.mifang_huoe_pool ?? []

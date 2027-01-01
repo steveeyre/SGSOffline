@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao_shan
 name: 闪张辽
 status: auto-draft
-sourceHash: 42bef1f2fd327b6c61ab307b970c8df2807c0a16e831013b7955cb550947c018
+sourceHash: a0ca77ac3aed99e2dd9a6f9c738911d840178b6ef26822b8d2a32d2a31e60863
 guideCovers: ["转化优先级·整兵","发动时机·整兵","卖血安全线·突围","转化优先级·突围"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·整兵","发动时机·整兵","卖血安全线�
 - 审校优先级：13（变体（闪）；长文本技能：突围）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`42bef1f2fd32`
+- 本文件源哈希：`a0ca77ac3aed`
 - 同族其他技能组（技能组不同，不合并）：[张辽 / 界张辽（zhangliao）](../generals/zhangliao&zhangliao_jie.md)、[谋张辽（zhangliao_mou）](../generals/zhangliao_mou.md)、[神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 
 - 体力/性别/势力：4 / male / qun
@@ -40,7 +40,7 @@ guideCovers: ["转化优先级·整兵","发动时机·整兵","卖血安全线�
 
 - 闪张辽（zhangliao_shan） · `zhangliao_shan_tuwei`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：魏势力技，出牌阶段每名角色限一次，你可以获得攻击范围内任意名角色各一张牌，然后你使用的下一张牌无次数限制。此阶段内你对其造成伤害后，你视为未对其发动过此技能。本回合结束时，这些角色中本回合未受到过伤害的角色各获得你一张牌。
-  - 引用：实现 4 处（`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/responses/control.ts`×1 等 4 个文件）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-3b.ts`×4、`checks/engine/_checks-skills-1.ts`×2）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/base.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 5 个文件）；AI 5 处（`src/engine/local-ai-play-tail.ts`×4、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-3b.ts`×6、`checks/engine/_checks-skills-1.ts`×2）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

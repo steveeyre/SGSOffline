@@ -40,9 +40,13 @@ console.log('[SP吕蒙·博图：每轮限一次，不是每回合一次]')
     s.discard.forEach((c: any) => markCentralCard(s, c))
 
     check('博图：四花色齐备时询问', maybeLvmengSpBotu(s, lv) === true, s.pendingResponseQueue.length)
-    check('博图：记下本轮已发动一次', lv.spBotuRound === 2 && lv.spBotuUses === 1,
-        `${lv.spBotuRound}/${lv.spBotuUses}`)
+    check('博图：询问使用 SP吕蒙独立技能 id',
+        s.pendingResponseQueue[0]?.context?.skillId === 'lvmeng_sp_botu',
+        String(s.pendingResponseQueue[0]?.context?.skillId))
+    check('博图：确认前不预扣本轮次数', (lv.spBotuUses ?? 0) === 0, lv.spBotuUses)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('博图：确认后记下本轮已发动一次', lv.spBotuRound === 2 && lv.spBotuUses === 1,
+        `${lv.spBotuRound}/${lv.spBotuUses}`)
 
     // 同一回合重复调用 —— 回合级闸门挡住
     s.pendingResponseQueue = []

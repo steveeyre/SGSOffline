@@ -60,7 +60,13 @@ export interface DamageOpts {
      * 公清等每次都满足条件的修正会在每次恢复时再叠加一遍。
      */
     staticApplied?: string[]
+    /** 荡异（司马昭）已询问过，避免恢复结算时重复询问 */
+    skipDangyi?: boolean
+    /** 荡异（司马昭）确认发动：本次伤害在荡异修正段 +1 */
+    dangyiBonus?: boolean
     /** 寅君（曹轶）：无伤害来源的【杀】伤害 */
     noDamageSource?: boolean
+    /** 黩武（界诸葛恪）：伤害来源下标；目标因本次伤害入濒死后，存活时由伤害尾触发失去体力与本回合失效 */
+    duwuJieOwnerIndex?: number
 }
 

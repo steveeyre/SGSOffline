@@ -323,6 +323,58 @@ function pickSkillOptionRaw(
         : c.name === BasicCardName.DODGE ? 80
         : c.category === CardCategory.BASIC ? 70
         : c.category === CardCategory.TRICK ? 60 : 50)
+    // 尊位（闪郭照）：目标选定后按「回体力 > 搬装备（敌方优先）> 摸牌差」挑收益最高项
+    if (skillId === 'guozhao_shan_zunwei_opt') {
+        if (!self?.alive) return safeSkillFallback(options)
+        const zwTargetIdx = Number((ctx as any).guozhao_shan_zunwei_target ?? -1)
+        const zwTarget = state.generals[zwTargetIdx]
+        if (!zwTarget?.alive) return safeSkillFallback(options)
+        const zwEq = (g: { equip?: any }) => Object.values(g.equip ?? {}).filter(Boolean).length
+        const zwScores: Record<string, number> = {}
+        if (has('opt1')) {
+            const gain = Math.min(5, zwTarget.hand.length - self.hand.length)
+            zwScores.opt1 = gain > 0 ? gain * 7 : -1
+        }
+        if (has('opt2')) {
+            const diff = zwEq(zwTarget) - zwEq(self)
+            zwScores.opt2 = diff > 0 ? diff * (isEnemy(state, zwTarget, self.playerId) ? 10 : 5) : -1
+        }
+        if (has('opt3')) {
+            const delta = Math.min(self.maxHp - self.hp, zwTarget.hp - self.hp)
+            zwScores.opt3 = delta > 0 ? delta * 12 + (self.hp <= 2 ? 4 : 0) : -1
+        }
+        const best = Object.entries(zwScores).sort((a, b) => b[1] - a[1])[0]
+        if (best && best[1] > 0) return best[0]
+        return safeSkillFallback(options)
+    }
+    // 震泽（公孙度）：弃牌阶段开始时按手牌数与体力值的大小关系选流失/回复。
+    // 关系不同者受流失：只算敌方收益，误伤同关系不同的队友给高负分；自己残血时更谨慎。
+    // 关系相同者回血：己方（含自己）受伤越多越值得，给同关系敌人回血记为负分。
+    if (skillId === 'gongsundu_zhenze') {
+        if (!self?.alive) return safeSkillFallback(options)
+        const zhenzeRel = (g: { hand: unknown[]; hp: number }) =>
+            g.hand.length > g.hp ? 1 : g.hand.length < g.hp ? -1 : 0
+        const mineRel = zhenzeRel(self as any)
+        let zDamage = 0
+        let zHeal = 0
+        for (const g of state.generals) {
+            if (!g.alive) continue
+            const ally = !isEnemy(state, g, self.playerId)
+            const rel = zhenzeRel(g)
+            if (rel !== mineRel) {
+                if (ally) zDamage -= g.hp <= 1 ? 10 : (g.hp === 2 ? 4 : 2)
+                else zDamage += g.hp <= 1 ? 6 : (g.hp === 2 ? 3 : 2)
+            } else if (ally) {
+                if (g.hp < g.maxHp) zHeal += (g === self ? 3 : 2) + (g.hp <= 1 ? 2 : 0)
+            } else if (g.hp < g.maxHp) {
+                zHeal -= g.hp <= 1 ? 4 : 2
+            }
+        }
+        if (self.hp <= 1) zDamage -= 2
+        if (zHeal > 0 && zHeal >= zDamage && has('heal')) return 'heal'
+        if (zDamage > 0 && has('damage')) return 'damage'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
     // 宵袭（牛辅）：减 2 点体力上限换 X=2（能减到 1 时 X 仍按实际减少数计）
     if (skillId === 'niufu_xiaoxi') {
         if (has('reduce2')) return 'reduce2'
@@ -367,10 +419,11 @@ function pickSkillOptionRaw(
         }
         return safeSkillFallback(options)
     }
-    // 猝袭（神张辽）：被猝袭的一方二选一。残血先保命跳过摸牌；否则宁可吃 1 点伤害。
-    
+    // 猝袭（神张辽）：被猝袭的一方二选一。残血先保命跳过摸牌；空手时跳过摸牌等于继续空
+    // 手，宁可吃 1 点伤害；血线安全且手牌还在则吃伤害，不跳过后续摸牌。
     if (skillId === 'zhangliao_shen_cuxi_choice') {
         if ((self?.hp ?? 3) <= 1 && has('cuxi_skip')) return 'cuxi_skip'
+        if ((self?.hand.length ?? 0) === 0 && has('cuxi_damage')) return 'cuxi_damage'
         return has('cuxi_damage') ? 'cuxi_damage' : safeSkillFallback(options)
     }
     // 完杀（神司马懿·极略）：敌方在神司马懿回合里救人的【桃】一律取消，队友的不拦
@@ -1317,6 +1370,12 @@ function pickSkillOptionRaw(
         }
         return has('hand') ? 'hand' : options[0]?.action ?? 'decline'
     }
+    // 讽言（丁夫人）：优先交牌模式（稳定偷一手牌），无合法选项时再出杀；不选取消
+    if (skillId === 'dingfuren_fengyan_mode') {
+        if (has('hand')) return 'hand'
+        if (has('slash')) return 'slash'
+        return 'decline'
+    }
     // 秉正（董允）：目标手牌多于体力就让他弃一张（推回体力值自己还能白摸一张），否则让他摸
     if (skillId === 'dongyun_bingzheng') {
         const bzTarget = state.generals[(ctx.dongyun_bingzheng_targetIndex as number) ?? -1]
@@ -2134,9 +2193,21 @@ function pickSkillOptionRaw(
             return has('draw') ? 'draw' : (has('heal') ? 'heal' : 'decline')
         }
         case 'lvmeng_jie_qinxue': {
-            // 勤学（觉醒技）：残血（1血且未满血）回1点保命；血线健康或已满血时摸两张，满血回复溢出不选
-            if (has('recover') && self && self.hp < self.maxHp && self.hp <= 1) return 'recover'
-            return has('draw') ? 'draw' : (has('recover') ? 'recover' : safeSkillFallback(options))
+            // 勤学（觉醒技）：不再固定按低血阈值——按局面取向：有立即斩杀/多伤害牌的爆发机会就摸两张追求上限；
+            // 否则血线告急时回复求稳；血线健康或满血（回复溢出）时摸两张蓄爆。
+            if (!self) return has('draw') ? 'draw' : (has('recover') ? 'recover' : safeSkillFallback(options))
+            const qxCanRecover = has('recover') && self.hp < self.maxHp
+            if (!qxCanRecover) return has('draw') ? 'draw' : 'recover'
+            if (!has('draw')) return 'recover'
+            const qxDamageKinds = self.hand.filter(c => isSlashCard(c)
+                || c.name === TrickCardName.DUEL || c.name === TrickCardName.FIRE_ATTACK
+                || c.name === TrickCardName.BARBARIANS || c.name === TrickCardName.ARROWS).length
+            const qxFoes = state.generals.filter(g => g.alive && isEnemy(state, g, playerId))
+            const qxLethal = qxDamageKinds > 0 && qxFoes.some(g => g.hp <= 1)
+            const qxPressure = qxDamageKinds >= 2 && qxFoes.some(g => g.hp <= 2)
+            if (qxLethal || qxPressure) return 'draw'
+            if (self.hp <= 2) return 'recover'
+            return 'draw'
         }
         case 'zhangsong_xiantu': {
             // 献图：只给己方；先估其本阶段能否打出足够伤害，队友手牌饱和/无伤害能力/自己残血时不硬给
@@ -2296,7 +2367,7 @@ function pickSkillOptionRaw(
             return wankangSlash?.action ?? safeSkillFallback(options)
         }
         // ══ 乱斗池：张翼-竞 / 成济 / 钟琰 ══
-        case 'zhangyi_jing_kangrui': {
+        case 'zhangyi_sp_kangrui': {
             // 亢锐：己方（含自己）受伤就回复，敌人受伤只赚一张牌时宁可放弃
             const krTarget = state.generals[(ctx.zhangyi_sp_kangrui_targetIndex as number) ?? -1]
             if (!krTarget?.alive) return 'decline'

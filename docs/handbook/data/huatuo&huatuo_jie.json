@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "7219e4ddc847c914d4a3cd84f9537590e58809cc3b1bfa65938e19c0ba6e3923",
+  "sourceHash": "f9952801e5da4add6ca09ef3276692b0d167b0555dd04b53f7037d34aa708075",
   "group": {
     "id": "huatuo",
     "name": "华佗 / 界华佗",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "345e8db8cb2f9458eb5f0172afbd1f2345f9e59cb87f5aaa2febc3440dca4652",
+      "sourceHash": "12001f392690d4e327f47e517168aed0b93aac40e1f8361b1a62d4cc092c763d",
       "general": {
         "id": "huatuo",
         "name": "华佗",
@@ -56,7 +56,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 6,
+            "aiRefs": 7,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -80,6 +80,10 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
                 "count": 1
               },
               {
@@ -108,7 +112,7 @@
             "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
-            "aiRefs": 4,
+            "aiRefs": 5,
             "checkRefs": 13,
             "registered": false,
             "implFiles": [
@@ -141,6 +145,10 @@
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
               }
             ],
             "checkFiles": [
@@ -175,7 +183,7 @@
       "generalRefs": {
         "implRefs": 33,
         "aiRefs": 3,
-        "checkRefs": 2836,
+        "checkRefs": 2910,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -247,11 +255,11 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
-            "count": 107
+            "count": 110
           },
           {
             "file": "checks/engine/_checks-ai-legality.ts",
-            "count": 29
+            "count": 28
           },
           {
             "file": "checks/engine/_checks-ai-strategy-a.ts",
@@ -278,11 +286,11 @@
             "count": 8
           },
           {
-            "file": "checks/engine/_checks-ai-strategy-f.ts",
-            "count": 1
+            "file": "checks/engine/_checks-ai-strategy-ai.ts",
+            "count": 5
           },
           {
-            "file": "checks/engine/_checks-ai-strategy-i.ts",
+            "file": "checks/engine/_checks-ai-strategy-f.ts",
             "count": 1
           }
         ]
@@ -390,7 +398,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "27a133c65ff6dcaad7d006598030a789e61fbbd31ef4800d141c10859e09ac95",
+      "sourceHash": "49043acece769c3abba4e0bc7b8ab53cfc6391950a537e243d06bc3c671c19d5",
       "general": {
         "id": "huatuo_jie",
         "name": "界华佗",
@@ -428,7 +436,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 6,
+            "aiRefs": 7,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -452,6 +460,10 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
                 "count": 1
               },
               {
@@ -480,7 +492,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 9,
             "implRefs": 11,
-            "aiRefs": 4,
+            "aiRefs": 5,
             "checkRefs": 19,
             "registered": false,
             "implFiles": [
@@ -517,6 +529,10 @@
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
               }
             ],
             "checkFiles": [
@@ -839,7 +855,7 @@
             "literalImplRefs": 3,
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
-            "aiRefs": 6,
+            "aiRefs": 7,
             "checkRefs": 3,
             "registered": false,
             "implFiles": [
@@ -863,6 +879,10 @@
               },
               {
                 "file": "src/engine/ai-respond-helpers.ts",
+                "count": 1
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
                 "count": 1
               },
               {
@@ -903,7 +923,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 9,
             "implRefs": 11,
-            "aiRefs": 4,
+            "aiRefs": 5,
             "checkRefs": 19,
             "registered": false,
             "implFiles": [
@@ -940,6 +960,10 @@
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
               }
             ],
             "checkFiles": [
@@ -993,7 +1017,7 @@
             "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
-            "aiRefs": 4,
+            "aiRefs": 5,
             "checkRefs": 13,
             "registered": false,
             "implFiles": [
@@ -1026,6 +1050,10 @@
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond-skill-pick.ts",
+                "count": 1
               }
             ],
             "checkFiles": [

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：SP刘备 · 乘变。
  *
@@ -68,7 +69,7 @@ onDelayedPindianStashed((state, entry) => {
     const target = state.generals[entry.opponentIndex]
     if (!owner?.alive || !target?.alive) {
         // 一方已经离场：拼点牌直接进弃牌堆
-        state.discard.push(entry.initiatorCard, entry.opponentCard)
+        enterDiscardPile(state, entry.initiatorCard, entry.opponentCard)
         state.delayedPindians = (state.delayedPindians ?? []).filter(e => e !== entry)
         return
     }

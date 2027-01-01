@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 谋黄月英（蜀·3 体力·女）：理贤 / 并才（乱斗池）。
  *
@@ -255,7 +256,7 @@ function useLixianCard(
     }
     if (!base) return
     // 实体牌进入弃牌堆；随后视为使用对应锦囊
-    state.discard.push(base)
+    enterDiscardPile(state, base)
     markCentralCard(state, base)
     addLog(state, `【${getGeneralName(owner)}】【理贤】将${cardFullName(base)}当【${trickLabel(name)}】使用`)
     engineDeps().executeVirtualTrick(
@@ -391,7 +392,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, BINGCAI_PICK, ((state, gener
         return
     }
     const [recastCard] = owner.hand.splice(hIdx, 1)
-    state.discard.push(recastCard)
+    enterDiscardPile(state, recastCard)
     addLog(state, `【${getGeneralName(owner)}】【并才】重铸${cardFullName(recastCard)}`)
     const drawn = drawForGeneral(state, owner, 1)
     if (drawn.length > 0) owner.hand.push(...drawn)

@@ -67,20 +67,6 @@ export function handleReferenceVariantConfirm(
     if (alive >= 3 && opts.includes('activate')) payload.action = 'activate'
     return true
   }
-  // SP袁绍【会盟】：手牌非空时明置，争取同花色后的重铸/转移机会
-  if (sid === 'yuanshao_sp_huimeng') {
-    if (self.alive && self.hand.length > 0 && opts.includes('activate')) payload.action = 'activate'
-    return true
-  }
-  // SP袁绍【会盟】后续选择：敌方牌则优先转移，己方牌则重铸
-  if (sid === 'yuanshao_sp_huimeng_choice') {
-    const user = state.generals[Number((ctx as any).yuanshao_sp_huimeng_userIndex ?? -1)]
-    const card = findCardEverywhere(state, String((ctx as any).yuanshao_sp_huimeng_cardId ?? ''))
-    if (user && isFoe(state, user, playerId) && opts.includes('transfer')) payload.action = 'transfer'
-    else if (opts.includes('recast')) payload.action = 'recast'
-    else if (opts.includes('decline')) payload.action = 'decline'
-    return true
-  }
   // SP公孙瓒【趫猛】：摸一明置一，触发即发动
   if (sid === 'gongsunzan_sp_qiaomeng_ask') {
     if (self.alive && opts.includes('confirm')) payload.action = 'confirm'
@@ -279,15 +265,6 @@ export function handleReferenceVariantTarget(
     if (pick) payload.targetIndex = pick.i
     return true
   }
-  // SP袁绍【会盟】转移目标：优先把敌方牌转给另一名敌方，选手牌最少/最残者
-  if (sid === 'yuanshao_sp_huimeng_target') {
-    const pool = alive(candidates)
-    const foes = pool.filter(({ g }) => isFoe(state, g, playerId))
-    const pick = [...(foes.length > 0 ? foes : pool)]
-      .sort((a, b) => a.g.hp - b.g.hp || a.g.hand.length - b.g.hand.length || a.i - b.i)[0]
-    if (pick) payload.targetIndex = pick.i
-    return true
-  }
   // SP徐晃【长驱】：看敌方偶数手牌且含可对邻居使用的牌者，优先手牌多/残血
   if (sid === 'xuhuang_sp_changqu') {
     const pool = alive(candidates)
@@ -392,20 +369,22 @@ export function handleReferenceVariantPick(
   const sid = String(ctx.skillId ?? '')
   if (!self) return false
 
-  // 会盟使用者侧：敌方 SP袁绍 要求同时明置时坚决不明置；己方则可明置最低价值一张
-  if (sid === 'yuanshao_sp_huimeng_user') {
-    const owner = state.generals[Number((ctx as any).yuanshao_sp_huimeng_targetIndex ?? -1)]
-    if (!owner || isFoe(state, owner, playerId) || pool.length === 0) {
-      payload.cardIds = []
-      return true
-    }
-    payload.cardIds = [pool.slice().sort((a, b) => keepValue(a, self) - keepValue(b, self))[0].id]
-    return true
-  }
   // 星颜良【骁决】重铸：手牌多时不重铸以免锁死可用牌；手牌少时重铸最低价值一张
   if (sid === 'yanliang_xing_xiaojue_recast') {
     if (self.hand.length > 2 || pool.length === 0) payload.action = 'decline'
     else payload.cardIds = [pool.slice().sort((a, b) => keepValue(a, self) - keepValue(b, self))[0].id]
+    return true
+  }
+  // 星颜良【骁决】目标方重铸：由颜良从目标手牌中选等量张重铸，优先换走目标价值最高的牌
+  if (sid === 'yanliang_xing_xiaojue_target_recast') {
+    const xjTarget = state.generals[Number((ctx as any).yanliang_xing_xiaojue_target ?? -1)]
+    const xjCards = (xjTarget?.hand ?? []).filter(c => candidates.includes(c.id))
+    const xjNeed = Math.max(0, Math.min(pickCount, xjCards.length))
+    if (xjNeed > 0) {
+      payload.cardIds = xjCards.slice()
+        .sort((a, b) => keepValue(b, xjTarget!) - keepValue(a, xjTarget!) || b.value - a.value || a.id.localeCompare(b.id))
+        .slice(0, xjNeed).map(c => c.id)
+    }
     return true
   }
   // SP徐晃【长驱】：候选牌在目标手里而非自己手里，选价值最高、最适合借刀杀人的牌

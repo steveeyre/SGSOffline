@@ -3,7 +3,7 @@ schema: 3
 id: control-disrupt
 title: 控制与拆牌
 status: auto-draft
-sourceHash: 6f2e4e347b9c5465bcc50e58a5422f6f6c0823e22e2fc83bd4a3d511656400f6
+sourceHash: ccaa3d45da9602ad83c6dae53ae8f8dd8fd61bd83e937fccf6301698f765f26e
 ---
 
 # 通用操作逻辑：控制与拆牌
@@ -114,6 +114,7 @@ sourceHash: 6f2e4e347b9c5465bcc50e58a5422f6f6c0823e22e2fc83bd4a3d511656400f6
 - [郭嘉 / 界郭嘉（guojia）](../generals/guojia&guojia_jie.md)
 - [谋郭嘉（guojia_mou）](../generals/guojia_mou.md)
 - [SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
+- [郭图（guotu）](../generals/guotu.md)
 - [界郭图逢纪（guotu_jie）](../generals/guotu_jie.md)
 - [闪郭照（guozhao_shan）](../generals/guozhao_shan.md)
 - [顾雍 / 界顾雍（guyong）](../generals/guyong&guyong_jie.md)
@@ -193,6 +194,7 @@ sourceHash: 6f2e4e347b9c5465bcc50e58a5422f6f6c0823e22e2fc83bd4a3d511656400f6
 - [SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞宏（panghong）](../generals/panghong.md)
+- [逄纪（pangji）](../generals/pangji.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
@@ -290,6 +292,7 @@ sourceHash: 6f2e4e347b9c5465bcc50e58a5422f6f6c0823e22e2fc83bd4a3d511656400f6
 - [族荀彧（xunyu_zu）](../generals/xunyu_zu.md)
 - [界徐庶（xushu）](../generals/xushu.md)
 - [许攸（xuyou）](../generals/xuyou.md)
+- [谋许攸（xuyou_mou）](../generals/xuyou_mou.md)
 - [SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 - [族杨彪（yangbiao_zu）](../generals/yangbiao_zu.md)
 - [族杨赐（yangci_zu）](../generals/yangci_zu.md)

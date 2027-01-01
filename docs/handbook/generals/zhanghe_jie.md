@@ -3,7 +3,7 @@ schema: 3
 id: zhanghe_jie
 name: 界张郃
 status: auto-draft
-sourceHash: bdb9288f16c6647b7dddd4cb5a958bf633654a3b552bd7f599dcbc420f11db71
+sourceHash: b6593b019a2e1164b235f2e1b543f68a981f262c009a50ec53d3fb1741f67689
 guideCovers: ["代价取舍·巧变","补牌分配·巧变"]
 ---
 
@@ -17,20 +17,20 @@ guideCovers: ["代价取舍·巧变","补牌分配·巧变"]
 - 审校优先级：7（变体（界）；长文本技能：巧变）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`bdb9288f16c6`
+- 本文件源哈希：`b6593b019a2e`
 - 同族其他技能组（技能组不同，不合并）：[SP张郃（zhanghe_sp）](../generals/zhanghe_sp.md)、[闪张郃（zhanghe_shan）](../generals/zhanghe_shan.md)
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
 - 变体关系：界（未找到同名基武将，按独立卡处理）
-- 技能：巧变（`zhanghe_jing_qiaobian`）
+- 技能：巧变（`zhanghe_jie_qiaobian`）
 - 审校状态：auto-draft
 
 ## 技能组与差异
 
 ### 巧变（zhanghe_qiaobian）
 
-- 界张郃（zhanghe_jie） · `zhanghe_jing_qiaobian`（被动技（passive）；on_game_start）
+- 界张郃（zhanghe_jie） · `zhanghe_jie_qiaobian`（被动技（passive）；on_game_start）
   - 权威描述：游戏开始时，你额外摸两张牌。回合结束时，若本回合你有阶段被跳过，你摸一张牌。你可以弃置一张手牌，跳过一个阶段（准备阶段和结束阶段除外）。若你以此法跳过了：摸牌阶段，你可以获得至多两名角色的各一张手牌；出牌阶段，你可以移动场上的一张牌。
   - 引用：实现 13 处（`src/engine/turn-discard-phase.ts`×2、`src/engine/activation-preselect.ts`×1、`src/engine/ai-respond/skill-activate-confirm.ts`×1 等 12 个文件）；AI 2 处（`src/engine/local-ai.ts`×2）；检查 5 处（`checks/engine/_checks-skills-1.ts`×2、`checks/engine/_checks-brawl-offense-43.ts`×1、`checks/engine/_checks-skills-2b.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致

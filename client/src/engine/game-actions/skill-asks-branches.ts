@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * `skill-asks.ts` 的第二份文件（按体量硬切的）：里面是会被询问的技能流程分支
  * （`confirm*` / `choose*` / `pick*`）与少量直接生效的实现（`execute*` / `apply*`）。
@@ -1020,7 +1021,7 @@ export const pickFuningDiscard: ResponseHandler = (state, general, pending, data
         if ('error' in detached) return detached
         cards.push(detached)
     }
-    state.discard.push(...cards)
+    enterDiscardPile(state, ...cards)
     if (cards.length > 0) {
         addLog(state, `【${getGeneralName(general)}】【抚宁】弃置${cards.map(c => cardFullName(c)).join('、')}`)
     }
@@ -1281,7 +1282,7 @@ export const pickXianyingDiscard: ResponseHandler = (state, general, pending, da
     }
     general.qinlang_xianying_discardCounts = [...counts, ids.length].sort((a, b) => a - b)
     if (cards.length > 0) {
-        state.discard.push(...cards)
+        enterDiscardPile(state, ...cards)
         addLog(state, `【${getGeneralName(general)}】【贤膺】弃置${cards.map(c => cardFullName(c)).join('、')}`)
     } else {
         addLog(state, `【${getGeneralName(general)}】【贤膺】弃置0张牌`)
@@ -1707,7 +1708,7 @@ export function xiaofanAfter(state: GameState, general: GeneralInstance): void {
     const steps = Math.min(3, xiaofanCategoryCount(state, general))
     if (steps >= 1 && general.judgeZone.length > 0) {
         const cards = general.judgeZone.splice(0)
-        state.discard.push(...cards)
+        enterDiscardPile(state, ...cards)
         addLog(state, `【${getGeneralName(general)}】【嚣翻】弃置判定区${cards.map(c => cardFullName(c)).join('、')}`)
     }
     if (steps >= 2) {
@@ -1727,7 +1728,7 @@ export function xiaofanAfter(state: GameState, general: GeneralInstance): void {
     }
     if (steps >= 3 && general.hand.length > 0) {
         const cards = general.hand.splice(0)
-        state.discard.push(...cards)
+        enterDiscardPile(state, ...cards)
         addLog(state, `【${getGeneralName(general)}】【嚣翻】弃置所有手牌（${cards.length}张）`)
     }
 }
@@ -1974,7 +1975,7 @@ export const confirmWuguotaiBuyi: ResponseHandler = (state, general, pending, da
     const cardIdx = dying.hand.findIndex(c => c.id === card.id)
     if (cardIdx < 0) return
     dying.hand.splice(cardIdx, 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     recoverHp(state, dying, 1)
     addLog(state, `【${getGeneralName(dying)}】弃置${cardFullName(card)}并回复1点体力（${dying.hp}/${dying.maxHp}）`)
     if (dying.hand.length === 0) {
@@ -2033,7 +2034,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xuyou_sp_jinmie_discard', (
         if (at < 0) continue
         moved.push(...general.hand.splice(at, 1))
     }
-    state.discard.push(...moved)
+    enterDiscardPile(state, ...moved)
     addLog(state, `【${getGeneralName(general)}】【烬灭】弃置${moved.map(c => cardFullName(c)).join('、')}`)
 }) as ResponseHandler)
 

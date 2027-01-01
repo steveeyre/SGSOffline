@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "699e369d44731408a623f74f6aa5f6fe60246dd8814220224d62f826196e0f24",
+  "sourceHash": "915ec2ce73d005548fc8e2015a6a5c8d067d22afcfed1b865ae96b4a0633eb47",
   "group": {
     "id": "guanyinping",
     "name": "关银屏",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "88c162aa89a27713aa659a090faada3bb0a534608e782bee0073b8f0bd5167d1",
+      "sourceHash": "a871a12d550367a92a1feb46393be1adb4e8ac3a31251122616d5431f83691df",
       "general": {
         "id": "guanyinping",
         "name": "关银屏",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -86,7 +86,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-85.ts",
-                "count": 5
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-skills-3.ts",
@@ -203,7 +203,7 @@
       "generalRefs": {
         "implRefs": 4,
         "aiRefs": 2,
-        "checkRefs": 11,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -243,7 +243,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-85.ts",
-            "count": 5
+            "count": 6
           },
           {
             "file": "checks/engine/_checks-skills-3.ts",
@@ -382,7 +382,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 8,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 7,
             "registered": false,
             "implFiles": [
               {
@@ -419,7 +419,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-85.ts",
-                "count": 5
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-skills-3.ts",

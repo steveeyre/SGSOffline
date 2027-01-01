@@ -1279,6 +1279,16 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             || type === ResponseType.ATTACK_DUEL || type === ResponseType.AOE_ATTACK
             || type === ResponseType.PEACH_SAVE_ASK) {
             const responder = generals[pendingResponse.targetGeneralIndex]
+            if (generalIdHasSkill(responder?.generalId ?? '', 'guotu_weijie')) {
+                if (i === pendingResponse.targetGeneralIndex) return true
+                const pick = generals[i]
+                if (!pick?.alive) return true
+                if ((pick.handCount ?? 0) <= 0) return true
+                const selfGeneral = generals[pendingResponse.targetGeneralIndex]
+                if (!selfGeneral || getAttackRange(selfGeneral, pick, generals).distance !== 1) return true
+                setSelection({ selectedTargets: [i] })
+                return true
+            }
             const hasZhenshan =generalIdHasSkill(responder?.generalId ?? '', 'quancong_zhenshan')
             if (!hasZhenshan) return false
             if (i === pendingResponse.targetGeneralIndex) return true
@@ -2304,6 +2314,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     }
                                 }}
                             isViewing={isViewing}
+                            /* 己方只有一名武将时（斗地主 / 单挑 / 爬塔），名字、体力、装备都已在右下主视角卡与
+                               左下装备栏里，座位卡不再重复一遍：中央只留立绘、判定区与标记 */
+                            hideIdentity={myGenerals.length === 1}
                             onTooltipEnter={(e) => { const c = generalTooltipById(g.generalId, g.acquiredSkills, g); if (c) tooltipEnter(e, c) }}
                             onEquipTooltip={(e, card) => tooltipEnter(e, equipTooltipContent(card))}
                             onTextTooltip={(e, text) => tooltipEnter(e, { title: '', items: [{ name: '', desc: text }] })}
@@ -2316,11 +2329,11 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
             </div>
 
-            {/* 底边带：装备栏（左下） | 手牌 | 主视角（右下）。
+            {/* 底边带：手牌 | 装备栏（右端） | 主视角（右下，在右栏里）。
                 三块的位置由 CSS 的 order 决定，不靠 DOM 顺序——飞牌动画按 .hand-area 里的坐标算，
                 大段搬动 DOM 容易让起飞点算错。 */}
             <div className="hand-area">
-                {/* 左下角装备栏：画当前视角武将的四件装备。技能/响应允许拿装备区的牌时，
+                {/* 装备栏：画当前视角武将的五件装备，贴在右侧主视角卡旁。技能/响应允许拿装备区的牌时，
                     这一栏的牌自己亮起来、直接点选，走的是和手牌同一条选牌通道 */}
                 <EquipDock
                     general={displayGeneral}

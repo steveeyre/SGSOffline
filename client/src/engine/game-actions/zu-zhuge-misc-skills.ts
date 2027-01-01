@@ -71,7 +71,7 @@ import { registerDamageAftershock } from './damage-aftershock'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerResponseCardUseHook } from './response-card-use-hooks'
 import { notifyRecast } from './recast-hooks'
-import { registerCardLostHook } from './card-loss-hooks'
+import { registerCardLostHook, enterDiscardPile } from './card-loss-hooks'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerSkillResponse as _rs } from '../skill-registry'
 import { askPickCard, takeCardFromArea } from './skill-primitives'
@@ -437,7 +437,7 @@ function recastCardsDirect(state: GameState, general: GeneralInstance, cards: Ca
         const i = general.hand.findIndex(c => c.id === card.id)
         if (i < 0) continue
         const [removed] = general.hand.splice(i, 1)
-        state.discard.push(removed)
+        enterDiscardPile(state, removed)
         picked.push(removed)
     }
     const drawn = drawForGeneral(state, general, picked.length)
@@ -617,7 +617,10 @@ const ASK_FUYAO_YANG_PICK = 'zhugeguo_zu_fuyao_yang_pick'
 const ASK_FUYAO_YIN_PICK = 'zhugeguo_zu_fuyao_yin_pick'
 const ASK_FUYAO_TARGET = 'zhugeguo_zu_fuyao_target'
 const ASK_FUYAO_BORROW_TARGET = 'zhugeguo_zu_fuyao_borrow_target'
-const FUYAO_TRICKS = [
+// 单目标普通锦囊全集（与拾昔 SHIXI_SINGLE_TARGET_TRICKS 同一口径）：
+// 群体锦囊（南蛮/万箭/桃园/五谷/以逸待劳）、延时锦囊（乐不思蜀/兵粮寸断/闪电）、
+// 无懈可击、可指定多名目标的铁索连环均不在内。
+export const FUYAO_TRICKS: TrickCardName[] = [
     TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DRAW_TWO,
     TrickCardName.DUEL, TrickCardName.FIRE_ATTACK, TrickCardName.BORROW_SWORD,
 ]
@@ -1047,7 +1050,7 @@ registerSkillResponse(ResponseType.SKILL_AREA_PICK, ZHONGYUN_PICK, ((state, gene
     const hi = target.hand.findIndex(c => c.id === cardId)
     if (hi >= 0) {
         ;[removed] = target.hand.splice(hi, 1)
-        if (removed) state.discard.push(removed)
+        if (removed) enterDiscardPile(state, removed)
     } else if (cardId) {
         removed = takeCardFromArea(state, target, cardId, true)
     }
@@ -1524,7 +1527,7 @@ function removeDuanyangVictimCard(state: GameState, victim: GeneralInstance, id:
     const jz = (victim.judgeZone ?? []).findIndex(c => c.id === id)
     if (jz >= 0) {
         const [card] = victim.judgeZone.splice(jz, 1)
-        if (card) state.discard.push(card)
+        if (card) enterDiscardPile(state, card)
         return card
     }
     const removed = removeCardFromHandOrEquip(state, victim, id)
@@ -1575,7 +1578,7 @@ export function maybeHuangzuDuanyangEnd(state: GameState, general: GeneralInstan
             .filter(({ g, i }) => i !== selfIdx && g.alive)
             .map(({ i }) => i)
         if (candidates.length === 0) {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
             general.duanyangCards = []
             return
         }
@@ -1612,7 +1615,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'huangzu_shi_duanyang_ta
         const di = held.findIndex(c => c.id === declinedId)
         if (di >= 0) {
             const [back] = held.splice(di, 1)
-            state.discard.push(back)
+            enterDiscardPile(state, back)
             general.duanyangCards = held
         }
         addLog(state, `【${getGeneralName(general)}】【断鞅】放弃使用【杀】`)
@@ -1633,7 +1636,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'huangzu_shi_duanyang_ta
         card = heldList[heldAt]
         heldList.splice(heldAt, 1)
         general.duanyangCards = heldList
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     } else {
         card = state.discard.find(c => c.id === cardId) ?? virtualCardRegistry.get(cardId)
     }

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池 · 轮次 / 阶段 / 牌区状态触发与标记技能。
  * 技能文本以 generals.ts 为准。
@@ -497,7 +498,7 @@ registerDamageAftershock('afterDamage', 240, (ctx) => {
     target.xuelingyunAnzhiPhaseKey = phaseKey
     if (state.deck.length === 0) return
     const top = state.deck.shift()!
-    state.discard.push(top)
+    enterDiscardPile(state, top)
     markCentralCard(state, top)
     addLog(state, `【${getGeneralName(target)}】【暗织】受到伤害后判定：${cardFullName(top)}`)
     if (isRedSuit(top.suit)) {
@@ -1754,6 +1755,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUXIN_MINSHAN, ((stat
 // ═════════════════════════════════════════════════════════════
 
 const CAOZHEN_SHI_SIFENG = 'caozhen_shi_sifeng'
+const CAOZHEN_SHI_SIFENG_DISCARD = 'caozhen_shi_sifeng_discard'
 
 function suitIsRed(suit: CardSuit | string | undefined): boolean {
     return suit === CardSuit.HEART || suit === CardSuit.DIAMOND
@@ -1814,7 +1816,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CAOZHEN_SHI_SIFENG, (
     addLog(state, `【${getGeneralName(owner)}】【伺锋】将牌堆顶${cards.length}张牌作为“伺锋”扣置于${targetIdxs.map(i => `【${getGeneralName(state.generals[i])}】`).join('')}的武将牌上`)
 }) as ResponseHandler)
 
-// 伺锋②：其于回合内使用牌后，移去首张“伺锋”，颜色不同则其弃置一张手牌
+// 伺锋②：其于回合内使用牌后，移去首张“伺锋”，颜色不同则其弃置一张手牌（目标自选）
 registerCardUsedHook((state, user, card) => {
     if (!user.alive) return
     if (state.generals[state.activeGeneralIndex] !== user) return
@@ -1827,14 +1829,31 @@ registerCardUsedHook((state, user, card) => {
     const usedColor = cardColor(card)
     const remColor = cardColor(removed)
     if (usedColor !== 'none' && remColor !== 'none' && usedColor !== remColor && user.hand.length > 0) {
-        const idx = randomInt(user.hand.length)
-        const [lost] = user.hand.splice(idx, 1)
-        if (lost) {
-            discardCardsOf(state, user, [lost])
-            addLog(state, `【${getGeneralName(owner)}】【伺锋】颜色不同，【${getGeneralName(user)}】弃置${cardFullName(lost)}`)
-        }
+        askPickCard(state, user, CAOZHEN_SHI_SIFENG_DISCARD, '伺锋',
+            '选择一张手牌弃置', {
+                count: 1,
+                mode: 'discard',
+                candidateCardIds: user.hand.map(c => c.id),
+                extra: { caozhen_shi_sifeng_owner: indexOfGeneral(state, owner) },
+                immediate: true,
+            })
     }
 })
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, CAOZHEN_SHI_SIFENG_DISCARD, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, CAOZHEN_SHI_SIFENG)
+    const ids = ((data as { cardIds?: string[]; cardId?: string }).cardIds
+        ?? ((data as { cardId?: string }).cardId ? [(data as { cardId?: string }).cardId!] : []))
+        .filter((id, i, arr) => arr.indexOf(id) === i)
+    const lost = general.hand.find(c => c.id === ids[0])
+    if (!lost) return { error: '请选择一张手牌' }
+    state.pendingResponseQueue.shift()
+    const pos = general.hand.findIndex(h => h.id === lost.id)
+    general.hand.splice(pos, 1)
+    discardCardsOf(state, general, [lost])
+    const owner = state.generals[Number(ctx.caozhen_shi_sifeng_owner ?? -1)]
+    addLog(state, `【${getGeneralName(owner)}】【伺锋】颜色不同，【${getGeneralName(general)}】弃置${cardFullName(lost)}`)
+}) as ResponseHandler)
 
 // 伺锋③：其回合结束时，若有“伺锋”未移去，势曹真选择一项
 export function maybeCaozhenShiSifengTargetTurnEnd(state: GameState): void {
@@ -1880,7 +1899,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caozhen_shi_sifeng_t
         addLog(state, `【${getGeneralName(owner)}】【伺锋】获得【${getGeneralName(target)}】武将牌上的${stack.length}张“伺锋”`)
     } else if (action === 'damage') {
         target.caozhenShiSifeng = []
-        state.discard.push(...stack)
+        enterDiscardPile(state, ...stack)
         addLog(state, `【${getGeneralName(owner)}】【伺锋】移去【${getGeneralName(target)}】剩余的${stack.length}张“伺锋”`)
         if (owner.alive && target.alive) dealDamage(state, owner, target, 1)
     }
@@ -1903,6 +1922,7 @@ const CAOSONG_LILU_PICK = 'caosong_lilu_pick'
 const CAOSONG_YIZHENG = 'caosong_yizheng'
 const CAOXIAN_LINGXI = 'caoxian_lingxi'
 const CAOXIAN_ZHIFOU = 'caoxian_zhifou'
+const CAOXIAN_ZHIFOU_PICK = 'caoxian_zhifou_pick'
 const GUANNING_DUNSHI = 'guanning_dunshi'
 
 // ── 吕玲绮 · 帼武 / 妆戎 ──
@@ -2637,38 +2657,62 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoxian_zhifou_trigg
     const ti = readTargetIndices(data)[0]
     const target = ti !== undefined ? state.generals[ti] : undefined
     if (!target?.alive) return
-    if (opt === 1) {
-        if (target.hand.length > 0) {
-            const [card] = target.hand.splice(randomInt(target.hand.length), 1)
-            if (card) {
-                owner.caoxianYiCards = [...(owner.caoxianYiCards ?? []), card]
-                addLog(state, `【${getGeneralName(owner)}】【知否】令【${getGeneralName(target)}】将${cardFullName(card)}置入“翼”`)
-            }
-        } else {
-            addLog(state, `【${getGeneralName(target)}】没有手牌可置入“翼”`)
+    if (opt === 1 || opt === 2) {
+        const pool: Card[] = opt === 1
+            ? [...target.hand]
+            : [...target.hand, ...Object.values(target.equip).filter((c): c is Card => !!c)]
+        if (pool.length === 0) {
+            addLog(state, opt === 1 ? `【${getGeneralName(target)}】没有手牌可置入“翼”` : `【${getGeneralName(target)}】没有牌可弃置`)
+            return
         }
-    } else if (opt === 2) {
-        const pool: Card[] = [...target.hand]
-        for (const c of Object.values(target.equip)) if (c) pool.push(c)
-        const take: Card[] = []
-        while (take.length < 2 && pool.length > 0) {
-            const c = pool.splice(randomInt(pool.length), 1)[0]
-            if (!c) break
-            take.push(c)
-        }
-        for (const c of take) {
-            target.hand = target.hand.filter(x => x.id !== c.id)
-            for (const k of Object.keys(target.equip) as (keyof typeof target.equip)[]) {
-                if (target.equip[k]?.id === c.id) target.equip[k] = undefined
-            }
-        }
-        if (take.length > 0) {
-            discardCardsOf(state, target, take)
-            addLog(state, `【${getGeneralName(owner)}】【知否】令【${getGeneralName(target)}】弃置${take.map(c => cardFullName(c)).join('、')}`)
-        }
+        askPickCard(state, target, CAOXIAN_ZHIFOU_PICK, '知否',
+            opt === 1 ? '选择一张手牌置入“翼”' : '选择两张牌弃置', {
+                count: opt === 1 ? 1 : 2,
+                minCount: opt === 1 ? 1 : 2,
+                mode: 'discard',
+                candidateCardIds: pool.map(c => c.id),
+                extra: {
+                    caoxian_zhifou_opt: opt,
+                    caoxian_zhifou_target: indexOfGeneral(state, target),
+                    caoxian_zhifou_owner: indexOfGeneral(state, owner),
+                },
+                immediate: true,
+            })
     } else if (opt === 3) {
         loseHp(state, target, 1)
         addLog(state, `【${getGeneralName(owner)}】【知否】令【${getGeneralName(target)}】失去1点体力`)
+    }
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, CAOXIAN_ZHIFOU_PICK, ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, CAOXIAN_ZHIFOU)
+    const opt = Number(ctx.caoxian_zhifou_opt)
+    const owner = state.generals[Number(ctx.caoxian_zhifou_owner ?? -1)]
+    const target = general
+    const targetIdx = Number(ctx.caoxian_zhifou_target ?? -1)
+    if (targetIdx >= 0 && targetIdx !== indexOfGeneral(state, general)) return { error: '不是你需要响应' }
+    const ids = ((data as { cardIds?: string[]; cardId?: string }).cardIds
+        ?? ((data as { cardId?: string }).cardId ? [(data as { cardId?: string }).cardId!] : []))
+        .filter((id, i, arr) => arr.indexOf(id) === i)
+    const inPool = (id: string) =>
+        target.hand.some(c => c.id === id) || Object.values(target.equip).some(c => c?.id === id)
+    const rows: Card[] = []
+    for (const id of ids) {
+        if (!inPool(id)) continue
+        const detached = detachCardFromHandOrEquip(state, target, id)
+        if ('error' in detached) continue
+        rows.push(detached)
+    }
+    const need = opt === 1 ? 1 : 2
+    if (rows.length !== need) return { error: `请选择${need}张牌` }
+    state.pendingResponseQueue.shift()
+    if (opt === 1) {
+        const card = rows[0]
+        if (owner?.alive) owner.caoxianYiCards = [...(owner.caoxianYiCards ?? []), card]
+        addLog(state, `【${getGeneralName(owner)}】【知否】令【${getGeneralName(target)}】将${cardFullName(card)}置入“翼”`)
+    } else {
+        discardCardsOf(state, target, rows)
+        addLog(state, `【${getGeneralName(owner)}】【知否】令【${getGeneralName(target)}】弃置${rows.map(c => cardFullName(c)).join('、')}`)
     }
 }) as ResponseHandler)
 

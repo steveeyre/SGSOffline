@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池：SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 胡遵 / 魏讽。
  *
@@ -170,7 +171,7 @@ function pickedIdsOf(data: any): string[] {
 }
 
 function sendToDiscard(state: GameState, cards: Card[]): void {
-    for (const c of cards) state.discard.push(c)
+    for (const c of cards) enterDiscardPile(state, c)
 }
 
 function removeFromHand(general: GeneralInstance, cardId: string): Card | undefined {
@@ -550,7 +551,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_QINGTAN_SUIT, ((s
             const drew = drawToHand(state, g, 1)
             addLog(state, `【清谈】${getGeneralName(g)}展示${cardFullName(card)}（${chosen}），摸${drew.length}张牌`)
         } else {
-            state.discard.push(card)
+            enterDiscardPile(state, card)
         }
     }
     general.heyanQingtanSelections = []
@@ -1345,7 +1346,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUZUN_ZHANTAO, ((stat
     const judgeCards = drawCards(state, 1)
     const judge = judgeCards[0]
     if (!judge) return
-    state.discard.push(judge)
+    enterDiscardPile(state, judge)
     addLog(state, `【${getGeneralName(huzun)}】【斩涛】判定：${cardFullName(judge)}（伤害牌点数${card.value}）`)
     if (judge.value > card.value) {
         addLog(state, `【${getGeneralName(huzun)}】【斩涛】判定点数大于伤害牌，视为对${getGeneralName(attacker)}使用一张【杀】`)

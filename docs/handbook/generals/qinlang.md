@@ -3,7 +3,7 @@ schema: 3
 id: qinlang
 name: 秦朗
 status: auto-draft
-sourceHash: bc4a81c97e88a90e4bb5b85ab332e009eba06508acd817f78ad401e86e2141b3
+sourceHash: 6bd317f337768cba46e7104cfbf990bc94c43c2a4f9512d0513817e6a9efe264
 guideCovers: ["卖血安全线·贤膺","转化优先级·贤膺"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·贤膺","转化优先级·贤膺"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`bc4a81c97e88`
+- 本文件源哈希：`6bd317f33776`
 - 同族其他技能组（技能组不同，不合并）：[SP秦朗（qinlang_sp）](../generals/qinlang_sp.md)
 
 - 体力/性别/势力：3 / male / wei
@@ -33,7 +33,7 @@ guideCovers: ["卖血安全线·贤膺","转化优先级·贤膺"]
 
 - 秦朗（qinlang） · `qinlang_xianying`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：准备阶段，或当你受到伤害后，你可以摸两张牌，弃置任意张牌（不能为你本轮以此法弃置过的牌的数量）。若弃置的牌牌名均相同，你可以于当前回合结束时视为使用之。
-  - 引用：实现 11 处（`src/engine/game-actions/damage-triggers.ts`×3、`src/engine/game-actions/skill-asks-branches.ts`×3、`src/engine/game-actions/skill-hooks.ts`×3 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 1 处（`checks/engine/_checks-zero-assert.ts`×1）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/damage-triggers.ts`×3、`src/engine/game-actions/skill-asks-branches.ts`×3、`src/engine/game-actions/skill-hooks.ts`×3 等 5 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 2 处（`checks/engine/_checks-ai-b.ts`×1、`checks/engine/_checks-zero-assert.ts`×1）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

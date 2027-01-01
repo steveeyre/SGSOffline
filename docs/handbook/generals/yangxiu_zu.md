@@ -3,7 +3,7 @@ schema: 3
 id: yangxiu_zu
 name: 族杨修
 status: auto-draft
-sourceHash: 66eece0a2d9bf206a155aeb7a73563568c4acd686b7db5737bd6777791a56180
+sourceHash: 63f1712792797e4235f51cc829e8ed935577796785bb70c41f9401256dfa3bec
 guideCovers: ["判定与控顶·捷悟","补牌分配·捷悟","补牌分配·高视","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["判定与控顶·捷悟","补牌分配·捷悟","补牌分配·�
 - 审校优先级：15（变体（族）；长文本技能：捷悟）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`66eece0a2d9b`
+- 本文件源哈希：`63f171279279`
 - 同族其他技能组（技能组不同，不合并）：[杨修（yangxiu）](../generals/yangxiu.md)
 
 - 体力/性别/势力：3 / male / wei

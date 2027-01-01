@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3fb90cd264f3416234f5d353fbe65252315e96dd43ead293d7b3e83f19540f3f",
+  "sourceHash": "10a50f0c6e0b36e6142e4f1156da0c4299fb03da7738b73f89376cd9af874ec6",
   "group": {
     "id": "shixie",
     "name": "士燮",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f66e9e91c381c4affe947756f491c52f51d8b3b54d2dce0dc51f1b576f37ca02",
+      "sourceHash": "a6e15d7b893f78d147806036720284bd01af51f3465c367604c7eaad941f33a9",
       "general": {
         "id": "shixie",
         "name": "士燮",
@@ -85,7 +85,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -105,12 +105,12 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-shixie.ts",
+                "file": "checks/engine/_checks-brawl-offense-80.ts",
                 "count": 4
               },
               {
-                "file": "checks/engine/_checks-brawl-offense-80.ts",
-                "count": 1
+                "file": "checks/engine/_checks-shixie.ts",
+                "count": 4
               }
             ]
           }
@@ -373,7 +373,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 8,
             "registered": false,
             "implFiles": [
               {
@@ -393,12 +393,12 @@
             ],
             "checkFiles": [
               {
-                "file": "checks/engine/_checks-shixie.ts",
+                "file": "checks/engine/_checks-brawl-offense-80.ts",
                 "count": 4
               },
               {
-                "file": "checks/engine/_checks-brawl-offense-80.ts",
-                "count": 1
+                "file": "checks/engine/_checks-shixie.ts",
+                "count": 4
               }
             ]
           }

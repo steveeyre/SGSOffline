@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4f0ec7c27ba87578b45dfeb8bb202ddbaac5afd2cadf3d851e788d8f866274f7",
+  "sourceHash": "ae3abfe6d8d0dd2de0cad599a30fdbaf6bbb2b5f842f08ee769833b58cf7d3cf",
   "group": {
     "id": "yangzhong_zu",
     "name": "族杨众",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a08247210d151bee97bf6000c9a68d9f3067ffeb2dde62871c6cdd8dfab4d955",
+      "sourceHash": "b3f196b35af687e8831d25787b9ae0e00e8b30bfdf05de5755a76da7e027b470",
       "general": {
         "id": "yangzhong_zu",
         "name": "族杨众",
@@ -86,7 +86,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -121,6 +121,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ai.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-25.ts",
                 "count": 2
@@ -189,7 +193,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 14,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -219,8 +223,12 @@
             "count": 1
           },
           {
+            "file": "checks/engine/_checks-ai-strategy-ai.ts",
+            "count": 3
+          },
+          {
             "file": "checks/engine/_checks-brawl-offense-87.ts",
-            "count": 2
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-skills-1b.ts",
@@ -454,7 +462,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 7,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -489,6 +497,10 @@
               }
             ],
             "checkFiles": [
+              {
+                "file": "checks/engine/_checks-ai-strategy-ai.ts",
+                "count": 2
+              },
               {
                 "file": "checks/engine/_checks-spec-optional-25.ts",
                 "count": 2

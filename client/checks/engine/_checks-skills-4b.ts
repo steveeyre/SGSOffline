@@ -17,6 +17,8 @@ import { finishJudgePhaseAndContinue, runTurnStart, handleDiscard, handleEndTurn
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { aiRespond } from '../../src/engine/local-ai'
+import { respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'
+import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
 import { getSkillHandler } from '../../src/engine/skill-registry'
 import { maybeCaoshuangShanzhuanEnd, maybeKuangbiEnd, maybeKuangbiStart, maybeSunjianShanJuelie, maybeZhujunCuipo, maybeZhurongMouYalian, maybeZhujunShanJujiang } from '../../src/engine/game-actions/wangyun-zu-skills'
@@ -971,7 +973,7 @@ console.log('[新增武将]')
 }
 
 {
-    // 牙镰（谋祝融）：阶段结束时，若此阶段失去过【杀】（不因使用）则询问任意名目标
+    // 牙镰（谋祝融）：阶段结束时，若此阶段失去过【杀】（不因使用）先人工确认，确认后再由玩家选任意名目标
     const s = build(['zhurong_mou', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1215)
     s.turnSerial = 1215
     const zrm = s.generals[3]
@@ -981,13 +983,48 @@ console.log('[新增武将]')
     s.discard.push(lost)
     markCentralCard(s, lost)
     s.generals[0].hand = [card('yl-t1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    for (let i = 1; i < s.generals.length; i++) {
+        if (s.generals[i] !== zrm) {
+            s.generals[i].hand = [
+                card(`yl-h${i}a`, BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+                card(`yl-h${i}b`, BasicCardName.DODGE, CardSuit.CLUB, 5),
+            ]
+        }
+    }
     maybeZhurongMouYalian(s, zrm, 'action')
-    check('牙镰：失去过【杀】的阶段结束视为对合格角色使用火【杀】',
+    const yaConfirm = findPending(s, 'zhurong_mou_yalian')
+    check('牙镰：失去过【杀】的阶段结束先挂确认询问', !!yaConfirm, queue(s))
+    check('牙镰：未确认前不自动视为使用火【杀】',
+        !s.pendingResponseQueue.some((q) => q.type === ResponseType.DODGE), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const yaTarget = findPending(s, 'zhurong_mou_yalian_target')
+    check('牙镰：确认后进入人工选目标窗口',
+        !!yaTarget && Array.isArray((yaTarget.context as any)?.candidateIndices)
+        && (yaTarget.context as any).candidateIndices.join(',') === '0', queue(s))
+    check('牙镰：选目标前仍不自动使用火【杀】',
+        !s.pendingResponseQueue.some((q) => q.type === ResponseType.DODGE), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    check('牙镰：玩家选定目标后才视为对其使用火【杀】',
         s.pendingResponseQueue.some((q) => q.type === ResponseType.DODGE), queue(s))
     // 本阶段已结算过：同一阶段键不再重复触发
     const queuedBefore = s.pendingResponseQueue.length
     maybeZhurongMouYalian(s, zrm, 'action')
     check('牙镰：同一阶段只结算一次', s.pendingResponseQueue.length === queuedBefore)
+    // 取消分支：确认后选择不发动，不自动结算
+    const s2 = build(['zhurong_mou', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1216)
+    s2.turnSerial = 1216
+    const zrm2 = s2.generals[3]
+    const lost2 = card('yl-2', BasicCardName.ATTACK, CardSuit.SPADE, 9)
+    lost2.discardTurn = s2.turnSerial
+    lost2.usedTurnSerial = undefined
+    s2.discard.push(lost2)
+    markCentralCard(s2, lost2)
+    s2.generals[0].hand = [card('yl-t2', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    maybeZhurongMouYalian(s2, zrm2, 'action')
+    handleRespond(s2, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('牙镰：点「不发动」不进入选目标、不使用火【杀】',
+        !findPending(s2, 'zhurong_mou_yalian_target')
+        && !s2.pendingResponseQueue.some((q) => q.type === ResponseType.DODGE), queue(s2))
 }
 
 console.log('[技能实现：契心 / 智对 / 探乱]')
@@ -1055,14 +1092,78 @@ console.log('[技能实现：契心 / 智对 / 探乱]')
     maybeZhongyuZhidui(s, other, card('zd-o1', BasicCardName.ATTACK, CardSuit.SPADE, 8))
     const before = zy.hand.length
     maybeZhongyuZhidui(s, zy, card('zd-o2', BasicCardName.ATTACK, CardSuit.HEART, 9))
-    check('智对：与别人刚使用的牌同字同类别则摸两张',
-        zy.hand.length === before + 2, `${before}→${zy.hand.length}`)
+    const zdPending = findPending(s, 'zhongyu_zhidui')
+    const zdOpts = ((zdPending?.context as any)?.options ?? []).map((o: any) => o.action)
+    check('智对：同字同类别先弹出“摸两张/不计入次数”二选一窗口，不自动摸牌',
+        !!zdPending && zy.hand.length === before
+        && zdOpts.includes('draw2') && zdOpts.includes('nocount'),
+        `${queue(s)} hand=${zy.hand.length}`)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'draw2' } as any)
+    check('智对：选择摸两张牌后摸两张', zy.hand.length === before + 2, `${before}→${zy.hand.length}`)
+    // 选择“令此牌不计入次数”：回退出杀额度并清掉此杀已计次标记
+    const sZdN = build(['zhongyu', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 13114)
+    sZdN.turnSerial = 13114
+    sZdN.turnPhase = TurnPhase.ACTION
+    sZdN.activeGeneralIndex = 3
+    const zyN = sZdN.generals[3]
+    const zyOtherN = sZdN.generals[0]
+    const zdUsedSlash = card('zd-n-sha', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC, { attackCountedThisTurn: true })
+    sZdN.discard.push(zdUsedSlash)
+    sZdN.attackUsedThisTurn = 1
+    zyN.hand = [card('zd-n-next', BasicCardName.ATTACK, CardSuit.HEART, 9)]
+    maybeZhongyuZhidui(sZdN, zyOtherN, card('zd-n-o1', BasicCardName.ATTACK, CardSuit.CLUB, 7))
+    maybeZhongyuZhidui(sZdN, zyN, zdUsedSlash)
+    check('智对：不同状态再次触发二选一询问', !!findPending(sZdN, 'zhongyu_zhidui'), queue(sZdN))
+    handleRespond(sZdN, HUMAN_PLAYER_ID, { action: 'nocount' } as any)
+    check('智对：选择不计入次数后出杀额度退回、此杀标记清除',
+        sZdN.attackUsedThisTurn === 0 && zdUsedSlash.attackCountedThisTurn === false,
+        `${sZdN.attackUsedThisTurn}/${zdUsedSlash.attackCountedThisTurn}`)
+    // AI：已到出杀次数上限且手里还有【杀】时选“不计入次数”，否则摸两张
+    const sZdAi = build(['sunquan', 'zhenji', 'guojia'], ['zhongyu', 'caocao', 'huatuo'], 13115)
+    sZdAi.attackUsedThisTurn = 1
+    const zdAiSlash = card('zd-ai-sha', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC, { attackCountedThisTurn: true })
+    sZdAi.discard.push(zdAiSlash)
+    sZdAi.generals[0].hand = [card('zd-ai-next', BasicCardName.ATTACK, CardSuit.HEART, 9)]
+    const zdAiPayload: any = {}
+    respondSkillActivateConfirm(sZdAi, AI_PLAYER_ID, {
+        skillId: 'zhongyu_zhidui',
+        options: [{ action: 'draw2' }, { action: 'nocount' }],
+        zhongyu_zhidui_card_id: zdAiSlash.id,
+    } as any, 0, zdAiPayload)
+    check('智对 AI：到出杀上限且仍有杀可出时选“不计入次数”', zdAiPayload.action === 'nocount', zdAiPayload)
+    const sZdAi2 = build(['sunquan', 'zhenji', 'guojia'], ['zhongyu', 'caocao', 'huatuo'], 13116)
+    sZdAi2.attackUsedThisTurn = 1
+    sZdAi2.discard.push(card('zd-ai2-sha', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC, { attackCountedThisTurn: true }))
+    const zdAi2Payload: any = {}
+    respondSkillActivateConfirm(sZdAi2, AI_PLAYER_ID, {
+        skillId: 'zhongyu_zhidui',
+        options: [{ action: 'draw2' }, { action: 'nocount' }],
+        zhongyu_zhidui_card_id: 'zd-ai2-sha',
+    } as any, 0, zdAi2Payload)
+    check('智对 AI：没有后续【杀】时选摸两张', zdAi2Payload.action === 'draw2', zdAi2Payload)
     // 牌名字数与类别都不同 → 本回合失效
     maybeZhongyuZhidui(s, zy, card('zd-e', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON }))
     check('智对：与上一张均不同则本回合失效', zy.zhiduiDisabledTurn === s.turnSerial, zy.zhiduiDisabledTurn)
+    // 智对：二选一窗口可放弃——不摸牌、不回退出杀额度、不写本回合失效
+    const sZdD = build(['zhongyu', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 13117)
+    sZdD.turnSerial = 13117
+    sZdD.turnPhase = TurnPhase.ACTION
+    sZdD.activeGeneralIndex = 3
+    const zyD = sZdD.generals[3]
+    const zdUsedD = card('zd-d-sha', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC, { attackCountedThisTurn: true })
+    sZdD.discard.push(zdUsedD)
+    sZdD.attackUsedThisTurn = 1
+    zyD.hand = [card('zd-d-next', BasicCardName.ATTACK, CardSuit.HEART, 9)]
+    maybeZhongyuZhidui(sZdD, zyD, zdUsedD)
+    handleRespond(sZdD, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('智对：放弃二选一不摸牌且不改出杀额度',
+        zyD.hand.length === 1 && sZdD.attackUsedThisTurn === 1
+        && zdUsedD.attackCountedThisTurn === true && zyD.zhiduiDisabledTurn === undefined,
+        `hand=${zyD.hand.length} attackUsed=${sZdD.attackUsedThisTurn}/${zdUsedD.attackCountedThisTurn} disabled=${zyD.zhiduiDisabledTurn}`)
 }
 
+console.log('[探乱：被无懈抵消后蛮后复位]')
 {
     // 探乱：被【无懈可击】抵消同样令“蛮后”视为未发动过
     const s = build(['zhurong_sp', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1312)
@@ -3256,6 +3357,49 @@ console.log('[界祝融：烈刃改为「使用【杀】指定目标后」拼点
     check('抚循：牌已交给目标（自己少一张、目标多一张）',
         wh.hand.length === before - 1 && foe.hand.some((c: any) => c.id === 'fx-1'),
         `${before}->${wh.hand.length} / 目标 ${foe.hand.map((c: any) => c.id).join(',')}`)
+}
+
+{
+    // 震泽（公孙度）：AI 不能永远走默认 decline；按大小关系与敌我收益在流失/回复/放弃间选择
+    const zzOpts = [
+        { action: 'damage', label: '令大小关系不同的角色失去1点体力' },
+        { action: 'heal', label: '令大小关系相同的角色回复1点体力' },
+        { action: 'decline', label: '不发动' },
+    ]
+    const zzS1 = build(['gongsundu', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 13118)
+    const zzSelf1 = zzS1.generals[3]
+    zzSelf1.hp = 2; zzSelf1.maxHp = 4; zzSelf1.hand = Array.from({ length: 2 }, (_, i) => card('zz1-s' + i, BasicCardName.DODGE, CardSuit.HEART, 2 + i))
+    zzS1.generals[0].hp = 1; zzS1.generals[0].maxHp = 4; zzS1.generals[0].hand = Array.from({ length: 2 }, (_, i) => card('zz1-e0' + i, BasicCardName.DODGE, CardSuit.CLUB, 2 + i))
+    zzS1.generals[1].hp = 2; zzS1.generals[1].maxHp = 4; zzS1.generals[1].hand = Array.from({ length: 3 }, (_, i) => card('zz1-e1' + i, BasicCardName.DODGE, CardSuit.CLUB, 2 + i))
+    zzS1.generals[2].hp = 2; zzS1.generals[2].maxHp = 4; zzS1.generals[2].hand = Array.from({ length: 2 }, (_, i) => card('zz1-e2' + i, BasicCardName.DODGE, CardSuit.SPADE, 2 + i))
+    for (const i of [4, 5]) {
+        zzS1.generals[i].hp = 4; zzS1.generals[i].maxHp = 4
+        zzS1.generals[i].hand = Array.from({ length: 4 }, (_, j) => card(`zz1-a${i}-${j}`, BasicCardName.DODGE, CardSuit.HEART, 2 + j))
+    }
+    const zzPick1 = pickSkillOption(zzS1, zzSelf1 as any, zzSelf1.playerId, 'gongsundu_zhenze', zzOpts, {})
+    check('震泽 AI：敌方异关系更值得流失且不误伤己方时选“流失”', zzPick1 === 'damage', zzPick1)
+
+    const zzS2 = build(['gongsundu', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 13119)
+    const zzSelf2 = zzS2.generals[3]
+    zzSelf2.hp = 1; zzSelf2.maxHp = 4; zzSelf2.hand = [card('zz2-s0', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    zzS2.generals[4].hp = 2; zzS2.generals[4].maxHp = 4; zzS2.generals[4].hand = Array.from({ length: 2 }, (_, i) => card('zz2-a0' + i, BasicCardName.DODGE, CardSuit.HEART, 2 + i))
+    zzS2.generals[5].hp = 4; zzS2.generals[5].maxHp = 4; zzS2.generals[5].hand = Array.from({ length: 4 }, (_, i) => card('zz2-a1' + i, BasicCardName.DODGE, CardSuit.HEART, 2 + i))
+    for (const i of [0, 1, 2]) {
+        zzS2.generals[i].hp = 3; zzS2.generals[i].maxHp = 3
+        zzS2.generals[i].hand = Array.from({ length: 3 }, (_, j) => card(`zz2-e${i}-${j}`, BasicCardName.DODGE, CardSuit.CLUB, 2 + j))
+    }
+    const zzPick2 = pickSkillOption(zzS2, zzSelf2 as any, zzSelf2.playerId, 'gongsundu_zhenze', zzOpts, {})
+    check('震泽 AI：己方残血同关系且敌方无流失收益时选“回复”', zzPick2 === 'heal', zzPick2)
+
+    const zzS3 = build(['gongsundu', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 13120)
+    const zzSelf3 = zzS3.generals[3]
+    for (let i = 0; i < zzS3.generals.length; i++) {
+        const g = zzS3.generals[i]
+        g.maxHp = 4; g.hp = 4
+        g.hand = Array.from({ length: 4 }, (_, j) => card(`zz3-${i}-${j}`, BasicCardName.DODGE, CardSuit.HEART, 2 + j))
+    }
+    const zzPick3 = pickSkillOption(zzS3, zzSelf3 as any, zzSelf3.playerId, 'gongsundu_zhenze', zzOpts, {})
+    check('震泽 AI：双方全满无收益时选“不发动”', zzPick3 === 'decline', zzPick3)
 }
 
 finishChecks('检查')

@@ -166,9 +166,10 @@ console.log('[SP孙权 / SP吕蒙]')
 }
 
 {
-    // 博图：本回合四种花色齐备 ⇒ 每轮限 1 次
+    // 博图：本回合四种花色齐备 ⇒ 每轮限 1 次；SP吕蒙走独立技能 id
     const s = build(['lvmeng_sp', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 3805)
     const me = s.generals[ME]
+    me.playerId = 'me'
     me.discardBaseline = []
     for (let i = 0; i < 4; i++) {
         const c = card(`b${i}`, 'slash', suits[i], 7)
@@ -178,10 +179,104 @@ console.log('[SP孙权 / SP吕蒙]')
     }
     const first = maybeLvmengSpBotu(s, me)
     check('博图：四种花色齐备时挂起额外回合询问', first && s.pendingResponseQueue.length === 1, String(first))
-    check('博图：确认入口复用界吕蒙的结算', (s.pendingResponseQueue[0]?.context as any)?.skillId === 'lvmeng_jie_botu',
+    check('博图：SP吕蒙使用独立技能 id（不是界吕蒙的 lvmeng_jie_botu）',
+        (s.pendingResponseQueue[0]?.context as any)?.skillId === LVMENG_SP_BOTU,
         (s.pendingResponseQueue[0]?.context as any)?.skillId)
+    check('博图：确认前不预先扣减本轮次数', (me.spBotuUses ?? 0) === 0, me.spBotuUses)
+    handleRespond(s, 'me', { action: 'confirm' } as any)
+    check('博图：确认后才记本轮已发动一次', me.spBotuRound === s.roundSerial && me.spBotuUses === 1,
+        `${me.spBotuRound}/${me.spBotuUses} round=${s.roundSerial}`)
     s.pendingResponseQueue.length = 0
     check('博图：同一轮第二次不再触发', maybeLvmengSpBotu(s, me) === false, '')
+}
+
+{
+    // 博图（SP吕蒙）：点「不发动」不消耗本轮次数，下一回合仍可再问
+    const s = build(['lvmeng_sp', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 3807)
+    const me = s.generals[ME]
+    me.playerId = 'me'
+    me.discardBaseline = []
+    const fillSuits = (tag: string) => {
+        for (let i = 0; i < 4; i++) {
+            const c = card(`${tag}${i}`, 'slash', suits[i], 7)
+            c.discardTurn = s.turnSerial
+            s.discard.push(c)
+            markCentralCard(s, c)
+        }
+    }
+    fillSuits('bd')
+    check('博图：先挂起询问', maybeLvmengSpBotu(s, me) === true, s.pendingResponseQueue.length)
+    handleRespond(s, 'me', { action: 'decline' } as any)
+    check('博图：放弃不消耗本轮次数', (me.spBotuUses ?? 0) === 0 && (me.spBotuRound ?? -1) !== s.roundSerial,
+        `${me.spBotuRound}/${me.spBotuUses}`)
+    // 同一轮下一回合重新满足条件 → 仍可询问
+    s.turnSerial = (s.turnSerial ?? 0) + 1
+    me.skillsUsedThisTurn = []
+    fillSuits('be')
+    const again = maybeLvmengSpBotu(s, me)
+    check('博图：放弃后同一轮下一回合仍可再次询问', again === true, `${again}/${s.pendingResponseQueue.length}`)
+}
+
+{
+    // 揭江后克己 1→2、博图每轮限 1→2 次
+    const s = build(['lvmeng_sp', 'caocao', 'guojia'], ['zhenji', 'simayi', 'xiahoudun'], 3808)
+    const me = s.generals[ME]
+    me.playerId = 'me'
+    me.maxHp = 3; me.hp = 3
+    me.jiejiangBoost = 1
+    me.hand = [
+        card('jj-k1', 'slash', CardSuit.SPADE, 7),
+        card('jj-k2', 'dodge', CardSuit.HEART, 8),
+        card('jj-k3', 'peach', CardSuit.DIAMOND, 9),
+    ]
+    s.attackUsedThisTurn = 0
+    for (let i = 0; i < 4; i++) s.deck.push(card(`jj-q${i}`, 'dodge', suits[i % 4], 4 + i))
+    const handled = maybeLvmengSpKeji(s, me, () => {})
+    check('克己（揭江后）：弃牌阶段入口仍询问', handled && s.pendingResponseQueue.length === 1,
+        `${handled}/${s.pendingResponseQueue.length}`)
+    handleRespond(s, 'me', { action: 'keji_yes' } as any)
+    const pickCtx = s.pendingResponseQueue[0]?.context as any
+    check('克己（揭江后）：需弃 2 张并交由玩家选牌',
+        pickCtx?.skillId === `${LVMENG_SP_KEJI}_pick`
+        && (pickCtx?.count === 2 || pickCtx?.lvmeng_sp_keji_pickCount === 2),
+        `${pickCtx?.skillId}/${pickCtx?.count}/${pickCtx?.lvmeng_sp_keji_pickCount}`)
+    handleRespond(s, 'me', { cardIds: ['jj-k1', 'jj-k2'] } as any)
+    check('克己（揭江后）：弃 2 张并摸 2 张（3 → 3）',
+        me.hand.length === 3 && !me.hand.some(c => c.id === 'jj-k1' || c.id === 'jj-k2'),
+        me.hand.map(c => c.id))
+
+    // 博图：同一轮可发动两次，第三次才被轮限挡住
+    me.skillsUsedThisTurn = []
+    me.spBotuRound = undefined
+    me.spBotuUses = undefined
+    s.roundSerial = 5
+    s.pendingResponseQueue = []
+    const fill = (tag: string) => {
+        for (let i = 0; i < 4; i++) {
+            const c = card(`${tag}${i}`, 'slash', suits[i], 7 + i)
+            c.discardTurn = s.turnSerial
+            s.discard.push(c)
+            markCentralCard(s, c)
+        }
+    }
+    fill('bg1')
+    check('博图（揭江后）：第一回合可发动', maybeLvmengSpBotu(s, me) === true, s.pendingResponseQueue.length)
+    handleRespond(s, 'me', { action: 'confirm' } as any)
+    check('博图（揭江后）：第一次计数为 1', me.spBotuUses === 1, me.spBotuUses)
+    s.turnSerial = (s.turnSerial ?? 0) + 1
+    s.roundSerial = 5
+    me.skillsUsedThisTurn = []
+    fill('bg2')
+    check('博图（揭江后）：同一轮第二回合仍可发动（上限 2）',
+        maybeLvmengSpBotu(s, me) === true, `${me.spBotuUses}/${s.pendingResponseQueue.length}`)
+    handleRespond(s, 'me', { action: 'confirm' } as any)
+    check('博图（揭江后）：第二次计数为 2', me.spBotuUses === 2, me.spBotuUses)
+    s.turnSerial = (s.turnSerial ?? 0) + 1
+    s.roundSerial = 5
+    me.skillsUsedThisTurn = []
+    fill('bg3')
+    check('博图（揭江后）：同一轮第三次被轮限挡住',
+        maybeLvmengSpBotu(s, me) === false, `uses=${me.spBotuUses} round=${s.roundSerial}/${me.spBotuRound}`)
 }
 
 {

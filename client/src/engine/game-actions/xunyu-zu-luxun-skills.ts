@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：SP荀彧（迴策 / 异合 / 赍志）、族荀彧（定安 / 抚宁 / 蹈节）、SP陆逊（谄谀 / 从风）。
  *
@@ -175,7 +176,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xunyu_zu_dingan_2', 
         for (const c of dropped) {
             const i = victim.hand.indexOf(c)
             if (i >= 0) victim.hand.splice(i, 1)
-            state.discard.push(c)
+            enterDiscardPile(state, c)
         }
         addLog(state, `【${getGeneralName(general)}】【定安】令【${getGeneralName(victim)}】弃置${dropped.length}张${cardDisplaySafe(dropped[0])}`)
     }
@@ -320,7 +321,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xunyu_funing_discard', ((st
         if (at < 0) continue
         moved.push(...general.hand.splice(at, 1))
     }
-    state.discard.push(...moved)
+    enterDiscardPile(state, ...moved)
     addLog(state, `【${getGeneralName(general)}】【抚宁】弃置${moved.map(c => cardFullName(c)).join('、')}，手牌调整至${general.maxHp}张`)
 }) as ResponseHandler)
 
@@ -347,7 +348,7 @@ const runChanju = (state: GameState, general: GeneralInstance, data: { targetInd
     const take = (g: GeneralInstance, card: Card) => {
         const i = g.hand.findIndex(c => c.id === card.id)
         if (i >= 0) g.hand.splice(i, 1)
-        state.discard.push(card)
+        enterDiscardPile(state, card)
     }
     take(general, own)
     take(target, opp)

@@ -271,6 +271,10 @@ export interface PendingDamageTail {
     jiushiFlippedAtDamage: boolean
     preAdjustAmount: number
     armorBroken: number
+    /** 此次伤害使目标进入了濒死状态（伤害尾在濒死结算结束后续接） */
+    enteredDying?: boolean
+    /** 黩武（界诸葛恪）：伤害来源下标；濒死结算后目标存活时触发后续 */
+    duwuJieOwnerIndex?: number
 }
 
 export interface GameState {

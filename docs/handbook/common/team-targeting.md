@@ -3,7 +3,7 @@ schema: 3
 id: team-targeting
 title: 目标选择与队友协作
 status: auto-draft
-sourceHash: c0791fcdc78d5ce612117cb9b892f1b170594775e23b908e933c6765db14f40f
+sourceHash: 2de2ef6cda0547a9aa34e5be5c8e7c4e6c3be063b98df112b7e5c1d348e380c6
 ---
 
 # 通用操作逻辑：目标选择与队友协作
@@ -99,6 +99,7 @@ sourceHash: c0791fcdc78d5ce612117cb9b892f1b170594775e23b908e933c6765db14f40f
 - [董允（dongyun）](../generals/dongyun.md)
 - [星董允（dongyun_xing）](../generals/dongyun_xing.md)
 - [董昭（dongzhao）](../generals/dongzhao.md)
+- [谋董昭（dongzhao_mou）](../generals/dongzhao_mou.md)
 - [SP董昭（dongzhao_sp）](../generals/dongzhao_sp.md)
 - [界董卓（dongzhuo）](../generals/dongzhuo.md)
 - [星董卓（dongzhuo_xing）](../generals/dongzhuo_xing.md)
@@ -132,6 +133,7 @@ sourceHash: c0791fcdc78d5ce612117cb9b892f1b170594775e23b908e933c6765db14f40f
 - [郭嘉 / 界郭嘉（guojia）](../generals/guojia&guojia_jie.md)
 - [谋郭嘉（guojia_mou）](../generals/guojia_mou.md)
 - [SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
+- [郭图（guotu）](../generals/guotu.md)
 - [闪郭照（guozhao_shan）](../generals/guozhao_shan.md)
 - [顾雍 / 界顾雍（guyong）](../generals/guyong&guyong_jie.md)
 - [界韩当（handang_jie）](../generals/handang_jie.md)
@@ -258,6 +260,7 @@ sourceHash: c0791fcdc78d5ce612117cb9b892f1b170594775e23b908e933c6765db14f40f
 - [庞德 / 界庞德（pangde）](../generals/pangde&pangde_jie.md)
 - [庞德公（pangdegong）](../generals/pangdegong.md)
 - [庞宏（panghong）](../generals/panghong.md)
+- [逄纪（pangji）](../generals/pangji.md)
 - [界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 - [谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 - [神庞统（pangtong_shen）](../generals/pangtong_shen.md)
@@ -306,6 +309,7 @@ sourceHash: c0791fcdc78d5ce612117cb9b892f1b170594775e23b908e933c6765db14f40f
 - [陶谦（taoqian）](../generals/taoqian.md)
 - [田畴（tianchou）](../generals/tianchou.md)
 - [田丰（tianfeng）](../generals/tianfeng.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王必（wangbi）](../generals/wangbi.md)
 - [王粲（wangcan）](../generals/wangcan.md)
@@ -409,7 +413,6 @@ sourceHash: c0791fcdc78d5ce612117cb9b892f1b170594775e23b908e933c6765db14f40f
 - [严颜 / 界严颜（yanyan）](../generals/yanyan&yanyan_jie.md)
 - [袁涣（yuanhuan）](../generals/yuanhuan.md)
 - [界袁绍（yuanshao_jie）](../generals/yuanshao_jie.md)
-- [SP袁绍（yuanshao_sp）](../generals/yuanshao_sp.md)
 - [谋袁术（yuanshu_mou）](../generals/yuanshu_mou.md)
 - [乐进 / 界乐进（yuejin）](../generals/yuejin&yuejin_jie.md)
 - [乐就（yuejiu）](../generals/yuejiu.md)
@@ -452,6 +455,7 @@ sourceHash: c0791fcdc78d5ce612117cb9b892f1b170594775e23b908e933c6765db14f40f
 - [张裕（zhangyu）](../generals/zhangyu.md)
 - [界张昭张纮（zhangzhaozhanghong_jie）](../generals/zhangzhaozhanghong_jie.md)
 - [张芝（zhangzhi）](../generals/zhangzhi.md)
+- [赵昂（zhaoang）](../generals/zhaoang.md)
 - [赵俨（zhaoyan）](../generals/zhaoyan.md)
 - [SP赵俨（zhaoyan_sp）](../generals/zhaoyan_sp.md)
 - [赵云（zhaoyun）](../generals/zhaoyun.md)

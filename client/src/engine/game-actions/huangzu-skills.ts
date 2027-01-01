@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 黄祖（群 · 4 体力）
  * 精弓：你可以将装备牌当无距离限制的【杀】使用；此【杀】伤害改为 X（计算与目标的距离，至多 3）。
@@ -97,7 +98,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, JINGGONG_TARGET, (state,
     const detached = detachCardFromHandOrEquip(state, general, card.id)
     if ('error' in detached) return detached
     const usedCard = detached
-    state.discard.push(usedCard)
+    enterDiscardPile(state, usedCard)
     markCentralCard(state, usedCard)
     const distance = getAttackRange(general, target, state.generals).distance
     const x = Math.min(3, Math.max(0, distance))

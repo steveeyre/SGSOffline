@@ -3,7 +3,7 @@ schema: 3
 id: zhongyu
 name: 钟毓
 status: auto-draft
-sourceHash: 05ba608e7b456c2cc5f9de8dea159055ccbc5f83ba45fa048eca242564978ca1
+sourceHash: 63d588003c4f1720a4d83ab70644aedc3e0c71175e65624d25e91f362ed52627
 guideCovers: ["补牌分配·智对","发动时机·捷思","代价取舍·捷思"]
 ---
 
@@ -14,10 +14,10 @@ guideCovers: ["补牌分配·智对","发动时机·捷思","代价取舍·捷�
 - 技能组：钟毓（zhongyu）
 - 定位：牌差 / 多摸牌
 - 合并形态数：1
-- 审校优先级：12（无检查引用：智对；无检查引用：捷思）
+- 审校优先级：9（无检查引用：捷思）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`05ba608e7b45`
+- 本文件源哈希：`63d588003c4f`
 - 同族其他技能组（技能组不同，不合并）：[族钟毓（zhongyu_zu）](../generals/zhongyu_zu.md)
 
 - 体力/性别/势力：3 / male / wei
@@ -32,7 +32,7 @@ guideCovers: ["补牌分配·智对","发动时机·捷思","代价取舍·捷�
 
 - 钟毓（zhongyu） · `zhongyu_zhidui`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用牌时，若此牌与上一张被使用的牌牌名字数与类别：均相同，你可以摸两张牌或令此牌不计入次数；均不同，此技能本回合失效。
-  - 引用：实现 3 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/brawl-passive-new-skills.ts`×1、`src/engine/game-actions/liujinliupei-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 0 处（无）；登记：否
+  - 引用：实现 6 处（`src/engine/game-actions/liujinliupei-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×2、`src/engine/game-actions/brawl-passive-new-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-skills-4b.ts`×4）；登记：否
 - 文本一致性：一致
 
 ### 捷思（zhongyu_jiesi）

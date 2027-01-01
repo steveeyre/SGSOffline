@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 技能实现：势魏延。4 体力 · 蜀。
  *
@@ -146,7 +147,7 @@ export function handleZhuangshiAsk(
             const i = general.hand.findIndex(c => c.id === id)
             if (i >= 0) discarded.push(...general.hand.splice(i, 1))
         }
-        state.discard.push(...discarded)
+        enterDiscardPile(state, ...discarded)
         general.zhuangshiNoRange = discarded.length
         addLog(state, `【${getGeneralName(general)}】【壮誓】弃置${discarded.length}张手牌，本阶段前${discarded.length}张牌无距离限制且不可被响应`)
         return askZhuangshiHp(state, general)

@@ -326,6 +326,7 @@ const PHASE_SCOPED_BLOCKERS: Array<{
     reason: string
 }> = [
     { skillId: 'zhugeke_duwu', blocked: (g) => g.duwuLockedThisPhase === true, reason: '本阶段【黩武】已失效' },
+    { skillId: 'zhugeke_jie_duwu', blocked: (g) => g.duwuLockedThisPhase === true, reason: '本回合【黩武】已失效' },
     {
         skillId: 'liuchen_zhanjue',
         blocked: (g) => (g.zhanjueDrawnThisPhase ?? 0) >= 3,

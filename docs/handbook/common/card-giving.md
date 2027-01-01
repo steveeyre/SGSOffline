@@ -3,7 +3,7 @@ schema: 3
 id: card-giving
 title: 给牌
 status: auto-draft
-sourceHash: 559953f2637cacd315040725ad99841b6e30e25710faa7542fcf60561b63d560
+sourceHash: c3f0a68b3e6a72dd76e2b0bd5b6d9c35868a4df1e4e34bc97a76bfafac354eb3
 ---
 
 # 通用操作逻辑：给牌
@@ -49,6 +49,7 @@ sourceHash: 559953f2637cacd315040725ad99841b6e30e25710faa7542fcf60561b63d560
 - [董和（donghe）](../generals/donghe.md)
 - [董允（dongyun）](../generals/dongyun.md)
 - [星董允（dongyun_xing）](../generals/dongyun_xing.md)
+- [谋董昭（dongzhao_mou）](../generals/dongzhao_mou.md)
 - [SP董昭（dongzhao_sp）](../generals/dongzhao_sp.md)
 - [界法正（fazheng_jie）](../generals/fazheng_jie.md)
 - [界伏皇后（fuhuanghou_jie）](../generals/fuhuanghou_jie.md)
@@ -103,6 +104,7 @@ sourceHash: 559953f2637cacd315040725ad99841b6e30e25710faa7542fcf60561b63d560
 - [孙权 / 孙权-竞（sunquan）](../generals/sunquan&sunquan_jing.md)
 - [SP孙权（sunquan_sp）](../generals/sunquan_sp.md)
 - [陶谦（taoqian）](../generals/taoqian.md)
+- [谋田丰（tianfeng_mou）](../generals/tianfeng_mou.md)
 - [势田丰（tianfeng_shi）](../generals/tianfeng_shi.md)
 - [王粲（wangcan）](../generals/wangcan.md)
 - [族王浑（wanghun_zu）](../generals/wanghun_zu.md)

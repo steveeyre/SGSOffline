@@ -2,7 +2,7 @@
  * 乱斗池非族系第二十五批·菜刀/多刀主题（曹髦 / 曹轶 / 董承）
  * 攻略规则见 docs/handbook/generals/ 对应武将卡（攻略整理小节：caomao、caoyi、dongcheng）。
  */
-import { BasicCardName, CardCategory, CardSuit, Faction, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName, Faction, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond } from '../../src/engine/game-actions'
 import { triggerFensi } from '../../src/engine/game-actions/skill-hooks'
 import { respondChooseTarget, respondSkillPickCard, respondSkillActivateConfirm, respondSkillInteractions } from '../../src/engine/ai-respond-branches'
@@ -164,6 +164,45 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
     } as any, 0, pickPayload)
     check('承诏拼点选牌：不拿闪/桃/无懈等关键防御，改用大点废牌【杀】',
         pickPayload.cardIds?.[0] === 'dc-pk-atk', pickPayload)
+
+    // 两名残血敌人：有防具的目标降权，优先裸装无防御的残血
+    const sArm = prep(['dongcheng', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 9618)
+    const dcArm = sArm.generals[0]
+    sArm.generals[3].hp = 1
+    sArm.generals[3].hand = [card('dc-arm-f1', BasicCardName.ATTACK, CardSuit.SPADE, 3)]
+    sArm.generals[3].equip.armor = card('dc-arm-eq', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    sArm.generals[4].hp = 1
+    sArm.generals[4].hand = [card('dc-arm-f2', BasicCardName.ATTACK, CardSuit.SPADE, 4)]
+    const armTarget = pickDongchengChengzhaoTarget(sArm, dcArm)
+    check('承诏选目标：残血有防具的敌人降权，优先裸装残血（4号位）',
+        armTarget?.i === 4, armTarget ? { i: armTarget.i, hp: armTarget.g.hp } : null)
+
+    // 已展示的是【杀】不是【闪】：不算明闪，不降权（承诏没有“明置牌”机制，不能用 revealedCardIds 非空当明闪）
+    const sRev = prep(['dongcheng', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 9619)
+    const dcRev = sRev.generals[0]
+    const revSlash = card('cc-r-slash', BasicCardName.ATTACK, CardSuit.SPADE, 3)
+    sRev.generals[3].hp = 1
+    sRev.generals[3].hand = [revSlash]
+    sRev.generals[3].revealedCardIds = [revSlash.id]
+    sRev.generals[4].hp = 1
+    sRev.generals[4].hand = [card('cc-r-slash2', BasicCardName.ATTACK, CardSuit.SPADE, 4)]
+    const revTarget = pickDongchengChengzhaoTarget(sRev, dcRev)
+    check('承诏选目标：已展示杀不等于明闪，不被降权（并列时取座次靠前的 3 号位）',
+        revTarget?.i === 3, revTarget ? { i: revTarget.i, revealed: sRev.generals[3].revealedCardIds } : null)
+
+    // 已明置的【闪】才算明闪：持明闪的残血敌人降权，优先另一名残血
+    const sDodge = prep(['dongcheng', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 9620)
+    const dcDodge = sDodge.generals[0]
+    const revDodge = card('cc-r-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)
+    sDodge.generals[3].hp = 1
+    sDodge.generals[3].hand = [revDodge]
+    sDodge.generals[3].revealedCardIds = [revDodge.id]
+    sDodge.generals[4].hp = 1
+    sDodge.generals[4].hand = [card('cc-r-slash3', BasicCardName.ATTACK, CardSuit.SPADE, 4)]
+    const dodgeTarget = pickDongchengChengzhaoTarget(sDodge, dcDodge)
+    check('承诏选目标：已明置【闪】按明闪降权，优先无明闪的 4 号位',
+        dodgeTarget?.i === 4, dodgeTarget ? { i: dodgeTarget.i } : null)
 }
 
 finishChecks('乱斗池非族系第二十五批·菜刀/多刀主题（曹髦/曹轶/董承）')

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "66eece0a2d9bf206a155aeb7a73563568c4acd686b7db5737bd6777791a56180",
+  "sourceHash": "63f1712792797e4235f51cc829e8ed935577796785bb70c41f9401256dfa3bec",
   "group": {
     "id": "yangxiu_zu",
     "name": "族杨修",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d1bb4b763e34bf4a0a5c3201e69f0014e73d85dbfccb54d90a836dffc3b03274",
+      "sourceHash": "f11bb26592c793ffec8f38245f40d374b7fce345eb489711b6998cd5af6a07a9",
       "general": {
         "id": "yangxiu_zu",
         "name": "族杨修",
@@ -200,7 +200,7 @@
       "generalRefs": {
         "implRefs": 3,
         "aiRefs": 0,
-        "checkRefs": 12,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -227,7 +227,7 @@
           },
           {
             "file": "checks/engine/_checks-brawl-offense-87.ts",
-            "count": 1
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-skills-3.ts",

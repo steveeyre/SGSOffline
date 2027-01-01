@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 宝物牌（装备区第五槽）：木牛流马 / 玉玺 / 定澜夜明珠 / 六龙骖驾 / 照骨镜。
  *
@@ -258,7 +259,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZHAOGU_ID}_card`, ((state
     state.pendingResponseQueue.shift()
     // 展示后视为使用之：原牌离手进弃牌堆，另起一张同名同花色的虚拟牌结算
     general.hand.splice(general.hand.indexOf(card), 1)
-    state.discard.push(card)
+    enterDiscardPile(state, card)
     addLog(state, `【${getGeneralName(general)}】发动【照骨镜】，展示${cardFullName(card)}并视为使用之`)
     const virtual: Card = { ...card, id: `${card.id}#zhaogu` }
     resolveZhaoguUse(state, general, virtual)

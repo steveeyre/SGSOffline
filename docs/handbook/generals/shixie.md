@@ -3,7 +3,7 @@ schema: 3
 id: shixie
 name: 士燮
 status: auto-draft
-sourceHash: 3fb90cd264f3416234f5d353fbe65252315e96dd43ead293d7b3e83f19540f3f
+sourceHash: 10a50f0c6e0b36e6142e4f1156da0c4299fb03da7738b73f89376cd9af874ec6
 guideCovers: ["定位与运行逻辑","补牌分配·避乱","使用时机·礼下"]
 ---
 
@@ -16,8 +16,8 @@ guideCovers: ["定位与运行逻辑","补牌分配·避乱","使用时机·礼�
 - 合并形态数：1
 - 审校优先级：12（主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
-- 攻略内化：6 条操作逻辑
-- 本文件源哈希：`3fb90cd264f3`
+- 攻略内化：7 条操作逻辑
+- 本文件源哈希：`10a50f0c6e0b`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -38,7 +38,7 @@ guideCovers: ["定位与运行逻辑","补牌分配·避乱","使用时机·礼�
 
 - 士燮（shixie） · `shixie_lixia`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：你使用基本牌或普通锦囊牌指定目标时，可为之增加或减少一个目标（每名角色每回合限一次），然后对应角色于下次使用此类别牌指定目标时选择一项：1.将手牌中的花色数调整至与你相同；2.增加你为目标。
-  - 引用：实现 2 处（`src/engine/game-actions/shixie-skills.ts`×2）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-shixie.ts`×4、`checks/engine/_checks-brawl-offense-80.ts`×1）；登记：否
+  - 引用：实现 2 处（`src/engine/game-actions/shixie-skills.ts`×2）；AI 2 处（`src/engine/ai-respond-targets.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-brawl-offense-80.ts`×4、`checks/engine/_checks-shixie.ts`×4）；登记：否
 - 文本一致性：一致
 
 ### 修文（shixie_xiuwen）
@@ -66,6 +66,7 @@ guideCovers: ["定位与运行逻辑","补牌分配·避乱","使用时机·礼�
 
 - 使用基本牌或普通锦囊牌指定目标时，可增加或减少一个目标（每名角色每回合限一次）；对应角色下次使用同类别牌指定目标时，须选择把手牌花色数调整至与你相同，或增加你为目标。（来源：[1]）
 - **使用时机**：出牌阶段用杀、锦囊时开，群体牌可挡一名队友或收一名敌人；增减目标后再结算该牌效果，不要先出完牌再补目标。（来源：[1]）
+- **补充研判（AI 口径）**：有益牌（桃）优先给残血/缺牌队友追加目标，不给敌人白回血；【杀】只在敌人有破绽（残血或缺手牌）时追加，防得稳的敌人不开礼下；欠债队友用有益牌时共享给士燮（士燮成目标），队友用杀/进攻牌时调花色，不把士燮送进队友的攻击牌；欠债对象为敌人时一律调花色，避免资敌。
 
 ### 修文
 

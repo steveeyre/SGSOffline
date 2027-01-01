@@ -3,7 +3,7 @@ schema: 3
 id: xunyu
 name: 界荀彧
 status: auto-draft
-sourceHash: e63b830da94f5223e3f0508178984956d4efde50b018d3677705ddf3e7cfc401
+sourceHash: d00d68a21dfe1ec3bbe156319dc832ea7799caae8aced1901ee87b352a7b8203
 guideCovers: ["发动时机·驱虎","卖血安全线·节命","代价取舍·节命"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·驱虎","卖血安全线·节命","代价取舍·�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`e63b830da94f`
+- 本文件源哈希：`d00d68a21dfe`
 - 同族其他技能组（技能组不同，不合并）：[族荀彧（xunyu_zu）](../generals/xunyu_zu.md)、[SP荀彧（xunyu_sp）](../generals/xunyu_sp.md)
 
 - 体力/性别/势力：3 / male / wei

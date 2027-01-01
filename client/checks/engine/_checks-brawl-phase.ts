@@ -353,7 +353,10 @@ function trick(id: string, name: any = TrickCardName.DRAW_TWO, suit: any = CardS
     const ask = findPending(s, 'ganfuren_zhijie')
     check('智诫：出牌阶段开始时询问发动', !!ask, s.pendingResponseQueue.map(p => p.type))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    check('智诫：展示其一张手牌并记录',
+    const showPending = findPending(s, 'ganfuren_zhijie_show')
+    check('智诫：弹出目标自选展示窗口', !!showPending, s.pendingResponseQueue.map(p => p.type))
+    handleRespond(s, target.playerId, { cardIds: ['gft-show'] } as any)
+    check('智诫：目标所选手牌被展示并记录',
         target.revealedCardIds?.includes('gft-show') === true
             && gf.ganfurenZhijieTargetIndex === 4
             && gf.ganfurenZhijieCategory === CardCategory.TRICK

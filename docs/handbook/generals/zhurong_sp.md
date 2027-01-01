@@ -3,7 +3,7 @@ schema: 3
 id: zhurong_sp
 name: SP祝融
 status: auto-draft
-sourceHash: fc07c36a45ee3445d8bed94f5a3dc9832869b253768136fb053f3aadd461cd99
+sourceHash: d9028281fce42d433a068d1e72f4ec8f64c8f2aadfa46ade3ca2b95c2af3c399
 guideCovers: ["卖血安全线·蛮后","发动时机·蛮后","转化优先级·探乱","发动时机·探乱"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·蛮后","发动时机·蛮后","转化优先级�
 - 审校优先级：14（变体（SP）；无检查引用：探乱）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`fc07c36a45ee`
+- 本文件源哈希：`d9028281fce4`
 - 同族其他技能组（技能组不同，不合并）：[谋祝融（zhurong_mou）](../generals/zhurong_mou.md)、[界祝融（zhurong_jie）](../generals/zhurong_jie.md)
 
 - 体力/性别/势力：4 / female / qun

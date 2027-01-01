@@ -15,8 +15,7 @@ registerDamageAftershock('afterDamageSettled', 60, ({ state, attacker, target, a
     if (!hasSkill(attacker, 'weiyan_kuanggu')) return
     const dist = getAttackRange(attacker, target, state.generals).distance
     if (dist > 1) return
-    const times = Math.min(amount, 2)
-    for (let ki = 0; ki < times; ki++) {
+    for (let ki = 0; ki < amount; ki++) {
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_KUANGGU_CHOICE,
             targetGeneralIndex: state.generals.indexOf(attacker),

@@ -1067,8 +1067,12 @@ export type RangeSubject = SkillHolder & {
     meibuSeat?: number
     /** 勤国（吕岱）：本回合攻击范围加值 */
     qinguoRangeBonus?: number
-    /** 伺攻（霍峻）：攻击范围累计加值 */
+    /** 伺攻（霍峻）：技能限制次数累计加值 */
     huojunBonus?: number
+    /** 伺攻（霍峻）：攻击范围累计加值 */
+    huojunRangeBonus?: number
+    /** 伺攻（霍峻）：出牌阶段【杀】限制次数累计加值 */
+    huojunSlashBonus?: number
 }
 
 /**
@@ -1309,7 +1313,7 @@ export function getAttackRange(
             Object.values(attacker.equip ?? {}).filter(Boolean).length) : 0
 
     const qinguoRange = attacker.qinguoRangeBonus ?? 0
-    const huojunRange = attacker.huojunBonus ?? 0
+    const huojunRange = attacker.huojunRangeBonus ?? attacker.huojunBonus ?? 0
     const ningzhunRange = (attacker as any).linglieNingzhunRange ?? 0
     const hengyeRange = hasSkillOnGeneral(attacker, 'lvmeng_mou_hengye') ? (attacker.lvmengMouHengyeRange ?? 0) : 0
     // 枕戈（万年公主）：被选择过的角色攻击范围累计 +1（至多 +5），永久生效

@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './game-actions/card-loss-hooks'
 /**
  * 回合开始（准备）阶段：回合开始时的主动技询问链（观星/洛神/突袭/…）。
  *
@@ -170,7 +171,7 @@ export function beginLuoshen(state: GameState, general: GeneralInstance): void {
     if (!ensureDeck(state)) return
     const name = getGeneralName(general)
     const judgeCard = state.deck.shift()!
-    state.discard.push(judgeCard)
+    enterDiscardPile(state, judgeCard)
     markCentralCard(state, judgeCard)
     addLog(state, `【${name}】的【洛神】判定：${cardFullName(judgeCard)}`)
 
@@ -1110,7 +1111,7 @@ export function runTurnStart(state: GameState): void {
     // 推锋（李通 / 界李通）：准备阶段移去所有“锋”，摸等量牌并获得等量额外【杀】次数（界版另无距离限制）
     if (hasSkillById(general, 'litong_tuifeng') && (general.generalPile?.length ?? 0) > 0) {
         const count = general.generalPile!.length
-        state.discard.push(...general.generalPile!)
+        enterDiscardPile(state, ...general.generalPile!)
         general.generalPile = []
         const drawn = drawCards(state, count)
         general.hand.push(...drawn)

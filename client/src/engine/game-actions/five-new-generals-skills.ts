@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 乱斗池新增武将：陈祗、谋陈琳、谋关羽、谋骆统、谋吕蒙。
  * 技能文本以 generals.ts 为准。
@@ -600,7 +601,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CHENLIN_MOU_ZHUANWEN, ((
         if (nonDamage.length > 0) target.hand.push(...nonDamage)
         addLog(state, `【${getGeneralName(owner)}】【撰文】令【${getGeneralName(target)}】获得其中的非伤害牌`)
     }
-    if (leftover.length > 0) state.discard.push(...leftover)
+    if (leftover.length > 0) enterDiscardPile(state, ...leftover)
     if (ctx.chenlin_mou_zhuanwen_endPhase) advanceTurnGuardedImpl(state)
 }) as ResponseHandler)
 

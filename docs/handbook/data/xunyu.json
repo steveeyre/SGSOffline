@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e63b830da94f5223e3f0508178984956d4efde50b018d3677705ddf3e7cfc401",
+  "sourceHash": "d00d68a21dfe1ec3bbe156319dc832ea7799caae8aced1901ee87b352a7b8203",
   "group": {
     "id": "xunyu",
     "name": "界荀彧",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "99566bd039b95cee3309d7f9a4e817a2e818329e2aa2b8feb61920cce378789f",
+      "sourceHash": "2734a3285dff280b021e419023ad790b59c4b713887cdaf569f9d9b08b5faa87",
       "general": {
         "id": "xunyu",
         "name": "界荀彧",
@@ -189,7 +189,7 @@
       "generalRefs": {
         "implRefs": 32,
         "aiRefs": 2,
-        "checkRefs": 29,
+        "checkRefs": 30,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -266,6 +266,10 @@
           {
             "file": "checks/engine/_checks-brawl-offense-22.ts",
             "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-89.ts",
+            "count": 1
           },
           {
             "file": "checks/engine/_checks-otherwise.ts",

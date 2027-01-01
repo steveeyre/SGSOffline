@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './game-actions/card-loss-hooks'
 /**
  * 结束阶段技能结算（runEndPhaseSkills）与「全场手牌最少」判定。
  *
@@ -133,6 +134,7 @@ import { noteTuiguSkippedTurnEnd } from './game-actions/simayi-shan-skills'
 import { maybeTuweiEnd } from './game-actions/zhangliao-shan-skills'
 import { maybeLiuzhangMouJutuEnd } from './game-actions/liuzhang-mou-skills'
 import { maybeYangfengMouXieshi } from './game-actions/yangfeng-mou-skills'
+import { maybeGuotuQushiEnd, maybeTianfengMouJianExpireEnd } from './game-actions/mou-new-batch-skills'
 import { maybeGuoyiEnd } from './game-actions/luoxian-sp-skills'
 import { maybeGuanpingSpLongyinEnd } from './game-actions/guanping-sp-skills'
 import { maybeYangciJiandzhiEnd, maybeYangbiaoYichiEnd } from './game-actions/wang-yang-zu-skills'
@@ -152,6 +154,10 @@ import { maybeCoopEndPhase } from './game-actions/coop-new-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
+    // 趋势（郭图）：有“趋”的角色的结束阶段移去“趋”并结算摸牌
+    maybeGuotuQushiEnd(state, general)
+    // 执谏（谋田丰）：“谏”至目标的下个回合结束时失效
+    maybeTianfengMouJianExpireEnd(state, general)
     // 啸野（刘伶）：一名角色的结束阶段开始时，若刘伶本回合使用过【酒】
     maybeLiulingXiaoyeEndPhase(state, general)
     // 绝勇②（傅佥）：按置入顺序依次结算“绝”
@@ -360,7 +366,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     triggerPitian(state, general)
 
     // 巧变（张郃-竞）：回合结束时，若本回合有阶段被跳过，你摸一张牌
-    if (hasSkillById(general, 'zhanghe_jing_qiaobian')
+    if (hasSkillById(general, 'zhanghe_jie_qiaobian')
         && (general.skippedPhasesThisTurn?.length ?? 0) > 0) {
         const qbDrawn = drawCards(state, 1)
         general.hand.push(...qbDrawn)
@@ -1115,7 +1121,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         for (const c of [...zsOwner.hand]) {
             if (!zsGained.has(c.id)) continue
             zsOwner.hand.splice(zsOwner.hand.indexOf(c), 1)
-            state.discard.push(c)
+            enterDiscardPile(state, c)
             zsMoved.push(c.id)
         }
         // 本回合获得后已经装上的牌同样是「本回合获得的牌」

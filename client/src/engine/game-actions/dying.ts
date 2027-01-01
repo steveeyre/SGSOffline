@@ -1,3 +1,4 @@
+import { enterDiscardPile } from './card-loss-hooks'
 /**
  * 濒死救援与死亡结算：enterDyingState / 涅槃 / 死亡处理。
  *
@@ -156,13 +157,13 @@ export function enterDyingState(
     maybeTianfengSijian(state, target)
 
     // 仁心（界曹冲）：其他角色进入濒死状态时翻面弃装备、令其回复至1点 → 各技能包登记在 dyingRescueAsk
-    runDyingRescueAskHooks(state, target)
+    runDyingRescueAskHooks(state, target, fromDamage)
 
     // 保族（族钟会 / 族钟毓 / 族钟繇）：一名同族角色进入濒死状态时，可令其横置并回复1点体力
     maybeBaozu(state, target)
 
     // 补益（界吴国太）：一名角色进入濒死状态时，可展示其一张手牌 → 挂在 dyingRescueAskTail（保族之后）
-    runDyingRescueAskTailHooks(state, target)
+    runDyingRescueAskTailHooks(state, target, fromDamage)
 
     // 濒死入队询问（涅槃 / 顽抗 / 劝封 / 命定）：各技能包登记，order 与原书写顺序一致
     runDyingQueueHooks(state, target)
@@ -203,30 +204,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanghuiyu_quanfeng',
         return
     }
     resolveYanghuiyuQuanfengDying(state, general)
-}) as ResponseHandler)
-
-/** 托孤（曹爽）：死亡结算中的询问；确认后获得所选技能 */
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoshuang_tuogu', ((state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const action = String(data.action ?? '')
-    if (action === 'decline') {
-        addLog(state, `【${getGeneralName(general)}】放弃发动【托孤】`)
-        return
-    }
-    const victim = state.generals[(ctx.caoshuang_tuogu_victimIndex as number | undefined) ?? -1]
-    if (!victim) return
-    const def = getGeneralById(victim.generalId)
-    const options = (def?.skills ?? [])
-        .filter(s => s.type !== SkillType.LIMITED && s.type !== SkillType.AWAKENED)
-    const chosen = options.find(s => s.id === action)
-    if (!chosen) return
-    if (general.tuoguSkillId) {
-        general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => id !== general.tuoguSkillId)
-    }
-    general.acquiredSkills = [...new Set([...(general.acquiredSkills ?? []), chosen.id])]
-    general.tuoguSkillId = chosen.id
-    addLog(state, `【${getGeneralName(general)}】【托孤】获得【${chosen.name}】（【${getGeneralName(victim)}】的技能）`)
 }) as ResponseHandler)
 
 /** 劝封①（羊徽瑜）：其他角色死亡后的询问，确认后按原结算执行 */
@@ -276,7 +253,7 @@ export function resolvePangtongNiepan(state: GameState, general: GeneralInstance
         triggerXiaoji(state, general)
     }
     removed.push(...general.judgeZone.splice(0))
-    state.discard.push(...removed)
+    enterDiscardPile(state, ...removed)
     for (const eq of lostEquips) triggerNishou(state, general, eq)
     general.usedLimitedSkills.push('pangtong_jie_niepan')
     const wasFlipped = general.flipped
@@ -340,6 +317,7 @@ export function clearDyingRescuePrompts(state: GameState, dyingIdx: number): voi
         if (ctx.caiwenji_sp_chenqing_dyingIndex === dyingIdx) return false
         if (ctx.xiahourong_fenjian_dyingIndex === dyingIdx) return false
         if (ctx.skillId === 'caozhi_jie_jiushi_wine' && p.targetGeneralIndex === dyingIdx) return false
+        if (ctx.skillId === 'zhaoang_zhongjie' && ctx.zhaoang_zhongjie_dyingIndex === dyingIdx) return false
         return true
     })
 }
@@ -487,15 +465,15 @@ function handleDeathInner(
     runDeathBeforeDiscardHooks(state, target)
 
     // 弃置所有牌
-    state.discard.push(...target.hand)
+    enterDiscardPile(state, ...target.hand)
     target.hand = []
     for (const slot of Object.values(EquipSlot)) {
         if (target.equip[slot]) {
             const lostEquip = clearEquipSlot(state, target, slot)
-            if (lostEquip) state.discard.push(lostEquip)
+            if (lostEquip) enterDiscardPile(state, lostEquip)
         }
     }
-    state.discard.push(...target.judgeZone)
+    enterDiscardPile(state, ...target.judgeZone)
     target.judgeZone = []
 
     // 怀远②（羊祜）：死亡时可把以怀远增加的加值交给一名其他角色
@@ -616,7 +594,7 @@ function handleBloodyBattleDeath(
 
     // 第 6 次阵亡：立即判负，不再进入阵亡询问与击杀后技能结算
     if (deaths >= 6) {
-        state.discard.push(...target.hand)
+        enterDiscardPile(state, ...target.hand)
         target.hand = []
         clearBloodyNonHandCards(state, target)
         settleBloodyDefeat(state, side)
@@ -662,7 +640,7 @@ function handleBloodyBattleDeath(
         // 备选池提前耗尽（正常 9 选 4 上阵 + 5 备选，只会在第 6 死同时发生）：按判负处理
         bb.deaths[side] = 6
         addLog(state, `【${sideName}方】已无可用替补，累计阵亡视为 6 名`)
-        state.discard.push(...target.hand)
+        enterDiscardPile(state, ...target.hand)
         target.hand = []
         settleBloodyDefeat(state, side)
         return

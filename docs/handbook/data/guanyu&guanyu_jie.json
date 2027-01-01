@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "11b3d4710eb6a4a43945d62f359a6d46417f81973d1b6a12692b5a579468013d",
+  "sourceHash": "21fe68ccb524af1a2f02cf6eb68b5fbde35f966a995e36d66da6315478c8f366",
   "group": {
     "id": "guanyu",
     "name": "关羽 / 界关羽",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "19b8cf4c945d7e03e97f722ab3d9068e28e63b0c56ef60151c950c47a627f3b7",
+      "sourceHash": "07847df90b3a477dda9824f81d3802d4b814a848ba9aecd4964f2044a2e140f3",
       "general": {
         "id": "guanyu",
         "name": "关羽",
@@ -198,7 +198,7 @@
       "generalRefs": {
         "implRefs": 76,
         "aiRefs": 3,
-        "checkRefs": 419,
+        "checkRefs": 420,
         "implFiles": [
           {
             "file": "src/engine/game-actions/base.ts",

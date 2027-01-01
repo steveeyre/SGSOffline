@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f2039d8878457fb57cd6708bd7e2878d74fe01ae3b35d41363a0d65ba58567e8",
+  "sourceHash": "dabc7a37a21d130ce584329f4c0381c44cd7f16e843c00e866dd68cf07edaec9",
   "group": {
     "id": "lukang_zu",
     "name": "族陆康",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "60aaa9600832f4c137510f98ece86e011759e505484a34f25d473d4f51d2e668",
+      "sourceHash": "6f8b46d2742f46d48a807eb8360f2211ba21129cd9815cfa27118bdccf8d50d5",
       "general": {
         "id": "lukang_zu",
         "name": "族陆康",
@@ -107,9 +107,9 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 6,
             "checkRefs": 13,
             "registered": true,
@@ -125,6 +125,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/responses/card-advantage.ts",
@@ -200,7 +204,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -225,7 +229,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-85.ts",
-                "count": 3
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-lu-zu.ts",
@@ -246,7 +250,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 16,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -274,6 +278,10 @@
           {
             "file": "checks/engine/_checks-ai.ts",
             "count": 3
+          },
+          {
+            "file": "checks/engine/_checks-brawl-offense-85.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
@@ -476,9 +484,9 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 8,
+            "literalImplRefs": 9,
             "baseOnlyImplRefs": 0,
-            "implRefs": 8,
+            "implRefs": 9,
             "aiRefs": 6,
             "checkRefs": 13,
             "registered": true,
@@ -494,6 +502,10 @@
               {
                 "file": "src/engine/game-actions/skill-resolve.ts",
                 "count": 2
+              },
+              {
+                "file": "src/engine/ai-respond/skill-activate-confirm.ts",
+                "count": 1
               },
               {
                 "file": "src/engine/game-actions/responses/card-advantage.ts",
@@ -572,7 +584,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 1,
-            "checkRefs": 8,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -597,7 +609,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-brawl-offense-85.ts",
-                "count": 3
+                "count": 6
               },
               {
                 "file": "checks/engine/_checks-lu-zu.ts",

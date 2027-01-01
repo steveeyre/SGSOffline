@@ -1,3 +1,4 @@
+import { enterDiscardPile } from '../card-loss-hooks'
 /**
  * 响应表共用的辅助函数：被多个流派的武将共同引用（或由 index.ts 直接调用）的部分。
  */
@@ -163,7 +164,7 @@ export function applyLieshiOption(state: GameState, general: GeneralInstance, ke
             return
         }
         if (general.judgeZone.length > 0) {
-            state.discard.push(...general.judgeZone)
+            enterDiscardPile(state, ...general.judgeZone)
             general.judgeZone = []
         }
         general.abolishedJudgeZone = true
@@ -176,7 +177,7 @@ export function applyLieshiOption(state: GameState, general: GeneralInstance, ke
     const cards = general.hand.filter(c => wantDodge ? c.name === BasicCardName.DODGE : isSlashLikeCard(c))
     if (cards.length > 0) {
         general.hand = general.hand.filter(c => !cards.includes(c))
-        state.discard.push(...cards)
+        enterDiscardPile(state, ...cards)
     }
     addLog(state, `【${name}】【烈誓】弃置所有【${wantDodge ? '闪' : '杀'}】${cards.length}张`)
 }

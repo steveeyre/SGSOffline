@@ -3,7 +3,7 @@ schema: 3
 id: dongzhao
 name: 董昭
 status: auto-draft
-sourceHash: d329ed33d4e8ff777e0d7b1af513607b9f8d896379fd5e8957eb927d6b8f1324
+sourceHash: 742f5c2aedf42e67e13dd6db9cbe6724c3516d0eb202852040d0d608d142dca3
 guideCovers: ["卖血安全线·妙略","使用时机·迎驾","补牌分配·迎驾","补牌分配·妙略"]
 ---
 
@@ -17,8 +17,8 @@ guideCovers: ["卖血安全线·妙略","使用时机·迎驾","补牌分配·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`d329ed33d4e8`
-- 同族其他技能组（技能组不同，不合并）：[SP董昭（dongzhao_sp）](../generals/dongzhao_sp.md)
+- 本文件源哈希：`742f5c2aedf4`
+- 同族其他技能组（技能组不同，不合并）：[SP董昭（dongzhao_sp）](../generals/dongzhao_sp.md)、[谋董昭（dongzhao_mou）](../generals/dongzhao_mou.md)
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`
