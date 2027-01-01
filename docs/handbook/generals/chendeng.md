@@ -3,7 +3,7 @@ schema: 3
 id: chendeng
 name: 陈登
 status: auto-draft
-sourceHash: a57d346954e1c423a3f138854e39b83e9abc801c018ed0356e1581cab28b7e9e
+sourceHash: 23872ddabaf438dc1e5168f1af2f74236cbd4ebda53783c0b1ac7e4e06b0111f
 guideCovers: ["给牌目标·周旋","发动时机·周旋","补牌分配·丰积"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·周旋","发动时机·周旋","补牌分配·丰�
 - 审校优先级：11（无检查引用：丰积）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`a57d346954e1`
+- 本文件源哈希：`23872ddabaf4`
 - 同族其他技能组（技能组不同，不合并）：[SP陈登（chendeng_sp）](../generals/chendeng_sp.md)
 
 - 体力/性别/势力：3 / male / qun

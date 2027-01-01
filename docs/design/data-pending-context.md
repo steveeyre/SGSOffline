@@ -38,6 +38,7 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
 | `yanjiao_hasSplit` / `xumu_yanjiao_shegeng` | 严教分牌窗口是否已完成分配；`xumu_yanjiao_shegeng` 标记本次严教来自徐母【舌耕】以结算差额惩罚 |
 | `watchHandCards` / `watchHandOwnerIndex` | 观看手牌类询问下发给界面的整手牌副本与归属下标（`respond-skill-pick-card-other` 读） |
 | `onlyHand` | 拆/顺类选牌协议（`TRICK_TARGET_CARD_PICK`）只允许选目标手牌，手牌不公开时随机抽一张（族王昶【开济】等） |
+| `noJudge` | 「弃置/获得其一张牌」类询问排除判定区：判定区的牌不属于该角色，不能拿来顶替手牌/装备区（忠允、刚烈、谋溃、卫戍等） |
 | `areaPickTargetIndex` / `areaPickAction` / `areaPickAllowDecline` / `multiSelect` | 区域选牌协议：目标下标、动作（弃置/获得等）、是否允许放弃、是否多选（横征/忠允/摧冰等共用） |
 | `daojieCardIds` | 蹈节共享实现族：本次失去技能后要弃置的多张牌 id（`daojieCardId` 为单张兼容写法） |
 | `wanshaResumeCardIds` | 完杀响应续接协议：恢复结算时要继续处理的多张牌 id（`wanshaResumeCardId` 为单张兼容写法） |
@@ -88,7 +89,7 @@ const dirList = ctx.laiyinger_xiaowu_dirList // 只会匹配公共协议键与 l
 
 ### 三个必须先读代码才能动的桶
 
-- **私有参数**：跨技能通用或一个实现服务多个同名技能的字段（`description`、`faction`、`options`、`killDamage`、`prepSkill`、`liyu`、`mouyiGain`、`tianduYang`）进白名单不前缀化；其余逐个读完结算再改成有语义的名字（已改的映射见 [log/2026-12-26-design-docs-trim.md](../log/2026-12-26-design-docs-trim.md)）。
+- **私有参数**：跨技能通用或一个实现服务多个同名技能的字段（`description`、`faction`、`options`、`killDamage`、`prepSkill`、`liyu`、`mouyiGain`、`tianduYang`）进白名单不前缀化；其余逐个读完结算再改成有语义的名字。
 - **一个实现服务多个技能**：`shefu*` 字段服务吕伯奢 / 陈宫（SP）/ 程昱三个设伏，
   前缀取技能名（`shefu`）而不是武将 id。
 - **跨阶段复用**：`attackCard`（几十个技能读写）、`allowEquip`、`anxuReceiverIndex`
@@ -384,7 +385,3 @@ context: { skillId: 'jiaxu_luanwu', luanwuUserIndex: generalIdx, remainingIndice
 
 - [arch-trigger-model.md](arch-trigger-model.md) — 五种挂法与响应链的阶段划分（字段在哪个阶段被写）
 - [arch-overview.md](arch-overview.md) — `game-actions/` 各模块职责，字段读写方分布在这些模块
-- [../log/2026-12-08-onboarding-review.md](../log/2026-12-08-onboarding-review.md) — 评审里「上下文字段膨胀」的来源与九项方案
-- [../log/2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) — P2-② 的实施记录（改名映射、基线与断言）
-- [../log/2026-12-10-context-shared.md](../log/2026-12-10-context-shared.md) — 白名单的边界与下一步
-- [../log/2026-12-26-design-docs-trim.md](../log/2026-12-26-design-docs-trim.md) — 迁出的改名已还清单与本次文档整理

@@ -3,7 +3,7 @@ schema: 3
 id: taishici_jie
 name: 界太史慈
 status: auto-draft
-sourceHash: 485390fec6e3841410d76963484b486f8c3aeac2b10c8a2fc3c77e41fca3fb22
+sourceHash: c4dccc7bf8c4de82cb7174f73032c2054a564446e8c7204c715269d3d3cf34c5
 guideCovers: ["发动时机·天义","发动时机·酣战"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·天义","发动时机·酣战"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`485390fec6e3`
+- 本文件源哈希：`c4dccc7bf8c4`
 - 同族其他技能组（技能组不同，不合并）：[SP太史慈（taishici_sp）](../generals/taishici_sp.md)
 
 - 体力/性别/势力：4 / male / wu

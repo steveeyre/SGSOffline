@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "cf4ae8b316785abcd398cee982f12041a204e61257081590bf98448b1c42cb47",
+  "sourceHash": "fc0103b5e7f03dbe1c7c57abc749f72dc6acf7ebd79a7cc54dca283735c71046",
   "group": {
     "id": "wangyi",
     "name": "王异 / 界王异",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "07cc03098a7bc138d6370e2bd9b8d44d81779cb6907ac715f5b69dc1caddfb6f",
+      "sourceHash": "24bcae4284a8d086580a6352d061daa3b588fdeb5cecec14d620d067b12fbb0b",
       "general": {
         "id": "wangyi",
         "name": "王异",
@@ -199,7 +199,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 12,
+        "implRefs": 11,
         "aiRefs": 1,
         "checkRefs": 25,
         "implFiles": [
@@ -209,7 +209,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 4
+            "count": 3
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -332,7 +332,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "cd00fa16c825cff142b42b69032fd570fe902eb5687280007ae0578c41581658",
+      "sourceHash": "8ac5add93c3cf32d93bdac131a86b3a29e88fbb54e389cdce08196e20baa30cc",
       "general": {
         "id": "wangyi_jie",
         "name": "界王异",
@@ -518,7 +518,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 7,
+        "implRefs": 5,
         "aiRefs": 2,
         "checkRefs": 3,
         "implFiles": [
@@ -536,14 +536,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
-          },
-          {
-            "file": "src/engine/general-tags.ts",
             "count": 1
           },
           {
-            "file": "src/engine/position-roles.ts",
+            "file": "src/engine/general-tags.ts",
             "count": 1
           }
         ],

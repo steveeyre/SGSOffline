@@ -31,6 +31,7 @@ import {
 import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { cardFullName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { registerSlashConversion } from './legal-gates'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
@@ -112,7 +113,8 @@ export function armorDisabledByWuqian(_state: GameState, target: GeneralInstance
 
 /** 普通（非延时）锦囊牌 */
 export function isWumouSourceCard(card: Card): boolean {
-    return card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    // 无谋（神吕布）：EX 锦囊不计入技能口径的普通锦囊牌
+    return isSkillOrdinaryTrickCard(card)
 }
 
 /** 无谋持有者手里的这张牌是否只能当【杀】用 */

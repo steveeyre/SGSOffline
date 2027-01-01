@@ -3,7 +3,7 @@ schema: 3
 id: zhugedan_shan
 name: 闪诸葛诞
 status: auto-draft
-sourceHash: cb209411776efb551dc7ad1e194fba44cc5a627acef0d06ac666aee9494b9d59
+sourceHash: a0a6516f98aa89132ed20493d4b536a6d72ed5ee32c6ab06b98f1cf0d27f4fa5
 guideCovers: ["代价取舍·摧冰","补牌分配·阑干"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·摧冰","补牌分配·阑干"]
 - 审校优先级：18（变体（闪）；无检查引用：坐瞻；无检查引用：摧冰；无检查引用：阑干）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`cb209411776e`
+- 本文件源哈希：`a0a6516f98aa`
 - 同族其他技能组（技能组不同，不合并）：[族诸葛诞（zhugedan_zu）](../generals/zhugedan_zu.md)、[诸葛诞（zhugedan）](../generals/zhugedan.md)
 
 - 体力/性别/势力：4 / male / wei

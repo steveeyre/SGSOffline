@@ -44,8 +44,6 @@ npm run draft:audit -- --from=2000 --count=20 --json     # 单行 JSON
 只跑选将 + 布阵阶段，不进入对局，20 局约 40 秒。参数：`--from`（起始种子）、`--count`（局数）、
 `--pool`（默认 `brawl`）。
 
-首轮实测读数（20 局 / 300 个 pick 决策）与据此排的后续计划已迁到 [docs/log/2026-12-26-design-docs-trim.md](../log/2026-12-26-design-docs-trim.md)。
-
 ## 4. 读数陷阱
 
 1. **`position` 要乘 0.5 再扣**。`total` 里它是 `position × 0.5`，清零重排时若按原值扣，

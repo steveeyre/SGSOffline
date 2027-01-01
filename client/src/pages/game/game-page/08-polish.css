@@ -113,7 +113,7 @@
     min-width: 0;
 }
 
-/* ── 第十二轮：座位卡左侧的手牌（一张牌背 = 一张手牌，不叠压） ────── */
+/* ── 第十三轮：卡左只列明牌（牌背撤掉；「手牌 N」头标仍留在卡左，与明牌列同列） ────── */
 .hand-peek {
     display: flex;
     flex-direction: column;
@@ -126,7 +126,7 @@
     overflow: visible;
 }
 
-/* 卡左外侧，与卡留出 10px：牌背不再贴着卡的描边 */
+/* 卡左外侧，与卡留出 10px：明牌列不再贴着卡的描边 */
 .hand-peek.peek-absolute {
     /* 旧简表那条 position: absolute 随旧规则一起删了，这里得自己带上 */
     position: absolute;
@@ -135,10 +135,11 @@
     margin-right: 10px;
     /* 压在邻卡之上，而不是被邻卡盖住 */
     z-index: 4;
-    /* 只是一摞说明，不抢邻卡的点击与悬停 */
+    /* 只是一列明牌，不抢邻卡的点击与悬停 */
     pointer-events: none;
 }
 
+/* 手牌数头标：没有明牌时卡左也只剩这一枚，报「有几张手牌」 */
 .peek-count {
     align-self: flex-end;
     font-family: var(--font-ui);
@@ -157,7 +158,7 @@
 }
 
 /* 席位间距收到 40px 的窄屏：放大后的字数会压到邻卡，退回 10px 但保持粗体墨色，
-   牌摞与卡之间让出的 10px 也收 2px，给计数条腾出整条间隙 */
+   明牌列与卡之间让出的 10px 也收 2px，给计数条腾出整条间隙 */
 @container game-page (max-width: 1240px) {
     .peek-count {
         font-size: var(--text-num);
@@ -169,7 +170,7 @@
 }
 
 /* 一列 5 张、每张 26 高，摆满就往左边再起一列（direction: rtl 让新增的列向左长，不压卡面）。
-   用网格而不是 flex-wrap：明牌比牌背高一两像素时 flex-wrap 会误判成「装不下」而换列 */
+   用网格而不是 flex-wrap：明牌与牌背高度差一两像素时 flex-wrap 会误判成「装不下」而换列 */
 .peek-stack {
     display: grid;
     grid-auto-flow: column;
@@ -195,15 +196,7 @@
     box-shadow: 0 1px 2px rgba(40, 26, 8, 0.35);
 }
 
-/* 牌背直接用素材（image/system/card-back.png）：一张牌背 = 一张手牌，靠数而不是靠叠 */
-.peek-back {
-    background-image: url('/image/system/card-back.png');
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    border: 1px solid rgba(92, 70, 38, 0.5);
-}
-
-/* 正面：明置的牌翻过来，左上角花色点数、下面牌名（放不下就省略） */
+/* 明牌正面：公开亮出的牌（技能明置 / 展示 / 火攻等），左上角花色点数、下面牌名（放不下就省略） */
 .peek-revealed {
     gap: 0;
     overflow: hidden;
@@ -252,10 +245,14 @@
     direction: ltr;
     align-self: flex-end;
     font-family: var(--font-ui);
-    font-size: var(--text-num);
+    font-size: var(--text-12);
+    font-weight: 700;
     line-height: 1.2;
-    color: var(--ink-500);
-    text-shadow: 0 1px 0 rgba(255, 248, 230, 0.55);
+    color: var(--ink-800);
+    padding: 0 3px;
+    border-radius: 2px;
+    background: rgba(250, 243, 227, 0.78);
+    box-shadow: 0 0 0 1px rgba(95, 79, 46, 0.22);
 }
 
 /* 护甲只剩一枚「+N」：体力已经全交给勾玉，右上角不再重复写 4/4 */
@@ -263,8 +260,15 @@
     padding: 1px 4px;
 }
 
-/* 每张座位卡的左侧都挂着一摞手牌：相邻卡之间让出这一摞的宽度，
-   否则第二张卡的手牌摞会压在左邻的原画上 */
+/* 主视角座位卡：行动角标占着右上，护甲退到其下方一档，两者同时出现也不叠 */
+.general-panel:has(.general-hp-corner) .hp-badge.armor-only {
+    top: 22px;
+    right: 3px;
+    z-index: 8;
+}
+
+/* 每张座位卡的左侧可能挂着明牌摞：相邻卡之间让出这一列明牌的宽度，
+   否则明牌会压在左邻的原画上 */
 .general-panel + .general-panel {
     margin-left: 44px;
 }

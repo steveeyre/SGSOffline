@@ -3,7 +3,7 @@ schema: 3
 id: liubiao
 name: 刘表
 status: auto-draft
-sourceHash: 5763e31464d515bf4891f572bca3f8290507db1e1396436af545299a388c9fde
+sourceHash: 8458f14af26639e3a46e31b75b988d987e9796e9933a0d0dd598eff59282d827
 ---
 
 # 刘表（liubiao）
@@ -16,7 +16,7 @@ sourceHash: 5763e31464d515bf4891f572bca3f8290507db1e1396436af545299a388c9fde
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`5763e31464d5`
+- 本文件源哈希：`8458f14af266`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

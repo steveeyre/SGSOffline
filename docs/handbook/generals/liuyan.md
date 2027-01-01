@@ -3,7 +3,7 @@ schema: 3
 id: liuyan
 name: 刘焉
 status: auto-draft
-sourceHash: 2a8f6ff66d3d51bc9c8f16c492459399030b707175dff65db2c913eaf51cc11c
+sourceHash: b41c08531f879b2f4a1d67c67deb10e21b2a192b3fe86c079edf29579f89b2df
 guideCovers: ["补牌分配·图射","发动时机·立牧","给牌目标·通绝","发动时机·通绝"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·图射","发动时机·立牧","给牌目标·通�
 - 审校优先级：14（主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`2a8f6ff66d3d`
+- 本文件源哈希：`b41c08531f87`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "93503f76e6db4c5bec0fbbc6ef5c8580e2340e906bef6013c704d285ca9b3388",
+  "sourceHash": "0236569efc6afd241a48c8091da4d51bd6ae977c3735db57c91774245ad598dc",
   "group": {
     "id": "liru",
     "name": "界李儒",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7c2a66ff1247b3bc5505b7f975bbfc6299835b72b381626312f0171bfff9711f",
+      "sourceHash": "3b631fe65cdd85dd11666da2e181885391d9c7c78626bea9c22e56909de42e4a",
       "general": {
         "id": "liru",
         "name": "界李儒",
@@ -229,7 +229,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
+        "implRefs": 2,
         "aiRefs": 1,
         "checkRefs": 19,
         "implFiles": [
@@ -238,15 +238,7 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],

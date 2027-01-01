@@ -3,7 +3,7 @@ schema: 3
 id: zhugejin
 name: 诸葛瑾 / 界诸葛瑾
 status: auto-draft
-sourceHash: e0b9158de22ba72c2cad951a9987da232515a1c28aea3952b5b57e14cf163661
+sourceHash: 96c8c9a472c36daa00684866b84c45fb62765278b0d7370449abb4642452ce77
 guideCovers: ["判定与控顶·缓释","给牌目标·弘援","使用时机·弘援","代价取舍·明哲","补牌分配·明哲","形态差异"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["判定与控顶·缓释","给牌目标·弘援","使用时机·�
 - 审校优先级：13（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`e0b9158de22b`
+- 本文件源哈希：`96c8c9a472c3`
 - 同族其他技能组（技能组不同，不合并）：[谋诸葛瑾（zhugejin_mou）](../generals/zhugejin_mou.md)
 
 ### 成员一览

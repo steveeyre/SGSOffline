@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "85935a52b1a6897b1b5fddcb75b9c5b134894659875f68405482d8747acc8618",
+  "sourceHash": "9cf204b10b003c740e26884f6eb9f35039476075770fab2848675e6ba4126186",
   "group": {
     "id": "zhangchunhua_jie",
     "name": "界张春华 / SP张春华",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7f8f1e7b6df7aa8a60c44ad79ba2e1b8e9ba3c8bd0a867852399c27e822b060a",
+      "sourceHash": "bbb48e40105ed6a34ed1019c3c60965e60a7f26e7fb34c1848c5ad571601d820",
       "general": {
         "id": "zhangchunhua_jie",
         "name": "界张春华",
@@ -50,7 +50,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -79,7 +79,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-core.ts",
-                "count": 2
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-skills-4.ts",
@@ -103,11 +103,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 24,
+            "literalImplRefs": 25,
             "baseOnlyImplRefs": 0,
-            "implRefs": 24,
+            "implRefs": 25,
             "aiRefs": 1,
-            "checkRefs": 16,
+            "checkRefs": 19,
             "registered": false,
             "implFiles": [
               {
@@ -135,6 +135,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/game-actions/shangshi-timing.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
@@ -152,7 +156,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 9
+                "count": 12
               },
               {
                 "file": "checks/engine/_checks-sunluban-sp.ts",
@@ -235,9 +239,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 6,
+        "implRefs": 4,
         "aiRefs": 1,
-        "checkRefs": 14,
+        "checkRefs": 22,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -245,14 +249,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 3
+            "count": 2
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],
@@ -277,11 +277,11 @@
           },
           {
             "file": "checks/engine/_checks-core.ts",
-            "count": 2
+            "count": 6
           },
           {
             "file": "checks/engine/_checks-engine-rules.ts",
-            "count": 6
+            "count": 10
           },
           {
             "file": "checks/engine/_checks-spec-optional-50.ts",
@@ -408,7 +408,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0a4a5d96451bdfbbb8d5192566d0c9ba2727ae5afd848d7fe4ceaed00d4b92ab",
+      "sourceHash": "dcca7afe93df1c5bb82051bfad0904af062b7b6f5b3cb71ca9ba31f5a53ca44b",
       "general": {
         "id": "zhangchunhua_sp",
         "name": "SP张春华",
@@ -487,11 +487,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 24,
+            "literalImplRefs": 25,
             "baseOnlyImplRefs": 0,
-            "implRefs": 24,
+            "implRefs": 25,
             "aiRefs": 1,
-            "checkRefs": 16,
+            "checkRefs": 19,
             "registered": false,
             "implFiles": [
               {
@@ -519,6 +519,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/game-actions/shangshi-timing.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
@@ -536,7 +540,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 9
+                "count": 12
               },
               {
                 "file": "checks/engine/_checks-sunluban-sp.ts",
@@ -551,16 +555,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 2,
         "aiRefs": 0,
         "checkRefs": 4,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {
@@ -682,7 +682,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 1,
-            "checkRefs": 3,
+            "checkRefs": 5,
             "registered": false,
             "implFiles": [
               {
@@ -711,7 +711,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-core.ts",
-                "count": 2
+                "count": 4
               },
               {
                 "file": "checks/engine/_checks-skills-4.ts",
@@ -746,11 +746,11 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 24,
+            "literalImplRefs": 25,
             "baseOnlyImplRefs": 0,
-            "implRefs": 24,
+            "implRefs": 25,
             "aiRefs": 1,
-            "checkRefs": 16,
+            "checkRefs": 19,
             "registered": false,
             "implFiles": [
               {
@@ -778,6 +778,10 @@
                 "count": 1
               },
               {
+                "file": "src/engine/game-actions/shangshi-timing.ts",
+                "count": 1
+              },
+              {
                 "file": "src/engine/game-actions/skill-x-builtins.ts",
                 "count": 1
               },
@@ -795,7 +799,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 9
+                "count": 12
               },
               {
                 "file": "checks/engine/_checks-sunluban-sp.ts",

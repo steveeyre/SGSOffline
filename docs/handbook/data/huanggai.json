@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3eec6f550e6446c92c6722b6d67e043ad4cafa029be634d68924babd4658107c",
+  "sourceHash": "440e9106850f5cd46986c770b3daff07ea340b23f45a2acb99e296b300a8d0b7",
   "group": {
     "id": "huanggai",
     "name": "黄盖",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3373bb14b2f80c1900ed3f02c29b1ce1d6e2a7c0d926471c64c4bba51654b519",
+      "sourceHash": "9fd6f891d18099a2643482f80f5d8eff4985a8b96f93be218d38ebb7c8251047",
       "general": {
         "id": "huanggai",
         "name": "黄盖",
@@ -82,7 +82,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 45,
+        "implRefs": 43,
         "aiRefs": 3,
         "checkRefs": 49,
         "implFiles": [
@@ -120,7 +120,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 5
+            "count": 4
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -131,7 +131,7 @@
             "count": 3
           },
           {
-            "file": "src/engine/position-roles.ts",
+            "file": "src/engine/turn-action-phase.ts",
             "count": 1
           }
         ],

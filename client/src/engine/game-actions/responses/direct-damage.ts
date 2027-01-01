@@ -87,7 +87,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         if (action === 'hand' && who.hand.length > 0) {
             const exact = wantId ? who.hand.findIndex(c => c.id === wantId) : -1
             card = who.hand.splice(exact >= 0 ? exact : randomInt(who.hand.length), 1)[0]
-        } else if (action === 'judge' && who.judgeZone.length > 0) {
+        } else if (action === 'judge' && ctx.noJudge !== true && who.judgeZone.length > 0) {
             const exact = wantId ? who.judgeZone.findIndex(c => c.id === wantId) : -1
             card = who.judgeZone.splice(exact >= 0 ? exact : 0, 1)[0]
         } else {
@@ -554,9 +554,9 @@ export function continueLieshi(
         candidates, { xuncai_zu_lieshi_remaining: remaining, xuncai_zu_lieshi_ownerIndex: indexOfGeneral(state, owner) })
 }
 
-/** 刚烈（谋夏侯惇）：双方区域里所有可弃的牌 */
+/** 刚烈（谋夏侯惇）：双方手牌 / 装备区里可弃的牌（判定区的牌不属于该角色，不算「其一张牌」） */
 function ganglieMouAreaCards(g: GeneralInstance): Card[] {
-    return [...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c), ...g.judgeZone]
+    return [...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c)]
 }
 
 /** 刚烈：选项1——选择弃置自己还是伤害来源的一张牌 */
@@ -592,7 +592,7 @@ export function askGanglieMouDiscardFrom(
         targetGeneralIndex: ownerIdx,
         context: {
             skillId: 'xiahoudun_mou_ganglie', skillName: '刚烈',
-            trickType: 'dismantle', targetIndex: indexOfGeneral(state, who), label: '刚烈', ...extra,
+            trickType: 'dismantle', noJudge: true, targetIndex: indexOfGeneral(state, who), label: '刚烈', ...extra,
         },
     })
 }

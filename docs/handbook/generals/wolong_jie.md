@@ -3,7 +3,7 @@ schema: 3
 id: wolong_jie
 name: 界卧龙诸葛
 status: auto-draft
-sourceHash: b7089cbc7b3cfb926e266c2724daa0bb7364b68c188dd3807c6d3075e7986771
+sourceHash: 379b1e0504085b71fe0d12f2cbf348e7621a8baf4499abe777a4787eaba005fe
 guideCovers: ["转化优先级·八阵","补牌分配·藏拙"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·八阵","补牌分配·藏拙"]
 - 审校优先级：13（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`b7089cbc7b3c`
+- 本文件源哈希：`379b1e050408`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["转化优先级·八阵","补牌分配·藏拙"]
 
 - 界卧龙诸葛（wolong_jie） · `wolong_jie_bazhen`（锁定技（locked）；使用牌时（on_use_card））
   - 权威描述：锁定技，若你的装备区里没有防具牌，视为你装备着【八卦阵】。
-  - 引用：实现 5 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×2、`src/engine/ai-respond/dodge-or-aoe.ts`×1、`src/engine/card-utils.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-70.ts`×1、`checks/engine/_checks-brawl-state.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
+  - 引用：实现 4 处（`src/engine/game-actions/jiangwei-sp-skills.ts`×2、`src/engine/card-utils.ts`×1、`src/engine/hand-tendency.ts`×1）；AI 3 处（`src/engine/ai-equip.ts`×1、`src/engine/ai-respond-helpers.ts`×1、`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-brawl-offense-70.ts`×1、`checks/engine/_checks-brawl-state.ts`×1、`checks/engine/_variant-check.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 火计（wolong_huoji）

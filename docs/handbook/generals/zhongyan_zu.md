@@ -3,7 +3,7 @@ schema: 3
 id: zhongyan_zu
 name: 族钟琰
 status: auto-draft
-sourceHash: fe7f200aa28f04eff5071c73f940cb573712f3bc3f9488dd00526cd19a9fd3a2
+sourceHash: 9a3b6dfbcdcdbe07f483287ba344370fc2e84c344e8493f2a44a8b3e95f08a73
 guideCovers: ["发动时机·观骨","补牌分配·观骨","使用时机·啸咏","转化优先级·啸咏","使用时机·保族"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·观骨","补牌分配·观骨","使用时机·啸�
 - 审校优先级：15（变体（族））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`fe7f200aa28f`
+- 本文件源哈希：`9a3b6dfbcdcd`
 - 同族其他技能组（技能组不同，不合并）：[钟琰（zhongyan）](../generals/zhongyan.md)
 
 - 体力/性别/势力：3 / female / wei

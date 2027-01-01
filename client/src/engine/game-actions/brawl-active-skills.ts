@@ -6,6 +6,7 @@ import { BasicCardName, Card, CardCategory, CardSuit, EquipSlot, GameState, Gene
 import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralName, getGeneralById } from '../generals'
 import { cardFullName, isSlashName, isSlashCard } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerCardUseInterceptHook } from './card-use-intercept'
@@ -54,7 +55,7 @@ const WENPIN_JINTANG = 'wenpin_sp_jintang'
 
 function isSlashOrNormalTrick(card: Card): boolean {
     if (isSlashName(String(card.name))) return true
-    return card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    return isSkillOrdinaryTrickCard(card)
 }
 
 function isBlackCard(card: Card): boolean {
@@ -499,11 +500,11 @@ function resumeBibuUse(
 
 registerSkillHandler(DING_FENGYAN, runFengyan)
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FENGYAN_MODE, ((state, general, _pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FENGYAN_MODE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     const mode = String((data as { action?: string }).action ?? '')
     if (mode === 'decline') {
-        cancelActiveSkillUse(state, general, 'dingfuren_fengyan')
+        cancelActiveSkillUse(state, general, 'dingfuren_fengyan', pending)
         addLog(state, `【${getGeneralName(general)}】放弃发动【讽言】`)
         return
     }

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6e05ecf668b8f5ad5edc73ae738d0273016556bae336ef08128aa39a6b2393f1",
+  "sourceHash": "e8607701d6389333e64d8d252471ca3f9f935fd9d6df29cbf0e28a34e7cf3e3c",
   "group": {
     "id": "huanggai_jie",
     "name": "界黄盖",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "bd7762133759561cebca7e3a398a7b7e1cd751843462b5430c35dc4cf717b432",
+      "sourceHash": "4b3ef16a728cd7d6a62e146da335f6d8a4b6f584c59ff4fc9b2d15a82381da60",
       "general": {
         "id": "huanggai_jie",
         "name": "界黄盖",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 11,
             "implRefs": 17,
             "aiRefs": 7,
-            "checkRefs": 24,
+            "checkRefs": 26,
             "registered": false,
             "implFiles": [
               {
@@ -110,7 +110,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "checks/engine/_checks-ai.ts",
@@ -389,7 +389,7 @@
             "baseOnlyImplRefs": 11,
             "implRefs": 17,
             "aiRefs": 7,
-            "checkRefs": 24,
+            "checkRefs": 26,
             "registered": false,
             "implFiles": [
               {
@@ -450,7 +450,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-engine-rules.ts",
-                "count": 6
+                "count": 8
               },
               {
                 "file": "checks/engine/_checks-ai.ts",

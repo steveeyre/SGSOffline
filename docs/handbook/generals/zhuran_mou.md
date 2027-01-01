@@ -3,7 +3,7 @@ schema: 3
 id: zhuran_mou
 name: 谋朱然
 status: auto-draft
-sourceHash: 6a7f806cd61848fbb0a05a21dc6539d4dd3092e8ef91d36661526f1f25242f7c
+sourceHash: a788225476ab9aef795deb38c566673160249a39fab2b1094e99b06d1533d689
 guideCovers: ["转化优先级·镇御","发动时机·截路","代价取舍·截路"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·镇御","发动时机·截路","代价取舍·�
 - 审校优先级：14（变体（谋）；无检查引用：镇御）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`6a7f806cd618`
+- 本文件源哈希：`a788225476ab`
 - 同族其他技能组（技能组不同，不合并）：[界朱然（zhuran_jie）](../generals/zhuran_jie.md)
 
 - 体力/性别/势力：4 / male / wu

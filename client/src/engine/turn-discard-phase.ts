@@ -59,10 +59,13 @@ export function maybeZhangzhaoGuzhengDiscard(state: GameState, giver: GeneralIns
                 zhangzhao_guzheng_orderedIds: [...cards]
                     .sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
                     .map(c => c.id),
-                options: cards.map(c => ({
-                    action: `return:${c.id}`,
-                    label: `交还${cardFullName(c)}`,
-                })),
+                options: [
+                    ...cards.map(c => ({
+                        action: `return:${c.id}`,
+                        label: `交还${cardFullName(c)}`,
+                    })),
+                    { action: 'decline', label: '不发动' },
+                ],
             },
         })
     }
@@ -193,39 +196,33 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
         general.lihunTargetIndex = undefined
         general.lihunDebt = undefined
         const lhTarget = state.generals[lhIdx]
-        const lhNeed = Math.min(lhDebt, general.hand.length)
-        if (lhNeed > 0 && lhTarget?.alive) {
-            askPickCard(state, general, 'diaochan_jie_lihun_return', '离魂',
-                `选择交还给【${getGeneralName(lhTarget)}】的${lhNeed}张牌`, {
-                    count: lhNeed,
-                    minCount: lhNeed,
-                    mode: 'give',
-                    candidateCardIds: general.hand.map(c => c.id),
-                    extra: {
-                        lihun_owner: state.generals.indexOf(general),
-                        lihun_target: lhIdx,
-                        lihun_debt: lhNeed,
-                        mandatory: true,
-                    },
-                })
-            addLog(state, `【${getGeneralName(general)}】【离魂】选择交还给【${getGeneralName(lhTarget)}】的${lhNeed}张牌`)
-            return
-        }
-        const lhBack: Card[] = []
-        for (const c of [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))) {
-            if (lhBack.length >= lhDebt) break
-            const idx = general.hand.indexOf(c)
-            if (idx < 0) continue
-            lhBack.push(general.hand.splice(idx, 1)[0])
-        }
-        if (lhBack.length > 0) {
-            if (lhTarget?.alive) {
-                lhTarget.hand.push(...lhBack)
-                addLog(state, `【${getGeneralName(general)}】【离魂】将该阶段获得的${lhBack.length}张牌交还给【${getGeneralName(lhTarget)}】`)
-            } else {
-                enterDiscardPile(state, ...lhBack)
+        // 交还对象已阵亡：无处交还，手牌留在自己手里。
+        // （旧兜底会按价值静默弃置 lihunDebt 张手牌，玩家会看到整副手牌凭空消失）
+        if (!lhTarget || !lhTarget.alive) {
+            if (lhDebt > 0) {
+                addLog(state, lhTarget
+                    ? `【${getGeneralName(general)}】【离魂】交还对象【${getGeneralName(lhTarget)}】已阵亡，无需交还手牌`
+                    : `【${getGeneralName(general)}】【离魂】交还对象不存在，无需交还手牌`)
             }
-            markCardStateBaseline(state, general)
+        } else {
+            const lhNeed = Math.min(lhDebt, general.hand.length)
+            if (lhNeed > 0) {
+                askPickCard(state, general, 'diaochan_jie_lihun_return', '离魂',
+                    `选择交还给【${getGeneralName(lhTarget)}】的${lhNeed}张牌`, {
+                        count: lhNeed,
+                        minCount: lhNeed,
+                        mode: 'give',
+                        candidateCardIds: general.hand.map(c => c.id),
+                        extra: {
+                            lihun_owner: state.generals.indexOf(general),
+                            lihun_target: lhIdx,
+                            lihun_debt: lhNeed,
+                            mandatory: true,
+                        },
+                    })
+                addLog(state, `【${getGeneralName(general)}】【离魂】选择交还给【${getGeneralName(lhTarget)}】的${lhNeed}张牌`)
+                return
+            }
         }
     }
     // 激峭（孙翊）：置于武将牌上的“激峭”牌直到此阶段结束

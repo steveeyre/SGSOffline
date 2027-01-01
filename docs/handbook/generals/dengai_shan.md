@@ -3,7 +3,7 @@ schema: 3
 id: dengai_shan
 name: 闪邓艾
 status: auto-draft
-sourceHash: f184ac7942a29634985d34c4603ccaacc2dd141929538116a5a625ab1a4c97b9
+sourceHash: 43f64eee29b65977bcdf442b0285f58eee80df6e95d433543ffed621ff87eef6
 ---
 
 # 闪邓艾（dengai_shan）
@@ -16,7 +16,7 @@ sourceHash: f184ac7942a29634985d34c4603ccaacc2dd141929538116a5a625ab1a4c97b9
 - 审校优先级：14（变体（闪）；长文本技能：辟奇；无检查引用：骤临）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`f184ac7942a2`
+- 本文件源哈希：`43f64eee29b6`
 - 同族其他技能组（技能组不同，不合并）：[界邓艾（dengai）](../generals/dengai.md)、[SP邓艾（dengai_sp）](../generals/dengai_sp.md)
 
 - 体力/性别/势力：4 / male / wei

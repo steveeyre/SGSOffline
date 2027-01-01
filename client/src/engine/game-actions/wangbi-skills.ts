@@ -37,6 +37,7 @@ import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { clearEquipSlot, hasSkill, indexOfGeneral } from './base'
 import { drawForGeneral } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { askPickCard } from './skill-primitives'
 import { placeXumou } from './simayi-sp-skills'
 
@@ -349,6 +350,8 @@ function settleYingyingRecast(
     const owners = new Set(picked.map(p => p.owner))
     for (const owner of owners) {
         const n = picked.filter(p => p.owner === owner).length
+        // 重铸先失去牌再摸等量：失去牌后先给伤逝等时机询问，摸牌排在后面
+        if (drawAfterLoss(state, owner, n, { mode: 'general' })) continue
         const drawn = drawForGeneral(state, owner, n) as unknown as Card[]
         owner.hand.push(...drawn)
     }

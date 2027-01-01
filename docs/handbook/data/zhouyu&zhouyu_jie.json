@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "106280da016957d3380302e13f08fe26bcc6ddb05e18043b636c99e0e3b3a10e",
+  "sourceHash": "eb8728e17041d7e4f7c8f0d2426e50db4d3cd343257b0f3dfb2c6e452fad8e2f",
   "group": {
     "id": "zhouyu",
     "name": "周瑜 / 界周瑜",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6c4ce7c50aa74d102d5b97dbce55568a5a24c717d367733a9a030cf9a62ace38",
+      "sourceHash": "e74d37544d9b4cd2a8ae3677443324ddeef3cc9cdbafd3992c491f00ba6f3341",
       "general": {
         "id": "zhouyu",
         "name": "周瑜",
@@ -170,7 +170,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 57,
+        "implRefs": 56,
         "aiRefs": 5,
         "checkRefs": 66,
         "implFiles": [
@@ -192,10 +192,6 @@
           },
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {
@@ -221,6 +217,10 @@
           {
             "file": "src/engine/turn-start-phase.ts",
             "count": 1
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 4
           }
         ],
         "aiFiles": [
@@ -354,7 +354,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f8f25c6b925defff9bad7bf58fb424b89830d80e04e1875e6ff41421cc51dbd2",
+      "sourceHash": "f918b8aaacae60e33e9e9f70c26a416d4ec45ded47537370eb7bb249cbf251d0",
       "general": {
         "id": "zhouyu_jie",
         "name": "界周瑜",
@@ -534,7 +534,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 6,
+        "implRefs": 4,
         "aiRefs": 2,
         "checkRefs": 11,
         "implFiles": [
@@ -544,14 +544,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 3
+            "count": 2
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],

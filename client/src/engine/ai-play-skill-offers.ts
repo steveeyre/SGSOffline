@@ -5,7 +5,7 @@ import { BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, TrickCa
 import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit } from './game-state'
 import { isDodgeCard, isPeachCard, isSlashCard } from './card-utils'
-import { currentPhaseKey, currentRound, getCentralCards, hasCardInArea } from './game-actions/base'
+import { currentPhaseKey, currentRound, getCentralCards, hasCardInHandOrEquip } from './game-actions/base'
 import { BASE_SCORE, type PlanKind } from './ai-policy'
 import { evaluateAoe, predictDuel } from './ai-forecast'
 import { keepValue } from './ai-keep-context'
@@ -392,7 +392,7 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
         // 不能只看座次第一个存活敌人——若其无牌且③已用，会误判整项无用而跳过对其他敌人的①②。
         const dsFoeScore = (e: { g: GeneralInstance }): number => {
             const lethal = !dsItems.includes(3) && e.g.hp <= 1 ? 100 : 0
-            const stealable = (!dsItems.includes(1) || !dsItems.includes(2)) && hasCardInArea(e.g)
+            const stealable = (!dsItems.includes(1) || !dsItems.includes(2)) && hasCardInHandOrEquip(e.g)
                 ? 40 + cardRiches(e.g) * 5
                 : 0
             return lethal + stealable + enemyTargetScore(state, e.g)
@@ -405,8 +405,8 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
         // 敌方只剩④可用（①②已用或目标无牌、③已用）时不要对敌人发动④送其两张牌；
         // 同时按 pickDanshouChoice 预判是否会真的执行，避免报价后 AI 选项又放弃造成空转死循环。
         const dsFoeUseful = !!dsFoe && (
-            (!dsItems.includes(1) && hasCardInArea(dsFoe.g))
-            || (!dsItems.includes(2) && hasCardInArea(dsFoe.g))
+            (!dsItems.includes(1) && hasCardInHandOrEquip(dsFoe.g))
+            || (!dsItems.includes(2) && hasCardInHandOrEquip(dsFoe.g))
             || !dsItems.includes(3)
         )
         const dsAlly = otherAllies
@@ -415,10 +415,10 @@ export function offerExtendedSkillCandidates(ctx: ExtendedSkillContext): void {
             .sort((a, b) => a.g.hand.length - b.g.hand.length || a.index - b.index)[0]
         const dsFoeOpts = dsFoe && dsFoeUseful
             ? [
-                ...((!dsItems.includes(1) || !dsItems.includes(2)) && hasCardInArea(dsFoe.g) ? [{ action: '1' }, { action: '2' }] : []),
+                ...((!dsItems.includes(1) || !dsItems.includes(2)) && hasCardInHandOrEquip(dsFoe.g) ? [{ action: '1' }, { action: '2' }] : []),
                 ...(!dsItems.includes(3) ? [{ action: '3' }] : []),
                 ...(!dsItems.includes(4) ? [{ action: '4' }] : []),
-            ].filter((o) => (o.action === '1' || o.action === '2' ? hasCardInArea(dsFoe.g) && !dsItems.includes(Number(o.action)) : true))
+            ].filter((o) => (o.action === '1' || o.action === '2' ? hasCardInHandOrEquip(dsFoe.g) && !dsItems.includes(Number(o.action)) : true))
             : []
         const dsFoePick = dsFoe ? pickDanshouChoice(dsFoeOpts, true, dsFoe.g.hp, dsCardCount) : 'decline'
         if (dsFoe && dsFoeUseful && dsFoePick !== 'decline') {

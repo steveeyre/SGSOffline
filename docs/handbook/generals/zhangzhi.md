@@ -3,7 +3,7 @@ schema: 3
 id: zhangzhi
 name: 张芝
 status: auto-draft
-sourceHash: 40e87f6755354d58b8a3671a39f972b1ce325ca3e3a8c603c52f2a27a272205a
+sourceHash: 3844aad7dfd9e5a6845b885b0a56454b2c5a8508463676b1083e9c7639136c96
 guideCovers: ["补牌分配·笔心"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·笔心"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`40e87f675535`
+- 本文件源哈希：`3844aad7dfd9`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`
@@ -31,7 +31,7 @@ guideCovers: ["补牌分配·笔心"]
 
 - 张芝（zhangzhi） · `zhangzhi_bixin`（被动技（passive）；回合开始时（on_turn_start））
   - 权威描述：一名角色的准备阶段或结束阶段，你可以声明一种牌的类别并摸3张牌，然后将所有此类别的手牌当任意一张基本牌使用（每种类别限声明1次；你本轮使用过的基本牌除外）。
-  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhongyan-zu-skills.ts`×1）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai-b.ts`×1、`checks/engine/_checks-zhongyan-zu.ts`×1、`checks/repo/_client-view-check.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 2 处（`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/bixin-core.ts`×1）；AI 5 处（`src/engine/local-ai-play-candidates.ts`×4、`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-ai-b.ts`×1、`checks/engine/_checks-zhongyan-zu.ts`×1、`checks/repo/_client-view-check.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ### 洗墨（zhangzhi_ximuo）

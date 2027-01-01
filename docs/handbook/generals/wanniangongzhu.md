@@ -3,7 +3,7 @@ schema: 3
 id: wanniangongzhu
 name: 万年公主
 status: auto-draft
-sourceHash: 1d144d3baa36dafd8d00bd9dc392549fe76d1a52044bf77516612c4a43d45f81
+sourceHash: a772e07836eb328045dfe4d6f0e58ac6d63500bc61432f5b9381b04aa960e846
 ---
 
 # 万年公主（wanniangongzhu）
@@ -16,7 +16,7 @@ sourceHash: 1d144d3baa36dafd8d00bd9dc392549fe76d1a52044bf77516612c4a43d45f81
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`1d144d3baa36`
+- 本文件源哈希：`a772e07836eb`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`

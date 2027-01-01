@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "dcc9020c03bb01eff6f2e25f10ac9b9704edbf5f373e96affb54724d07d8e937",
+  "sourceHash": "c467c9028dacf18bbce1021b9d474ca6d24aa2754014b3d383b5e5feccdcfdf7",
   "group": {
     "id": "sunce",
     "name": "孙策 / 界孙策",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3da09bbbd7086e35498bde014758d016e241552a8be3be189dc3ba88d128485a",
+      "sourceHash": "8ff1f4253f812ca8e456fd849e14f5e9a55f13253eb7cb2290cd9cf507220396",
       "general": {
         "id": "sunce",
         "name": "孙策",
@@ -206,7 +206,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 7,
+        "implRefs": 6,
         "aiRefs": 9,
         "checkRefs": 75,
         "implFiles": [
@@ -220,7 +220,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/general-playbook.ts",
@@ -387,7 +387,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "06de46d7655ca88afcd1a3aa2dc2d97b15e6fd8c2af600329e549971c17a47c9",
+      "sourceHash": "09877876209641f0233b851e5ec97e48e42e3276ea14d798adbc395fc9a18c9c",
       "general": {
         "id": "sunce_jie",
         "name": "界孙策",
@@ -603,7 +603,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 5,
+        "implRefs": 3,
         "aiRefs": 5,
         "checkRefs": 16,
         "implFiles": [
@@ -616,15 +616,7 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],

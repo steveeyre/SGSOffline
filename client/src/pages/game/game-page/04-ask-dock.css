@@ -392,6 +392,14 @@
     max-width: 100%;
 }
 
+/* 问句后面的效果说明（闭月：「没有手牌，摸两张牌」）：同排弱化一档，和问句区分开 */
+.skill-confirm-hint {
+    margin-left: 2px;
+    color: var(--paper-300);
+    font-weight: 400;
+    font-size: var(--text-12);
+}
+
 /* 称象（SP曹冲）的算式输入：算式很短，给个窄框，回车提交 */
 .chengxiang-expr-input {
     width: 9em;

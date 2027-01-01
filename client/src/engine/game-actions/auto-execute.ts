@@ -14,6 +14,7 @@ import type { ResponseHandler } from '../skill-registry'
 import { beginActionPhase, enterDiscardPhaseOrSkip, finishTurn, resumeShuomengPhase } from '../turn-manager'
 import { clearCentralMark, getCentralCards, hasCardInArea, indexOfGeneral } from './base'
 import { dealDamage, drawForGeneral, loseHp } from './damage'
+import { handleShangshiDeferredDraw } from './shangshi-timing'
 
 /** 自动执行表用到的 index.ts 私有结算函数（签名由调用处约束，这里只保证可调用） */
 export interface AutoExecuteDeps {
@@ -89,6 +90,12 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
             general.hand.push(...drawn)
             addLog(state, `【${getGeneralName(general)}】苦肉结算：摸了2张牌`)
         }
+    },
+
+    // 失去手牌 / 已损失体力变化触发伤逝（界张春华）时，排在伤逝之后的补摸（shangshi-timing.ts）
+    // 失去手牌 / 已损失体力变化触发伤逝（界张春华）时，排在伤逝之后的补摸（shangshi-timing.ts）
+    'shangshi_deferred_draw': (state, general, pending, ctx) => {
+        handleShangshiDeferredDraw(state, general, ctx)
     },
 
     // 奇谋（魏延）：失去全部体力进濒死后，摸牌与距离/杀次数加成排到抢救之后再结算

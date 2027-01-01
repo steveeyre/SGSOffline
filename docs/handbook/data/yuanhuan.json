@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b5c723c4f821edd6e1a11b882f91a055c8a94dd7f70750fc3b794ef7b04849f7",
+  "sourceHash": "624739c714d9da1b2b5376a95e7acac042c49ff645500071edf0eb3d8cc98d81",
   "group": {
     "id": "yuanhuan",
     "name": "袁涣",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0848112b3681c09e3013dec106aa8166d7abeac86f8db2a651433e8df7c1d1e4",
+      "sourceHash": "88f09ce058888a4e9f5504b01c75bbea4ba3fb9c8379c0437605555b9698a63c",
       "general": {
         "id": "yuanhuan",
         "name": "袁涣",
@@ -133,9 +133,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 66,
+        "implRefs": 65,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 16,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -166,10 +166,6 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
             "count": 1
           },
@@ -184,6 +180,10 @@
           {
             "file": "src/engine/turn-discard-phase.ts",
             "count": 1
+          },
+          {
+            "file": "src/engine/turn-end-phase.ts",
+            "count": 1
           }
         ],
         "aiFiles": [],
@@ -191,6 +191,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ex-tricks.ts",
+            "count": 3
           },
           {
             "file": "checks/engine/_checks-liuling-yuanhuan-fuqian-yangzhi.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: liuling
 name: 刘伶
 status: auto-draft
-sourceHash: d2c333b6805af0438ae679a5fbb19c7afeeb53ff8b60897f824e51da28ef14ea
+sourceHash: 8867a2c5db13fb0c87d099b604a8c79b944fb48e6a8e61bb74ed2402b470153c
 ---
 
 # 刘伶（liuling）
@@ -16,7 +16,7 @@ sourceHash: d2c333b6805af0438ae679a5fbb19c7afeeb53ff8b60897f824e51da28ef14ea
 - 审校优先级：8
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`d2c333b6805a`
+- 本文件源哈希：`8867a2c5db13`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

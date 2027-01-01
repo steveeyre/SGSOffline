@@ -11,6 +11,7 @@ import { dealDamage, handleRespond, processAutoExecutePending, triggerShefu } fr
 import { shefuNegateOnUse, shefuNegateOnUseWithResume } from '../../src/engine/game-actions/shefu'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { finishTurnMeta } from '../../src/engine/turn-finish'
+import { EX_TRICK_NAMES } from '../../src/engine/cards'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { toClientView } from '../../src/engine/game-state'
@@ -30,12 +31,16 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     cy.fubing = Array.from({ length: 5 }, (_, i) => ({
         card: card(`oldfb${i}`, BasicCardName.DODGE, CardSuit.HEART, 2), name: 'dodge',
     }))
-    const expectedNames = new Set([...Object.values(BasicCardName), ...Object.values(TrickCardName)].map(String))
+    // 程昱设伏：EX 锦囊（以逸待劳 / 调虎离山）不进设伏牌名池（作者口径 7B）
+    const exNames = new Set(EX_TRICK_NAMES.map(String))
+    const expectedNames = new Set([...Object.values(BasicCardName), ...Object.values(TrickCardName)]
+        .map(String).filter(n => !exNames.has(n)))
     triggerShefu(s, cy)
     const ask = findPending(s, 'chengyu_shefu')
     check('程昱设伏：结束阶段询问记录伏兵牌子', !!ask, s.log.slice(-2))
-    check('程昱设伏：选项覆盖全部非装备牌牌名',
-        (pendingCtx(ask).options ?? []).length === expectedNames.size,
+    check('程昱设伏：选项覆盖全部非装备牌牌名（EX 锦囊除外）',
+        (pendingCtx(ask).options ?? []).length === expectedNames.size
+        && (pendingCtx(ask).options ?? []).every((o: any) => !exNames.has(String(o.action))),
         { got: (pendingCtx(ask).options ?? []).length, expected: expectedNames.size })
 
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'attack' } as any)

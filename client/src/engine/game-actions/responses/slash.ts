@@ -15,6 +15,7 @@ import { healByChenqing, restoreOriginalCard } from './shared'
 import { getAttackRange, getHandLimit } from '../../game-state'
 import { getGeneralById } from '../../generals'
 import { drawForGeneral, loseHp, triggerNishou } from '../damage'
+import { drawAfterLoss } from '../shangshi-timing'
 import { pushJungongTarget } from '../response-impls'
 import { advanceTurnGuarded } from '../skill-core'
 import { currentPhaseKey } from '../base'
@@ -326,7 +327,8 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         if (action === 'decline') return
         addLog(state, `【${getGeneralName(general)}】发动【困奋】`)
         loseHp(state, general, 1)
-        if (general.alive) {
+        if (general.alive
+            && !drawAfterLoss(state, general, 2, { mode: 'general', log: `【${getGeneralName(general)}】【困奋】摸{n}张牌` })) {
             const kfDrawn = drawForGeneral(state, general, 2)
             general.hand.push(...kfDrawn)
             addLog(state, `【${getGeneralName(general)}】【困奋】摸${kfDrawn.length}张牌`)
@@ -1048,7 +1050,7 @@ export function applyShanjiaBonus(state: GameState, general: GeneralInstance, di
             context: {
                 skillId: 'caochun_shanjia_slash', skillName: '缮甲',
                 description: '视为使用一张不计入次数的【杀】',
-                options: [{ action: 'use', label: '选择目标使用【杀】' }],
+                options: [{ action: 'use', label: '选择目标使用【杀】' }, { action: 'decline', label: '不发动' }],
             },
         })
     }

@@ -397,8 +397,10 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }
         }
         case 'wangji_jie_qizhi': {
-            const candidates = ((ctx.wangji_qizhi_candidates as number[] | undefined)
-                ?? otherIndices).filter(i => state.generals[i]?.alive)
+            // 候选由触发时按“不是此牌目标”筛出（含使用者自己），不能回落 otherIndices 把牌的目标也放进来
+            const raw = (ctx.wangji_qizhi_jieCandidates as number[] | undefined)
+                ?? (ctx.wangji_qizhi_candidates as number[] | undefined)
+            const candidates = (raw ?? []).filter(i => state.generals[i]?.alive)
             if (candidates.length === 0) return null
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
         }
@@ -659,8 +661,13 @@ export function toClientView(
             handCount: g.hand.length,
             // 3v3 同阵营手牌可见，便于对队友精确指定顺手牵羊等；带砺牌、火攻亮出的牌公开
             hand: visibleHand(g, isMine || g.faction === myFaction),
-            revealedCards: g.hand.filter(c => (g.revealedCardIds ?? []).includes(c.id)),
+            // 明牌口径 = 明置（revealedCardIds）＋ 展示后标记为“带砺”的牌（dailiCardIds），与 visibleHand 对外公开的牌一致
+            revealedCards: g.hand.filter(c => (g.revealedCardIds ?? []).includes(c.id) || (g.dailiCardIds ?? []).includes(c.id)),
             equip: g.equip,
+            // 同裳（向宠）：本轮共享装备的伙伴座位（跨轮 / 伙伴已阵亡时不投，界面据此显示共享的装备按钮）
+            tongshangPartner: g.tongshangRound === (state.roundSerial ?? 0)
+                && g.tongshangPartner !== undefined && state.generals[g.tongshangPartner]?.alive
+                ? g.tongshangPartner : undefined,
             judgeZone: g.judgeZone,
             alive: g.alive,
             hasActed: g.hasActed,
@@ -821,8 +828,8 @@ export function toClientView(
             shijiNamesThisRound: g.shijiRound === annoRound ? (g.shijiNames ?? []) : [],
             xiangfuUsedThisTurn: g.xiangfuTurn === state.turnSerial ? (g.xiangfuUsed ?? []) : [],
             jianlouSubtypesThisTurn: g.jianlouTurn === state.turnSerial ? (g.jianlouSubtypes ?? []) : [],
-            bixinDeclaredThisRound: g.bixinRound === annoRound
-                ? ((g.bixinDeclared ?? []) as CardCategory[]) : [],
+            bixinDeclaredCounts: (g.bixinDeclaredCounts ?? {}) as Record<string, number>,
+            bixinStage: g.zhangzhi_bixin_stage ?? 0,
         }
     })
 
@@ -1079,11 +1086,23 @@ export type RangeSubject = SkillHolder & {
  * 计算攻击范围
  * 实际攻击范围 = 武器攻击范围（默认1）- 出击方-1马加成 - 马术技能 + 防守方+1马加成 + 镇卫技能
  */
-/** 同裳（向宠）：本轮共享装备的伙伴（座位号记在 tongshangPartner 上） */
+/**
+ * 同裳（向宠）：本轮共享装备的伙伴（双向 + 存活校验）。
+ * 向宠本人读自己记下的 `tongshangPartner`；伙伴一侧反查本轮指定了自己的向宠
+ * （每轮开始 maybeTongshangRoundStart 会重写 / 清空，上一轮的残留不会带进下一轮）。
+ */
 function tongshangPartnerOf(g: RangeSubject, all: RangeSubject[]): RangeSubject | undefined {
-    const seat = (g as { tongshangPartner?: number }).tongshangPartner
-    if (typeof seat !== 'number') return undefined
-    return all[seat]
+    if (!g.alive) return undefined
+    const gp = g as { tongshangPartner?: number }
+    if (generalHasSkill(g, 'xiangchong_tongshang') && typeof gp.tongshangPartner === 'number') {
+        const p = all[gp.tongshangPartner]
+        return p && p !== g && p.alive ? p : undefined
+    }
+    const idx = all.indexOf(g)
+    if (idx < 0) return undefined
+    return all.find((x) => x !== g && x.alive
+        && generalHasSkill(x, 'xiangchong_tongshang')
+        && (x as { tongshangPartner?: number }).tongshangPartner === idx)
 }
 
 /**
@@ -1249,11 +1268,13 @@ export function getAttackRange(
         apply('千驹', -Math.min(Math.max(0, attacker.maxHp - attacker.hp), effectiveDist))
     }
 
-    // 六龙骖驾（宝物，锁定）：X = 所有角色场上点数为 K 的牌数
+    // 六龙骖驾（宝物，锁定）：X = 所有角色场上点数为 K 的牌数（同裳：共享伙伴的宝物）
     // 只在真的有人戴这件宝物时才数：全场的 K 点扫描是 O(人数 × 装备数)，
     // 而绝大多数距离计算与它无关（剖面里它是 getAttackRange 里的第二大开销）
     const attackerLiulong = attacker.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA
+        || attackerPartner?.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA
     const targetLiulong = target.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA
+        || targetPartner?.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA
     if (attackerLiulong || targetLiulong) {
         const liulongX = countLiulongKings(allGenerals)
         if (liulongX > 0) {

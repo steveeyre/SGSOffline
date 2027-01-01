@@ -14,6 +14,7 @@ import { pendingCtx, PendingContext } from '../pending-context'
 import { continueFromPrepPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, changeMaxHp, discardCardsOf, cardKeepValue, checkTuntian, clearCentralMark, detachCardFromHandOrEquip, findCardAnywhere, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markCentralCard, markGoude, recoverHp, registerDiscardBatchHook, tryResetChain, virtualCardRegistry } from './base'
 import { askSkill, checkMingzhe, dealDamage, drawForGeneral } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { markDaili } from './expansion-cards'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
 import { handleConfirmDecline } from './respond-confirm'
@@ -130,6 +131,10 @@ export function recastAllHand(state: GameState, owner: GeneralInstance): void {
     if (cards.length === 0) return
     owner.hand = []
     discardCardsOf(state, owner, cards)
+    if (drawAfterLoss(state, owner, cards.length, {
+        mode: 'general',
+        log: `【${getGeneralName(owner)}】【晖云】重铸了${cards.length}张手牌`,
+    })) return
     const drawn = drawForGeneral(state, owner, cards.length)
     owner.hand.push(...drawn)
     addLog(state, `【${getGeneralName(owner)}】【晖云】重铸了${cards.length}张手牌`)
@@ -221,8 +226,8 @@ function discardLowestCards(state: GameState, victim: GeneralInstance, count: nu
     return removed
 }
 
-/** 重铸 count 张牌（手牌与装备区）：弃置保留价值最低的 count 张后摸等量，返回摸到的张数 */
-function recastLowestCards(state: GameState, owner: GeneralInstance, count: number): number {
+/** 重铸 count 张牌（手牌与装备区）：弃置保留价值最低的 count 张后摸等量，返回弃置张数 */
+function recastLowestCards(state: GameState, owner: GeneralInstance, count: number, logTemplate = ''): number {
     const handPool = [...owner.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))
     const equipPool = Object.values(owner.equip)
         .filter((c): c is Card => !!c)
@@ -234,11 +239,20 @@ function recastLowestCards(state: GameState, owner: GeneralInstance, count: numb
         if (detached && 'error' in detached) continue
         removed.push(detached as Card)
     }
-    if (removed.length === 0) return 0
-    enterDiscardPile(state, ...removed)
-    const drawn = drawForGeneral(state, owner, removed.length)
-    owner.hand.push(...drawn)
-    return drawn.length
+    if (removed.length > 0) enterDiscardPile(state, ...removed)
+    // 先弃牌再摸等量：弃牌后先给伤逝留询问，摸牌延后到伤逝之后
+    if (removed.length > 0 && drawAfterLoss(state, owner, removed.length, {
+        mode: 'general',
+        log: logTemplate.replace(/\{n\}/g, String(removed.length)),
+    })) return removed.length
+    let drawnCount = 0
+    if (removed.length > 0) {
+        const drawn = drawForGeneral(state, owner, removed.length)
+        owner.hand.push(...drawn)
+        drawnCount = drawn.length
+    }
+    if (logTemplate) addLog(state, logTemplate.replace(/\{n\}/g, String(drawnCount)))
+    return removed.length
 }
 
 /**
@@ -275,8 +289,7 @@ export function applyJianzhuanOption(
         return
     }
     if (option === 3) {
-        const drawn = recastLowestCards(state, general, count)
-        addLog(state, `【${name}】发动【渐专】，重铸${count}张牌并摸了${drawn}张牌`)
+        recastLowestCards(state, general, count, `【${name}】发动【渐专】，重铸${count}张牌并摸了{n}张牌`)
         return
     }
     const discarded = discardLowestCards(state, general, count)
@@ -344,6 +357,7 @@ export function resolveMoukui(
             targetGeneralIndex: state.generals.indexOf(general),
             context: {
                 trickType: 'dismantle',
+                noJudge: true,
                 label: '谋溃',
                 targetIndex: targetIdx,
                 fuwan_moukui_slashInfo: {
@@ -555,7 +569,7 @@ export function applyMouyiSlashDamage(
         ? (findCardAnywhere(state, attackCardId) ?? virtualCardRegistry.get(attackCardId))
         : undefined
     dealDamage(state, attacker, victim, calcKillDamage(state, attacker, victim),
-        attackCardId ?? '', slashDamageOpts(attacker, card))
+        attackCardId ?? '', slashDamageOpts(attacker, card, false, state))
 }
 
 /** machao_mou_tieqi 的确认结算（谋马超：封闪 + 非锁定技失效，然后谋弈） */

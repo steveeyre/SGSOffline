@@ -62,7 +62,7 @@ npm run check:affected                                                          
 - 找不到任何对应断言的技能会以非零退出码列出，必须先补断言与条款行。
 - 只改公共引擎机制、改动行里识别不到技能 id 时，脚本会提示手动跑对应机制 checks（如 `_checks-engine-rules` / `_checks-ai`）。
 
-## 通用规则口径（作者确认，2026-12-23）
+## 通用规则口径（作者确认）
 
 以下口径为作者确认的统一解释，冲突时以此为准（补充记录时只追加、不改写原有条目）：
 核对依据：三国杀官方规则集 3.0（https://gltjk.com/sanguosha/rules/ ）与《三国杀官方规则集 V1.0（2018.3.16）》（本地 PDF，附带的玩家注解仅供参考，正文条款与作者口径优先）。
@@ -92,5 +92,4 @@ npm run check:affected                                                          
 - 工程结构与检查命令：[arch-overview.md](arch-overview.md)
 - 自对弈验证与回归节奏：[test-selfplay.md](test-selfplay.md)
 - 决策 A/B：[test-decision-ab.md](test-decision-ab.md)
-- 修复台账：[CHANGELOG.md](../../CHANGELOG.md)
 - 文档索引：[docs/README.md](../README.md)

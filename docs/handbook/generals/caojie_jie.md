@@ -3,7 +3,7 @@ schema: 3
 id: caojie_jie
 name: 界曹节
 status: auto-draft
-sourceHash: 162a3dc8883ef213d6d2b3dd94b5a6a8efaa8149280346340044fb43b4103d8a
+sourceHash: fc00fd446f96a8253118379af7cf36f0ecc253920a788520ed417236867e0ae1
 guideCovers: ["使用时机","代价取舍","发动时机","补牌分配"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机","代价取舍","发动时机","补牌分配"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`162a3dc8883e`
+- 本文件源哈希：`fc00fd446f96`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`

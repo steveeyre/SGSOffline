@@ -3,7 +3,7 @@ schema: 3
 id: jiangwan_jing
 name: 蒋琬-竞
 status: auto-draft
-sourceHash: f7ab0202d3722200aca7dcc091add7fdc20115b500bb57480a6880ae6e82ad5d
+sourceHash: 2f0ceba6b70e2016d334e71d1ecc2e21ade10215ecc9fde98e0f4e3bd2b6b0af
 guideCovers: ["卖血安全线·尽瘁","使用时机·尽瘁","补牌分配·守成"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·尽瘁","使用时机·尽瘁","补牌分配·�
 - 审校优先级：11（变体（竞））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`f7ab0202d372`
+- 本文件源哈希：`2f0ceba6b70e`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`

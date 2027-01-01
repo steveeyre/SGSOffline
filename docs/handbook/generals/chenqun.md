@@ -3,7 +3,7 @@ schema: 3
 id: chenqun
 name: 界陈群
 status: auto-draft
-sourceHash: a2eefbc9bd164acbf2463a53de943cf419e7f6a40c9c38c9c01420bc0c7ab73a
+sourceHash: e458cfaf5081a06d1166aeccb45ddfcb2ec8b50e4564bf2a737559c5b05472bb
 guideCovers: ["使用时机·品第","发动时机·品第","补牌分配·法恩"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·品第","发动时机·品第","补牌分配·法�
 - 审校优先级：13（变体（界）；长文本技能：品第）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`a2eefbc9bd16`
+- 本文件源哈希：`e458cfaf5081`
 - 同族其他技能组（技能组不同，不合并）：[势陈群（chenqun_shi）](../generals/chenqun_shi.md)、[SP陈群（chenqun_sp）](../generals/chenqun_sp.md)、[族陈群（chenqun_zu）](../generals/chenqun_zu.md)
 
 - 体力/性别/势力：3 / male / wei

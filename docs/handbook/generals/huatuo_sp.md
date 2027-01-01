@@ -3,7 +3,7 @@ schema: 3
 id: huatuo_sp
 name: SP华佗
 status: auto-draft
-sourceHash: 8bf1d4714bfdcf676f5e7f19e788b0626f02b976f2a38431d151d359e67f4647
+sourceHash: 6e98fbd362a62f4f42fe8eaf9122a4708735624af866049798c0b9b2a089de19
 guideCovers: ["发动时机·灭害","补牌分配·灭害"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·灭害","补牌分配·灭害"]
 - 审校优先级：5（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`8bf1d4714bfd`
+- 本文件源哈希：`6e98fbd362a6`
 - 同族其他技能组（技能组不同，不合并）：[华佗 / 界华佗（huatuo）](../generals/huatuo&huatuo_jie.md)
 
 - 体力/性别/势力：4 / male / qun

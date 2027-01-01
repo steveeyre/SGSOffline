@@ -23,6 +23,7 @@ import { generalHasSkill as hasSkill, isSkillSuppressedByWansha } from '../skill
 import { pendingCtx } from '../pending-context'
 import { BasicCardName, CardCategory, CardSuit } from 'sgsoffline-shared'
 import { runCardLostHooks, enterDiscardPile } from './card-loss-hooks'
+import { effectiveWeaponOf } from './tongshang-core'
 import { noteBeishiEquipLoss } from './simayi-shan-skills'
 
 // ─────────────────────────────────────────────────────────────
@@ -903,6 +904,15 @@ export function hasCardInArea(general: GeneralInstance): boolean {
         || general.judgeZone.length > 0
 }
 
+/**
+ * 角色自己的牌（手牌区 / 装备区）里是否有牌。
+ * 判定区的牌不属于该角色，因此「弃置/获得其一张牌」这类写法不能把判定区算进去。
+ */
+export function hasCardInHandOrEquip(general: GeneralInstance): boolean {
+    return general.hand.length > 0
+        || Object.values(general.equip).some(Boolean)
+}
+
 /** 战神（吕布-竞）：是否已获得指定编号的效果 */
 export function zhanshenEffect(general: GeneralInstance | null | undefined, effect: number): boolean {
     return !!general && hasSkill(general, 'lvbu_jing_zhanshen')
@@ -969,14 +979,15 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
     if (general.huaibingCount !== undefined) return Math.max(0, general.huaibingCount)
     // 诸葛连弩 / 咆哮都是“不限次数”；开启“限五次”规则时统一按 5 张计
     const unlimitedCap = state.skillLimitRule === 'limited' ? 5 : 999
-    const enhancedCrossbow = state.weaponEnhance === true
-        && general.equip.weapon?.name === EquipmentCardName.CROSSBOW
+    // 同裳（向宠）：共享伙伴的武器效果（自己没有武器时借用伙伴的诸葛连弩）
+    const hasCrossbow = effectiveWeaponOf(state, general)?.card.name === EquipmentCardName.CROSSBOW
+    const enhancedCrossbow = state.weaponEnhance === true && hasCrossbow
     let quota = 1
     // 毅烈（陈武）：使用基本牌与摸两张牌的次数相同 ⇒ 使用【杀】无次数限制
     if (hasSkill(general, 'chenwu_yilie')
         && (general.xiongwangBasic ?? 0) === (general.xiongwangDrawTwo ?? 0)) quota = unlimitedCap
     else if (hasSkill(general, 'zhangfei_paoxiao') || hasSkill(general, 'zhangfei_mou_paoxiao')) quota = unlimitedCap
-    else if (general.equip.weapon?.name === EquipmentCardName.CROSSBOW) {
+    else if (hasCrossbow) {
         // 加强版是锁定技：出牌阶段使用【杀】的上限改为**体力上限**（不是当前体力）。
         // 上面几条已经给出“无次数限制”的技能先行命中，诸葛连弩这条就不再生效。
         quota = enhancedCrossbow ? Math.max(0, general.maxHp) : unlimitedCap

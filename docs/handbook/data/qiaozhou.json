@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "184b6e835fc2ddffddf113495a732cf35ec24445341a4e165994285d3f4d328b",
+  "sourceHash": "e46a659c3fd617c59b3934300dc112e32c0d886b4ec0a589973ab4a999085b5d",
   "group": {
     "id": "qiaozhou",
     "name": "谯周",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "6f8d1a087a7e6fc0f27777547e182a7db40bf301f78845b32716e697df192921",
+      "sourceHash": "6606279b3c9c3ebeb1fa91837e5b3236f3ca45a0f0e2265a5bd5b76f34b3f3b4",
       "general": {
         "id": "qiaozhou",
         "name": "谯周",
@@ -120,16 +120,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 9,
+        "implRefs": 8,
         "aiRefs": 1,
-        "checkRefs": 8,
+        "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {
@@ -154,6 +150,10 @@
           },
           {
             "file": "checks/engine/_checks-ai-strategy-af.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ai-strategy-ai.ts",
             "count": 1
           },
           {

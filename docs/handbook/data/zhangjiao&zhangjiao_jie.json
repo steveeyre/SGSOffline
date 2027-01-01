@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6908f3d5eae8e33c6ae405b01557bd94897bff707948d101c2119dc006b9bac7",
+  "sourceHash": "2f90f569b14b278614709c516ca11299c26f4fc9f73a892bf7ab5bfb4e72a2f4",
   "group": {
     "id": "zhangjiao",
     "name": "张角 / 界张角",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "980b57f25f39d1c034cba4cae2412329b832424b9d8e8753276f224c76cc92c2",
+      "sourceHash": "e76a9129ef9142b24353bbf00dc59d68342948aae124a3fc38fe7e428991421b",
       "general": {
         "id": "zhangjiao",
         "name": "张角",
@@ -159,7 +159,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 15,
+        "implRefs": 13,
         "aiRefs": 6,
         "checkRefs": 18,
         "implFiles": [
@@ -177,14 +177,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 5
+            "count": 4
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           },
           {
@@ -317,7 +313,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "510505153490a00e685010d8987ad69ca9767adc6fcd227abf1395a0a376cbd7",
+      "sourceHash": "5915a0169eaa3e0e29e5bb4617ab694ee8a902ce5782ccaded991438926dd500",
       "general": {
         "id": "zhangjiao_jie",
         "name": "界张角",
@@ -531,7 +527,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 6,
+        "implRefs": 4,
         "aiRefs": 1,
         "checkRefs": 12,
         "implFiles": [
@@ -541,14 +537,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 3
+            "count": 2
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],

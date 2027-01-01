@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "09f43abc6682d0a5d2f95e973e72f0a170b8b1af098e80930a0c69f1465209e1",
+  "sourceHash": "cb194bb684de5f6c9f76df0212af623dcc901c13e78a1a54a45774d8057aeae1",
   "group": {
     "id": "zhaoyun_shi",
     "name": "势赵云",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3a04ab91e35df22a8891a3348c272e903c7bfc020c784ed607d9b1a7c69a58f9",
+      "sourceHash": "7c02f678d561c39d7d82e0d364465e0813d5030930ab8861d27ef49be152b083",
       "general": {
         "id": "zhaoyun_shi",
         "name": "势赵云",
@@ -124,16 +124,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 2,
         "aiRefs": 0,
         "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

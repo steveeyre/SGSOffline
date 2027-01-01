@@ -3,7 +3,7 @@ schema: 3
 id: wutugu
 name: 兀突骨
 status: auto-draft
-sourceHash: b714b48da1af7040f71168419d2f8716e6d6f548e8edacc7431adda887a2b30c
+sourceHash: 3fa05f19783c23f08d8109cdc763a1be1ba6352a3cdfe1b5803791abf4f7a834
 guideCovers: ["卖血安全线·燃殇","补牌分配·燃殇","补牌分配·悍勇"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·燃殇","补牌分配·燃殇","补牌分配·�
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`b714b48da1af`
+- 本文件源哈希：`3fa05f19783c`
 
 - 体力/性别/势力：15 / male / qun
 - 将池：`brawl`

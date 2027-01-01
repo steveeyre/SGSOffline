@@ -3,7 +3,7 @@ schema: 3
 id: haozhao
 name: 界郝昭
 status: auto-draft
-sourceHash: 014b951ec7999d918a6c9e94a84b1d8b5e34315447f5de53fff182b41733f3b5
+sourceHash: 690d215191c67e0ab800efee0f06f897021666649efad429d3e180464e36461e
 guideCovers: ["代价取舍·镇骨","补牌分配·镇骨","卖血安全线·整备","代价取舍·整备"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·镇骨","补牌分配·镇骨","卖血安全线·�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`014b951ec799`
+- 本文件源哈希：`690d215191c6`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

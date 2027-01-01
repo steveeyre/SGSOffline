@@ -16,6 +16,7 @@ import {
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { isSlashName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { currentRound, hasSkill, hasWeimu, indexOfGeneral, isWithinDistanceOne } from './base'
 import { engineDeps } from './generals-shared'
 import { handleTrickCard } from './card-play-tricks'
@@ -87,7 +88,7 @@ export function maybeWuyiShibian(state: GameState, general: GeneralInstance): vo
 
 function isSlashOrNormalTrick(card: Card): boolean {
     if (isSlashName(String(card.name))) return true
-    return card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    return isSkillOrdinaryTrickCard(card)
 }
 
 /** 新识变：距离1以内的角色每回合首次使用杀/普通锦囊，结算结束后摸一，然后可视为使用此牌 */

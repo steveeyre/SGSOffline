@@ -48,6 +48,7 @@ import {
     registerDiscardBatchHook,
 } from './base'
 import { useVirtualSlash, virtualSlashTargetIndices } from './card-play-tail'
+import { effectiveTreasureOf, noteTongshangSharedEffect, tongshangPartnerOf, treasureEffectOf } from './tongshang-utils'
 
 /** 出牌阶段结束时的续接（照骨镜结算完要回到弃牌阶段），由 index.ts 注入 */
 interface TreasureDeps {
@@ -72,9 +73,12 @@ export function treasureOf(general: GeneralInstance): Card | undefined {
     return general.equip.treasure
 }
 
-/** 玉玺：摸牌阶段多摸一张 */
-export function yuxiDrawBonus(general: GeneralInstance): number {
-    return treasureOf(general)?.name === YUXI ? 1 : 0
+/**
+ * 玉玺：摸牌阶段多摸一张（同裳：共享伙伴的玉玺）。
+ * 静态加值没有独立的「发动」时点，不触发同裳的摸牌。
+ */
+export function yuxiDrawBonus(state: GameState, general: GeneralInstance): number {
+    return treasureEffectOf(state, general, YUXI) ? 1 : 0
 }
 
 // ════════════════════════════════════════════════════════════
@@ -83,12 +87,14 @@ export function yuxiDrawBonus(general: GeneralInstance): number {
 
 /** 玉玺的【知己知彼】：观看一名其他角色的手牌（没有其他角色时直接跳过） */
 export function maybeYuxiZhibi(state: GameState, general: GeneralInstance): void {
-    if (!general.alive || treasureOf(general)?.name !== YUXI) return
+    const yx = general.alive ? treasureEffectOf(state, general, YUXI) : undefined
+    if (!yx) return
     const cands = state.generals
         .map((g, idx) => ({ g, idx }))
         .filter(({ g }) => g.alive && g !== general)
         .map(({ idx }) => idx)
     if (cands.length === 0) return
+    noteTongshangSharedEffect(state, general, yx.shared)
     addLog(state, `【${getGeneralName(general)}】的【玉玺】视为使用一张【知己知彼】`)
     askChooseTarget(state, general, 'yuxi_zhibi_target', '玉玺',
         '视为使用【知己知彼】：观看一名其他角色的手牌', cands)
@@ -112,13 +118,15 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'yuxi_zhibi_target', ((s
 
 registerDiscardBatchHook((state, general, count) => {
     if (count <= 0) return
-    if (!general.alive || treasureOf(general)?.name !== DINGLAN) return
+    const dl = general.alive ? treasureEffectOf(state, general, DINGLAN) : undefined
+    if (!dl) return
     if (general.dinglanTurn === state.turnSerial) return
     general.dinglanTurn = state.turnSerial
     // drawForGeneral 只返回摸到的牌，入手由调用方负责（与弘德等调用点一致）
     const drawnCards = drawForGeneral(state, general, 1)
     general.hand.push(...drawnCards)
     addLog(state, `【${getGeneralName(general)}】【定澜夜明珠】本回合首次弃置牌后摸${drawnCards.length}张牌`)
+    noteTongshangSharedEffect(state, general, dl.shared)
 })
 
 // ════════════════════════════════════════════════════════════
@@ -142,14 +150,23 @@ export function muniuUsedThisPhase(state: GameState, general: GeneralInstance): 
  * - 只给 cardId：扣置到自己的木牛流马下（本阶段限一次）；
  * - 给 cardId + 目标：扣置后把木牛流马连同其下的牌移交给该角色（其宝物栏须为空）；
  * - 什么都不给：把自己木牛流马下的牌全部收回手牌（不限次数）。
+ *
+ * 同裳（向宠）：自己没有木牛流马时可发动伙伴的；牌本身仍在伙伴装备区，移交时从伙伴的
+ * 装备区移走，扣置的牌来自发动者手牌、取回也进发动者手牌。
  */
 export function useCaseEquipMuniuLiuma(
     state: GameState,
     general: GeneralInstance,
     data: { cardIds?: string[]; targetIndices?: number[]; targetIndex?: number },
 ): { error: string } | void {
-    const treasure = treasureOf(general)
-    if (!treasure || treasure.name !== MUNIU) return { error: '你没有装备【木牛流马】' }
+    // 同裳：自己没有木牛流马时借用伙伴的（partner=true 时牌在伙伴装备区）
+    const ownTreasure = treasureOf(general)
+    const partner = ownTreasure ? undefined : tongshangPartnerOf(state, general)
+    const holder = ownTreasure?.name === MUNIU ? general
+        : partner && treasureOf(partner)?.name === MUNIU ? partner : undefined
+    const treasure = holder ? treasureOf(holder) : undefined
+    if (!treasure || !holder || treasure.name !== MUNIU) return { error: '你没有装备【木牛流马】' }
+    const shared = holder !== general
     const name = getGeneralName(general)
     const cardIds = data.cardIds ?? []
     const targetIdx = (data.targetIndices ?? [])[0] ?? data.targetIndex
@@ -161,6 +178,7 @@ export function useCaseEquipMuniuLiuma(
         treasure.underCards = []
         general.hand.push(...under)
         addLog(state, `【${name}】取回【木牛流马】下的${under.length}张牌`)
+        noteTongshangSharedEffect(state, general, shared)
         return
     }
 
@@ -177,11 +195,12 @@ export function useCaseEquipMuniuLiuma(
     general.hand.splice(general.hand.indexOf(card), 1)
     treasure.underCards = [...(treasure.underCards ?? []), card]
     addLog(state, `【${name}】将${cardFullName(card)}扣置于【木牛流马】下`)
+    noteTongshangSharedEffect(state, general, shared)
 
     if (targetIdx === undefined || targetIdx === indexOfGeneral(state, general)) return
     const target = state.generals[targetIdx]
     if (!target) return
-    general.equip.treasure = undefined
+    holder.equip.treasure = undefined
     target.equip.treasure = treasure
     addLog(state, `【${name}】将【木牛流马】移至【${getGeneralName(target)}】的装备区`)
 }
@@ -205,7 +224,7 @@ function zhaoguCandidates(general: GeneralInstance): Card[] {
 /** 照骨镜：出牌阶段结束时的询问。返回 true 表示已挂起询问（调用方要停下） */
 export function maybeZhaoguMirrorEnd(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive) return false
-    if (treasureOf(general)?.name !== ZHAOGU) return false
+    if (!treasureEffectOf(state, general, ZHAOGU)) return false
     const key = `${state.turnSerial ?? 0}:${state.actionPhaseSerial ?? 0}`
     if (general.zhaoguPhaseKey === key) return false
     if (zhaoguCandidates(general).length === 0) return false
@@ -238,6 +257,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHAOGU_ID, ((state, g
         resumeDiscard(state, general)
         return
     }
+    const zg = treasureEffectOf(state, general, ZHAOGU)
+    if (zg) noteTongshangSharedEffect(state, general, zg.shared)
     const cands = zhaoguCandidates(general)
     if (cands.length === 0) {
         resumeDiscard(state, general)

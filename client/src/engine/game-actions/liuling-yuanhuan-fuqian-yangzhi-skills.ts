@@ -15,6 +15,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName, isSlashCard } from '../card-utils'
+import { isSkillOrdinaryTrickCard, isExTrickName } from '../cards'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse } from '../skill-registry'
 import { askChooseTarget, askSkill, drawForGeneral, loseHp } from './damage'
@@ -113,8 +114,8 @@ function shizuiCandidates(
     useAsked: number[] = [],
 ): GeneralInstance[] {
     if (card.virtual) return []
-    const okCategory = card.category === CardCategory.BASIC
-        || (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED)
+    // 酾醉：EX 锦囊（以逸待劳 / 调虎离山）不计入技能口径的普通锦囊牌
+    const okCategory = card.category === CardCategory.BASIC || isSkillOrdinaryTrickCard(card)
     if (!okCategory) return []
     if (card.name === BasicCardName.PEACH || card.name === BasicCardName.WINE) return []
     return targets.filter(t => t && t.alive && t !== user && hasSkill(t, LIULING_SHIZUI)
@@ -399,7 +400,8 @@ export function maybeYuanhuanQushuActionStart(state: GameState, general: General
     if (!general?.alive || !hasSkill(general, YUANHUAN_QUSHU)) return false
     if (state.turnPhase !== TurnPhase.ACTION) return false
     if (general.yuanhuanQushuPhaseKey === currentPhaseKey(state)) return false
-    const pile = getDiscardPileCards(state).filter(c => c.category !== CardCategory.BASIC)
+    // 取书：EX 锦囊不进候选（按作者口径的「普通锦囊」之外处理）
+    const pile = getDiscardPileCards(state).filter(c => c.category !== CardCategory.BASIC && !isExTrickName(c.name))
     if (pile.length === 0) return false
     general.yuanhuanQushuPhaseKey = currentPhaseKey(state)
     general.yuanhuanQushuTurnSerial = state.turnSerial
@@ -423,7 +425,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, YUANHUAN_QUSHU, ((state: Gam
     if (!id) return { error: '请选择弃牌堆中的一张非基本牌' }
     const pile = getDiscardPileCards(state)
     const card = pile.find(c => c.id === id)
-    if (!card || card.category === CardCategory.BASIC) return { error: '只能获得非基本牌' }
+    if (!card || card.category === CardCategory.BASIC || isExTrickName(card.name)) return { error: '只能获得非基本牌' }
     const idx = state.discard.findIndex(c => c.id === id)
     if (idx < 0) return { error: '牌不在弃牌堆' }
     state.discard.splice(idx, 1)

@@ -84,5 +84,5 @@
 
 - [接手成本复评（第二轮）](./2026-12-10-onboarding-review-2.md)：本文处理的四类成本出自其 §2
 - [AI 响应注册表方案](./2026-12-10-ai-respond-registry-plan.md)：五张表与 B2 拆块的完整清单
-- [触发器模型](../../docs/design/arch-trigger-model.md)
-- [架构总览](../../docs/design/arch-overview.md)
+- [触发器模型](../../design/arch-trigger-model.md)
+- [架构总览](../../design/arch-overview.md)

@@ -50,7 +50,7 @@ console.log('[SP钟繇]')
     check('活墨：扣置的牌进了牌堆顶', s.deck[0]?.id === 'hm-black', s.deck[0]?.id)
     const useAsk = s.pendingResponseQueue[0]
     check('活墨：扣完牌弹出使用面板（3 张基本牌 + 7 张黑色实体普通锦囊）', useAsk?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
-        && ((useAsk?.context as any)?.options ?? []).length === 10,
+        && ((useAsk?.context as any)?.options ?? []).filter((o: any) => o.action !== 'decline').length === 10,
         (useAsk?.context as any)?.options)
     handleRespond(s, zy.playerId, { action: BasicCardName.PEACH } as any)
     check('活墨：本回合记录生效', zy.huomoSpTurn !== undefined, zy.huomoSpTurn)

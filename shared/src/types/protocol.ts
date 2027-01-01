@@ -248,8 +248,12 @@ export interface GeneralClientView {
     xiangfuUsedThisTurn?: number[]
     /** 舰楼（山王浚）：本回合已获得过的装备副类别（UI 技能标注用） */
     jianlouSubtypesThisTurn?: string[]
-    /** 笔心（族张芝）：本轮已声明过的牌的类别（UI 技能标注用） */
-    bixinDeclaredThisRound?: CardCategory[]
+    /** 笔心（族张芝）：每种类别整局已声明次数（UI 技能标注用） */
+    bixinDeclaredCounts?: Record<string, number>
+    /** 笔心（族张芝）：洗墨修改进度 0~3（UI 判断何时可按主动技按钮） */
+    bixinStage?: number
+    /** 同裳（向宠）：本轮共享装备的伙伴座位（界面据此显示共享的武器 / 宝物按钮） */
+    tongshangPartner?: number
     /** 断拒（傅肜）：已发动过的回合序号（UI 判断响应按钮是否可用） */
     futongDuanjuTurn?: number
 }

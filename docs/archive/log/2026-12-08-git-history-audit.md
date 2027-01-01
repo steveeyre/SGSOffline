@@ -549,8 +549,8 @@ loader 独有的 33 个接在其后），`index.ts` 只写一行 `import './skil
 
 ## 相关文档
 
-- 当前结构与分层口径：[arch-overview.md](../design/arch-overview.md)
-- 已有的结构体检（结算/响应/阶段三块边界）：[2026-12-07-engine-structure-review.md](2026-12-07-engine-structure-review.md)
-- AI 强度的实测基线（改写率 / 成对 A/B / PIMC 失效）：[ai-strength-roadmap.md](../design/ai-strength-roadmap.md)
-- 自对弈与竞技场口径：[test-selfplay.md](../design/test-selfplay.md)
-- 问题修复台账（F 编号）：[CHANGELOG.md](../../CHANGELOG.md)
+- 当前结构与分层口径：[arch-overview.md](../../design/arch-overview.md)
+- 已有的结构体检（结算/响应/阶段三块边界）：[2026-12-07-engine-structure-review.md](./2026-12-07-engine-structure-review.md)
+- AI 强度的实测基线（改写率 / 成对 A/B / PIMC 失效）：[ai-strength-roadmap.md](../../design/ai-strength-roadmap.md)
+- 自对弈与竞技场口径：[test-selfplay.md](../../design/test-selfplay.md)
+- 问题修复台账（F 编号）：[CHANGELOG.md](../changelog-pre-1.0.md)

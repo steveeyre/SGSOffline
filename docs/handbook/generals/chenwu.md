@@ -3,7 +3,7 @@ schema: 3
 id: chenwu
 name: 陈武
 status: auto-draft
-sourceHash: db6d0ab2f9071cb32c591078d8b20f2484efd9ec7c58f4ea5cddc9a9e4cc443b
+sourceHash: 9c7318c23d406a69ccca129ee6e0be66c5af186365e384ad475066f53db9b490
 ---
 
 # 陈武（chenwu）
@@ -16,7 +16,7 @@ sourceHash: db6d0ab2f9071cb32c591078d8b20f2484efd9ec7c58f4ea5cddc9a9e4cc443b
 - 审校优先级：4
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`db6d0ab2f907`
+- 本文件源哈希：`9c7318c23d40`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

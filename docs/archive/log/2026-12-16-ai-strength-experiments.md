@@ -1,6 +1,6 @@
 # AI 强度路线图：实验流水（2026-12-16 迁移自 design）
 
-> 本文原为 `docs/design/ai-strength-roadmap.md` 第 3 节的逐阶段实测记录与「牌价」实测补记，按文档分流规则迁入 `log/`：里面的样本量、耗时、改写率、分叉率都是当时的快照。阶梯、测量口径与纪律见 [design/ai-strength-roadmap.md](../design/ai-strength-roadmap.md)。
+> 本文原为 `docs/design/ai-strength-roadmap.md` 第 3 节的逐阶段实测记录与「牌价」实测补记，按文档分流规则迁入 `log/`：里面的样本量、耗时、改写率、分叉率都是当时的快照。阶梯、测量口径与纪律见 [design/ai-strength-roadmap.md](../../design/ai-strength-roadmap.md)。
 
 
 
@@ -58,7 +58,7 @@ SP许攸【轻袭】26 次——全部都有触发，前三条在 2 局样本里
 【乱武】的接线依据来自决策 A/B 而不是探针：`--include-legal` 在 `seed=2004 step=87` 测出它比 AI 实选那条
 高 93 分（`worlds=24` 下 21/24 世界更好），而 `local-ai-play*.ts` 里 0 处该 id。两条路的区别是——
 探针看「整局有没有发动过」，A/B 看「某个局面该不该发动」，后者能定位到具体时机，前者只能定位到"不会用"。
-判定流程与"接线后不要拿同一个 step 复测"的坑见 [test-decision-ab.md](../design/test-decision-ab.md) §4.4。
+判定流程与"接线后不要拿同一个 step 复测"的坑见 [test-decision-ab.md](../../design/test-decision-ab.md) §4.4。
 
 接线是**两条**，缺一条都白接：外报价（`local-ai-play-candidates.ts` 的 `offer`）+ 内应答（`ai-skill-option.ts`
 的 `pickSkillOption` 分支 / 或通用的 `skill_choose_target` 目标选择）。只加外报价时，AI 会发动技能然后在询问里

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "38b6fb90b1ab1f7857bbe4fabe9ab28cfc2540e209803b3edf82f967061d6ffe",
+  "sourceHash": "eab918c8266d8e9b205ce3d01c20e98f75f90cbac81cf2558f60a219790b2495",
   "group": {
     "id": "xiangchong",
     "name": "向宠",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2c370b8930e7db5e575cec0bb0801518b8235a093be41e8ee4563393ae930f7e",
+      "sourceHash": "14bde0d02489d350da5fe615529c4bd97014f156bd57e61f58bcdfc642507b68",
       "general": {
         "id": "xiangchong",
         "name": "向宠",
@@ -97,15 +97,19 @@
           "baseSkillId": null,
           "sharedBy": [],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/tongshang-utils.ts",
+                "file": "src/engine/game-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/tongshang-core.ts",
                 "count": 1
               },
               {
@@ -126,7 +130,7 @@
       "generalRefs": {
         "implRefs": 2,
         "aiRefs": 1,
-        "checkRefs": 12,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -158,7 +162,7 @@
           },
           {
             "file": "checks/engine/_checks-wukuang.ts",
-            "count": 8
+            "count": 10
           },
           {
             "file": "checks/repo/_skill-buttons-check.ts",
@@ -309,15 +313,19 @@
             }
           ],
           "refs": {
-            "literalImplRefs": 2,
+            "literalImplRefs": 4,
             "baseOnlyImplRefs": 0,
-            "implRefs": 2,
+            "implRefs": 4,
             "aiRefs": 1,
             "checkRefs": 0,
             "registered": false,
             "implFiles": [
               {
-                "file": "src/engine/game-actions/tongshang-utils.ts",
+                "file": "src/engine/game-state.ts",
+                "count": 2
+              },
+              {
+                "file": "src/engine/game-actions/tongshang-core.ts",
                 "count": 1
               },
               {

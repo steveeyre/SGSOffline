@@ -3,7 +3,7 @@ schema: 3
 id: yangzhong_zu
 name: 族杨众
 status: auto-draft
-sourceHash: ae3abfe6d8d0dd2de0cad599a30fdbaf6bbb2b5f842f08ee769833b58cf7d3cf
+sourceHash: 83ce17dac32af3b7cb3fad158824eb8c09f43732af5343341ea2ab70b4956f66
 guideCovers: ["定位与运行逻辑","代价取舍·绝途","使用时机·苦渡","补牌分配·苦渡","代价取舍·去惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","代价取舍·绝途","使用时机·苦�
 - 审校优先级：18（变体（族）；无检查引用：绝途）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`ae3abfe6d8d0`
+- 本文件源哈希：`83ce17dac32a`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

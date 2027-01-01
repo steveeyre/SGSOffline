@@ -3,7 +3,7 @@ schema: 3
 id: liuba
 name: 刘巴
 status: auto-draft
-sourceHash: 5e4bc828b0925681472bb557e0ed7e344a423c53acffa7571ea738fd28c5402b
+sourceHash: 81761b23d682a8b2a9b6889eeb2723621280bd0c28b70f864be18380d38d2a68
 guideCovers: ["判定与控顶·铸币","代价取舍·铸币"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["判定与控顶·铸币","代价取舍·铸币"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`5e4bc828b092`
+- 本文件源哈希：`81761b23d682`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`

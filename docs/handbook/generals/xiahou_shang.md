@@ -3,7 +3,7 @@ schema: 3
 id: xiahou_shang
 name: 夏侯尚
 status: auto-draft
-sourceHash: 21f720f748e00c12109f67603989c904f2406c5f7b23f16e3e91bb3b47f1ce64
+sourceHash: 3e4d4bd5db5eb5ffc9dabcafe6160d2e1ac0577acb756a0654dd747a7db17331
 ---
 
 # 夏侯尚（xiahou_shang）
@@ -16,7 +16,7 @@ sourceHash: 21f720f748e00c12109f67603989c904f2406c5f7b23f16e3e91bb3b47f1ce64
 - 审校优先级：6（长文本技能：问锋）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`21f720f748e0`
+- 本文件源哈希：`3e4d4bd5db5e`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

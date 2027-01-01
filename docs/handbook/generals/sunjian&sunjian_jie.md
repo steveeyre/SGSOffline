@@ -3,7 +3,7 @@ schema: 3
 id: sunjian
 name: 孙坚 / 界孙坚
 status: auto-draft
-sourceHash: 77c4848d8ce99f4578a464de74e9f145c5185d8845fe2b31ad66707ca45550f1
+sourceHash: 3f1f4d318f6d617bc97293216c7dd54e256aac471eebda18e818529a8f181604
 guideCovers: ["形态差异","发动时机·英魂","补牌分配·英魂","补牌分配·破虏","卖血安全线·武烈","使用时机·武烈"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机·英魂","补牌分配·英魂","补�
 - 审校优先级：15（主公技模式差异；变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`77c4848d8ce9`
+- 本文件源哈希：`3f1f4d318f6d`
 - 同族其他技能组（技能组不同，不合并）：[闪孙坚（sunjian_shan）](../generals/sunjian_shan.md)
 
 ### 成员一览

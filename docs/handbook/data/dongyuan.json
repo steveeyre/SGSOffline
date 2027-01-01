@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e98f29c90f77138dcd2c27582d252ab40f15399f8de9d22eaa80a776f9a82034",
+  "sourceHash": "97c160ceec86c9297a5902cf068e8cbace622f0ea135a924b2e6b6a7e3fda726",
   "group": {
     "id": "dongyuan",
     "name": "董予安",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "975a5dc869fc75d95b59b0e543f40754fd859d28f7dfb0f2e75a52656da02b5e",
+      "sourceHash": "3cbde76b9293fb15814ce704332bd79282c4f65fe961a1c21f95f9c03feef9e4",
       "general": {
         "id": "dongyuan",
         "name": "董予安",
@@ -179,7 +179,7 @@
         "implFiles": [
           {
             "file": "src/engine/game-actions/dongyuan-skills.ts",
-            "count": 10
+            "count": 11
           },
           {
             "file": "src/engine/game-actions/pindian.ts",
@@ -191,10 +191,6 @@
           },
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

@@ -14,8 +14,8 @@ import { traitsOf } from '../../src/engine/position-score'
  * - 强度系数 K = 0.8 + 0.5 × clamp((Base − 30) / 90, 0, 1)，Base 取引擎抓将评分的 base
  *   （体力 ×10 + 技能权重与类型）；主动/被动分别乘 K 后截断到 0–10。
  * - 综合 = 类别权重加权（沿用原文档的七类权重）。
- * 同分按名称排序；名单取有定位来源的武将（`GENERAL_ROLES` 主定位或覆盖表显式条目），
- * 两者皆无时不列入——它们的定位只能落 `card` 兜底，评分不具可比性。
+ * 同分按名称排序；名单取有布阵职责来源的武将（流派派生或覆盖表显式条目），
+ * 两者皆无时（缺流派）不列入——它们的定位只能落 `card` 兜底，评分不具可比性。
  */
 
 const ROLE_ORDER: PositionRole[] = ['support', 'card', 'blade', 'burst', 'control', 'tank', 'heal']
@@ -125,7 +125,7 @@ console.log('> 被动 = (0.35×survive + 0.25×anchor + 0.25×support + 0.10×co
 console.log('> K = 0.8 + 0.5 × clamp((Base − 30) / 90, 0, 1)，Base 为引擎抓将评分的 base（体力×10 + 技能权重与类型）。')
 console.log('> 主动/限定技加成每个 +0.15 / +0.10（封顶 +0.45）；锁定/觉醒技每个 +0.15（封顶 +0.45）；分数截断到 0–10。')
 console.log('> 综合 = 主动×类别主动权重 + 被动×类别被动权重；同分按武将名称排序。')
-console.log(`> 名单取有定位来源（\`GENERAL_ROLES\` 主定位或覆盖表显式条目）的 ${rows.length} 名武将；两者皆无者不列入。`)
+console.log(`> 名单取有布阵职责来源（流派派生或覆盖表显式条目）的 ${rows.length} 名武将；缺流派者不列入。`)
 console.log('')
 
 for (const role of ROLE_ORDER) {

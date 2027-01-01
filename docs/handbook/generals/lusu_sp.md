@@ -3,7 +3,7 @@ schema: 3
 id: lusu_sp
 name: SP鲁肃
 status: auto-draft
-sourceHash: 3e1c88aa7f28fd5facc267462972750aa34abe31d7c6d9c86147ed915550497d
+sourceHash: 1b269540ded4537db2025a6774c5e67cea0c7bbc7a661bad2ba3bd94466ecf28
 ---
 
 # SP鲁肃（lusu_sp）
@@ -16,7 +16,7 @@ sourceHash: 3e1c88aa7f28fd5facc267462972750aa34abe31d7c6d9c86147ed915550497d
 - 审校优先级：11（变体（SP））
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`3e1c88aa7f28`
+- 本文件源哈希：`1b269540ded4`
 - 同族其他技能组（技能组不同，不合并）：[界鲁肃（lusu_jie）](../generals/lusu_jie.md)、[谋鲁肃（lusu_mou）](../generals/lusu_mou.md)、[神鲁肃（lusu_shen）](../generals/lusu_shen.md)
 
 - 体力/性别/势力：3 / male / wu

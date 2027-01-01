@@ -3,7 +3,7 @@ schema: 3
 id: wangyue
 name: 王越
 status: auto-draft
-sourceHash: 45582e81957b2e279de68f163767053e4e36c21e0aff813b40328b21a4d8a340
+sourceHash: 4cb4656034d573f7553b830c109263373dc6986ef881d36f53dffb6fd3953a16
 ---
 
 # 王越（wangyue）
@@ -16,7 +16,7 @@ sourceHash: 45582e81957b2e279de68f163767053e4e36c21e0aff813b40328b21a4d8a340
 - 审校优先级：10（长文本技能：剑道）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`45582e81957b`
+- 本文件源哈希：`4cb4656034d5`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

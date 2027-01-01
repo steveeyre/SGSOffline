@@ -1,6 +1,7 @@
 import type { DockCtx } from '../context'
 import { type Card, ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
 
 /** 金烬（谋戏志才）：从本回合弃牌堆移出不同花色的牌——候选铺在中央牌面面板，同花色已占/达上限的压暗不可点 */
@@ -34,10 +35,12 @@ export function RespondSkillPickCardXizhicaiMouJinjinPickBlock({ ctx: page }: { 
                 }}>
                 移出并视为使用
             </button>
-            <button className="btn" onClick={() => {
-                dock.setJinjinPicked([])
-                dock.handleRespond(undefined, { action: 'decline' })
-            }}>放弃</button>
+            {contextCanDecline(jctx) && (
+                <button className="btn" onClick={() => {
+                    dock.setJinjinPicked([])
+                    dock.handleRespond(undefined, { action: 'decline' })
+                }}>放弃</button>
+            )}
             <CardPickPanel title="金烬：选择回合内进入弃牌堆的牌"
                 hint={`不同花色 · 已选 ${dock.jinjinPicked.length}/${maxPicks}${jinjinName ? ` · 视为【${jinjinName}】` : ''}`}>
                 {choices.map((card: Card) => {

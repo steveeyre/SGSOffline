@@ -15,7 +15,7 @@ import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { checkTuntian, clearEquipSlot, hasSkill, triggerLianying, triggerXiaoji } from './base'
 import { pushToGeneralPile } from './card-play-tail'
 
-/** 征荣：从目标区域内取走毌丘俭指定的那张牌，置于其武将牌上 */
+/** 征荣：从目标手牌或装备区取走毌丘俭指定的那张牌，置于其武将牌上（判定区的牌不属于该角色） */
 export function respondZhengrongPick(
     state: GameState,
     self: { playerId: string },
@@ -35,15 +35,14 @@ export function respondZhengrongPick(
     const rawAction = data.action as string | undefined
     const slotFilled = (a: string | undefined): boolean =>
         !!a && (slots as readonly string[]).includes(a) && !!victim.equip[a as keyof typeof victim.equip]
+    // 判定区的牌不属于该角色：「目标角色的一张牌」只能是手牌或装备区
     const action = rawAction === 'hand' && victim.hand.length > 0
         ? 'hand'
-        : rawAction === 'judge' && victim.judgeZone.length > 0
-            ? 'judge'
-            : slotFilled(rawAction)
-                ? rawAction as string
-                : victim.hand.length > 0
-                    ? 'hand'
-                    : slots.find(s => !!victim.equip[s]) ?? (victim.judgeZone.length > 0 ? 'judge' : '')
+        : slotFilled(rawAction)
+            ? rawAction as string
+            : victim.hand.length > 0
+                ? 'hand'
+                : slots.find(s => !!victim.equip[s]) ?? ''
     if (!action) {
         state.pendingResponseQueue.shift()
         return
@@ -56,10 +55,6 @@ export function respondZhengrongPick(
         card = victim.hand.splice(idx >= 0 ? idx : randomInt(victim.hand.length), 1)[0]
         checkTuntian(state, victim)
         triggerLianying(state, victim)
-    } else if (action === 'judge') {
-        const wantId = data.cardId as string | undefined
-        const jdx = wantId ? victim.judgeZone.findIndex(c => c.id === wantId) : -1
-        card = victim.judgeZone.splice(jdx >= 0 ? jdx : 0, 1)[0]
     } else {
         const slot = action as keyof typeof victim.equip
         if (!victim.equip[slot]) {

@@ -5,6 +5,7 @@
  */
 import './game-actions/xiaofan-usable'
 import './local-ai-state'
+import { aiArmorCard, aiArmorName, aiHasArmor, aiHasWeapon, aiWeaponCard } from './ai-equip'
 import {
     ActionUnitType,
     BasicCardName,
@@ -131,6 +132,7 @@ import {
     slashTargetValue,
     takeAoeDamageByChoice,
     weaponValueForGeneral,
+    deckTopGoesToFriend,
     initAiRespondHelpers,
 } from './ai-respond-helpers'
 import type { GeneralView } from './ai-respond-helpers'
@@ -262,7 +264,7 @@ function expectedEnemyDrawDamage(
     const size = Math.max(1, meta.size)
     const targetGuess = guessHand(state, playerId, targetIndex)
     const knownDodges = targetGuess.known.filter((c) => c.name === BasicCardName.DODGE).length
-    const armor = target.equip.armor?.name
+    const armor = aiArmorName(state, target)
     const hitFactor = armor === EquipmentCardName.VINE ? 0
         : armor === EquipmentCardName.EIGHT_TRIGRAMS ? 0.5 : 1
     let extra = 0
@@ -296,13 +298,14 @@ export function planCaoxingLiushi(
     const lsDefenseIds = new Set(hand.filter(c => isDodgeCard(c) || isPeachCard(c)).map(c => c.id))
     const lsCandidates = hand.filter((c) => {
         if (c.suit !== CardSuit.HEART) return false
-        if (lsDefenseIds.has(c.id) && lsDefenseIds.size <= 1) return false
+        // 下家是己方时，置顶的♥牌会被己方摸到，唯一的桃/闪也可以拿来当杀（团队不亏牌）
+        if (!lsNextAlly && lsDefenseIds.has(c.id) && lsDefenseIds.size <= 1) return false
         if (!lsNextAlly && (isPeachCard(c) || isDodgeCard(c)
             || c.name === TrickCardName.NEGATE || c.name === TrickCardName.DRAW_TWO)) return false
         if (!lsNextAlly && !(c.category === CardCategory.BASIC || c.category === CardCategory.EQUIPMENT
             || keepValue(c) <= 60)) return false
         return true
-    }).sort((a, b) => keepValue(a) - keepValue(b))
+    }).sort((a, b) => lsNextAlly ? keepValue(b) - keepValue(a) : keepValue(a) - keepValue(b))
     const lsHeart = lsCandidates[0]
     if (!lsHeart) return null
     const lsTarget = [...enemies].sort((a, b) => {
@@ -739,7 +742,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     const wineWorthTarget = (g: GeneralView): boolean => {
         // 没有武器时攻击范围只有 1：够不到的目标这一刀落空，酒就是白喝。
         // 集火目标也一样——够不到就是够不到，交给下面的命中率判断没有意义。
-        if (!active.equip.weapon && !getAttackRange(active, g, state.generals).inRange) return false
+        if (!aiWeaponCard(state, active) && !getAttackRange(active, g, state.generals).inRange) return false
         const sample = slashesInHand[0]
         const normalDamage = sample ? slashDamageAgainst(state, active, g, sample) : 1
         const wineDamage = sample ? slashDamageAgainst(state, active, g, sample, 1) : 2
@@ -747,6 +750,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const idx = state.generals.indexOf(g)
         const hit = sample
             ? predictSlash(g, sample, {
+                state,
                 damage: wineDamage,
                 ignoresArmor: armorIgnoredAgainst(state, active, g),
                 cannotDodge: wineStrongHit
@@ -773,7 +777,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 被闪后再装诸葛连弩、喝酒、用第二张杀命中，避免酒加成被第一张【闪】白吃。
     const baitBeforeCrossbow = (g: GeneralView): boolean =>
         hand.some((c) => c.name === EquipmentCardName.CROSSBOW)
-        && active.equip.weapon?.name !== EquipmentCardName.CROSSBOW
+        && !aiHasWeapon(state, active, EquipmentCardName.CROSSBOW)
         && slashesInHand.length >= 2
         && state.attackUsedThisTurn < slashQuota(state, active)
         && getAttackRange(active, g, state.generals).inRange
@@ -1346,7 +1350,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         && knowsSkill(active, 'chengpu_lihuo')
         && active.hp > 1) {
         const plainSlash = slashesInHand.find((c) => c.name === BasicCardName.ATTACK)
-        const lihuoFoe = inRangeFoes.find(({ g }) => g.equip.armor?.name === EquipmentCardName.VINE)
+        const lihuoFoe = inRangeFoes.find(({ g }) => aiHasArmor(state, g, EquipmentCardName.VINE))
             ?? inRangeFoes.find(({ g }) => g.chained)
         if (plainSlash && lihuoFoe) {
             offer('lihuo', BASE_SCORE.slash + 10 + tempo.output, ['burst'],
@@ -1357,7 +1361,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // 与 predictSlash / slashDamageOpts 同一口径：只有非普通性质的【杀】能穿藤甲；
         // 朱雀羽扇只在开启牌堆优化且牌面为普通【杀】时把普通杀视为火杀
         const bypassVineBySlash = (c?: Card): boolean => !!c && (slashNature(c) !== 'normal' ||
-            (state.weaponEnhance === true && active.equip.weapon?.name === EquipmentCardName.ZHUQUE_FAN
+            (state.weaponEnhance === true && aiHasWeapon(state, active, EquipmentCardName.ZHUQUE_FAN)
                 && c.name === BasicCardName.ATTACK))
         // 青釭剑 / 陷阵拼点赢后 / 无前等 armorIgnore 钩子：目标防具对该次使用无效
         const ignoresArmorFor = (g: GeneralView) => armorIgnoredAgainst(state, active, g)
@@ -1371,7 +1375,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             return base.filter(({ g, index }) => g.alive && canCardTarget(state, active, c, index))
         }
         const slashHasLegalTarget = (c: Card): boolean => foesForSlashCard(c).some(({ g }) => {
-            const armor = g.equip.armor?.name
+            const armor = aiArmorName(state, g)
             if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(c) && !ignoresArmorFor(g)) return false
             if (armor === EquipmentCardName.VINE && !bypassVineBySlash(c)
                 && !ignoresArmorFor(g)) return false
@@ -1389,7 +1393,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             || knowsSkill(active, 'machao_tieqi')
             || knowsSkill(active, 'machao_mou_tieqi')
         const slashScoreAgainst = (c: Card | undefined, g: GeneralView, index: number): number => {
-            const armor = g.equip.armor?.name
+            const armor = aiArmorName(state, g)
             const armorIgnored = ignoresArmorFor(g)
             if (armor === EquipmentCardName.VINE && !bypassVineBySlash(c) && !armorIgnored) return -Infinity
             if (armor === EquipmentCardName.NIOH_SHIELD && c && isBlackCard(c) && !armorIgnored) return -Infinity
@@ -1450,7 +1454,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 && wumouConvertsToSlash(active, c)
                 && (c.name === TrickCardName.BARBARIANS || c.name === TrickCardName.ARROWS)) {
                 const wmFoes = foesForSlashCard(c).filter(({ g }) => {
-                    const armor = g.equip.armor?.name
+                    const armor = aiArmorName(state, g)
                     if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(c) && !ignoresArmorFor(g)) return false
                     if (armor === EquipmentCardName.VINE && !bypassVineBySlash(c) && !ignoresArmorFor(g)) return false
                     return true
@@ -1472,7 +1476,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // 否则 AI 拿到「无距离」也不会用，只会打身边的人。
         const slashFoesForCard = slash ? foesForSlashCard(slash) : slashFoes
         const slashCandidates = slashFoesForCard.filter(({ g, index }) => {
-            const armor = g.equip.armor?.name
+            const armor = aiArmorName(state, g)
             const armorIgnored = ignoresArmorFor(g)
             const armorMatch = armor === EquipmentCardName.VINE && bypassVineBySlash(slash)
             const vineBlocked = armor === EquipmentCardName.VINE && !armorMatch && !armorIgnored
@@ -1496,6 +1500,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             target,
             source ?? ({ name: BasicCardName.ATTACK } as Card),
             {
+                state,
                 damage: damageOf(target, source),
                 ignoresArmor: ignoresArmorFor(target),
                 // 明牌里已经看到闪，这一杀就是必被闪；反过来没看到闪就近乎必中
@@ -1564,11 +1569,11 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             // 酒与铁索是杀的前置动作，未完成时压后出杀；藏弩诱闪时这一张先用普通杀
             const needsWineFirst = wineReady && !baitBeforeCrossbow(slashTarget.g)
                 && wineWorthTarget(slashTarget.g)
-            const armorMatch = slashTarget.g.equip.armor?.name === EquipmentCardName.VINE &&
+            const armorMatch = aiArmorName(state, slashTarget.g) === EquipmentCardName.VINE &&
                 bypassVineBySlash(slash)
             // 藤甲免疫普通杀：没有火杀/雷杀/朱雀扇、也没青釭剑时这一杀完全浪费
-            const vineBlocked = slashTarget.g.equip.armor?.name === EquipmentCardName.VINE && !armorMatch &&
-                active.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD
+            const vineBlocked = aiArmorName(state, slashTarget.g) === EquipmentCardName.VINE && !armorMatch &&
+                !aiHasWeapon(state, active, EquipmentCardName.QINGGANG_SWORD)
             // 集火对象手里还有牌、这一刀又不是斩杀：提前出手逼闪，为后面的拆/顺开路
             const disruptBonus = disruptFoe && slashTarget.index === disruptFoe.index &&
                 disruptFoe.g.hand.length >= 2 && disruptFoe.g.hp > targetDamage &&
@@ -1609,7 +1614,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             if (!ally?.alive || allyIndex === xianzhenBlocked || allyIndex === avoidKillIndex) continue
             if (!getAttackRange(active, ally, state.generals).inRange) continue
             if (!doomedFlankInfo(state, playerId, allyIndex)?.doomed) continue
-            const armor = ally.equip.armor?.name
+            const armor = aiArmorName(state, ally)
             if (armor === EquipmentCardName.EIGHT_TRIGRAMS) continue
             const allyArmorIgnored = ignoresArmorFor(ally)
             const sacrificeSlash = slashesInHand.find((c) => {
@@ -1647,6 +1652,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             if (conduitAlly?.alive && conduitAlly.chained && handHasSlash) {
                 // 队友自己会放弃出【闪】（见 dodge-or-aoe 的铁索传导分支），命中不看队友手牌里的闪
                 const odds = predictSlash(conduitAlly, conduitSlash, {
+                    state,
                     damage: allyConduit.damage,
                     ignoresArmor: ignoresArmorFor(conduitAlly),
                     dodgeChance: 0,
@@ -1696,10 +1702,13 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
         if (!slash && slashTarget && knowsSkill(active, 'zhongyao_huomo')
             && !(active.basicUsedThisTurn ?? []).includes(BasicCardName.ATTACK)) {
+            // 活墨置顶的黑色牌由下家摸到：下家是己方给价值最高的，下家是敌人给最没用的
+            const hmSlashIdx = state.generals.indexOf(active)
+            const hmSlashToFriend = hmSlashIdx >= 0 && deckTopGoesToFriend(state, hmSlashIdx, playerId)
             const blackForSlash = [...hand]
                 .filter((c) => c.category !== CardCategory.BASIC &&
                     (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB))
-                .sort((a, b) => keepValue(a) - keepValue(b))[0]
+                .sort((a, b) => hmSlashToFriend ? keepValue(b) - keepValue(a) : keepValue(a) - keepValue(b))[0]
             if (blackForSlash) {
                 const odds = slashOdds(slashTarget.g, blackForSlash)
                 const score = BASE_SCORE.slash - 10 + tempo.output +
@@ -2037,6 +2046,17 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         if (wlSlot && wlAlly) {
             offer('xiangchong_weilv', 30, ['value'], () => useSkill('xiangchong_weilv'),
                 skillAction('xiangchong_weilv', []))
+        }
+    }
+    // 笔心（张芝·洗墨③后）：出牌阶段「需要使用基本牌时」声明类别，摸 1 张并把该类别手牌当一张基本牌用。
+    // 在还有可声明次数（每种类别整局 3 次）且存在「手里没有该类别牌」的空类别时白摸一张，价值明确才发。
+    if (knowsSkill(active, 'zhangzhi_bixin') && (active.zhangzhi_bixin_stage ?? 0) >= 3) {
+        const bxCounts = active.bixinDeclaredCounts ?? {}
+        const bxCats = [CardCategory.BASIC, CardCategory.TRICK, CardCategory.EQUIPMENT]
+        const bxFree = bxCats.some((cat) => (bxCounts[String(cat)] ?? 0) < 3
+            && !hand.some((c) => c.category === cat))
+        if (bxFree) {
+            offer('zhangzhi_bixin', 22, ['value'], () => useSkill('zhangzhi_bixin'), skillAction('zhangzhi_bixin', []))
         }
     }
     // 稽疑（管辂）：花自己一张手牌与敌人拼点，赢了还能继续攒拼点牌，

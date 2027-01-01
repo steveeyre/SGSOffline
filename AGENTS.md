@@ -17,7 +17,7 @@ npm run typecheck                                         # 秒级类型检查�
 | 新增武将 | playbook §1.1：`generals.ts` 定义与将池 → `general-archetypes.ts` → `generals-tags.xlsx` + `tags:gen` → 原画 → 技能包 → AI 接线 → 条款/断言 → 手册 | `npm run typecheck`；`npm run check -- archetypes position-check images skill-spec skill-smoke`；`npm run handbook:check` |
 | 改技能描述 | playbook §1.2：先改 `generals.ts` 权威文本，再同步 `skill-spec.tsv` 与断言标签，最后 `--accept=<skill_id>` | `npm run check -- skill-spec skill-text-lock`；再 `npm run handbook:check` |
 | 改技能实现 / 新挂载 | playbook §1.3：先 `where` 找全部使用点，按 `arch-trigger-model.md` 选挂法，写一个会先失败的断言 | `npm run typecheck`；`npm run check:affected`；`npm run check:selfplay:fast` |
-| 修 bug（检查 / 自对弈 / 玩家现场包） | playbook §1.4：现场包 `npm run bug -- <文件>` 或 `selfplay:bug` + `repro`；先留断言再修；写 `CHANGELOG.md` 台账 | 单跑断言片 → `check:affected` → `check:selfplay:fast` → 引擎核心补 `check:regression` → `npm run check` |
+| 修 bug（检查 / 自对弈 / 玩家现场包） | playbook §1.4：现场包 `npm run bug -- <文件>` 或 `selfplay:bug` + `repro`；先留断言再修；按 SemVer 更新版本号与 `CHANGELOG.md` | 单跑断言片 → `check:affected` → `check:selfplay:fast` → 引擎核心补 `check:regression` → `npm run check` |
 | 改 AI 策略 | playbook §1.6 + `ai-decision-chain.md` / `ai-strength-roadmap.md` | `check:swing` / 成对 A/B，不凭单次胜率转正 |
 | 改 UI | playbook §1.7 + `arch-overview.md`；人工选择窗口不得由引擎代选 | `npm run typecheck`；`npm run build`；`npm run check -- selectors dock-registry design-token` |
 | 改文档 / 手册 / 标签表 | playbook §1.8；design 文档需索引与「相关文档」块；生成物只从源重生成 | `npm run check -- doc-links`；`npm run handbook:check` |
@@ -26,8 +26,9 @@ npm run typecheck                                         # 秒级类型检查�
 **硬规则（先记住，细节见下方与 playbook §4）**：
 
 - 技能文本以 `client/src/engine/generals.ts` 为唯一权威；改文本必须同步 `skill-spec.tsv` 条款与含技能名的断言，再用 `_skill-text-lock-check.ts --accept=<id>`。
-- **先探路再读全文**：优先 `npm run where -- <武将/技能/关键词>`，再用 Grep/Read 的 `offset/limit` 定向读取；**不要整读** `CHANGELOG.md`、`generals.ts`、`skill-spec.tsv`、`docs/handbook/`。大输出只看 `FAIL`、错误签名与结尾摘要。引用写「文件 + 符号/技能名」，不写易漂移行号。
-- **权威优先级**：用户本轮明确指令 > 用户会话中已确认口径 > `generals.ts` 技能文本（语义）/ 当前代码与检查（实现） > `docs/design/` > 历史 log / `CHANGELOG.md` / 素材评审表。冲突时以最新要求为准；设计文档与代码/检查不一致时先核实，不要盲从旧文档。
+- **版本与更新日志**：版本号遵循语义化版本（`MAJOR.MINOR.PATCH`），当前为 1.0.0；**每次提交都递增版本号**（`npm run version:bump -- patch|minor|major`）并更新 `CHANGELOG.md`，口径见 `docs/design/arch-versioning.md`，`npm run check` 会校验一致性。
+- **先探路再读全文**：优先 `npm run where -- <武将/技能/关键词>`，再用 Grep/Read 的 `offset/limit` 定向读取；**不要整读** `generals.ts`、`skill-spec.tsv`、`docs/handbook/`。大输出只看 `FAIL`、错误签名与结尾摘要。引用写「文件 + 符号/技能名」，不写易漂移行号。
+- **权威优先级**：用户本轮明确指令 > 用户会话中已确认口径 > `generals.ts` 技能文本（语义）/ 当前代码与检查（实现） > `docs/design/` > `docs/archive/` 历史归档 / 素材评审表。冲突时以最新要求为准；设计文档与代码/检查不一致时先核实，不要盲从旧文档。
 - **直接做 vs 先确认**：需求明确、范围在本任务内的实现/文档/断言/局部重构/生成物重建/定向验证可直接做并回报；只有规则口径存在多种合理解释、删除或重命名他人文件、修改全局基线数值、`git commit/push` 才先问。用户说「继续」即按当前批次自主推进，不逐步确认。`generals.ts` 的既有技能文本仍须按权威处理，不能未经要求改口径。
 - **并行工作区协议**：开工先 `git status --short` 并查看相关文件最近修改时间；只碰任务相关路径，不覆盖/回退外部未提交改动（含并行会话改动）。禁止 `git add -A`、`git add -u`、`git commit -a`；提交前显式列路径并检查 `git diff --cached --stat`。检查失败的文件若在开工后被他人改过，只重跑该片并核实，不要顺手「修好」无关失败。临时脚本/日志只放 `client/.batch/`，不在根目录建 `.batch/`。
 - **防假绿**：检查失败先定位根因。不要直接改 `*-baseline.json`、`EXPECTED`、`PRIMARY_FINGERPRINT` 等基线数值凑绿；文本锁只在条款与断言就绪后用 `--accept=<id>`，不用 `--write-baseline` 代替；不手改生成物（`general-tags.ts`、手册自动生成段、锚点表）；不要关闭搜索或改夹具绕过断言；未实际运行的验证必须写「未验证」，不得声称通过。
@@ -239,7 +240,7 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
 
 - **一个根因一条断言。** 修完要让 `checks/` 里某个检查在「修复前会失败」。
   只改实现、不留会失败的断言，等于这次修复下次要再做一遍。
-  确实无法断言时，把复现条件写进根目录 `CHANGELOG.md` 的「问题修复台账」对应条目，并在回报里说明。
+  确实无法断言时，把复现条件写进 `CHANGELOG.md` 对应版本条目，并在回报里说明。
 - **先判归属再动手。** 动手前先回答属于哪一类：字符串契约、AI 与引擎合法性不一致、
   变体继承、响应链重复入队。四类各有对应检查与修法，混在一起改会引入第二种不一致。
 - **同一技能一次查完。** 改某个技能的判定时，搜出它的全部使用点一起确认，
@@ -248,8 +249,8 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
   双 SP鲁肃【盟谟】互顶、双刘禅互放权——并把它伪装成「技能 bug」。真实对局由
   `localPickGeneral` 的「武将已被选走」和 `applyPointGenerals` 的 `taken` 拦住，夹具必须守同一条：
   点将阵容统一用 `checks/harness.ts` 的 `forcedLineup()`，不要手写 `warmPicked = coolPicked`。
-- 修复记录写进根目录 `CHANGELOG.md` 的「问题修复台账」，编号唯一递增，条目含：文本依据、
-  修复前现象、只读探针输出、改动位置、验证命令。
+- 每次提交按语义化版本递增版本号（`npm run version:bump -- patch|minor|major`），并在根目录
+  `CHANGELOG.md` 的新版本条目登记改动（口径见 `docs/design/arch-versioning.md`）。
 - 技能实现改动按 §0「直接做 vs 先确认」执行；`generals.ts` 的技能文本是权威。
 
 ## 字符串契约与变体 id
@@ -282,20 +283,20 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
 | 目录 | 放什么 | 写法 |
 |---|---|---|
 | `docs/design/` | 口径与设计 | 描述当前实现，不写日期流水；数字与行号以 HEAD 为准；**不写死计数**（武将数 / 技能数 / 检查片数 / 将池规模 / 表行数随数据变化，正文只写口径与产出命令，实际数字看 `reports/`） |
-| `docs/log/` | 变更记录与实施日志 | 按时间追加，允许写当时的片数、行号与结论 |
+| `docs/archive/` | 1.0 之前的历史归档 | 旧更新日志与实施日志，只作追溯，不再维护，不参与索引与链接校验 |
 | `docs/reports/` | 命令生成的快照 | 不入库（`.gitignore` 已忽略），只留生成命令 |
 | `docs/handbook/` | 自动生成的武将操作手册草稿 + 作者维护攻略 | 机器生成（`client/scripts/gen-general-handbook.mjs`）；攻略内容直接维护在 `generals/*.md` 的「攻略整理（多来源整合）」小节与 frontmatter 的 `guideCovers`（生成时原样保留、不覆盖），不再有单独的攻略源目录；其余生成内容不要直接改 |
 
-问题修复台账只写在根目录 `CHANGELOG.md`；`docs/general-tags/generals-tags.xlsx` 是手工维护的数据文件，不属于以上三类。
+`CHANGELOG.md` 只记录各版本的变更；`docs/archive/` 保存 1.0 之前的历史记录；`docs/general-tags/generals-tags.xlsx` 是手工维护的数据文件，不属于以上三类。
 
-命名：`design/` 用 `<领域>-<主题>.md`（`arch-` / `ai-` / `data-` / `mode-` / `test-`，全小写 ASCII）；
-`log/` 用 `YYYY-MM-DD-<主题>.md`。改名属于结构改动，必须同步 `README.md`、`AGENTS.md` 与代码注释里的路径，
-改完 `grep -rn "<旧文件名>" client/ docs/ AGENTS.md README.md` 应为 0（历史 log、`CHANGELOG.md` 与归档快照保留旧路径）。
+命名：`design/` 用 `<领域>-<主题>.md`（`arch-` / `ai-` / `data-` / `mode-` / `test-`，全小写 ASCII）。
+改名属于结构改动，必须同步 `README.md`、`AGENTS.md` 与代码注释里的路径，
+改完 `grep -rn "<旧文件名>" client/ docs/ AGENTS.md README.md` 应为 0（`docs/archive/` 里的历史归档按当时记录保留旧路径）。
 每篇 design 末尾有「相关文档」块写上下游，新增文档照此补齐。
 
 这五条由 `checks/repo/_doc-links-check.ts` 守护（随 `npm run check` 进 CI，单跑
 `npm run check -- doc-links`）：相对链接必须能解析、design 文件名守规则、每篇有「相关文档」块、
-`docs/README.md` 索引覆盖全部 design、`log/` 文件名以日期开头。`docs/reports/` 是生成快照，整目录跳过。
+`docs/README.md` 索引覆盖全部 design。`docs/archive/` 历史归档与 `docs/reports/` 生成快照整目录跳过。
 
 ## 提交与工作区
 
@@ -315,6 +316,9 @@ npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数�
   （3v3 空牌堆对局）、`buildBench()`（AI 基准固定阵容）、`findPending()`、`queue()` 也只此一份。
   检查文件按需导入（如 `import { buildMatch as build, card, check } from '../harness'`），不要在分片里再抄。
 - 提交前 `npm run check` 必须通过；引擎改动再跑 `npm run check:regression`。
+- **每次提交更新版本号**：按 SemVer 递增（修复 / 打磨 `patch`，新增 `minor`，不兼容 `major`），用
+  `npm run version:bump -- <level>` 同步 `package.json`×3、`package-lock.json`、`README.md` 与 `CHANGELOG.md`，
+  补全 `CHANGELOG.md` 新版本条目后再提交；提交信息用 `feat:` / `fix:` / `docs:` / `chore:` 等前缀。
 
 ---
 

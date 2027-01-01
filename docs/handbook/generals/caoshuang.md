@@ -3,7 +3,7 @@ schema: 3
 id: caoshuang
 name: 曹爽
 status: auto-draft
-sourceHash: f336e5a3397ff2028697c97b1cfbb6bab9ddc5785af172ea7c2e6560e0ed2a3c
+sourceHash: 2ad2cc837b7252b10644d89f580a0bf8f8b8913538cc86f13707589c3be6089c
 guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·擅专"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·托孤","转化优先级·擅专","补牌分配·�
 - 审校优先级：10（长文本技能：擅专）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`f336e5a3397f`
+- 本文件源哈希：`2ad2cc837b72`
 - 同族其他技能组（技能组不同，不合并）：[谋曹爽（caoshuang_mou）](../generals/caoshuang_mou.md)
 
 - 体力/性别/势力：4 / male / wei

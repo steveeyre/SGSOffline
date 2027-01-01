@@ -218,7 +218,7 @@ function finishJixuUse(state: GameState, general: GeneralInstance, origTargetIdx
     resumeDispatch(state, general, cardId!, origTargetIdxs, extra)
     askSkill(state, general, `${JIXU}_duel`, '击虚',
         '若此牌造成了伤害，可将若干张牌当【决斗】对等量角色使用',
-        { options: [{ action: 'jixu_duel', label: '将若干张牌当【决斗】使用' }] },
+        { options: [{ action: 'jixu_duel', label: '将若干张牌当【决斗】使用' }, { action: 'decline', label: '不发动' }] },
         false)
 }
 

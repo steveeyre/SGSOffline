@@ -3,7 +3,7 @@ schema: 3
 id: zhouyu_shan
 name: 闪周瑜
 status: auto-draft
-sourceHash: 71a464f0668c6ecc75aa2620c3c6de8d7226c2b2672d04890f74496bb99b7a4c
+sourceHash: 058d1b5a1112e017df2ac149071b11e2b528fb2d69f2f0e138ba40212d36806b
 ---
 
 # 闪周瑜（zhouyu_shan）
@@ -16,7 +16,7 @@ sourceHash: 71a464f0668c6ecc75aa2620c3c6de8d7226c2b2672d04890f74496bb99b7a4c
 - 审校优先级：11（变体（闪））
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`71a464f0668c`
+- 本文件源哈希：`058d1b5a1112`
 - 同族其他技能组（技能组不同，不合并）：[周瑜 / 界周瑜（zhouyu）](../generals/zhouyu&zhouyu_jie.md)、[谋周瑜（zhouyu_mou）](../generals/zhouyu_mou.md)
 
 - 体力/性别/势力：4 / male / wu

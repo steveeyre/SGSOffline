@@ -3,7 +3,7 @@ schema: 3
 id: guohuai_jie
 name: 界郭淮
 status: auto-draft
-sourceHash: 760f6d5f10c4b6b9de97a645291702997aaea3479767e3056906853af2484f7c
+sourceHash: 8ff162d0ba45514126a3fc846a0570374a76c5c5fd7342a965f41d18866f1fd5
 ---
 
 # 界郭淮（guohuai_jie）
@@ -16,7 +16,7 @@ sourceHash: 760f6d5f10c4b6b9de97a645291702997aaea3479767e3056906853af2484f7c
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`760f6d5f10c4`
+- 本文件源哈希：`8ff162d0ba45`
 - 同族其他技能组（技能组不同，不合并）：[SP郭淮（guohuai_sp）](../generals/guohuai_sp.md)
 
 - 体力/性别/势力：4 / male / wei

@@ -3,7 +3,7 @@ schema: 3
 id: sunluban_sp
 name: SP孙鲁班
 status: auto-draft
-sourceHash: 3bfd64a6110a799f7ef1a0ae6871cadc4eace021efd1a623306bb81bd9e31d67
+sourceHash: 0d427fb5a37e24363ccaba3b9ce146e664b093e39ab671dbe15d6fe10a56ef92
 ---
 
 # SP孙鲁班（sunluban_sp）
@@ -16,7 +16,7 @@ sourceHash: 3bfd64a6110a799f7ef1a0ae6871cadc4eace021efd1a623306bb81bd9e31d67
 - 审校优先级：11（变体（SP））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`3bfd64a6110a`
+- 本文件源哈希：`0d427fb5a37e`
 - 同族其他技能组（技能组不同，不合并）：[界孙鲁班（sunluban_jie）](../generals/sunluban_jie.md)
 
 - 体力/性别/势力：3 / female / wu

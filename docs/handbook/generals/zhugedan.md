@@ -3,7 +3,7 @@ schema: 3
 id: zhugedan
 name: 诸葛诞
 status: auto-draft
-sourceHash: 025d8ddeca7a7a21a89fbf4a96eb628daa43026c7b9ff248b07dd1ff147442e3
+sourceHash: f34c5461072ad79168b8d318ed8fd61f9a3500d42807fcd77102f666edc9fe76
 ---
 
 # 诸葛诞（zhugedan）
@@ -16,7 +16,7 @@ sourceHash: 025d8ddeca7a7a21a89fbf4a96eb628daa43026c7b9ff248b07dd1ff147442e3
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`025d8ddeca7a`
+- 本文件源哈希：`f34c5461072a`
 - 同族其他技能组（技能组不同，不合并）：[族诸葛诞（zhugedan_zu）](../generals/zhugedan_zu.md)、[闪诸葛诞（zhugedan_shan）](../generals/zhugedan_shan.md)
 
 - 体力/性别/势力：4 / male / wei

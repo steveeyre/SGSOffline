@@ -1,6 +1,6 @@
 # 2026-12-23 技能规则审计（检测器 A 首批：限次 / 限定技）
 
-设计口径见 [test-skill-audit.md](../design/test-skill-audit.md)。本篇记录检测器 A 首批落地与 400 局试跑的口径收敛过程。
+设计口径见 [test-skill-audit.md](../../design/test-skill-audit.md)。本篇记录检测器 A 首批落地与 400 局试跑的口径收敛过程。
 
 ## 1. 落地内容
 

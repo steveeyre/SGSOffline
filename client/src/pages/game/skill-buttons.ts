@@ -91,7 +91,8 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     caifuren: ['caifuren_xianzhou'],
     xunyou: ['xunyou_qice'],
     xunyou_jie: ['xunyou_qice'],
-    xunyou_zu: ['xunyou_zu_qice'],
+    // 奇策（族荀攸）：需【百出】授予后才出按钮，统一在 EXTRA_SKILL_ACTIONS 登记
+    xunyou_zu: [],
     zumao: ['zumao_yinbing'],
     liuchen: ['liuchen_zhanjue'],
     huaxiong_jie: ['huaxiong_shizhan'],
@@ -142,7 +143,8 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     chengong_jie: ['chengong_jie_mingce'],
     huatuo_jie: ['huatuo_jie_qingnang'],
     jiaxu_jie: ['jiaxu_jie_luanwu'],
-    diaochan_jie: ['diaochan_lijian', 'diaochan_jie_lihun'],
+    // 离魂在 EXTRA_SKILL_ACTIONS 登记（需巧计获得）；这里再写一遍会出两个「离魂」按钮
+    diaochan_jie: ['diaochan_lijian'],
     liufeng_jie: ['liufeng_qinling'],
     xuhuang_jie: ['xuhuang_jie_duanliang'],
     sunshangxiang_jie: ['sunshangxiang_jie_jieyin'],
@@ -155,12 +157,14 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     zhuzhi_jie: ['zhuzhi_anguo'],
     zhangxiu: ['zhangxiu_xiongluan'],
     liru: ['liru_mieji', 'liru_fencheng'],
-    zhonghui_jie: ['zhonghui_paiyi'],
+    // 排异：觉醒后获得，只在 EXTRA_SKILL_ACTIONS 登记（requireAcquired）
+    zhonghui_jie: [],
     zhangchunhua_jie: ['zhangchunhua_jianmie'],
     zhuran_jie: ['zhuran_danshou'],
     mizhu: ['mizhu_ziyuan'],
     caorui: ['caorui_mingjian'],
-    guanqiujian: ['guanqiujian_qingce'],
+    // 清侧：觉醒后获得，只在 EXTRA_SKILL_ACTIONS 登记（requireAcquired）
+    guanqiujian: [],
     chenlin: ['chenlin_songci'],
     sunshao: ['sunshao_bizheng'],
     caiwenji_sp: ['caiwenji_sp_linglong'],
@@ -185,7 +189,8 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     cuiyan: ['cuiyan_zundi'],
     lukai: ['lukai_xuanzhu'],
     xizheng: ['xizheng_wenkan'],
-    simayi_shen: ['simayi_shen_zhiheng'],
+    // 制衡（极略）：拜印授予后才出按钮，只在 EXTRA_SKILL_ACTIONS 登记（requireAcquired）
+    simayi_shen: [],
     // 评荐的三个时机里，「出牌阶段」这一个没有引擎自动询问，只能靠按钮进——少登记就等于永远点不到
     xushao: ['xushao_pingjian'],
     xushao_jie: ['xushao_jie_pingjian'],
@@ -265,6 +270,8 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     // ── 第二批：受限/选项型主动技，按钮补齐（选项询问不再被前置锁死） ──
     lvbu_shen: ['lvbu_shen_wuqian', 'lvbu_shen_shenfen'],
     zhongyan_zu: ['zhongyan_zu_guangu'],
+    // 笔心（张芝）：洗墨③后改为「任意需要使用基本牌的时候」可主动发动（引擎按 stage 校验）
+    zhangzhi: ['zhangzhi_bixin'],
     liuzan: ['liuzan_liji'],
     lukang_shan: ['lukang_shan_zhuwei', 'lukang_shan_kuangjian'],
     feishi: ['feishi_anzuo'],
@@ -380,11 +387,17 @@ const ACTIVE_SKILL_USED_WITH: Record<string, string[]> = {
 /** 各武将在出牌阶段可主动发动的技能 */
 export function ACTIVE_SKILLS_FOR(generalId: string): SkillDef[] {
     const ids = ACTIVE_SKILL_IDS[generalId] ?? []
+    const extras = EXTRA_SKILL_ACTIONS[generalId] ?? []
+    // 同一技能 id 只出一枚按钮：EXTRA 里的条目带着「需先获得 / 矫诏层级」等界面语义，
+    // ACTIVE_SKILL_IDS 里重复登记的同一 id 让位（否则右下角并排出现两个同名按钮）。
+    const seen = new Set(extras.map((s) => s.id))
     const requireAcquired = new Set(BUTTON_REQUIRES_ACQUIRED[generalId] ?? [])
     const fromDefs: SkillDef[] = []
     for (const id of ids) {
+        if (seen.has(id)) continue
         const def = getSkillDefById(id)
         if (!def) continue
+        seen.add(id)
         fromDefs.push({
             id, name: def.name, desc: def.description,
             usedWith: ACTIVE_SKILL_USED_WITH[id],
@@ -394,7 +407,7 @@ export function ACTIVE_SKILLS_FOR(generalId: string): SkillDef[] {
             type: def.type,
         })
     }
-    return [...fromDefs, ...(EXTRA_SKILL_ACTIONS[generalId] ?? [])]
+    return [...fromDefs, ...extras]
 }
 
 /**

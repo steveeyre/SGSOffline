@@ -6,7 +6,7 @@ import { cardFullName } from '../../card-utils'
 import { addLog } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
-import { currentRound, detachCardFromHandOrEquip, aliveGeneralIndices, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp, registerHealHook, markWineUsed } from '../base'
+import { currentRound, detachCardFromHandOrEquip, aliveGeneralIndices, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp, registerHealHook, markWineUsed, hasCardInHandOrEquip } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
 import { IntentRespond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
@@ -487,8 +487,8 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
         const source = state.generals[(ctx.chenqun_zu_gezhi_sourceIndex as number) ?? -1]
-        if (!source?.alive || !hasCardInArea(source)) return
-        if (!hasCardInArea(general)) return
+        if (!source?.alive || !hasCardInHandOrEquip(source)) return
+        if (!hasCardInHandOrEquip(general)) return
         startGezhi(state, general, source)
         return
     },

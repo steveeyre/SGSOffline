@@ -872,11 +872,36 @@ console.log('[新增武将]')
     check('擅专①：造成伤害后先询问是否发动', !!findPending(s, 'caoshuang_shanzhuan'), queue(s))
     check('擅专①：未确认前不动目标的牌', tgt.hand.length === 1 && tgt.judgeZone.length === 0, tgt.hand.length)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('擅专①：确认后弹出区域选牌窗（由发动者选牌，不随机代选）',
+        !!findPending(s, 'caoshuang_shanzhuan_pick'), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardId: '__random_hand__' } as any)
     check('擅专①：确认后目标一张牌进入判定区',
         tgt.hand.length === 0 && tgt.judgeZone.length === 1, `${tgt.hand.length}/${tgt.judgeZone.length}`)
     check('擅专①：置入判定区的牌不同时留在弃牌堆（移动不是弃置）',
         tgt.judgeZone[0]?.id === 'sz-1' && !s.discard.some((c: any) => c.id === 'sz-1'),
         `judge=${tgt.judgeZone.map((c: any) => c.id)} discard=${s.discard.map((c: any) => c.id)}`)
+}
+
+{
+    // 擅专①：发动者可明确挑选目标的装备牌（装备是明牌，逐张可选；不再由引擎随机挑）
+    const s = build(['caoshuang', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1216)
+    const cs = s.generals[3]
+    const tgt = s.generals[0]
+    s.pendingResponseQueue = []
+    tgt.judgeZone = []
+    tgt.hand = [card('sz2-hand', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    tgt.equip = {
+        weapon: card('sz2-weapon', 'zhuge_crossbow', CardSuit.CLUB, 1, CardCategory.EQUIPMENT,
+            { equipSlot: EquipSlot.WEAPON, attackRange: 1 }),
+    } as any
+    dealDamage(s, cs, tgt, 1)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('擅专①：区域选牌窗给出（可指定装备）', !!findPending(s, 'caoshuang_shanzhuan_pick'), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'sz2-weapon' } as any)
+    check('擅专①：明确选中装备后移走的是该装备且手牌保留',
+        !tgt.equip?.weapon && tgt.hand.length === 1 && tgt.judgeZone.length === 1
+        && tgt.judgeZone[0]?.id === 'sz2-weapon',
+        { weapon: tgt.equip?.weapon?.id, hand: tgt.hand.map((c: any) => c.id), judge: tgt.judgeZone.map((c: any) => c.id) })
 }
 
 {
@@ -2663,7 +2688,8 @@ console.log('[谋夏侯惇：刚烈 / 清俭]')
     dealDamage(s, src, xd, 1)
     const gmAsk = findPending(s, 'xiahoudun_mou_ganglie')
     check('刚烈（谋）：受伤后询问，提供两项选择',
-        !!gmAsk && ((pendingCtx(gmAsk).options as any[]) ?? []).length === 2, queue(s))
+        !!gmAsk && ((pendingCtx(gmAsk).options as any[]) ?? []).filter((o: any) => o.action !== 'decline').length === 2,
+        queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'ganglie_mou_option1' } as any)
     check('刚烈（谋）：选项1先选弃谁的牌',
         !!findPending(s, 'xiahoudun_mou_ganglie_role'), queue(s))

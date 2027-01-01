@@ -219,6 +219,21 @@ html[data-fx="0"] .ask-band-strip::after {
     padding: 10px 4px 0;
 }
 
+/* 空手牌占位：牌列空白时给一句「手牌已空」，别让整条底边带看起来像坏了 */
+.hand-empty-hint {
+    align-self: center;
+    margin: 0 12px;
+    padding: 6px 14px;
+    border: 1px dashed rgba(201, 162, 83, 0.28);
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 2px;
+    color: var(--paper-300);
+    opacity: 0.75;
+    user-select: none;
+}
+
 .hand-cards .playing-card + .playing-card { margin-left: calc(var(--card-overlap, 8px) * -1); }
 
 .hand-cards .playing-card:hover, .hand-cards .playing-card.selected { margin-left: 0; }

@@ -3,7 +3,7 @@ schema: 3
 id: caocao
 name: 曹操 / 界曹操
 status: auto-draft
-sourceHash: f6bb69f4961bdf03f4f32f68afb856ac9ac994d855beea63e55537b9aa82e7ff
+sourceHash: 3a218bacfe902dd7bb087e62f01ece3171cdc3f9dc4cf3287e0c431095d7451e
 guideCovers: ["形态差异","卖血安全线·奸雄","代价取舍·清正","使用时机·述志"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·奸雄","代价取舍·清正","�
 - 审校优先级：19（主公技模式差异；变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`f6bb69f4961b`
+- 本文件源哈希：`3a218bacfe90`
 
 ### 成员一览
 
@@ -69,7 +69,7 @@ guideCovers: ["形态差异","卖血安全线·奸雄","代价取舍·清正","�
 
 - 界曹操（caocao_jie） · `caocao_jie_shuzhi`（被动技（passive）；on_game_start）
   - 权威描述：游戏开始时，你将【清正】或【奸雄】之一修改为限定技。
-  - 引用：实现 5 处（`src/engine/game-actions/setup.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/options.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 8 处（`checks/engine/_checks-skills-1.ts`×5、`checks/engine/_variant-check.ts`×1、`checks/modes/HappyPair/_checks-pair.ts`×1 等 4 个文件）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/setup.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/options.ts`×1 等 4 个文件）；AI 2 处（`src/engine/ai-skill-option.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-1.ts`×6、`checks/engine/_variant-check.ts`×1、`checks/modes/HappyPair/_checks-pair.ts`×1 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

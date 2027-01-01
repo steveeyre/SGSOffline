@@ -233,7 +233,7 @@ export function maybeXiahuiTurnEnd(state: GameState): void {
             {
                 dongbai_lianzhu_free: true,
                 dongbai_lianzhu_phaseKey: currentPhaseKey(state),
-                options: [{ action: 'lianzhu_free', label: '发动【连诛】' }],
+                options: [{ action: 'lianzhu_free', label: '发动【连诛】' }, { action: 'decline', label: '不发动' }],
             },
             false)
         addLog(state, `【${getGeneralName(owner)}】【黠慧】可发动【连诛】`)

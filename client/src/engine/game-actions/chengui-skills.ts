@@ -2,7 +2,7 @@
  * 陈珪 · 营图（交出牌 → 若为装备则接收者直接使用）。
  *
  * 原在 `index.ts`：`continueYingtuGive` 被响应链的 Deps 注入，`giveYingtuCard` 与它的登记写在下面。
- * 搬来后 `continueYingtuGive` 由 index 从这里取，登记随包走。见 docs/log/2026-12-09-index-wiring.md §15。
+ * 搬来后 `continueYingtuGive` 由 index 从这里取，登记随包走。见 docs/archive/log/2026-12-09-index-wiring.md §15。
  */
 import { Card, CardCategory, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'

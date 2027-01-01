@@ -3,7 +3,7 @@ schema: 3
 id: yangxiu
 name: 杨修
 status: auto-draft
-sourceHash: 1a38d6c0fe45e91591b99db3ef10e7f1fd84612637614647ad70841cf89153c8
+sourceHash: de74499782ac6d973dce96775b756f379454b7c4f2a0b9411c6cf3e991635a96
 ---
 
 # 杨修（yangxiu）
@@ -16,7 +16,7 @@ sourceHash: 1a38d6c0fe45e91591b99db3ef10e7f1fd84612637614647ad70841cf89153c8
 - 审校优先级：4
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`1a38d6c0fe45`
+- 本文件源哈希：`de74499782ac`
 - 同族其他技能组（技能组不同，不合并）：[族杨修（yangxiu_zu）](../generals/yangxiu_zu.md)
 
 - 体力/性别/势力：3 / male / wei

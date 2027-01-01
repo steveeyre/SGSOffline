@@ -10,6 +10,7 @@ import {
     CardSuit,
     ResponseType,
     TrickCardName,
+    TurnPhase,
 } from 'sgsoffline-shared'
 import { buildMatch, card, check, finishChecks, queue } from '../harness'
 import { handleRespond, handleUseCard, negateWindowTimeout, syncCardState } from '../../src/engine/game-actions'
@@ -17,7 +18,9 @@ import { getSeatDistance } from '../../src/engine/game-state'
 import { clearDiaohuShadows } from '../../src/engine/game-actions/liuqi-sp-skills'
 import { resolveNegateWindow } from '../../src/engine/game-actions/skill-core'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
-import { EX_TRICK_NAMES, isExTrickName } from '../../src/engine/cards'
+import { EX_TRICK_NAMES, isExTrickName, isSkillOrdinaryTrickCard } from '../../src/engine/cards'
+import { maybeLuotongMouJuceDefer } from '../../src/engine/game-actions/five-new-generals-skills'
+import { maybeYuanhuanQushuActionStart } from '../../src/engine/game-actions/liuling-yuanhuan-fuqian-yangzhi-skills'
 import { FUYAO_TRICKS } from '../../src/engine/game-actions/zu-zhuge-misc-skills'
 import { VIRTUAL_TRICK_NAMES } from '../../src/engine/game-actions/base'
 import { SHIXI_RECORDABLE_TRICKS, CHENGQI_NAMES, CHENGQI_AOE_NAMES } from '../../src/engine/game-actions/skill-resolve'
@@ -197,6 +200,65 @@ function setup(seed: number) {
     check('韬乱允许基本牌', canBeTaoluanName(BasicCardName.ATTACK))
     check('博洽接受非伤害普通锦囊、拒绝伤害锦囊',
         isNonDamageNormalTrickName(TrickCardName.DISMANTLE) && !isNonDamageNormalTrickName(TrickCardName.DUEL))
+}
+
+// ── D. 实体牌反应谓词：技能口径的「普通锦囊牌」不含 EX 锦囊（口径 7B） ──
+{
+    const exCard = trick('ex-unit', TrickCardName.YIYI_DAILAO, CardSuit.CLUB, 12)
+    const normTrick = trick('norm-unit', TrickCardName.DISMANTLE, CardSuit.CLUB, 3)
+    const basic = card('basic-unit', BasicCardName.ATTACK, CardSuit.CLUB, 7)
+    check('技能口径普通锦囊：EX 锦囊被排除',
+        !isSkillOrdinaryTrickCard(exCard)
+        && EX_TRICK_NAMES.every(n => !isSkillOrdinaryTrickCard(trick('ex2', n, CardSuit.SPADE, 12))),
+        EX_TRICK_NAMES)
+    check('技能口径普通锦囊：普通锦囊仍计入、基本牌/装备不算',
+        isSkillOrdinaryTrickCard(normTrick) && !isSkillOrdinaryTrickCard(basic)
+        && !isSkillOrdinaryTrickCard({ category: CardCategory.EQUIPMENT }))
+
+    // 举策：手里只有 EX 锦囊时，不满足「基本牌或普通锦囊牌」的发动条件；换成普通锦囊则可发动
+    const juceState = (name: TrickCardName, id: string) => {
+        const s: any = buildMatch(['luotong_mou', 'huatuo', 'machao'], ['xiahoudun', 'guojia', 'zhangfei'], 2711)
+        for (const g of s.generals) g.hand = []
+        const me = s.generals.find((g: any) => g.generalId === 'luotong_mou')
+        const meIdx = s.generals.indexOf(me)
+        const foeIdx = s.generals.findIndex((g: any) => g.generalId === 'xiahoudun')
+        s.activeGeneralIndex = meIdx
+        s.turnPhase = TurnPhase.ACTION
+        const c = trick(id, name, CardSuit.CLUB, 3)
+        me.hand = [c]
+        const deferred = maybeLuotongMouJuceDefer(s, me, c, [s.generals[foeIdx]], undefined, [foeIdx])
+        return { deferred, s }
+    }
+    const juceEx = juceState(TrickCardName.YIYI_DAILAO, 'jc-ex')
+    check('举策：EX 锦囊不算普通锦囊，不触发多选目标',
+        juceEx.deferred === false && !juceEx.s.pendingResponseQueue.some((p: any) => p.context?.skillId === 'luotong_mou_juce'),
+        `deferred=${juceEx.deferred} queue=${juceEx.s.pendingResponseQueue.length}`)
+    const juceNorm = juceState(TrickCardName.DISMANTLE, 'jc-norm')
+    check('举策：普通锦囊照常触发多选目标', juceNorm.deferred === true,
+        `deferred=${juceNorm.deferred} queue=${juceNorm.s.pendingResponseQueue.length}`)
+
+    // 取书：弃牌堆只有 EX 锦囊时不可获得；混有普通锦囊时仍可发动（且候选不含 EX）
+    const qsEx: any = buildMatch(['yuanhuan', 'huatuo', 'machao'], ['xiahoudun', 'guojia', 'zhangfei'], 2712)
+    for (const g of qsEx.generals) g.hand = []
+    const qsMe = qsEx.generals.find((g: any) => g.generalId === 'yuanhuan')
+    qsEx.activeGeneralIndex = qsEx.generals.indexOf(qsMe)
+    qsEx.turnPhase = TurnPhase.ACTION
+    qsEx.discard = [trick('qs-ex-only', TrickCardName.DIAOHU_LISHAN, CardSuit.SPADE, 12)]
+    check('取书：弃牌堆只有 EX 锦囊时不发动',
+        maybeYuanhuanQushuActionStart(qsEx, qsMe) === false
+        && qsEx.pendingResponseQueue.length === 0,
+        `queue=${qsEx.pendingResponseQueue.length}`)
+    qsEx.discard = [
+        trick('qs-ex-2', TrickCardName.YIYI_DAILAO, CardSuit.CLUB, 12),
+        trick('qs-norm', TrickCardName.DISMANTLE, CardSuit.CLUB, 4),
+    ]
+    check('取书：有非 EX 非基本牌时照常发动', maybeYuanhuanQushuActionStart(qsEx, qsMe) === true,
+        `queue=${qsEx.pendingResponseQueue.length}`)
+    const pickAsk = qsEx.pendingResponseQueue[0]
+    const cands: string[] = (pickAsk?.context?.candidateCardIds as string[] | undefined) ?? []
+    check('取书：候选不含 EX 锦囊',
+        cands.includes('qs-norm') && !cands.includes('qs-ex-2'),
+        JSON.stringify(cands))
 }
 
 finishChecks('EX 锦囊：调虎离山 / 以逸待劳')

@@ -3,7 +3,7 @@ schema: 3
 id: liubei_shan
 name: 闪刘备
 status: auto-draft
-sourceHash: f3d2e1aedc6b0fe8c93f734a807b65033d1d52446c8b20f1b618f71ebbf58ccc
+sourceHash: 4d72a1e6fdde2257aa0d6b13c63cdbbc452504fb4af3480314756238b59bbe9a
 guideCovers: ["卖血安全线·积善","补牌分配·积善"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·积善","补牌分配·积善"]
 - 审校优先级：14（变体（闪）；长文本技能：积善；无检查引用：振鞘）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`f3d2e1aedc6b`
+- 本文件源哈希：`4d72a1e6fdde`
 - 同族其他技能组（技能组不同，不合并）：[刘备 / 界刘备（liubei）](../generals/liubei&liubei_jie.md)、[神刘备（liubei_shen）](../generals/liubei_shen.md)、[SP刘备（liubei_sp）](../generals/liubei_sp.md)
 
 - 体力/性别/势力：4 / male / shu

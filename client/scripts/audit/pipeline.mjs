@@ -10,7 +10,7 @@
  *
  * 原 review / apply 两个子命令（反事实重放 → 本地 Ollama 出规则假设 → 生成补丁）
  * 已于 2026-12-09 删除：那条链在干净 clone 上默认不可用，且假设生成已被
- * `selfplay:review` + `_mistakes.ts` 的确定性复盘取代（见 docs/log/2026-12-08-git-history-audit.md §5.2）。
+ * `selfplay:review` + `_mistakes.ts` 的确定性复盘取代（见 docs/archive/log/2026-12-08-git-history-audit.md §5.2）。
  */
 import { cpus } from 'node:os'
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'

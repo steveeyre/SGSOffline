@@ -3,7 +3,7 @@ schema: 3
 id: guanyinping
 name: 关银屏
 status: auto-draft
-sourceHash: 915ec2ce73d005548fc8e2015a6a5c8d067d22afcfed1b865ae96b4a0633eb47
+sourceHash: 75e383a8731cfc471a854aa140857246bbc292c92409556209c2cb407fc871ff
 guideCovers: ["卖血安全线·雪恨","使用时机·雪恨","发动时机·虎啸","使用时机·武继","发动时机·武继"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·雪恨","使用时机·雪恨","发动时机·�
 - 审校优先级：14（长文本技能：雪恨）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`915ec2ce73d0`
+- 本文件源哈希：`75e383a8731c`
 
 - 体力/性别/势力：4 / female / shu
 - 将池：`brawl`

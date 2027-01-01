@@ -760,7 +760,7 @@ export function applyStabSlashHit(
     maybeShize(state, attacker)
     const dmg = calcKillDamage(state, attacker, targetGeneral, card)
     dealDamage(state, attacker, targetGeneral, dmg, card?.id,
-        slashDamageOpts(attacker, card, state.weaponEnhance === true))
+        slashDamageOpts(attacker, card, state.weaponEnhance === true, state))
     noteSlashTargetResolved(state, card)
 }
 

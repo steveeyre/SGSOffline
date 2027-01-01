@@ -35,6 +35,7 @@ import { damageBackfire } from './ai-synergy'
 import { beginDecision, endDecision } from './ai-audit'
 import type { CandidateRecord } from './ai-audit'
 import type { GeneralView } from './ai-respond-helpers'
+import { deckTopGoesToFriend } from './ai-respond-helpers'
 
 /** 临时获得/借用技能时的通用强度表（相谶、博览等共用；与具体武将无关） */
 const BORROWED_SKILL_UTILITY: Record<string, number> = {
@@ -400,7 +401,7 @@ function pickSkillOptionRaw(
     if (skillId === 'sunluban_sp_dangfa') {
         if (has('confirm') && self?.alive
             && state.generals.some((g) => g.alive && g !== self && isEnemy(state, g, self.playerId)
-                && (g.hand.length > 0 || Object.values(g.equip ?? {}).some(Boolean) || (g.judgeZone?.length ?? 0) > 0))) {
+                && (g.hand.length > 0 || Object.values(g.equip ?? {}).some(Boolean)))) {
             return 'confirm'
         }
         return has('decline') ? 'decline' : safeSkillFallback(options)
@@ -409,7 +410,7 @@ function pickSkillOptionRaw(
     if (skillId === 'sunluban_sp_dangfa_continue') {
         const zeroEnemy = self?.alive && state.generals.some((g) => g.alive && g !== self
             && g.hand.length === 0 && isEnemy(state, g, self.playerId)
-            && (Object.values(g.equip ?? {}).some(Boolean) || (g.judgeZone?.length ?? 0) > 0))
+            && (Object.values(g.equip ?? {}).some(Boolean)))
         if (zeroEnemy && has('add_zero')) return 'add_zero'
         return has('finish') ? 'finish' : safeSkillFallback(options)
     }    // 间难（族杨彪）：摸两张 > 令敌方弃两张 > 令敌方失去体力 > 重铸敌方装备
@@ -1044,10 +1045,16 @@ function pickSkillOptionRaw(
         if (has('discard') && ljSafe.length > 0) return 'discard'
         return safeSkillFallback(options)
     }
-    // 攻心（界吕蒙）：对敌方把♥牌置于牌堆顶，同时削手牌并堵掉一次摸牌；对己方直接弃置
+    // 攻心（界吕蒙）：对敌方亮出的♥牌，置顶后由下家摸到——
+    // 下家是己方就置顶（等于把敌方这张♥挪给自己人）；下家是敌人就弃置（既不还给目标，也不白送敌方摸到）
     if (skillId === 'lvmeng_jie_gongxin_choice') {
         const gxTarget = state.generals[(ctx.lvmeng_jie_gongxin_targetIndex as number) ?? -1]
-        if (gxTarget?.alive && isEnemy(state, gxTarget, playerId) && has('top')) return 'top'
+        if (gxTarget?.alive && isEnemy(state, gxTarget, playerId)) {
+            const gxSelfIdx = self ? state.generals.indexOf(self) : -1
+            const gxTopToFriend = gxSelfIdx >= 0 && deckTopGoesToFriend(state, gxSelfIdx, playerId)
+            if (gxTopToFriend && has('top')) return 'top'
+            return has('discard') ? 'discard' : 'top'
+        }
         return has('discard') ? 'discard' : 'top'
     }
     // 维律（向宠）：废除一个装备栏，令队友拿对应装备并回 1 血。
@@ -1535,8 +1542,9 @@ function pickSkillOptionRaw(
     if (skillId === 'xiahoudun_mou_ganglie') {
         const gmSource = state.generals[(ctx.xiahoudun_ganglie_mouSourceIndex as number) ?? -1]
         const gmOwner = state.generals[(ctx.xiahoudun_ganglie_mouOwnerIndex as number) ?? -1]
+        // 判定区的牌不属于该角色：「一张牌」只算手牌 + 装备区
         const gmHasCards = (g: typeof gmSource): boolean => !!g && (g.hand.length > 0
-            || Object.values(g.equip).some(Boolean) || g.judgeZone.length > 0)
+            || Object.values(g.equip).some(Boolean))
         if (has('ganglie_mou_option1') && (gmHasCards(gmSource) || gmHasCards(gmOwner))) {
             return 'ganglie_mou_option1'
         }
@@ -2288,15 +2296,20 @@ function pickSkillOptionRaw(
             return has('loseHp') ? 'loseHp' : 'decline'
         }
         case 'cuiyan_yajun_place': {
-            // 雅俊：把点数更大的那张拼点牌放到牌堆顶（下一步自己摸到）
+            // 雅俊：置顶的牌由下家摸到——下家是己方就给两张拼点牌里价值最高的一张，
+            // 下家是敌人就把价值最低的那张（废牌）塞过去
+            const yeSelfIdx = self ? state.generals.indexOf(self) : -1
+            const yeFriend = yeSelfIdx >= 0 && deckTopGoesToFriend(state, yeSelfIdx, playerId)
             let bestAction: string | undefined
-            let bestValue = -1
+            let bestValue = yeFriend ? -Infinity : Infinity
             for (const opt of options) {
                 if (!opt.action.startsWith('place:')) continue
                 const card = state.discard.find((c) => c.id === opt.action.slice(6))
-                if (card && card.value > bestValue) {
+                if (!card) continue
+                const pv = keepValue(card, self)
+                if (yeFriend ? pv > bestValue : pv < bestValue) {
                     bestAction = opt.action
-                    bestValue = card.value
+                    bestValue = pv
                 }
             }
             return bestAction ?? (has('decline') ? 'decline' : safeSkillFallback(options))

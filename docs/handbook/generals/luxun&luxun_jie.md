@@ -3,7 +3,7 @@ schema: 3
 id: luxun
 name: 陆逊 / 界陆逊
 status: auto-draft
-sourceHash: 4775084da5d41f861f09283e3a69f1b37cc9e769342012435922a6876176edf0
+sourceHash: c748ea02a23f6961667a9897f44c763ff0fb02144cf6e3d4f43e3e470763a05d
 guideCovers: ["补牌分配·连营"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·连营"]
 - 审校优先级：7（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`4775084da5d4`
+- 本文件源哈希：`c748ea02a23f`
 - 同族其他技能组（技能组不同，不合并）：[谋陆逊（luxun_mou）](../generals/luxun_mou.md)、[闪陆逊（luxun_shan）](../generals/luxun_shan.md)、[SP陆逊（luxun_sp）](../generals/luxun_sp.md)
 
 ### 成员一览

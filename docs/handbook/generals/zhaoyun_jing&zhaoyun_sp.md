@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_jing
 name: 赵云-竞 / SP赵云
 status: auto-draft
-sourceHash: 4e22ca1a6c51568e0d0abd22c9334ace3efab98e91ca11217a4d02d894418d1c
+sourceHash: 973713cbfec1e37e6591015fea96dd28bca644d9a984b1c8cdea2fc10be5328c
 guideCovers: ["卖血安全线·救主","补牌分配·冲阵"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·救主","补牌分配·冲阵"]
 - 审校优先级：7（变体（竞）；变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`4e22ca1a6c51`
+- 本文件源哈希：`973713cbfec1`
 - 同族其他技能组（技能组不同，不合并）：[赵云（zhaoyun）](../generals/zhaoyun.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)
 
 ### 成员一览

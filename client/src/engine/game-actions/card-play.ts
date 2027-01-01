@@ -29,8 +29,8 @@ import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect, type TrickEffectExtra } from '../negate'
 import { applyCardNullifiedHooks, applyCardTargetedHooks, applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, markWineUsed, huanggaiZhaxiangFreeCard } from './base'
+import { effectiveArmorOf, noteTongshangArmorEffect, noteTongshangSharedEffect, weaponEffectOf } from './tongshang-utils'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasCardInHandOrEquip, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markCentralCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, wukuangMiddleNoLimit, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, markWineUsed, huanggaiZhaxiangFreeCard } from './base'
 import { fenshiExtraAllowed } from './fenshi-predicates'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { slashUseConversionFor } from './legal-gates'
@@ -44,6 +44,7 @@ import './duel-response'
 import { maybeTriggerLeiji } from './judge'
 import './dodge-response'
 import './auto-execute'
+import { drawAfterLoss } from './shangshi-timing'
 import { handleUseCardImpl, initCardUse } from './card-use'
 import { maybeJianlouEquipUse } from './wangjun-shan-skills'
 import { maybeAskCangzhuoNullify, maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeZhujunCuipo } from './wangyun-zu-skills'
@@ -118,7 +119,9 @@ export function maybeDoubleSwords(state: GameState, attackerIdx: number, targetI
     const attacker = state.generals[attackerIdx]
     const target = state.generals[targetIdx]
     if (!attacker || !target) return
-    if (attacker.equip.weapon?.name !== EquipmentCardName.DOUBLE_SWORDS) return
+    // 同裳（向宠）：共享伙伴的武器效果（自己没有武器时借用伙伴的雌雄双股剑）
+    const dsWeapon = weaponEffectOf(state, attacker, EquipmentCardName.DOUBLE_SWORDS)
+    if (!dsWeapon) return
     // 武器效果受“限五次”规则约束
     if (skillUseBlocked(state, attacker, 'weapon:double_swords')) return
     const attackerDef = getGeneralById(attacker.generalId)
@@ -130,6 +133,7 @@ export function maybeDoubleSwords(state: GameState, attackerIdx: number, targetI
         || (attackerDef && targetDef && attackerDef.gender !== targetDef.gender)
     if (genderOk) {
         consumeSkillUse(state, attacker, 'weapon:double_swords')
+        noteTongshangSharedEffect(state, attacker, dsWeapon.shared)
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: attackerIdx,
@@ -168,9 +172,12 @@ function maybeZhuqueChain(
     card: Card,
 ): void {
     if (state.weaponEnhance !== true) return
-    if (attacker.equip.weapon?.name !== EquipmentCardName.ZHUQUE_FAN) return
+    // 同裳：共享伙伴的朱雀羽扇
+    const zqWeapon = weaponEffectOf(state, attacker, EquipmentCardName.ZHUQUE_FAN)
+    if (!zqWeapon) return
     if ((card.nature ?? 'normal') !== 'normal') return
     if (!target.alive || target.chained) return
+    noteTongshangSharedEffect(state, attacker, zqWeapon.shared)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(attacker),
@@ -199,9 +206,10 @@ function triggerQizhi(
     if (hasSkill(user, 'wangji_jie_qizhi')) return
     if (state.activeGeneralIndex !== state.generals.indexOf(user)) return
     if (card.category === CardCategory.EQUIPMENT) return
+    // “不是此牌目标的一名角色”可以是使用者自己（文本未限定“其他角色”）
     const candidates = state.generals
         .map((g, idx) => ({ g, idx }))
-        .filter(({ g }) => g.alive && g !== user && !targets.includes(g) &&
+        .filter(({ g }) => g.alive && !targets.includes(g) &&
             (g.hand.length > 0 || Object.values(g.equip).some(Boolean)))
         .map(({ idx }) => idx)
     if (candidates.length === 0) return
@@ -242,7 +250,7 @@ function triggerZhengrong(
     const selfIdx = state.generals.indexOf(user)
     const candidates = targets
         .map(t => ({ t, i: state.generals.indexOf(t) }))
-        .filter(({ t, i }) => t.alive && i !== selfIdx && t.hand.length >= selfHand && hasCardInArea(t))
+        .filter(({ t, i }) => t.alive && i !== selfIdx && t.hand.length >= selfHand && hasCardInHandOrEquip(t))
         .map(({ i }) => i)
     if (candidates.length === 0) return
     state.pendingResponseQueue.push({
@@ -301,6 +309,7 @@ export function triggerLiangzhu(state: GameState, healer: GeneralInstance): void
                 options: [
                     { action: 'self', label: selfHeal ? '摸一张牌' : '自己摸一张牌' },
                     { action: 'target', label: selfHeal ? '摸两张牌' : `令【${healerName}】摸两张牌` },
+                    { action: 'decline', label: '不发动' },
                 ],
             },
         })
@@ -356,7 +365,7 @@ export function maybeQianya(state: GameState, target: GeneralInstance, fromSlash
 }
 
 
-/** 随机获得目标区域里的一张牌（制蛮 / 恩怨 / 邀名等） */
+/** 随机获得目标手牌或装备区里的一张牌（判定区的牌不属于该角色，「其一张牌」不能拿判定区） */
 export function gainRandomCardFrom(
     state: GameState,
     picker: GeneralInstance,
@@ -371,10 +380,6 @@ export function gainRandomCardFrom(
         if (!card) continue
         options.push({ card, take: () => { clearEquipSlot(state, victim, slot); triggerXiaoji(state, victim) } })
     }
-    if (victim.judgeZone.length > 0) {
-        const card = victim.judgeZone[victim.judgeZone.length - 1]
-        options.push({ card, take: () => { victim.judgeZone.splice(victim.judgeZone.lastIndexOf(card), 1) } })
-    }
     if (options.length === 0) return undefined
     const pick = options[randomInt(options.length)]
     pick.take()
@@ -385,7 +390,7 @@ export function gainRandomCardFrom(
 }
 
 
-/** 按 id 从目标区域拿走一张牌（督粮等“获得其一张牌”由发动者选择） */
+/** 按 id 从目标手牌或装备区拿走一张牌（「获得其一张牌」由发动者选择；判定区的牌不属于该角色） */
 export function gainCardByIdFrom(
     state: GameState,
     picker: GeneralInstance,
@@ -410,13 +415,6 @@ export function gainCardByIdFrom(
             return card
         }
     }
-    const ji = victim.judgeZone.findIndex(c => c.id === cardId)
-    if (ji >= 0) {
-        const card = victim.judgeZone.splice(ji, 1)[0]
-        picker.hand.push(card)
-        triggerFenji(state, victim, picker)
-        return card
-    }
     return undefined
 }
 
@@ -437,17 +435,29 @@ export function distanceTooFarText(
 }
 
 
-/** 依据【杀】的牌面生成伤害参数（属性杀性质 / 藤甲 / 青釭剑） */
-export function slashDamageOpts(attacker: GeneralInstance | null, attackCard?: Card, enhanced = false): DamageOpts {
+/**
+ * 依据【杀】的牌面生成伤害参数（属性杀性质 / 藤甲 / 青釭剑）。
+ * `state` 用于同裳（向宠）共享武器效果：传了就按「自己的武器优先、没有则借伙伴的」判；
+ * 不传时退回只看自己的武器（AI 预估等无状态场景）。
+ */
+export function slashDamageOpts(
+    attacker: GeneralInstance | null,
+    attackCard?: Card,
+    enhanced = false,
+    state?: GameState,
+): DamageOpts {
+    const hasWeaponName = (name: EquipmentCardName) => (state
+        ? !!weaponEffectOf(state, attacker, name)
+        : attacker?.equip.weapon?.name === name)
     // 武器牌加强：朱雀羽扇将普通【杀】视为【火杀】
-    const fanFire = enhanced && attacker?.equip.weapon?.name === EquipmentCardName.ZHUQUE_FAN
+    const fanFire = enhanced && hasWeaponName(EquipmentCardName.ZHUQUE_FAN)
         && (attackCard?.name === BasicCardName.ATTACK || !attackCard)
     // 视为使用【杀】只写 nature、牌名仍是 attack，因此性质优先看 nature
     const nature: 'normal' | 'fire' | 'thunder' = fanFire ? 'fire'
         : attackCard?.nature === 'fire' || attackCard?.name === BasicCardName.FIRE_SLASH ? 'fire'
             : attackCard?.nature === 'thunder' || attackCard?.name === BasicCardName.THUNDER_SLASH ? 'thunder'
                 : 'normal'
-    const ignoresArmor = attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD
+    const ignoresArmor = hasWeaponName(EquipmentCardName.QINGGANG_SWORD)
         || attackCard?.ignoreArmor === true
         // 忠义（关羽）：武将有“忠义”牌时使用【杀】无视目标防具
         || (attacker?.zhongyiCards?.length ?? 0) > 0
@@ -481,6 +491,7 @@ export function maybeWenyangQuedi(
         ...(canGain && canBonus
             ? [{ action: 'both', label: '背水：执行两项，减1点体力上限' }]
             : []),
+        { action: 'decline', label: '不发动' },
     ]
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -758,22 +769,29 @@ function maybeDianzhan(state: GameState, general: GeneralInstance, card: Card, t
     }
     // ②重铸此花色的所有手牌
     const recast = general.hand.filter(c => c.suit === card.suit)
+    const finish = () => {
+        const recastNames = recast.map(cardFullName).join('、')
+        addLog(state, `【${name}】【点盏】本轮首次使用${suitSymbol(card.suit)}花色牌，` +
+            `${chainedTarget ? '横置其唯一目标' : '未横置新目标'}，` +
+            `重铸${recast.length}张手牌${recastNames ? `：${recastNames}` : ''}`)
+        // ③两项均执行后摸一张：目标原本已横置、或没有同花色手牌可重铸，都不算执行
+        if (chainedTarget && recast.length > 0) {
+            const bonusLog = `【${name}】【点盏】执行完所有项，摸{n}张牌`
+            if (drawAfterLoss(state, general, 1, { mode: 'general', log: bonusLog })) return
+            const bonus = drawForGeneral(state, general, 1)
+            general.hand.push(...bonus)
+            addLog(state, `【${name}】【点盏】执行完所有项，摸${bonus.length}张牌`)
+        }
+    }
     if (recast.length > 0) {
         general.hand = general.hand.filter(c => c.suit !== card.suit)
         discardCardsOf(state, general, recast)
+        // 重铸先失去手牌再摸等量：失去后先给伤逝询问，重铸摸牌（及后续奖励摸牌）排在伤逝之后
+        if (drawAfterLoss(state, general, recast.length, { mode: 'general', after: finish })) return
         const drawn = drawForGeneral(state, general, recast.length)
         general.hand.push(...drawn)
     }
-    const recastNames = recast.map(cardFullName).join('、')
-    addLog(state, `【${name}】【点盏】本轮首次使用${suitSymbol(card.suit)}花色牌，` +
-        `${chainedTarget ? '横置其唯一目标' : '未横置新目标'}，` +
-        `重铸${recast.length}张手牌${recastNames ? `：${recastNames}` : ''}`)
-    // ③两项均执行后摸一张：目标原本已横置、或没有同花色手牌可重铸，都不算执行
-    if (chainedTarget && recast.length > 0) {
-        const bonus = drawForGeneral(state, general, 1)
-        general.hand.push(...bonus)
-        addLog(state, `【${name}】【点盏】执行完所有项，摸${bonus.length}张牌`)
-    }
+    finish()
 }
 
 setDeferredDianzhanHandler(maybeDianzhan)
@@ -880,7 +898,7 @@ function maybeFudou(
             ? `【${getGeneralName(target)}】未对你造成过伤害：你与其各摸一张牌`
             : `【${getGeneralName(target)}】已对你造成过伤害：你与其各失去1点体力`,
         {
-            options: [{ action: 'confirm', label: '发动【覆斗】' }],
+            options: [{ action: 'confirm', label: '发动【覆斗】' }, { action: 'decline', label: '不发动' }],
             caoshuang_mou_fudou_targetIndex: indexOfGeneral(state, target),
             caoshuang_mou_fudou_mode: isRed ? 'draw' : 'loseHp',
         })
@@ -895,7 +913,7 @@ function maybeJilueJizhi(state: GameState, general: GeneralInstance, card: Card)
     if (renjieMarksOf(general) <= 0) return
     askSkill(state, general, 'simayi_shen_jizhi', '极略·集智',
         '移去1枚“忍”，摸一张牌',
-        { options: [{ action: 'jizhi', label: '移去1枚“忍”并摸一张牌' }] }, false)
+        { options: [{ action: 'jizhi', label: '移去1枚“忍”并摸一张牌' }, { action: 'decline', label: '不发动' }] }, false)
 }
 
 
@@ -1309,6 +1327,11 @@ function maybeQuandao(state: GameState, general: GeneralInstance, card: Card): v
         const removed = removeCardFromHandOrEquip(state, general, c.id)
         if (!('error' in removed)) discarded.push(removed)
     }
+    const qdDiscardedText = discarded.length > 0 ? `弃置${discarded.map(c => cardFullName(c)).join('、')}，` : ''
+    if (drawAfterLoss(state, general, 1, {
+        mode: 'general',
+        log: `【${getGeneralName(general)}】【权道】${qdDiscardedText}摸{n}张牌`,
+    })) return
     const drawn = drawForGeneral(state, general, 1)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【权道】`
@@ -1454,7 +1477,7 @@ export function triggerUseCardResolvedHooks(
         const duanjinCandidates = state.generals
             .map((g, idx) => ({ g, idx }))
             .filter(({ g, idx }) => g.alive && idx !== selfIdx
-                && (g.cardsUsedThisTurn ?? 0) > 0 && hasCardInArea(g))
+                && (g.cardsUsedThisTurn ?? 0) > 0 && hasCardInHandOrEquip(g))
             .map(({ idx }) => idx)
         if (duanjinCandidates.length > 0) {
             askSkill(state, general, 'lidian_ji_duanjin', '断津',
@@ -1540,8 +1563,8 @@ export function slashQuotaThisTurn(state: GameState, general: GeneralInstance): 
  */
 export function slashMaxTargets(state: GameState, general: GeneralInstance, card: Card): number {
     const isLastCard = general.hand.length === 1
-    const hasFangtian = general.equip.weapon?.name === EquipmentCardName.FANGTIAN_HALBERD
-        && !skillUseBlocked(state, general, 'weapon:fangtian')
+    const fangtianWeapon = weaponEffectOf(state, general, EquipmentCardName.FANGTIAN_HALBERD)
+    const hasFangtian = !!fangtianWeapon && !skillUseBlocked(state, general, 'weapon:fangtian')
     const fangtianExtra = hasFangtian && (state.weaponEnhance === true
         ? aliveFactionCount(state, general.faction) < aliveFactionCount(state, enemyFactionOf(general.faction))
         : isLastCard)
@@ -1657,8 +1680,8 @@ export function handleSlashUse(
     }
 
     // 方天画戟：最后一张手牌为杀时可额外指定最多2个目标；短兵可额外指定一名距离1的角色
-    const hasFangtian = general.equip.weapon?.name === EquipmentCardName.FANGTIAN_HALBERD
-        && !skillUseBlocked(state, general, 'weapon:fangtian')
+    const fangtianWeapon = weaponEffectOf(state, general, EquipmentCardName.FANGTIAN_HALBERD)
+    const hasFangtian = !!fangtianWeapon && !skillUseBlocked(state, general, 'weapon:fangtian')
     const hasDuanbing = hasSkill(general, 'dingfeng_duanbing')
     const maxTargets = slashMaxTargets(state, general, card)
     if (targets.length < 1 || targets.length > maxTargets) {
@@ -1669,7 +1692,10 @@ export function handleSlashUse(
     if (xianzhenExtra && targets.length > maxTargets - 1 && !targets.includes(xianzhenExtra)) {
         return { error: `【陷阵】的额外目标只能是【${getGeneralName(xianzhenExtra)}】` }
     }
-    if (hasFangtian && targets.length > 1) consumeSkillUse(state, general, 'weapon:fangtian')
+    if (hasFangtian && targets.length > 1) {
+        consumeSkillUse(state, general, 'weapon:fangtian')
+        noteTongshangSharedEffect(state, general, !!fangtianWeapon?.shared)
+    }
     if (hasDuanbing && targets.length > 1) {
         const extra = targets[targets.length - 1]
         // 求援（界伏皇后）追加的目标由伏皇后指定，不是丁奉自选的额外目标，不受这条距离约束
@@ -1988,7 +2014,7 @@ export function handleSlashUse(
 
         // 藤甲：普通【杀】对其无效——不该要求出【闪】，也不触发命中类武器（寒冰剑等）。
         // 火杀/雷杀照常结算；青釭剑、忠义、陷阵无视防具时照常。
-        const vineOpts = slashDamageOpts(general, card, state.weaponEnhance === true)
+        const vineOpts = slashDamageOpts(general, card, state.weaponEnhance === true, state)
         const cpArmor = effectiveArmorOf(state, target)
         if (cpArmor?.card.name === EquipmentCardName.VINE
             && vineOpts.nature === 'normal'
@@ -2007,8 +2033,8 @@ export function handleSlashUse(
         if (cpArmor?.card.name === EquipmentCardName.NIOH_SHIELD
             && !armorDisabledByWuqian(state, target)
             && !xianzhenIgnoresArmor(state, general, target)) {
-            // 青釭剑无视防具
-            if (general.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD) {
+            // 青釭剑无视防具（同裳：共享伙伴的青釭剑）
+            if (!weaponEffectOf(state, general, EquipmentCardName.QINGGANG_SWORD)) {
                 if (attackSuit === CardSuit.SPADE || attackSuit === CardSuit.CLUB) {
                     addLog(state, `【${getGeneralName(target)}】的仁王盾抵消了黑色【杀】`)
                     noteTongshangArmorEffect(state, target, cpArmor.shared)
@@ -2182,6 +2208,7 @@ export function handleSlashUse(
                         lgBonus ? '此【杀】对其伤害+1' : '',
                     ].filter(Boolean).join('；'),
                 })
+                lgOptions.push({ action: 'decline', label: '不发动' })
                 state.pendingResponseQueue.unshift({
                     type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                     targetGeneralIndex: attackerIdx,
@@ -2279,6 +2306,7 @@ export function handleSlashUse(
                     options: [
                         { action: 'red', label: '声明红色' },
                         { action: 'black', label: '声明黑色' },
+                        { action: 'decline', label: '不发动' },
                     ],
                     machao_shan_zhuiming_targetIndex: targetIdx,
                     machao_shan_zhuiming_cardId: card.id,
@@ -2563,13 +2591,16 @@ export function handleWushengAttack(
 
     // 方天画戟：强化后敌众我寡时可额外指定最多2个目标；其余加成统一走 slashMaxTargets
     const isLastCard = general.hand.length === 1
-    const hasFangtian = general.equip.weapon?.name === EquipmentCardName.FANGTIAN_HALBERD
-        && !skillUseBlocked(state, general, 'weapon:fangtian')
+    const fangtianWeapon = weaponEffectOf(state, general, EquipmentCardName.FANGTIAN_HALBERD)
+    const hasFangtian = !!fangtianWeapon && !skillUseBlocked(state, general, 'weapon:fangtian')
     const maxTargets = slashMaxTargets(state, general, card)
     if (targets.length < 1 || targets.length > maxTargets) {
         return { error: maxTargets > 1 ? `【杀】最多指定${maxTargets}个目标` : '【杀】需要指定一个目标' }
     }
-    if (hasFangtian && targets.length > 1) consumeSkillUse(state, general, 'weapon:fangtian')
+    if (hasFangtian && targets.length > 1) {
+        consumeSkillUse(state, general, 'weapon:fangtian')
+        noteTongshangSharedEffect(state, general, !!fangtianWeapon?.shared)
+    }
 
     if (targets.some(t => t === general)) return { error: '不能对自己使用【杀】' }
     for (const t of targets) {

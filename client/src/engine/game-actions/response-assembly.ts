@@ -15,7 +15,7 @@ import { maybeCangzhuoNullify } from './wangyun-zu-skills'
  *
  * 为什么必须运行时拼：常量会在 `index` 模块体求值，那时 `responses/*` 的表字面量可能还没求值完，
  * 循环引用下 import 绑定就是 `undefined`，而它会被永久捕获——症状是「这名武将永远白板」。
- * 详见 docs/log/2026-12-09-index-wiring.md §13。
+ * 详见 docs/archive/log/2026-12-09-index-wiring.md §13。
  */
 
 /** 集智询问回答后，重新进入用牌流程（skipDraw = 玩家放弃发动） */
@@ -94,7 +94,7 @@ export function registerResponseTables(tables: Array<Record<string, ResponseHand
             throw new Error(
                 `第 ${i} 张响应表在装配时仍是 undefined（共 ${tables.length} 张）：`
                 + '说明该表模块没能求值完就被读走了，常见于 responses/* 直接 import 结算层造成的循环引用，'
-                + '原因见 docs/log/2026-12-09-index-wiring.md §13',
+                + '原因见 docs/archive/log/2026-12-09-index-wiring.md §13',
             )
         }
         for (const [key, handler] of Object.entries(table)) {

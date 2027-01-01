@@ -3,8 +3,8 @@
 > 参照基准：用户提供的《三国杀OL》统率三军实拍截图（2026-12-09）。
 > 目标一句话：**不换美术方向，把「纸本朱墨」从"能看"做到"精装"**——桌面做旧化 + 所有小字上深色承托 + 一套 token 统一五个页面。
 >
-> 现状与既有打磨流水见 [2026-12-03-ui-polish.md](2026-12-03-ui-polish.md)；工程结构见
-> [arch-overview.md](../design/arch-overview.md)。
+> 现状与既有打磨流水见 [2026-12-03-ui-polish.md](./2026-12-03-ui-polish.md)；工程结构见
+> [arch-overview.md](../../design/arch-overview.md)。
 
 ## 一、现状体检（为什么"不美"）
 
@@ -441,8 +441,8 @@ JS 侧（`src/fx/ease.ts`）复制了同一份数值，由 `_design-token-check`
 
 ## 相关文档
 
-- 上游：[arch-overview.md](../design/arch-overview.md)（目录结构、构建与检查命令）
-- 同类：[2026-12-03-ui-polish.md](2026-12-03-ui-polish.md)（按钮 / 拖拽 / 流程动画 / 特效四期流水）
+- 上游：[arch-overview.md](../../design/arch-overview.md)（目录结构、构建与检查命令）
+- 同类：[2026-12-03-ui-polish.md](./2026-12-03-ui-polish.md)（按钮 / 拖拽 / 流程动画 / 特效四期流水）
 
 ### 批 4 追加·第三轮（2026-12-09，去掉类型字、座位放宽）
 

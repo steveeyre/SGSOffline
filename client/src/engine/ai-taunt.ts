@@ -18,6 +18,7 @@ import { getAttackRange } from './game-state'
 import { getGeneralById } from './generals'
 import { synergyWeight } from './general-meta'
 import { isLordRole } from './lord-role'
+import { aiArmorName, aiHasHorse } from './ai-equip'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -541,15 +542,15 @@ function healthDetail(state: GameState, g: GeneralView): TauntDimension {
     const cardPart = Math.min(TAUNT_MODEL.cardCap, cards * TAUNT_MODEL.cardPer)
     terms.push({ label: '手牌与装备', value: cardPart })
 
-    const armor = g.equip.armor?.name
+    const armor = aiArmorName(state, g)
     const armorPart = armor === EquipmentCardName.EIGHT_TRIGRAMS ? TAUNT_MODEL.armorEightTrigrams
         : armor === EquipmentCardName.NIOH_SHIELD ? TAUNT_MODEL.armorNioh
             : armor === EquipmentCardName.VINE ? TAUNT_MODEL.armorVine
                 : armor ? TAUNT_MODEL.armorOther : 0
     if (armorPart > 0) terms.push({ label: '防具', value: armorPart })
 
-    const horsePart = (g.equip.plus_horse ? TAUNT_MODEL.horsePlus : 0)
-        + (g.equip.minus_horse ? TAUNT_MODEL.horseMinus : 0)
+    const horsePart = (aiHasHorse(state, g, 'plus') ? TAUNT_MODEL.horsePlus : 0)
+        + (aiHasHorse(state, g, 'minus') ? TAUNT_MODEL.horseMinus : 0)
     if (horsePart > 0) terms.push({ label: '坐骑', value: horsePart })
 
     // 部分敌人无法触及（杀 / 顺手牵羊 / 兵粮寸断 / 定向技能），就少一路火力

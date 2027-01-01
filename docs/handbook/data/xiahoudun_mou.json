@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1d5d8faf5c58256179c3b18e5dca09846aaf936b447a6b4b24f263b5a1dba03a",
+  "sourceHash": "3a234db23ad595de00fd32bd07aa575b821d6453e652ef6db33324c3b79b7b2d",
   "group": {
     "id": "xiahoudun_mou",
     "name": "谋夏侯惇",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "89f65befa0661e141a18b1098c3d6f6c59fe465099cb32738fae0ecda8b60bea",
+      "sourceHash": "1633d145ba94a3c67c3a00828a9e2aa684fa1f3a1ae910a0ee57ee80ba25981a",
       "general": {
         "id": "xiahoudun_mou",
         "name": "谋夏侯惇",
@@ -153,7 +153,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
+        "implRefs": 3,
         "aiRefs": 2,
         "checkRefs": 8,
         "implFiles": [
@@ -163,7 +163,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/general-tags.ts",

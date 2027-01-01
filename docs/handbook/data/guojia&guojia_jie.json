@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5377729a15aacbf4d3e6054de59c01e3075ef8e3691e111dd6d1129a0a9972b3",
+  "sourceHash": "f43f2612077fb2bc6c866f2f2576d5635002a47f5ccb21b0a9b67ebb356c62aa",
   "group": {
     "id": "guojia",
     "name": "郭嘉 / 界郭嘉",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "37c98e668de3dcf21d5230280f19136eb5c5ee8f0d65bcab613345c2c43fcc23",
+      "sourceHash": "cab2c8de542f2f183dec706362f5d495636ba2ff26a66e5a934604952c615761",
       "general": {
         "id": "guojia",
         "name": "郭嘉",
@@ -234,9 +234,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 47,
+        "implRefs": 45,
         "aiRefs": 3,
-        "checkRefs": 2825,
+        "checkRefs": 2851,
         "implFiles": [
           {
             "file": "src/engine/conversion-skill.ts",
@@ -344,7 +344,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-strategy-ai.ts",
-            "count": 5
+            "count": 7
           }
         ]
       },
@@ -405,7 +405,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b515d69395d704528f5ab6c6e7e413acd9fc950fdda1fcfffd0463c41aef65e6",
+      "sourceHash": "0f5618af0a9999fadac198aa40f4c47f0a9662f5f03ca896407bca0a8d8e2d84",
       "general": {
         "id": "guojia_jie",
         "name": "界郭嘉",
@@ -639,7 +639,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 8,
+        "implRefs": 6,
         "aiRefs": 2,
         "checkRefs": 12,
         "implFiles": [
@@ -649,7 +649,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 3
+            "count": 2
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -657,7 +657,7 @@
           },
           {
             "file": "src/engine/position-roles.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/position-score.ts",

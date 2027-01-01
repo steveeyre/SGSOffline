@@ -3,7 +3,7 @@ schema: 3
 id: huanjie_shi
 name: 势桓阶
 status: auto-draft
-sourceHash: 054d7696277aca0425ebdf6e24aa4d8c4c65af02a0eab6f0c17a2360f302c21e
+sourceHash: 2adf4e2929e6f20456d2859f881446d6f54e2390879817e06ec461635b1cd261
 guideCovers: ["定位与运行逻辑","使用时机·正朔","发动时机·正朔"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","使用时机·正朔","发动时机·正�
 - 审校优先级：9（变体（势））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`054d7696277a`
+- 本文件源哈希：`2adf4e2929e6`
 - 同族其他技能组（技能组不同，不合并）：[桓阶（huanjie）](../generals/huanjie.md)
 
 - 体力/性别/势力：3 / male / wei

@@ -169,6 +169,9 @@ export function HandArea(props: HandAreaProps) {
                                         )
                                     })}
                                 </div>
+                            ) : cards.length === 0 ? (
+                                /* 空手牌也要给个落点：整条黑带什么都不画时，玩家会以为手牌显示坏了 */
+                                <div className="hand-empty-hint" role="status">手牌已空</div>
                             ) : (
                                 cards.map((card) => {
                                     const conv = cardConversion?.(card)

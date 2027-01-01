@@ -3,7 +3,7 @@ schema: 3
 id: yanbaihu
 name: 严白虎
 status: auto-draft
-sourceHash: ab38398155b234a3b875e988f3d53a309634d5295ef42cbf1af9f420574d336e
+sourceHash: a73cab7d166b0398e7a7a211dfe36c544b80a084444eb520a941d791e6f5b722
 ---
 
 # 严白虎（yanbaihu）
@@ -16,7 +16,7 @@ sourceHash: ab38398155b234a3b875e988f3d53a309634d5295ef42cbf1af9f420574d336e
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`ab38398155b2`
+- 本文件源哈希：`a73cab7d166b`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

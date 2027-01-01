@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d522d7bf285a3f53674633d31cb4d6fec0575c9321329941afc27fc4c1e7b77a",
+  "sourceHash": "6fc576793d3dbeff5ee4441ba5f11ff06de0df6f67f695f3abe557f673ec74e6",
   "group": {
     "id": "bulianshi_jie",
     "name": "界步练师",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1f06dd3c1f9e89e791709e1d21d98d3139ec9565b2e06467de45943d1aac719d",
+      "sourceHash": "a82a160ad4cc6b91418f774246d2b2eec8ecba5945f93061ed5b2fbe3fb705ba",
       "general": {
         "id": "bulianshi_jie",
         "name": "界步练师",
@@ -161,7 +161,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
+        "implRefs": 2,
         "aiRefs": 2,
         "checkRefs": 11,
         "implFiles": [
@@ -170,15 +170,7 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],

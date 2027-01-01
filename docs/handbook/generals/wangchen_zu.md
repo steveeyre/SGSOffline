@@ -3,7 +3,7 @@ schema: 3
 id: wangchen_zu
 name: 族王沈
 status: auto-draft
-sourceHash: 57351c65f8ebedc3b02d3679d49a148f1f8bc5689064bc52c436074f692fedf2
+sourceHash: 337a54a77089935587bc1647c12e4fc963027a9c9daefb2182ad0a323ec36667
 guideCovers: ["卖血安全线·岸然","发动时机·岸然","卖血安全线·告变","转化优先级·中流"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·岸然","发动时机·岸然","卖血安全线�
 - 审校优先级：16（变体（族）；长文本技能：岸然；无检查引用：中流）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`57351c65f8eb`
+- 本文件源哈希：`337a54a77089`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

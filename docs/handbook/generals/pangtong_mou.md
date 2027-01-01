@@ -3,7 +3,7 @@ schema: 3
 id: pangtong_mou
 name: 谋庞统
 status: auto-draft
-sourceHash: c07a6178342101bb28b85d097a304108ad2d90f188d67925bb45a88116598cfa
+sourceHash: d4ca984bb13bdcad5d480f69710840a6ba3c0bc92f52ad41ecbe868b1909d238
 guideCovers: ["给牌目标·寅谋","代价取舍·寅谋","转化优先级·宏策","发动时机·宏策"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·寅谋","代价取舍·寅谋","转化优先级·�
 - 审校优先级：13（变体（谋）；长文本技能：寅谋；长文本技能：宏策）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`c07a61783421`
+- 本文件源哈希：`d4ca984bb13b`
 - 同族其他技能组（技能组不同，不合并）：[SP庞统（pangtong_sp）](../generals/pangtong_sp.md)、[神庞统（pangtong_shen）](../generals/pangtong_shen.md)、[界庞统（pangtong_jie）](../generals/pangtong_jie.md)
 
 - 体力/性别/势力：3 / male / shu

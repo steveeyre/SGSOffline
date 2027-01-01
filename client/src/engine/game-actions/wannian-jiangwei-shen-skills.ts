@@ -24,6 +24,7 @@ import {
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { ensureDeck } from '../deck'
@@ -74,7 +75,7 @@ function drawToHand(state: GameState, general: GeneralInstance, count: number): 
 
 function isBasicOrNormalTrick(card: Card): boolean {
     if (card.category === CardCategory.BASIC) return true
-    return card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    return isSkillOrdinaryTrickCard(card)
 }
 
 // ═════════════════════════════════════════════════════════════

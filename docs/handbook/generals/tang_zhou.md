@@ -3,7 +3,7 @@ schema: 3
 id: tang_zhou
 name: 唐周
 status: auto-draft
-sourceHash: b3885087026f480c684db772cfaeeef809149aad951c594e421c05557d9715ea
+sourceHash: e6c23149d372d45258a9c072117f929b25c7b03a8441817699fc352a3c767a0b
 ---
 
 # 唐周（tang_zhou）
@@ -16,7 +16,7 @@ sourceHash: b3885087026f480c684db772cfaeeef809149aad951c594e421c05557d9715ea
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b3885087026f`
+- 本文件源哈希：`e6c23149d372`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

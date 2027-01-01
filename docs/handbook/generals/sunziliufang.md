@@ -3,7 +3,7 @@ schema: 3
 id: sunziliufang
 name: 孙资刘放
 status: auto-draft
-sourceHash: c6092af2ac0ddb67dba816e29a321e1ef5d36aaec7f1288f48f4c60556b14594
+sourceHash: 30218d3ffc983c2f1cd9a8027284bc8018bd297cc976100c3fb34487ce2cee7d
 guideCovers: ["发动时机·勤慎","补牌分配·勤慎","发动时机·伪谠"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·勤慎","补牌分配·勤慎","发动时机·伪�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`c6092af2ac0d`
+- 本文件源哈希：`30218d3ffc98`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

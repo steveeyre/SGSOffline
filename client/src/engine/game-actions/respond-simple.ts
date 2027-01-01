@@ -771,7 +771,8 @@ export function respondJudgeIntervene(
             state.pendingResponseQueue.unshift({
                 type: ResponseType.JUDGE_INTERVENE,
                 targetGeneralIndex: ctx.judgingGeneralIndex!,
-                context: { ...ctx, zhugejin_huanshi_stage: 'pick' },
+                // 缓释已由诸葛瑾确认发动：由判定者从其牌里挑一张替换判定，没有放弃分支（方案 A）
+                context: { ...ctx, zhugejin_huanshi_stage: 'pick', mandatory: true },
             })
             addLog(state, `【${getGeneralName(owner)}】发动【缓释】，由【${getGeneralName(judgingGeneral)}】从其手牌或装备区选择一张牌替换判定`)
             return

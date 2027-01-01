@@ -5,7 +5,7 @@
  * 原来写在 `index.ts`，导致那些 `init*` 装配也只能留在 index。搬出来后 index 只负责把本模块的函数塞进 Deps。
  *
  * 依据：闭包探针显示这 14 个符号只依赖 import 与彼此（`zuojunUseNextStep` 引 4 个佐军函数，`applyXiubeiGain` 引 `isRedCardSuit`）。
- * 见 docs/log/2026-12-09-index-wiring.md §16。
+ * 见 docs/archive/log/2026-12-09-index-wiring.md §16。
  */
 import { cardFullName } from '../card-utils'
 import { addLog } from '../game-state'

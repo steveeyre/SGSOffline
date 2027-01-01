@@ -3,7 +3,7 @@ schema: 3
 id: yanghuiyu
 name: 羊徽瑜
 status: auto-draft
-sourceHash: 7edf77c96860b8fb63e082932faddb25ebeb7f0d308d6e19b1759eb00409ce32
+sourceHash: 8b57b6638457508541e759aae5d54407acab05778ffaf2a24617901544ef9ebc
 guideCovers: ["发动时机·弘仪","补牌分配·弘仪","使用时机·劝封"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·弘仪","补牌分配·弘仪","使用时机·劝�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`7edf77c96860`
+- 本文件源哈希：`8b57b6638457`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`

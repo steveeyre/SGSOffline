@@ -13,6 +13,7 @@ import { declineOf, surplusWeightOf, type DeclinedKind } from './public-events'
 import { SURPLUS_BOOST } from './hand-tendency'
 import { generalHasSkill as hasSkill } from './skill-state'
 import { experimentOn, noteExperiment } from './ai-variant'
+import { aiArmorName, aiHasWeapon, aiWeaponCard } from './ai-equip'
 import { slashDamageBonus } from './general-playbook'
 import { isBlackCard, isRedCard, isSlashCard } from './card-utils'
 import { isLordRole } from './lord-role'
@@ -698,7 +699,7 @@ function extraThreatDamage(
     // 强袭（界典韦）：每阶段两次，直伤不经过闪；没有武器时每次自损 1 点体力。
     // 没有武器且只剩 1 点体力时无法支付；目标濒死窗口里才会连发两次。
     if (has('dianwei_jie_qiangxi')) {
-        const canPay = attacker.hp >= 2 || !!attacker.equip.weapon
+        const canPay = attacker.hp >= 2 || !!aiWeaponCard(state, attacker)
         const uses = canPay ? (target && target.hp <= 2 ? 2 : 1) : 0
         if (uses > 0) {
             damage += uses
@@ -746,7 +747,7 @@ export function predictEnemyTurn(
     const guess = guessHand(state, playerId, index)
     const commander = commanderIndex >= 0 ? state.generals[commanderIndex] : undefined
     const commanderGuess = commander ? guessHand(state, playerId, commanderIndex) : null
-    const crossbow = g.equip.weapon?.name === EquipmentCardName.CROSSBOW
+    const crossbow = aiHasWeapon(state, g, EquipmentCardName.CROSSBOW)
     const paoxiao = hasSkill(g, 'zhangfei_paoxiao')
     const reachesCommander = !!commander &&
         getAttackRange(g, commander, state.generals).inRange
@@ -771,7 +772,7 @@ export function predictEnemyTurn(
     const dodgeCards = commanderGuess
         ? commanderGuess.known.filter((c) => c.name === BasicCardName.DODGE).length : 0
     let hitFactor = 1
-    const armor = commander?.equip.armor?.name
+    const armor = aiArmorName(state, commander)
     if (armor === EquipmentCardName.VINE) hitFactor = 0
     else if (armor === EquipmentCardName.EIGHT_TRIGRAMS) hitFactor = 0.5
     const slashHits = Math.max(0, slashAttempts - dodgeCards) * hitFactor

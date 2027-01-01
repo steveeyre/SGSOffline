@@ -3,7 +3,7 @@ schema: 3
 id: gaoshun_jie
 name: 界高顺
 status: auto-draft
-sourceHash: 83c4820e050e4de8cdda7e88082001be89e1cd05f294499e5f301699220a56d5
+sourceHash: 0a4c112c9004f573e8890a7df9fe2633f41efe24d665aa930d2623cb3b64ccad
 guideCovers: ["发动时机·陷阵","补牌分配·陷阵","转化优先级·禁酒"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·陷阵","补牌分配·陷阵","转化优先级·�
 - 审校优先级：16（变体（界）；长文本技能：陷阵；无检查引用：禁酒）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`83c4820e050e`
+- 本文件源哈希：`0a4c112c9004`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

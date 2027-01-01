@@ -1,4 +1,5 @@
 import { experimentOn, noteExperiment } from './ai-variant'
+import { aiHasWeapon } from './ai-equip'
 import { focusMargin } from './ai-taunt'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 /**
@@ -32,7 +33,7 @@ import { cardNameLength } from './card-name-length'
 import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } from './turn-manager'
 import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
-import { hasRole, rolesOf, synergyWeight } from './general-meta'
+import { synergyWeight } from './general-meta'
 import { bestDeployment, pickValue, positionScore, rankDeployments } from './position-score'
 import { deckMetaOf } from './deck-meta'
 import {
@@ -135,12 +136,12 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
                 if (!g.alive || g.faction === faction) continue
                 // 够不到的敌人出不了杀
                 if (!getAttackRange(g, self, state.generals).inRange) continue
-                let slashes = enemySlashAttempts(g, deckMetaOf(state))
+                let slashes = enemySlashAttempts(g, deckMetaOf(state), state)
                 // 已知手牌里的【杀】不是猜测：诸葛连弩/咆哮能突破每回合一张的限制，
                 // 手里攥着多张杀时不能只按手牌张数的期望值算威胁。
                 const knownSlashes = knownHand(state, index).filter(isSlashCard).length
                 if (knownSlashes > 0) {
-                    const multiSlash = g.equip.weapon?.name === EquipmentCardName.CROSSBOW
+                    const multiSlash = aiHasWeapon(state, g, EquipmentCardName.CROSSBOW)
                         || knowsSkill(g, 'zhangfei_paoxiao')
                     slashes = multiSlash ? Math.max(slashes, knownSlashes) : Math.max(slashes, 1)
                 }

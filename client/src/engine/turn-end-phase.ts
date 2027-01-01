@@ -869,6 +869,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 }
             }
             qietingOptions.push({ action: 'draw', label: '摸一张牌' })
+            qietingOptions.push({ action: 'decline', label: '不发动' })
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(caifuren),
@@ -920,6 +921,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                     jqOptions.push({ action: 'both', label: '执行上述两项' })
                 }
             }
+            jqOptions.push({ action: 'decline', label: '不发动' })
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(caifuren),

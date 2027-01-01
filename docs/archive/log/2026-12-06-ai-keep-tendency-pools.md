@@ -1,6 +1,6 @@
 # 留牌倾向：分池记录与实现改动（2026-12-06 迁移自 design）
 
-> 本文原为 `docs/design/ai-keep-tendency.md` 第二至第九节，按文档分流规则迁入 `log/`：里面的将池规模、人数分布、规则条数都是当时的快照，现状以代码与 `BRAWL_POOL_IDS` 为准。口径与维度定义见 [design/ai-keep-tendency.md](../design/ai-keep-tendency.md)。
+> 本文原为 `docs/design/ai-keep-tendency.md` 第二至第九节，按文档分流规则迁入 `log/`：里面的将池规模、人数分布、规则条数都是当时的快照，现状以代码与 `BRAWL_POOL_IDS` 为准。口径与维度定义见 [design/ai-keep-tendency.md](../../design/ai-keep-tendency.md)。
 
 
 

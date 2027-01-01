@@ -3,7 +3,7 @@ schema: 3
 id: lukang_shan
 name: 闪陆抗
 status: auto-draft
-sourceHash: ff3564562319d409a9e4f0b8609ed0e15173627865c9cb2b6e035114bf70a845
+sourceHash: f33eda7d1e1ebcbdca5740ce86893403f13a00b454fcdf209595b34e21d443e0
 guideCovers: ["发动时机·筑围","发动时机·匡谏","卖血安全线·筑围"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·筑围","发动时机·匡谏","卖血安全线·�
 - 审校优先级：9（变体（闪））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`ff3564562319`
+- 本文件源哈希：`f33eda7d1e1e`
 - 同族其他技能组（技能组不同，不合并）：[陆抗（lukang）](../generals/lukang.md)
 
 - 体力/性别/势力：4 / male / wu

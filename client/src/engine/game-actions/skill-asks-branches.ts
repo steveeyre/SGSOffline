@@ -1951,7 +1951,7 @@ export const confirmDongxuPierce: ResponseHandler = (state, general, pending, da
     addLog(state, `【${getGeneralName(general)}】【动虚】此【杀】被抵消后依然造成伤害`)
     const dmg = calcKillDamage(state, general, target, card)
     dealDamage(state, general, target, dmg, card?.id,
-        slashDamageOpts(general, card, state.weaponEnhance === true))
+        slashDamageOpts(general, card, state.weaponEnhance === true, state))
 }
 
 

@@ -51,6 +51,7 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['pindian_pick', '拼点：选牌'],
     ['stab_discard', '刺【杀】：被闪抵消后弃一张手牌（弃不出则此闪无效）'],
     ['tie_chain_transmit', '铁索连环：属性伤害的传导结算（濒死之后执行）'],
+    ['shangshi_deferred_draw', '失去手牌/已损失体力变化触发伤逝时，把随后的摸牌排到伤逝之后'],
     ['shefu_resume', '设伏打断乱武/借刀杀人后的流程续接'],
     // 宝物牌【玉玺】：视为使用【知己知彼】时的选目标询问，属于装备效果而不是武将技能
     ['yuxi_zhibi_target', '玉玺：视为使用【知己知彼】的选目标询问'],

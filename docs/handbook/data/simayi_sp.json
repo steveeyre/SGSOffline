@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a9df592789bf8280113b068340c0b1f8172525ebd6a4aa7a99352e8883930f0f",
+  "sourceHash": "09db64d4c2492e35709fed0628f02fe915ce6504c65202f3a6626d1b410d2668",
   "group": {
     "id": "simayi_sp",
     "name": "SP司马懿",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e5c9dbbf96309dbbf00101ed08ae0fb092d80d120746684889af7d7a8529503b",
+      "sourceHash": "258cd87def497577a178e02a57ff07672ab66305f928c3d6000a7e65100e9771",
       "general": {
         "id": "simayi_sp",
         "name": "SP司马懿",
@@ -129,16 +129,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 2,
         "aiRefs": 1,
-        "checkRefs": 17,
+        "checkRefs": 18,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {
@@ -163,7 +159,7 @@
           },
           {
             "file": "checks/engine/_checks-simayi-sp.ts",
-            "count": 13
+            "count": 14
           },
           {
             "file": "checks/engine/_checks-zhangfei-sp.ts",

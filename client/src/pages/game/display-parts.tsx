@@ -221,45 +221,39 @@ export function HpGems({ hp, maxHp, layout = 'row' }: {
 /**
  * 手牌摞：座位卡左侧那一列小牌。
  *
- * 手牌数写在上面，下面一张牌背 = 一张手牌（不叠压，数得出来）；明置的那几张（会盟 / 义从 / 亮出的手牌）
- * 翻到正面，看得出是花色点数与牌名。一列摆满 5 张就换到左边再起一列，最多摆 10 张（两列），
- * 再多折成「+N」——斗地主的地主开局二十张，全摆出来会顶到邻卡。
- * 位置在卡左外侧，绝对定位，不参与行内布局，座位间距不随之变化。
+ * 上面头标报手牌总数（「手牌 N」），下面只列公开亮出的手牌（技能明置 / 展示 / 火攻等原因公开），
+ * 正面朝上：花色点数 + 牌名。牌背不再画在这里——暗牌不是公开信息，一张牌背只能让人看出「有牌」，
+ * 却把卡左侧堆满、还容易和手牌区打架。一列摆满 5 张就换到左边再起一列，最多摆 10 张（两列），
+ * 再多折成「+N」。没有明牌时只剩一枚「手牌 N」头标。位置在卡左外侧，绝对定位，不参与行内布局，
+ * 座位间距不随之变化。
  */
-export function HandPeek({ cards, revealedIds, count, absolute = true }: {
+export function HandPeek({ cards, count, absolute = true }: {
+    /** 公开亮出的牌（`general.revealedCards`） */
     cards: Card[]
-    revealedIds: Set<string>
     /** 手牌总数（对手的 `cards` 只投影明牌，数量得单独传） */
     count: number
     /** 绝对定位贴在卡左侧（默认；否则参与行内布局） */
     absolute?: boolean
 }) {
-    if (count <= 0) return null
+    if (cards.length === 0 && count <= 0) return null
     const nameOf = (c: Card) => cardNameOf(c.name)
     // 一列 5 张（与 CSS 的 max-height 对齐），最多两列；再多的折成「+N」
     const MAX_SHOWN = 10
-    const shownCount = Math.min(count, MAX_SHOWN)
-    const faceUp = cards.filter((c) => revealedIds.has(c.id)).slice(0, shownCount)
-    const backCount = Math.max(0, shownCount - faceUp.length)
-    const rest = count - shownCount
-    const tip = cards.length > 0
-        ? cards.map((c) => `${nameOf(c)}${revealedIds.has(c.id) ? '（已公开）' : ''}`).join('、')
-        : `手牌 ${count} 张`
+    const shown = cards.slice(0, MAX_SHOWN)
+    const rest = cards.length - shown.length
+    const tip = cards.length > 0 ? `明牌：${cards.map(nameOf).join('、')}` : `手牌 ${count} 张`
     return (
         <div className={`hand-peek${absolute ? ' peek-absolute' : ''}`} title={tip}>
             <span className="peek-count">手牌 {count}</span>
             <div className="peek-stack">
-                {faceUp.map((c) => (
-                    <span key={c.id} className="peek-card peek-revealed" title={`${nameOf(c)}（已公开）`}>
+                {shown.map((c) => (
+                    <span key={c.id} className="peek-card peek-revealed" title={`${nameOf(c)}（明牌）`}>
                         <em className="peek-pip">
                             <SuitGlyph suit={c.suit} pip={suitSymbol(c.suit)} className="peek-suit" />
                             <b className="peek-value">{valueName(c.value)}</b>
                         </em>
                         <i className="peek-name">{nameOf(c)}</i>
                     </span>
-                ))}
-                {Array.from({ length: backCount }, (_, i) => (
-                    <span key={`back-${i}`} className="peek-card peek-back" />
                 ))}
             </div>
             {rest > 0 && <span className="peek-more">+{rest}</span>}
@@ -500,9 +494,10 @@ export function GeneralPanel({
      */
     showEquip?: boolean
     /**
-     * 不画信息条（名条 + 装备区）。只在「己方仅一名武将」时开：名字 / 体力 / 手牌上限已由右下主视角卡
-     * 完整展示，座位卡再画一遍就是同一份信息在同一屏上出现两次；省掉后己方座位卡只剩立绘、判定区与标记，
-     * 高度从 ~224 降到 ~130，中央出牌区也不再压住它。
+     * 不画信息条（名条 + 装备区）与卡左的手牌摞，只在「己方仅一名武将」时开（主视角座位卡）：
+     * 名字 / 手牌上限已由右下主视角卡完整展示，手牌本身也摊在底边带手牌区，座位卡再画一遍
+     * 就是同一份信息在同一屏上出现两次；省掉后己方座位卡只剩立绘、判定区、标记与立绘右下角的体力勾玉，
+     * 高度从 ~224 降到 ~130，中央出牌区不再压住它，卡左的手牌摞也不会越过卡片下沿压进手牌区。
      */
     hideIdentity?: boolean
     /** 本卡是当前询问的可选目标：点亮描边、点卡即选（选目标不再在询问条里列按钮） */
@@ -527,10 +522,7 @@ export function GeneralPanel({
     const factionCls = general.faction === Faction.WARM ? 'warm' : 'cool'
     const imgSrc = GENERAL_IMAGE[general.generalId]
     const name = GENERAL_NAMES[general.generalId] ?? general.generalId
-    // 卡左侧的卡牌简表：能看到的牌按名列出（己方是整手牌，对手只有公开亮出的那几张，
-    // 客户端视图里对手的 hand 本来就只投影明牌）。已公开的那几张在简表里单独描出来。
-    const peekCards = general.hand ?? []
-    const revealedIds = new Set((general.revealedCards ?? []).map((c) => c.id))
+    const handCount = general.handCount ?? general.hand?.length ?? 0
     const tip = (text: string) => onTextTooltip ? {
         onMouseEnter: (e: React.MouseEvent) => { e.stopPropagation(); onTextTooltip(e, text) },
         onMouseMove: onTooltipMove,
@@ -555,9 +547,10 @@ export function GeneralPanel({
             {targetOrder != null && (
                 <span className="target-order-badge" aria-label={`第 ${targetOrder} 个目标`}>{targetOrder}</span>
             )}
-            {/* 手牌摞挂在卡左外侧（绝对定位，不参与行内布局，不改变座位间距） */}
-            <HandPeek cards={peekCards} revealedIds={revealedIds}
-                count={general.handCount ?? peekCards.length} />
+            {/* 手牌摞挂在卡左外侧（绝对定位，不参与行内布局，不改变座位间距）：
+                头标报手牌数，下面只列公开亮出的牌（技能明置 / 展示 / 火攻等），暗手牌与牌背不再画在卡旁。
+                主视角座位卡（hideIdentity）不画：自己的手牌摊在底边带手牌区，明牌在那边有金框标出 */}
+            {!hideIdentity && <HandPeek cards={general.revealedCards ?? []} count={handCount} />}
             <div className="general-card-img">
                 <div className="general-marks">
                     <GeneralMarkTokens general={general} tip={tip} />
@@ -658,6 +651,13 @@ export function GeneralPanel({
                         })}
                     </div>
                 )}
+                {/* 主视角座位卡没有名条：体力单独钉在立绘右下角，不让主视角看不到自己的体力。
+                    其余座位卡的体力仍在名条里与武将名同排，不使用这个角标 */}
+                {hideIdentity && (
+                    <div className="general-hp-corner">
+                        <HpGems hp={general.hp} maxHp={general.maxHp} />
+                    </div>
+                )}
             </div>
             {!hideIdentity && (
             <div className="general-info">
@@ -666,9 +666,7 @@ export function GeneralPanel({
                     <span className="general-name">{name}</span>
                     <HpGems hp={general.hp} maxHp={general.maxHp} />
                 </div>
-                {/* 「手牌 N」不再占这里一行：数字与牌摞一起挂在卡左侧 */}
-                {/* 已公开亮出的手牌不再挂在武将卡上：座位卡本来就窄，多一行会把装备区顶掉，
-                    展示口径统一收到卡左侧的卡牌简表（`hand-peek`）里，用金色描出那几张 */}
+                {/* 「手牌 N」不占这里一行：数字与明牌摞一起挂在卡左侧 */}
                 {/* 装备区：固定 3 行槽位（武器 / 防具 / 两马并排），空槽也占位。
                     以前是"有几件画几行"，座位卡高度会随出装一直变，桌面会被顶得忽高忽低。
                     己方席位由 showEquip 关掉：这一副装备画在底边带左侧的装备栏里。 */}

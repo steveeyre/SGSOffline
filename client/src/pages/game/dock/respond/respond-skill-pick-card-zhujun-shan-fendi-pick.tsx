@@ -3,6 +3,7 @@ import { GENERAL_NAMES } from '../../display-parts'
 import { ResponseType } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { CardPickHiddenFace, CardPickPanel } from '../../panels/card-pick-panel'
 
 /** 分敌（闪朱儁）：展示目标手牌——统一中央面板里一摞背面朝上的牌背，点选后回底栏确认 */
@@ -31,11 +32,13 @@ export function RespondSkillPickCardZhujunShanFendiPickBlock({ ctx: page }: { ct
                     emit.respond({ cardIds: fPicked.slice(0, fMax) })
                     dock.setSelection({ selectedCardIds: [] })
                 }}>确认展示</button>
-            <button className="btn btn-secondary"
-                onClick={() => {
-                    dock.setSelection({ selectedCardIds: [] })
-                    emit.respond({ action: 'decline' })
-                }}>不展示</button>
+            {contextCanDecline(fctx) && (
+                <button className="btn btn-secondary"
+                    onClick={() => {
+                        dock.setSelection({ selectedCardIds: [] })
+                        emit.respond({ action: 'decline' })
+                    }}>不展示</button>
+            )}
             <CardPickPanel title={`分敌：展示【${fName}】的手牌`}
                 hint={`背面朝上 · 已选 ${fPicked.length}/${fMax}`}>
                 {fIds.map((id, idx) => (

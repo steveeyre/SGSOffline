@@ -3,7 +3,7 @@ schema: 3
 id: dianwei_mou
 name: 谋典韦
 status: auto-draft
-sourceHash: eef436591f4b5e3c31afac3bb98c2a86dd30e04ce6d7f03bfb8cad2f838a9aec
+sourceHash: 8f19ab980adfe323f382af4f0aaee27c066d441493cb6ce5867a3d4df3713ad7
 guideCovers: ["转化优先级·狂战","发动时机·狂战","卖血安全线·亢勇"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·狂战","发动时机·狂战","卖血安全线�
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`eef436591f4b`
+- 本文件源哈希：`8f19ab980adf`
 - 同族其他技能组（技能组不同，不合并）：[界典韦（dianwei_jie）](../generals/dianwei_jie.md)
 
 - 体力/性别/势力：5 / male / wei

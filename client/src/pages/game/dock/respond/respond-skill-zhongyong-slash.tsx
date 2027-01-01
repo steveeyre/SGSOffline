@@ -1,6 +1,7 @@
 import type { DockCtx } from '../context'
 import { ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 /** 从 GamePage 的 action-dock 搬出。 忠勇：受牌者视为使用【杀】 */
 export function RespondSkillZhongyongSlashBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
@@ -17,7 +18,9 @@ export function RespondSkillZhongyongSlashBlock({ ctx: page }: { ctx: DockCtx })
         onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'slash', targetIndex: dock.selectedTargets[0] })}>
         使用【杀】
     </button>
-    <button className="btn" onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+    {contextCanDecline(zy) && (
+        <button className="btn" onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+    )}
     </>
     )
 }

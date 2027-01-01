@@ -3,7 +3,7 @@ schema: 3
 id: caorui
 name: 界曹叡
 status: auto-draft
-sourceHash: 75653bf26e2f4c7ba6079b6cdd8a01cbcce1fe835bad67b11cef6f316c494dc8
+sourceHash: 175074a11a49d068bf21cc05250a1a590028f2e578512fe417ba26cfa60e9299
 guideCovers: ["卖血安全线","补牌分配·恢拓","给牌目标·明鉴","发动时机·明鉴","卖血安全线·兴衰","使用时机·兴衰"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线","补牌分配·恢拓","给牌目标·明鉴","�
 - 审校优先级：19（变体（界）；主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`75653bf26e2f`
+- 本文件源哈希：`175074a11a49`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

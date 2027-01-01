@@ -17,7 +17,7 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { pendingCtx } from '../pending-context'
 import {
     applyFieldMove, currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip,
-    fieldMoveLegal, hasCardInArea, hasSkill, indexOfGeneral, qiangwuFreeOfLimit,
+    fieldMoveLegal, hasCardInArea, hasCardInHandOrEquip, hasSkill, indexOfGeneral, qiangwuFreeOfLimit,
 } from './base'
 import { kongchengBlocksTarget } from '../target-predicates'
 import { askSkill, dealDamage, drawForGeneral, loseHp } from './damage'
@@ -242,7 +242,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangliao_xing_weife
         return
     }
     general.zhangliao_xing_weifeng_yang = true
-    const gainCands = cands.filter(i => hasCardInArea(state.generals[i]))
+    const gainCands = cands.filter(i => hasCardInHandOrEquip(state.generals[i]))
     if (gainCands.length === 0) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -273,8 +273,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhangliao_xing_weifeng_
     state.pendingResponseQueue.shift()
     const targetIdx = data.targetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
-    if (!target?.alive || !hasCardInArea(target)) return
-    const pool = [...target.hand, ...equipCardsOf(target), ...(target.judgeZone ?? [])]
+    if (!target?.alive || !hasCardInHandOrEquip(target)) return
+    // 判定区的牌不属于该角色：「获得其一张牌」只含手牌 + 装备区
+    const pool = [...target.hand, ...equipCardsOf(target)]
     if (pool.length === 0) return
     askPickCard(state, general, 'zhangliao_xing_weifeng_gain_pick', '威风',
         `选择获得【${getGeneralName(target)}】的一张牌`, {
@@ -292,8 +293,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhangliao_xing_weifeng_gain
     const target = state.generals[targetIdx]
     const id = String((data.cardIds as string[] | undefined)?.[0] ?? data.cardId ?? '')
     if (!target?.alive || !id) return { error: '请选择获得其一张牌' }
-    const pool = new Set([...target.hand, ...equipCardsOf(target), ...(target.judgeZone ?? [])].map(c => c.id))
-    if (!pool.has(id)) return { error: '选择的牌不在其区域内' }
+    const pool = new Set([...target.hand, ...equipCardsOf(target)].map(c => c.id))
+    if (!pool.has(id)) return { error: '选择的牌不在其手牌或装备区' }
     state.pendingResponseQueue.shift()
     const got = gainCardByIdFrom(state, general, target, id)
     if (!got) return
@@ -554,7 +555,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'kuailiang_shenshi_choos
     const touched: GeneralInstance[] = []
     for (const idx of picks) {
         const target = state.generals[idx]
-        if (!target?.alive || !hasCardInArea(target)) continue
+        if (!target?.alive || !hasCardInHandOrEquip(target)) continue
         const pool = [...target.hand, ...equipCardsOf(target)]
         const card = pool[randomInt(pool.length)]
         if (!card) continue

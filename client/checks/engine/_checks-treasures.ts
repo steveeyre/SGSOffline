@@ -36,9 +36,9 @@ import { HUMAN_PLAYER_ID as HUMAN } from '../../src/engine/local-match'
 {
     const s = build(['zhenji', 'sunquan', 'huatuo'], ['caocao', 'machao', 'guojia'])
     const holder = s.generals[3]
-    check('无宝物时玉玺不加摸牌', yuxiDrawBonus(holder) === 0, yuxiDrawBonus(holder))
+    check('无宝物时玉玺不加摸牌', yuxiDrawBonus(s, holder) === 0, yuxiDrawBonus(s, holder))
     holder.equip[EquipSlot.TREASURE] = card('yx1', EquipmentCardName.YUXI, CardSuit.CLUB, 1, CardCategory.EQUIPMENT)
-    check('装备玉玺后摸牌阶段多摸一张', yuxiDrawBonus(holder) === 1, yuxiDrawBonus(holder))
+    check('装备玉玺后摸牌阶段多摸一张', yuxiDrawBonus(s, holder) === 1, yuxiDrawBonus(s, holder))
     maybeYuxiZhibi(s, holder)
     check('玉玺出牌阶段开始时询问知己知彼', !!findPending(s, 'yuxi_zhibi_target'), queue(s))
 }

@@ -81,6 +81,7 @@ import {
 } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage';
 import { registerDamageHook } from './damage-hook-registry';
+import { drawAfterLoss } from './shangshi-timing'
 import { registerGeneralTriggerHook } from './general-trigger-hooks'
 import { registerPhaseEndHook } from './phase-end-hooks'
 
@@ -431,7 +432,12 @@ const CHENGWANG_YANG_PICK = 'zhugezhan_zu_chengwang_yang_pick'
 const CHENGWANG_YIN_PICK = 'zhugezhan_zu_chengwang_yin_pick'
 const CHENGWANG_HEAL = 'zhugezhan_zu_chengwang_heal'
 
-function recastCardsDirect(state: GameState, general: GeneralInstance, cards: Card[]): Card[] {
+function recastCardsDirect(
+    state: GameState,
+    general: GeneralInstance,
+    cards: Card[],
+    opts: { log?: string; after?: (drawn: Card[]) => void } = {},
+): number {
     const picked: Card[] = []
     for (const card of cards) {
         const i = general.hand.findIndex(c => c.id === card.id)
@@ -440,10 +446,22 @@ function recastCardsDirect(state: GameState, general: GeneralInstance, cards: Ca
         enterDiscardPile(state, removed)
         picked.push(removed)
     }
+    for (const card of picked) notifyRecast(state, general, card)
+    if (picked.length === 0) {
+        opts.after?.([])
+        return 0
+    }
+    const log = opts.log ?? ''
+    // 重铸先失去手牌再摸等量：失去后先给伤逝询问，摸牌排在伤逝之后
+    const after = opts.after
+        ? (_s: GameState, _g: GeneralInstance, drawn: Card[]) => opts.after!(drawn)
+        : undefined
+    if (drawAfterLoss(state, general, picked.length, { mode: 'general', log, after })) return picked.length
     const drawn = drawForGeneral(state, general, picked.length)
     general.hand.push(...drawn)
-    for (const card of picked) notifyRecast(state, general, card)
-    return drawn
+    if (log) addLog(state, log.replace(/\{n\}/g, String(drawn.length)))
+    opts.after?.(drawn)
+    return picked.length
 }
 
 function finishChengwangHeal(state: GameState, user: GeneralInstance): void {
@@ -601,10 +619,13 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, CHENGWANG_YIN_PICK, ((state,
         picked.push(card)
     }
     state.pendingResponseQueue.shift()
-    const drawn = recastCardsDirect(state, general, picked)
-    addLog(state, `【${getGeneralName(general)}】【承望】重铸${picked.length}张${suitSymbol(suit as CardSuit)}牌，摸${drawn.length}张牌`)
-    general.chengwangYang = true
-    finishChengwangHeal(state, general)
+    recastCardsDirect(state, general, picked, {
+        log: `【${getGeneralName(general)}】【承望】重铸${picked.length}张${suitSymbol(suit as CardSuit)}牌，摸{n}张牌`,
+        after: () => {
+            general.chengwangYang = true
+            finishChengwangHeal(state, general)
+        },
+    })
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
@@ -913,8 +934,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ASK_FUYAO_TARGET}_recast`
     state.pendingResponseQueue.shift()
     const card = general.hand.find(c => c.id === ids[0])
     if (!card) return
-    const drawn = recastCardsDirect(state, general, [card])
-    addLog(state, `【${getGeneralName(general)}】【扶摇】重铸${cardFullName(card)}并摸${drawn.length}张牌`)
+    recastCardsDirect(state, general, [card], {
+        log: `【${getGeneralName(general)}】【扶摇】重铸${cardFullName(card)}并摸{n}张牌`,
+    })
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
@@ -928,10 +950,10 @@ const ZHONGYUN_PICK = 'weiguan_zhongyun_pick'
 
 const zhongyunBaseline = new WeakMap<GeneralInstance, { hp: number; hand: number; loseSeq: number }>()
 
+// 判定区的牌不属于该角色：「弃置其一张牌」只算手牌 + 装备区
 function zhongyunAreaCount(g: GeneralInstance): number {
     return g.hand.length
         + Object.values(g.equip ?? {}).filter(Boolean).length
-        + (g.judgeZone?.length ?? 0)
 }
 
 function zhongyunOtherTargets(state: GameState, owner: GeneralInstance): number[] {
@@ -1001,7 +1023,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHONGYUN_HAND_CHOICE,
         const candidates = zhongyunOtherTargets(state, owner)
         if (candidates.length > 0) {
             askChooseTarget(state, owner, ZHONGYUN_TARGET, '忠允',
-                '选择一名其他角色，弃置其区域内的一张牌', candidates, {}, false)
+                '选择一名其他角色，弃置其一张牌', candidates, {}, false)
             return
         }
     }
@@ -1025,7 +1047,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ZHONGYUN_TARGET, ((state
         targetGeneralIndex: indexOfGeneral(state, owner),
         context: {
             skillId: ZHONGYUN_PICK, skillName: '忠允',
-            description: `弃置【${getGeneralName(target)}】区域内的一张牌`,
+            description: `弃置【${getGeneralName(target)}】手牌或装备区的一张牌`,
             areaPickTargetIndex: targetIdx,
             areaPickAction: 'discard',
             weiguan_zhongyun_owner: indexOfGeneral(state, owner),
@@ -1051,10 +1073,11 @@ registerSkillResponse(ResponseType.SKILL_AREA_PICK, ZHONGYUN_PICK, ((state, gene
     if (hi >= 0) {
         ;[removed] = target.hand.splice(hi, 1)
         if (removed) enterDiscardPile(state, removed)
-    } else if (cardId) {
+    } else if (cardId && Object.values(target.equip).some(c => c?.id === cardId)) {
+        // 只允许手牌 / 装备区：判定区的牌不属于该角色
         removed = takeCardFromArea(state, target, cardId, true)
     }
-    if (!removed) return { error: '请选择其区域内的一张牌' }
+    if (!removed) return { error: '请选择其手牌或装备区的一张牌' }
     addLog(state, `【${getGeneralName(owner)}】【忠允】弃置【${getGeneralName(target)}】的${cardFullName(removed)}`)
 }) as ResponseHandler)
 

@@ -3,7 +3,7 @@ schema: 3
 id: jiaxu
 name: 贾诩 / 界贾诩 / SP贾诩
 status: auto-draft
-sourceHash: 2d91facaf907e90c9dd56e36e6f15fd25acb8940504e0854d4f842a844516074
+sourceHash: 5df8e2e5f18c268fc4b5572f65ff33584df499b8864b82de4ca7e0de8b6145c7
 guideCovers: ["形态差异","使用时机·乱武","卖血安全线·帷幕","卖血安全线·乱武","转化优先级·完杀","补牌分配·完杀"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","使用时机·乱武","卖血安全线·帷幕","�
 - 审校优先级：13（变体（界）；变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`2d91facaf907`
+- 本文件源哈希：`5df8e2e5f18c`
 
 ### 成员一览
 

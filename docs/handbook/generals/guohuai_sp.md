@@ -3,7 +3,7 @@ schema: 3
 id: guohuai_sp
 name: SP郭淮
 status: auto-draft
-sourceHash: 17b6554c5e69409a7356775e4b89e0053fa42b6acc48ba921615ea8bafeb78ce
+sourceHash: aace5400afd6a0e4d220c4a37bf91477a163559a9f32cad046d99cad7e1d766e
 ---
 
 # SP郭淮（guohuai_sp）
@@ -16,7 +16,7 @@ sourceHash: 17b6554c5e69409a7356775e4b89e0053fa42b6acc48ba921615ea8bafeb78ce
 - 审校优先级：7（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`17b6554c5e69`
+- 本文件源哈希：`aace5400afd6`
 - 同族其他技能组（技能组不同，不合并）：[界郭淮（guohuai_jie）](../generals/guohuai_jie.md)
 
 - 体力/性别/势力：4 / male / wei

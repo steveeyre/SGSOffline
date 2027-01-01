@@ -3,7 +3,7 @@ schema: 3
 id: yangfeng
 name: 杨奉
 status: auto-draft
-sourceHash: 5885450ec30d91986ef1571109997c12a5e7b0e84083bcece2ca967681451ce3
+sourceHash: 8f2b9c23e53fb7452aa9f9fb8cfbc255819b44fae8afb9d87df1dae2bba947bf
 guideCovers: ["发动时机·血途","补牌分配·血途","代价取舍·威命","补牌分配·威命"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·血途","补牌分配·血途","代价取舍·威�
 - 审校优先级：10（长文本技能：威命）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`5885450ec30d`
+- 本文件源哈希：`8f2b9c23e53f`
 - 同族其他技能组（技能组不同，不合并）：[谋杨奉（yangfeng_mou）](../generals/yangfeng_mou.md)
 
 - 体力/性别/势力：4 / male / qun

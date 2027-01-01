@@ -177,8 +177,7 @@ for (const [pool, ids] of poolEntries) {
 }
 
 // ── 变更日志（你的优化白名单）──────────────────────────────────
-// 原 docs/log/generals-changelog.md 已于 2026-12-06 整段并入根 CHANGELOG.md
-// （「generals.ts 调整记录」一节），这里直接读根文件；只做 includes 匹配，不依赖章节结构。
+// 根 CHANGELOG.md 作为变更白名单来源；只做 includes 匹配，不依赖章节结构。
 
 const changelogPath = join(repoRoot, 'CHANGELOG.md')
 const changelog = existsSync(changelogPath) ? readFileSync(changelogPath, 'utf8') : ''

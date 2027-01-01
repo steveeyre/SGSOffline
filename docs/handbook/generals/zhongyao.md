@@ -3,7 +3,7 @@ schema: 3
 id: zhongyao
 name: 钟繇
 status: auto-draft
-sourceHash: bb744c5efaa928ef7d7ab476925b972a31beec7217bbda9564e500cddfb78ff5
+sourceHash: 1f3b0bd2c84cf637342813234677a2d11f47b46bc6b4a9afe94761df17a1868e
 guideCovers: ["转化优先级·活墨","判定与控顶·活墨","卖血安全线·佐定","补牌分配·佐定"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·活墨","判定与控顶·活墨","卖血安全�
 - 审校优先级：12（无检查引用：活墨；无检查引用：佐定）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`bb744c5efaa9`
+- 本文件源哈希：`1f3b0bd2c84c`
 - 同族其他技能组（技能组不同，不合并）：[SP钟繇（zhongyao_sp）](../generals/zhongyao_sp.md)、[族钟繇（zhongyao_zu）](../generals/zhongyao_zu.md)
 
 - 体力/性别/势力：3 / male / wei

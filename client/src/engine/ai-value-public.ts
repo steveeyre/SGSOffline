@@ -22,6 +22,7 @@ import { guessHand, poolView } from './ai-memory'
 import { enemyTeamPeachChance } from './ai-belief'
 import { teamView } from './ai-forecast'
 import { threatLevel } from './ai-taunt'
+import { aiArmorCard, aiWeaponCard } from './ai-equip'
 import { getGeneralById } from './generals'
 
 /** 与 `ai-value.ts` 的 VALUE_FEATURES 尾部对应，顺序即下标 */
@@ -114,9 +115,9 @@ export function publicValueFeatures(state: GameState, faction: Faction): number[
         if (!g?.alive) continue
         const mine = g.faction === faction
         const threat = threatLevel(state, g)
-        const range = g.equip.weapon?.attackRange ?? 1
+        const range = aiWeaponCard(state, g)?.attackRange ?? 1
         const skills = skillCountOf(g.generalId, g.acquiredSkills ?? [])
-        const wounded = g.hp < g.maxHp && !!g.equip.armor
+        const wounded = g.hp < g.maxHp && !!aiArmorCard(state, g)
         if (mine) {
             ourThreatSum += threat
             ourThreatMax = Math.max(ourThreatMax, threat)

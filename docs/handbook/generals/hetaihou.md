@@ -3,7 +3,7 @@ schema: 3
 id: hetaihou
 name: 何太后
 status: auto-draft
-sourceHash: 8f9268fcb25da26472829e3c800e4b452aca34ced43ac7a81fec2a8fe676afce
+sourceHash: b9b7bb745ea8b3b575677542b7c19ea4709e493d5bb11e97794c87b4a67fbf33
 guideCovers: ["转化优先级·鸩毒","代价取舍·鸩毒","补牌分配·戚乱"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·鸩毒","代价取舍·鸩毒","补牌分配·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`8f9268fcb25d`
+- 本文件源哈希：`b9b7bb745ea8`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`

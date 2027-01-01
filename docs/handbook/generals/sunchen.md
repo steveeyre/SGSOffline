@@ -3,7 +3,7 @@ schema: 3
 id: sunchen
 name: 孙綝
 status: auto-draft
-sourceHash: 78ef60cd4b5d90369aaaf78985fec7f21cd5d03d04ec76c98705fabcf99ed7b5
+sourceHash: cee7055b5bba84286e749482feebbbcc69036201b815dad4c11f4ee74019a5b0
 guideCovers: ["发动时机·自固","代价取舍·自固","补牌分配·作威"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·自固","代价取舍·自固","补牌分配·作�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`78ef60cd4b5d`
+- 本文件源哈希：`cee7055b5bba`
 - 同族其他技能组（技能组不同，不合并）：[势孙綝（sunchen_shi）](../generals/sunchen_shi.md)
 
 - 体力/性别/势力：4 / male / wu

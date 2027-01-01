@@ -3,7 +3,7 @@ schema: 3
 id: machao
 name: 马超 / 界马超 / 谋马超
 status: auto-draft
-sourceHash: 75aba199cd3753ad66861db4053f69f20a51ac75e6ab0ae0be9395d7d1ac69a3
+sourceHash: d8ad5bca0ccecc8e2f6f805e77369a1c0b1117346a42bbb9e135378ad8141674
 guideCovers: ["形态差异","代价取舍·铁骑","补牌分配·铁骑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","代价取舍·铁骑","补牌分配·铁骑"]
 - 审校优先级：9（变体（界）；变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`75aba199cd37`
+- 本文件源哈希：`d8ad5bca0cce`
 - 同族其他技能组（技能组不同，不合并）：[SP马超（machao_sp）](../generals/machao_sp.md)、[闪马超（machao_shan）](../generals/machao_shan.md)
 
 ### 成员一览

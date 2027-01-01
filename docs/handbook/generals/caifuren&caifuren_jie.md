@@ -3,7 +3,7 @@ schema: 3
 id: caifuren
 name: 蔡夫人 / 界蔡夫人
 status: auto-draft
-sourceHash: 93917a496effacd7ea15fe9f05cecb8ebe64a20d83ece3e0e2e2ec836c53ad01
+sourceHash: 03eb9e11026e6da440c53c8989b0e00fcd3c0090c67dbfb3e8f7e875e2083281
 guideCovers: ["形态差异","补牌分配·窃听","给牌目标·献州","使用时机·献州"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","补牌分配·窃听","给牌目标·献州","使�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`93917a496eff`
+- 本文件源哈希：`03eb9e11026e`
 
 ### 成员一览
 

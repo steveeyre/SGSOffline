@@ -3,7 +3,7 @@ schema: 3
 id: cenhun
 name: 岑昏
 status: auto-draft
-sourceHash: a7cc5d867ec3532f2c29b87e18c050f8a51e46de0c0ddc145281dc03e8fbebb2
+sourceHash: 10d47a38a5e739a6d03f87f79d27f93b5e895142c4c528ebcdb5827ba498ca65
 guideCovers: ["发动时机·极奢","补牌分配·极奢","卖血安全线·链祸"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·极奢","补牌分配·极奢","卖血安全线·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`a7cc5d867ec3`
+- 本文件源哈希：`10d47a38a5e7`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

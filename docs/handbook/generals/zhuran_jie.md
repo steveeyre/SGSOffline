@@ -3,7 +3,7 @@ schema: 3
 id: zhuran_jie
 name: 界朱然
 status: auto-draft
-sourceHash: a07c7532bc85edc124d7975592f1cce347c8d34eb385441ab300fddcc19de6a7
+sourceHash: 4efcf751291224a1626be01b622cc431bc788904f17fe312194541adcf722c72
 guideCovers: ["发动时机·胆守","代价取舍·胆守"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·胆守","代价取舍·胆守"]
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`a07c7532bc85`
+- 本文件源哈希：`4efcf7512912`
 - 同族其他技能组（技能组不同，不合并）：[谋朱然（zhuran_mou）](../generals/zhuran_mou.md)
 
 - 体力/性别/势力：4 / male / wu

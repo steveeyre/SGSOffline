@@ -259,7 +259,7 @@ id 顺序是 `<名>_shan`）——这类错引会让接手者按图索骥找不�
 
 ## 相关文档
 
-- 结构与依赖债（上游）：[2026-12-07-engine-structure-review.md](2026-12-07-engine-structure-review.md)
-- 模块职责与入口（需要补写钩子机制）：[../design/arch-overview.md](../design/arch-overview.md)
-- 依赖守卫现状：[../../client/checks/engine/_import-guard-check.ts](../../client/checks/engine/_import-guard-check.ts)
-- 上下文键检查：[../../client/checks/engine/_context-keys-check.ts](../../client/checks/engine/_context-keys-check.ts)
+- 结构与依赖债（上游）：[2026-12-07-engine-structure-review.md](./2026-12-07-engine-structure-review.md)
+- 模块职责与入口（需要补写钩子机制）：[../design/arch-overview.md](../../design/arch-overview.md)
+- 依赖守卫现状：[../../client/checks/engine/_import-guard-check.ts](../../../client/checks/engine/_import-guard-check.ts)
+- 上下文键检查：[../../client/checks/engine/_context-keys-check.ts](../../../client/checks/engine/_context-keys-check.ts)

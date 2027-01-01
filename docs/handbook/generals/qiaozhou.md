@@ -3,7 +3,7 @@ schema: 3
 id: qiaozhou
 name: 谯周
 status: auto-draft
-sourceHash: 184b6e835fc2ddffddf113495a732cf35ec24445341a4e165994285d3f4d328b
+sourceHash: e46a659c3fd617c59b3934300dc112e32c0d886b4ec0a589973ab4a999085b5d
 guideCovers: ["判定与控顶·知命","补牌分配·知命","代价取舍·星卜","补牌分配·星卜"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["判定与控顶·知命","补牌分配·知命","代价取舍·�
 - 审校优先级：9（无检查引用：知命；长文本技能：星卜）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：14 条操作逻辑
-- 本文件源哈希：`184b6e835fc2`
+- 本文件源哈希：`e46a659c3fd6`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`

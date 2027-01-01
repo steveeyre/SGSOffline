@@ -40,7 +40,7 @@ export function maybeQinshenDiscardEnd(state: GameState, general: GeneralInstanc
     general.qinshenTurn = state.turnSerial
     askSkill(state, general, QINSHEN, '勤慎', `本回合有${x}种花色没有进入过弃牌堆：摸${x}张牌？`, {
         sunziliufang_qinshen_count: x,
-        options: [{ action: 'qinshen', label: `摸${x}张牌` }],
+        options: [{ action: 'qinshen', label: `摸${x}张牌` }, { action: 'decline', label: '不发动' }],
     }, false)
     return true
 }
@@ -115,7 +115,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${WEIDANG}_pick`, ((state, 
             skillName: '伪谠',
             description: `是否使用${cardFullName(gained)}？`,
             sunziliufang_weidang_useCardId: gained.id,
-            options: [{ action: 'weidang_use', label: '使用这张牌' }],
+            options: [{ action: 'weidang_use', label: '使用这张牌' }, { action: 'decline', label: '不使用' }],
         },
     })
 }) as ResponseHandler)

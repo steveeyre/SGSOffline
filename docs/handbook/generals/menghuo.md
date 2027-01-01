@@ -3,7 +3,7 @@ schema: 3
 id: menghuo
 name: 孟获
 status: auto-draft
-sourceHash: 5c191dc974c183c096d495f0ec46d8719516b043d4d7fc183a7ff39d03c67add
+sourceHash: 1f66c91629c4128bd7672508ca32b438db407cd4661ba1757e31173fdb90be65
 guideCovers: ["发动时机·蛮王","补牌分配·蛮王"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·蛮王","补牌分配·蛮王"]
 - 审校优先级：2
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`5c191dc974c1`
+- 本文件源哈希：`1f66c91629c4`
 - 同族其他技能组（技能组不同，不合并）：[谋孟获（menghuo_mou）](../generals/menghuo_mou.md)、[SP孟获（menghuo_sp）](../generals/menghuo_sp.md)、[界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 
 - 体力/性别/势力：4 / male / qun

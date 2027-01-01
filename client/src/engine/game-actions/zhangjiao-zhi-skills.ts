@@ -3,7 +3,7 @@
  *
  * 原在 `index.ts`：两个结算小件与三条登记（选项 / 选牌 / 记录名）。
  *
- * 归位方式见 docs/log/2026-12-09-index-wiring.md §17。
+ * 归位方式见 docs/archive/log/2026-12-09-index-wiring.md §17。
  */
 import { cardDisplayName, cardFullName } from '../card-utils'
 import { addLog } from '../game-state'

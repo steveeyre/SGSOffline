@@ -262,7 +262,7 @@ if (exactSkill) {
         if (changelogLines[i].includes(id)) clHits.push(i + 1)
     }
     console.log('')
-    console.log('▸ 文档/台账')
+    console.log('▸ 文档')
     const hbFiles = [...new Set(owners.flatMap((o) => {
         const gid = o.match(/^([a-z0-9_]+)/)?.[1]
         const hb = gid ? handbookForGeneral(gid) : null
@@ -270,7 +270,7 @@ if (exactSkill) {
     }))]
     if (hbFiles.length) console.log(`  操作手册：${hbFiles.join('、')}`)
     if (docs.length) for (const h of docs) console.log(fmtHit(h))
-    if (changelogLines.length) console.log(`  CHANGELOG.md 命中 ${clHits.length ? clHits.map((n) => `L${n}`).join('、') : '无'}（最近 ${clHits.length} 条）`)
+    if (changelogLines.length) console.log(`  CHANGELOG.md 命中 ${clHits.length ? clHits.map((n) => `L${n}`).join('、') : '无'}`)
     console.log('')
     console.log('▸ 下一步')
     if (checks[0]) console.log(`  单跑断言的检查：${checkCommand(checks[0].file) ?? `cd client && node scripts/run-engine-checks.mjs ${checks[0].file.replace(/^client\//, '')}`}`)

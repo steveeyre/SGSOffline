@@ -3,7 +3,7 @@ schema: 3
 id: sunquan
 name: 孙权 / 孙权-竞
 status: auto-draft
-sourceHash: f36e0860d6f390ddfa9bafca75cb9faaee15ca27b23fb33e119ba3caf5795b7e
+sourceHash: ee256b205e98afa3b04a9008bf03ef17809fff00608f9156a4275d2418d08a3b
 guideCovers: ["形态差异","发动时机·制衡","代价取舍·制衡","给牌目标·任能"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机·制衡","代价取舍·制衡","给�
 - 审校优先级：13（主公技模式差异；变体（竞））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`f36e0860d6f3`
+- 本文件源哈希：`ee256b205e98`
 - 同族其他技能组（技能组不同，不合并）：[神孙权（sunquan_shen）](../generals/sunquan_shen.md)、[SP孙权（sunquan_sp）](../generals/sunquan_sp.md)
 
 ### 成员一览
@@ -44,10 +44,10 @@ guideCovers: ["形态差异","发动时机·制衡","代价取舍·制衡","给�
 
 - 孙权-竞（sunquan_jing） · `sunquan_jing_zhiheng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以弃置若干张牌，然后摸等量的牌。若己方有角色阵亡且你以此法弃置了全部的手牌，你额外摸X张牌（X为己方阵营阵亡武将数）。
-  - 引用：实现 14 处（`src/engine/general-meta.ts`×7、`src/engine/game-actions/skill-use.ts`×6、`src/engine/hand-tendency.ts`×1）；AI 7 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×2）；检查 45 处（`checks/engine/_checks-zhugeliang-sp.ts`×6、`checks/engine/_checks-ai-b.ts`×5、`checks/engine/_checks-skills-3b.ts`×5 等 12 个文件）；登记：否
+  - 引用：实现 14 处（`src/engine/general-meta.ts`×7、`src/engine/game-actions/skill-use.ts`×6、`src/engine/hand-tendency.ts`×1）；AI 7 处（`src/engine/local-ai-play.ts`×3、`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×2）；检查 47 处（`checks/engine/_checks-zhugeliang-sp.ts`×6、`checks/engine/_checks-ai-b.ts`×5、`checks/engine/_checks-skills-3b.ts`×5 等 12 个文件）；登记：否
 - 孙权（sunquan） · `sunquan_zhiheng`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可弃置若干张牌，然后摸等量的牌。
-  - 引用：实现 10 处（`src/engine/general-meta.ts`×7、`src/engine/game-actions/skill-use.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×2、`src/engine/local-ai-play.ts`×1）；检查 35 处（`checks/engine/_checks-zhugeliang-sp.ts`×6、`checks/engine/_checks-ai-b.ts`×5、`checks/engine/_checks-niufu.ts`×4 等 12 个文件）；登记：否
+  - 引用：实现 10 处（`src/engine/general-meta.ts`×7、`src/engine/game-actions/skill-use.ts`×2、`src/engine/hand-tendency.ts`×1）；AI 5 处（`src/engine/ai-skill-option.ts`×2、`src/engine/local-ai.ts`×2、`src/engine/local-ai-play.ts`×1）；检查 37 处（`checks/engine/_checks-zhugeliang-sp.ts`×6、`checks/engine/_checks-ai-b.ts`×5、`checks/engine/_checks-niufu.ts`×4 等 12 个文件）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 任能（sunquan_renneng）

@@ -20,7 +20,7 @@ import { randomInt } from '../rng'
 import { applyCardNullifiedHooks, applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
-import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
+import { effectiveArmorOf, noteTongshangArmorEffect, noteTongshangSharedEffect, weaponEffectOf } from './tongshang-utils'
 import { anranCardBlocked, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, getDiscardPileCards, gezhiBlocksCard, gezhiBlocksCategory, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './weizi-skills'
@@ -891,7 +891,7 @@ export function processAutoExecutePendingImpl(state: GameState): void {
             }
             const rbArmor = target ? effectiveArmorOf(state, target) : undefined
             if (target && rbArmor?.card.name === EquipmentCardName.NIOH_SHIELD
-                && attacker?.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD
+                && !weaponEffectOf(state, attacker, EquipmentCardName.QINGGANG_SWORD)
                 && !xianzhenIgnoresArmor(state, attacker, target)
                 && dodgeCtx.attackCard
                 && (dodgeCtx.attackCard.suit === CardSuit.SPADE || dodgeCtx.attackCard.suit === CardSuit.CLUB)) {
@@ -1439,8 +1439,9 @@ export function useCaseEquipZhangbaSpear(a: SkillUseCaseArgs): { error: string }
         state, general, data, name, targets, cardIds,
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
-    // 丈八蛇矛：弃2张手牌当杀使用
-    if (general.equip.weapon?.name !== EquipmentCardName.ZHANGBA_SPEAR) return { error: '未装备丈八蛇矛' }
+    // 丈八蛇矛：弃2张手牌当杀使用（同裳：共享伙伴的丈八蛇矛）
+    const zbWeapon = weaponEffectOf(state, general, EquipmentCardName.ZHANGBA_SPEAR)
+    if (!zbWeapon) return { error: '未装备丈八蛇矛' }
     // 武器效果受“限五次”规则约束
     if (skillUseBlocked(state, general, 'weapon:zhangba')) return { error: '本回合【丈八蛇矛】效果已发动5次' }
     if (cardIds.length !== 2) return { error: '需要选择2张手牌' }
@@ -1456,6 +1457,7 @@ export function useCaseEquipZhangbaSpear(a: SkillUseCaseArgs): { error: string }
         + (hasSkill(general, 'doudizhu_bahu') ? 1 : 0)
     if (quotaApplies && state.attackUsedThisTurn >= maxAttacks) return { error: '本回合出杀次数已满' }
     consumeSkillUse(state, general, 'weapon:zhangba')
+    noteTongshangSharedEffect(state, general, zbWeapon.shared)
 
     const card1Idx = general.hand.findIndex(c => c.id === cardIds[0])
     const card2Idx = general.hand.findIndex(c => c.id === cardIds[1])
@@ -1733,7 +1735,7 @@ export function applyZhenshanResponse(
             skillId: 'quancong_yaoming_free',
             skillName: '邀名',
             description: '是否发动【邀名】？',
-            options: [{ action: 'yaoming', label: '发动【邀名】' }],
+            options: [{ action: 'yaoming', label: '发动【邀名】' }, { action: 'decline', label: '不发动' }],
         },
     })
     return

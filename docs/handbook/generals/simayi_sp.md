@@ -3,7 +3,7 @@ schema: 3
 id: simayi_sp
 name: SP司马懿
 status: auto-draft
-sourceHash: a9df592789bf8280113b068340c0b1f8172525ebd6a4aa7a99352e8883930f0f
+sourceHash: 09db64d4c2492e35709fed0628f02fe915ce6504c65202f3a6626d1b410d2668
 ---
 
 # SP司马懿（simayi_sp）
@@ -16,7 +16,7 @@ sourceHash: a9df592789bf8280113b068340c0b1f8172525ebd6a4aa7a99352e8883930f0f
 - 审校优先级：11（变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a9df592789bf`
+- 本文件源哈希：`09db64d4c249`
 - 同族其他技能组（技能组不同，不合并）：[司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)、[神司马懿（simayi_shen）](../generals/simayi_shen.md)、[闪司马懿（simayi_shan）](../generals/simayi_shan.md)
 
 - 体力/性别/势力：4 / male / wei

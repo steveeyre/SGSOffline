@@ -40,6 +40,7 @@ import {
 } from './ai-respond-helpers'
 import type { GeneralView } from './ai-respond-helpers'
 import { pickSkillOption } from './ai-skill-option'
+import { aiWeaponCard } from './ai-equip'
 import { dodgeHoldValue, teamView } from './ai-forecast'
 import { EQUIP_SLOTS, firstFilledSlot, firstHandEquipCard, otherAliveIndex, pickHarvestCard, pickYijiReceiverByNeed, rankEnemies, zhaduoDuelDanger } from './ai-respond-helpers'
 import { stealSlotOf } from './ai-sim'
@@ -745,7 +746,7 @@ export function respondChooseTarget(
             g.hand.filter((c) => isSlashCard(c) || c.name === TrickCardName.DUEL
                 || c.name === TrickCardName.FIRE_ATTACK || c.name === TrickCardName.BARBARIANS
                 || c.name === TrickCardName.ARROWS).length * 10
-            + (g.equip.weapon ? 5 : 0)
+            + (aiWeaponCard(state, g) ? 5 : 0)
         const jjNeedOf = (g: GeneralInstance): number =>
             (g.maxHp - g.hp) * 8 + (g.hp <= 2 ? 14 : 0) + (g.hand.length <= 2 ? 3 : 0)
         const jjPick = [...jjCands].sort((a, b) => {
@@ -2775,7 +2776,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         // 负面效果：优先敌人。'two' 杀上限-1 对靠【杀】输出的菜刀最伤，叠加威胁分排序；
         // 'low' 准备阶段弃一张手牌，挑手牌厚的敌人削其手牌。无敌人时兜底到存活候选。
         const slashDeps = (g: GeneralInstance): number =>
-            g.hand.filter(isSlash).length + (g.equip.weapon ? 2 : 0)
+            g.hand.filter(isSlash).length + (aiWeaponCard(state, g) ? 2 : 0)
         const foeRank = (a: { i: number; g: GeneralInstance | undefined }, b: { i: number; g: GeneralInstance | undefined }): number => {
             const ga = a.g!, gb = b.g!
             if (mode === 'two') {
@@ -3443,7 +3444,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         const twFoes = candidates
             .map((i) => ({ i, g: state.generals[i] }))
             .filter(({ g }) => !!g?.alive && isEnemy(state, g, playerId)
-                && (g.hand.length > 0 || equippedCards(g).length > 0 || g.judgeZone.length > 0))
+                && (g.hand.length > 0 || equippedCards(g).length > 0))
             .sort((a, b) => (b.g.hand.length + equippedCards(b.g).length)
                 - (a.g.hand.length + equippedCards(a.g).length))
         payload.targetIndices = twFoes.map((e) => e.i)
@@ -4691,14 +4692,24 @@ if (skillId === 'huangchengyan_zecai_target' || skillId === 'pangdegong_heqia_ta
         return
     }
     if (skillId === 'yangzhong_zu_juetu_target') {
-        // 绝途：逼弃优先压敌方手牌多、技能多的核心；敌人都空手牌时退到任意存活角色兜底（含自己）。
+        // 绝途：令一名角色弃置一张手牌，若其弃掉的牌花色不在族杨众手牌中则对其造成 1 点伤害。
+        // 被指定的角色会挑「族杨众手里有的花色」弃掉来免伤（AI 弃牌也这么选），所以：
+        // 只有对方手里没有任何我方手牌花色时才基本必吃 1 点伤害，其余情况按逼掉一张手牌的价值排。
+        const owner = state.generals[targetIndex] ?? state.generals[state.activeGeneralIndex]
+        const ownerSuits = new Set((owner?.hand ?? []).map(c => String(c.suit)))
         const cands = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
         const foes = cands.filter(({ g }) => isEnemy(state, g, playerId))
         const foesWithHand = foes.filter(({ g }) => g.hand.length > 0)
         const jtSkillCount = (g: GeneralInstance) => (getGeneralById(g.generalId)?.skills ?? [])
             .filter((s: any) => s.type !== SkillType.LOCKED && s.type !== SkillType.LIMITED && !s.commanderOnly).length
-        const jtScore = ({ g }: { g: GeneralInstance }) => g.hand.length * 2 + jtSkillCount(g)
+        const jtScore = ({ g }: { g: GeneralInstance }) => {
+            if (g === owner) return -1
+            const suits = new Set(g.hand.map(c => String(c.suit)))
+            const unavoidable = g.hand.length > 0 && ![...suits].some(s => ownerSuits.has(s))
+            return (unavoidable ? 12 : 0) + g.hand.length * 2 + jtSkillCount(g)
+        }
         const pick = [...(foesWithHand.length > 0 ? foesWithHand : cands)]
+            .filter(({ g }) => g.hand.length > 0 && g !== owner)
             .sort((a, b) => jtScore(b) - jtScore(a) || a.i - b.i)[0]
         if (pick) {
             payload.targetIndex = pick.i

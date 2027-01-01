@@ -3,7 +3,7 @@ schema: 3
 id: xujing_sp
 name: SP许靖
 status: auto-draft
-sourceHash: 33423ddc487c429515e1a93b431c14a7ef07de98576e36a43cf9edf41a7ff648
+sourceHash: e20cec7b7e3ae6d7c132310ee6e8d6c8fd931c075792c7960e79a23195875d44
 guideCovers: ["给牌目标·赏誉","卖血安全线·才瑕","补牌分配·才瑕"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·赏誉","卖血安全线·才瑕","补牌分配·�
 - 审校优先级：9（变体（SP）；长文本技能：赏誉）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`33423ddc487c`
+- 本文件源哈希：`e20cec7b7e3a`
 - 同族其他技能组（技能组不同，不合并）：[许靖（xujing）](../generals/xujing.md)
 
 - 体力/性别/势力：3 / male / shu

@@ -43,6 +43,7 @@ import {
     virtualCardRegistry,
 } from './base'
 import { drawForGeneral } from './damage';
+import { drawAfterLoss } from './shangshi-timing'
 import { registerDamageHook } from './damage-hook-registry';
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerDrawAmountHook, registerDrawDoneHook } from './draw-event-hooks'
@@ -103,6 +104,7 @@ function recastCard(state: GameState, general: GeneralInstance, card: Card): boo
     general.hand.splice(i, 1)
     forgetRevealed(general, [card.id])
     enterDiscardPile(state, card)
+    if (drawAfterLoss(state, general, 1, { mode: 'general' })) return true
     const drawn = drawForGeneral(state, general, 1)
     if (drawn.length > 0) general.hand.push(...drawn)
     return true

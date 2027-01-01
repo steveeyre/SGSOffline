@@ -3,7 +3,7 @@ schema: 3
 id: yangwan_mou
 name: 谋杨婉
 status: auto-draft
-sourceHash: 187136170d5eb4df9b2f93ed9f8464503bcd3b1fc3cef2f94e33e6a9d0f44a4d
+sourceHash: 551406490075c64342d529751a9b181b1b32f2069a5e6227f257f98acb6bd7ab
 guideCovers: ["给牌目标·暝眩","转化优先级·陷仇","代价取舍·陷仇"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·暝眩","转化优先级·陷仇","代价取舍·�
 - 审校优先级：15（变体（谋）；长文本技能：暝眩；长文本技能：陷仇）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`187136170d5e`
+- 本文件源哈希：`551406490075`
 - 同族其他技能组（技能组不同，不合并）：[杨婉（yangwan）](../generals/yangwan.md)
 
 - 体力/性别/势力：3 / female / qun

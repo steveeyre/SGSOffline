@@ -31,10 +31,16 @@ import { enterDiscardPile } from './card-loss-hooks'
  *
  * 笔心（张芝）：一名角色的准备/结束阶段声明一种牌的类别、摸牌，然后把该类别
  *   所有手牌当一张基本牌使用。洗墨的修改进度写在 `zhangzhi_bixin_stage`：
- *   0 任意角色的准备或结束 → 1 只有自己 → 2 只有自己的准备阶段 →
- *   3 文本已删光时机，落地为“自己的出牌阶段”（文本差异，见文件末）。
- *   摸牌数 3，第三项修改后交换数字变 1；每种类别每局限声明一次（`bixinDeclared`）。
- *   【简化】“当任意一张基本牌使用”落地为在【杀】/【桃】/【酒】三者里选一种：
+ *   0 任意角色的准备或结束 → 1 只有自己的准备或结束 → 2 只有自己的结束阶段 →
+ *   3 删去「结束阶段，」并交换两个数字：摸牌数变 1、每种类别限声明 3 次，
+ *     时机为「任意需要使用基本牌的时候」：出牌阶段主动发动（`registerSkillHandler`），
+ *     或在响应窗口需要基本牌时以 `action: 'bixin'` 发动（`applyBixinResponse`，接在
+ *     与「攒和/赈赡/诿解」同一组「需要使用基本牌」的响应链路上）。
+ *   每种类别整局限声明次数记在 `bixinDeclaredCounts`：stage<3 时 1 次，stage>=3 时 3 次。
+ *   转化目标牌名受文本「你本轮使用过的基本牌除外」限制：本轮（roundSerial）内张芝
+ *   使用过的基本牌牌名记在 `bixinUsedBasics`，从可选项里剔除（无可用牌名时视为本次
+ *   转化未成，照常记洗墨）。
+ *   【简化】“当任意一张基本牌使用”落地为在【杀】/【火杀】/【雷杀】/【桃】/【酒】里选一种：
  *   【闪】在自己的阶段无法主动使用，不作为可选项。
  *
  * 洗墨（张芝）：每次笔心结算后 stage+1；到 3 时失去【洗墨】、获得【飞白】。
@@ -64,7 +70,6 @@ import { getGeneralName, getSkillDefById, skillBaseId } from '../generals'
 import { pendingCtx, skillPendingCtx, type SkillPendingContext } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    currentRound,
     drinkVirtualWine,
     findCardAnywhere,
     hasSkill,
@@ -72,17 +77,29 @@ import {
     recoverHp,
     registerHealHook,
     virtualCardRegistry,
+    wineUsableThisTurn,
 } from './base'
 import { drawForGeneral } from './damage';
 import { registerDamageHook } from './damage-hook-registry';
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerCardUsedHook } from './card-used-hooks'
+import {
+    BIXIN,
+    BIXIN_CATEGORIES,
+    bixinCategoryUsed,
+    bixinDeclaredCount,
+    bixinDeclareLimit,
+    bixinDrawCount,
+    bixinUsedBasicNames,
+    markBixinBasicUsed,
+} from './bixin-core'
+
+export { BIXIN, bixinUsedBasicNames, applyBixinResponse } from './bixin-core'
 
 export const MANWANG = 'menghuo_manwang'
 export const PANQIN = 'menghuo_panqin'
 export const GUANGU = 'zhongyan_zu_guangu'
 export const XIAOYONG = 'zhongyan_zu_xiaoyong'
-export const BIXIN = 'zhangzhi_bixin'
 export const XIMUO = 'zhangzhi_ximuo'
 export const FEIBAI = 'zhangzhi_feibai'
 
@@ -690,36 +707,49 @@ registerCardUsedHook((state, user, card) => {
 // 张芝：笔心 / 洗墨 / 飞白
 // ═════════════════════════════════════
 
-const BIXIN_CATEGORIES: Array<{ action: string; label: string; category: CardCategory }> = [
-    { action: 'basic', label: '基本牌', category: CardCategory.BASIC },
-    { action: 'trick', label: '锦囊牌', category: CardCategory.TRICK },
-    { action: 'equip', label: '装备牌', category: CardCategory.EQUIPMENT },
-]
-
-/** 笔心的摸牌数：第三项修改把 3 换成 1 */
-function bixinDrawCount(general: GeneralInstance): number {
-    return (general.zhangzhi_bixin_stage ?? 0) >= 3 ? 1 : 3
-}
-
-/** 笔心：本轮（大回合）该类别是否已经声明过 */
-function bixinCategoryUsed(state: GameState, general: GeneralInstance, category: CardCategory): boolean {
-    const round = currentRound(state)
-    if ((general.bixinRound ?? -1) !== round) {
-        general.bixinRound = round
-        general.bixinDeclared = []
-    }
-    return (general.bixinDeclared ?? []).includes(category)
-}
-
-/** 笔心：当前阶段能否由该技能拥有者发动 */
-function bixinAllowedAt(general: GeneralInstance, phase: 'prep' | 'end' | 'action', isSelfTurn: boolean): boolean {
+/** 笔心：准备/结束阶段能否由该技能拥有者发动（stage>=3 时机改为「需要使用基本牌时」，不再走阶段询问） */
+function bixinAllowedAt(general: GeneralInstance, phase: 'prep' | 'end', isSelfTurn: boolean): boolean {
     if (!hasSkill(general, BIXIN)) return false
     const stage = general.zhangzhi_bixin_stage ?? 0
     if (stage === 0) return phase === 'prep' || phase === 'end'
     if (stage === 1) return isSelfTurn && (phase === 'prep' || phase === 'end')
-    // 第 2 次修改删去「准备阶段或」⇒ 只剩「结束阶段」；第 3 次删去「结束阶段，」⇒ 无时机，落在自己的出牌阶段
+    // 第 2 次修改删去「准备阶段或」⇒ 只剩自己的「结束阶段」
     if (stage === 2) return isSelfTurn && phase === 'end'
-    return isSelfTurn && phase === 'action'
+    return false
+}
+
+/** 笔心：可转化的基本牌牌名（【闪】不能主动使用，不在内） */
+const BIXIN_BASIC_CHOICES: Array<{ action: string; label: string; name: string }> = [
+    { action: 'slash', label: '当【杀】使用', name: BasicCardName.ATTACK },
+    { action: 'fire_slash', label: '当火【杀】使用', name: BasicCardName.FIRE_SLASH },
+    { action: 'thunder_slash', label: '当雷【杀】使用', name: BasicCardName.THUNDER_SLASH },
+    { action: 'peach', label: '当【桃】使用', name: BasicCardName.PEACH },
+    { action: 'wine', label: '当【酒】使用', name: BasicCardName.WINE },
+]
+
+const BASIC_NAME_SET_FOR_BIXIN = new Set<string>(Object.values(BasicCardName).map(String))
+
+/** 笔心：本轮使用过的基本牌（含正常使用与笔心自身转化使用） */
+registerCardUsedHook((state, user, card) => {
+    if (!user.alive || !hasSkill(user, BIXIN)) return
+    const name = String(card.name)
+    if (!BASIC_NAME_SET_FOR_BIXIN.has(name)) return
+    markBixinBasicUsed(state, user, name)
+})
+
+/** 笔心：当前可转化成的牌名（剔除本轮已使用过的基本牌；出牌阶段再剔除此刻用不出去的） */
+function bixinAvailableBasicChoices(
+    state: GameState, general: GeneralInstance, phase?: string,
+): Array<{ action: string; label: string }> {
+    const used = bixinUsedBasicNames(state, general)
+    let list = BIXIN_BASIC_CHOICES.filter(o => !used.includes(o.name))
+    if (phase === 'action') {
+        const hasTarget = state.generals.some(g => g.alive && g !== general)
+        list = list.filter(o => o.name === BasicCardName.PEACH ? general.hp < general.maxHp
+            : o.name === BasicCardName.WINE ? wineUsableThisTurn(state, general)
+                : hasTarget)
+    }
+    return list.map(({ action, label }) => ({ action, label }))
 }
 
 /** 笔心：把已选好的类别与手牌转成一张基本牌使用 */
@@ -741,6 +771,7 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: Card['
             return
         }
         const healed = recoverHp(state, general, 1)
+        markBixinBasicUsed(state, general, BasicCardName.PEACH)
         addLog(state, `【${name}】【笔心】将${cards.length}张牌当【桃】使用，回复${healed}点体力`)
         return
     }
@@ -751,6 +782,7 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: Card['
             addLog(state, `【${name}】【笔心】本回合已使用过【酒】，无法再当【酒】使用`)
             return
         }
+        markBixinBasicUsed(state, general, BasicCardName.WINE)
         addLog(state, `【${name}】【笔心】将${cards.length}张牌当【酒】使用`)
         return
     }
@@ -778,6 +810,7 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: Card['
     if (virtualCardRegistry.size > 600) virtualCardRegistry.clear()
     virtualCardRegistry.set(vc.id, vc)
     general.zhangzhi_bixin_category = undefined
+    markBixinBasicUsed(state, general, String(basic))
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: idx,
@@ -821,9 +854,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BIXIN, ((state, gener
     }
     const entry = BIXIN_CATEGORIES.find(e => e.action === action)
     if (!entry) return { error: '请选择一种牌的类别' }
-    if (bixinCategoryUsed(state, general, entry.category)) return { error: '该类别本局已声明过' }
+    if (bixinCategoryUsed(general, entry.category)) return { error: '该类别本局声明次数已达上限' }
     state.pendingResponseQueue.shift()
-    general.bixinDeclared = [...(general.bixinDeclared ?? []), entry.category]
+    const nextCounts = { ...(general.bixinDeclaredCounts ?? {}) }
+    nextCounts[String(entry.category)] = (nextCounts[String(entry.category)] ?? 0) + 1
+    general.bixinDeclaredCounts = nextCounts
     const drawn = drawForGeneral(state, general, bixinDrawCount(general))
     if (drawn.length > 0) general.hand.push(...drawn)
     const pool = general.hand.filter(c => c.category === entry.category)
@@ -835,14 +870,17 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BIXIN, ((state, gener
     }
     general.zhangzhi_bixin_cardIds = pool.map(c => c.id)
     general.zhangzhi_bixin_category = entry.action
-    // 可用的转化目标：普通【杀】/火【杀】/雷【杀】/【桃】/【酒】（【闪】不能主动使用）
-    const options = [
-        { action: 'slash', label: '当【杀】使用' },
-        { action: 'fire_slash', label: '当火【杀】使用' },
-        { action: 'thunder_slash', label: '当雷【杀】使用' },
-        { action: 'peach', label: '当【桃】使用' },
-        { action: 'wine', label: '当【酒】使用' },
-    ]
+    // 可用的转化目标：普通【杀】/火【杀】/雷【杀】/【桃】/【酒】（【闪】不能主动使用），
+    // 并剔除「你本轮使用过的基本牌」；出牌阶段再剔除此刻用不出去的
+    const options = bixinAvailableBasicChoices(state, general, ctx.zhangzhi_bixin_phase)
+    if (options.length === 0) {
+        general.zhangzhi_bixin_cardIds = undefined
+        addLog(state, `【${getGeneralName(general)}】【笔心】本轮使用过的基本牌已全部除外，无可转化的基本牌`)
+        finishBixin(state, general)
+        resumeBixinPhase(state, general, ctx)
+        return
+    }
+    options.push({ action: 'decline', label: '放弃转化（手牌保留）' })
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
@@ -850,6 +888,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BIXIN, ((state, gener
             skillId: `${BIXIN}_basic`, skillName: '笔心',
             description: `选择将这些${entry.label}当哪一种基本牌使用`,
             options,
+            zhangzhi_bixin_phase: ctx.zhangzhi_bixin_phase,
         },
     })
     return
@@ -858,13 +897,16 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BIXIN, ((state, gener
 /** 笔心：选择基本牌种类 */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${BIXIN}_basic`, ((state, general, pending, data) => {
     const ctx = skillPendingCtx(pending, BIXIN)
-    state.pendingResponseQueue.shift()
     const action = data.action as string | undefined
     const basic = action === 'slash' ? BasicCardName.ATTACK
         : action === 'fire_slash' ? BasicCardName.FIRE_SLASH
             : action === 'thunder_slash' ? BasicCardName.THUNDER_SLASH
                 : action === 'peach' ? BasicCardName.PEACH
                     : action === 'wine' ? BasicCardName.WINE : undefined
+    if (basic && !bixinAvailableBasicChoices(state, general, ctx.zhangzhi_bixin_phase).some(o => o.action === action)) {
+        return { error: '【笔心】：你本轮使用过此基本牌（或此刻无法使用），不能再转化' }
+    }
+    state.pendingResponseQueue.shift()
     if (!basic) {
         const cards = general.zhangzhi_bixin_cardIds ?? []
         general.zhangzhi_bixin_cardIds = undefined
@@ -905,6 +947,43 @@ function resumeBixinPhase(state: GameState, general: GeneralInstance, ctx: Skill
     }
 }
 
+/** 笔心：把「声明类别」的询问推到队首（准备/结束/出牌阶段共用；选项只列未达次数上限的类别） */
+function pushBixinCategoryAsk(state: GameState, general: GeneralInstance, phase: 'prep' | 'end' | 'action'): void {
+    const options: Array<{ action: string; label: string }> = BIXIN_CATEGORIES
+        .filter(e => !bixinCategoryUsed(general, e.category))
+        .map(e => ({
+            action: e.action,
+            label: `声明${e.label}（${bixinDeclaredCount(general, e.category)}/${bixinDeclareLimit(general)}）`,
+        }))
+    options.push({ action: 'decline', label: '不发动' })
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: BIXIN, skillName: '笔心',
+            description: '声明一种牌的类别并摸牌，然后把该类别手牌当一张基本牌使用',
+            options,
+            zhangzhi_bixin_phase: phase,
+        },
+    })
+}
+
+/**
+ * 笔心（洗墨③后，stage>=3）：出牌阶段主动发动 —— 对应「任意需要使用基本牌的时候」。
+ * 把「声明类别」的询问推到队首，后续与准备/结束阶段的声明走同一处理器。
+ */
+registerSkillHandler(BIXIN, (state, general) => {
+    if (!hasSkill(general, BIXIN)) return { error: '你没有【笔心】' }
+    if ((general.zhangzhi_bixin_stage ?? 0) < 3) return { error: '【笔心】：洗墨第三次修改后才能在需要使用基本牌时发动' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.generals[state.activeGeneralIndex] !== general) {
+        return { error: '【笔心】只能在你的出牌阶段或需要使用基本牌时发动' }
+    }
+    if (BIXIN_CATEGORIES.every(e => bixinCategoryUsed(general, e.category))) {
+        return { error: '【笔心】：每种类别本局可声明次数已用完' }
+    }
+    pushBixinCategoryAsk(state, general, 'action')
+})
+
 /** 笔心：准备阶段询问（任意角色的准备阶段都能问，按洗墨进度收窄） */
 export function maybeBixinPrep(state: GameState, activeGeneral: GeneralInstance): boolean {
     let pushed = false
@@ -912,16 +991,7 @@ export function maybeBixinPrep(state: GameState, activeGeneral: GeneralInstance)
     for (const g of state.generals) {
         if (!g.alive) continue
         if (!bixinAllowedAt(g, 'prep', indexOfGeneral(state, g) === activeIdx)) continue
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: indexOfGeneral(state, g),
-            context: {
-                skillId: BIXIN, skillName: '笔心',
-                description: '声明一种牌的类别并摸牌，然后把该类别手牌当一张基本牌使用',
-                options: BIXIN_CATEGORIES.map(e => ({ action: e.action, label: `声明${e.label}` })),
-                zhangzhi_bixin_phase: 'prep',
-            },
-        })
+        pushBixinCategoryAsk(state, g, 'prep')
         pushed = true
     }
     return pushed
@@ -934,16 +1004,7 @@ export function maybeBixinEnd(state: GameState, activeGeneral: GeneralInstance):
     for (const g of state.generals) {
         if (!g.alive) continue
         if (!bixinAllowedAt(g, 'end', indexOfGeneral(state, g) === activeIdx)) continue
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: indexOfGeneral(state, g),
-            context: {
-                skillId: BIXIN, skillName: '笔心',
-                description: '声明一种牌的类别并摸牌，然后把该类别手牌当一张基本牌使用',
-                options: BIXIN_CATEGORIES.map(e => ({ action: e.action, label: `声明${e.label}` })),
-                zhangzhi_bixin_phase: 'end',
-            },
-        })
+        pushBixinCategoryAsk(state, g, 'end')
         pushed = true
     }
     return pushed

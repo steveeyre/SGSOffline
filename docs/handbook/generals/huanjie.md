@@ -3,7 +3,7 @@ schema: 3
 id: huanjie
 name: 桓阶
 status: auto-draft
-sourceHash: 8ab1c1f2cc6d985bbe0e30f739e6a7ac1f7a1adc92a739219067f606b625b1f4
+sourceHash: fbbd23fc82a6f898c44a60badd464f87af2528142927392aaf0abb7483484459
 guideCovers: ["定位与运行逻辑","给牌目标·谏立","发动时机·谏立","转化优先级·清政","补牌分配·清政"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","给牌目标·谏立","发动时机·谏�
 - 审校优先级：8（长文本技能：清政）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`8ab1c1f2cc6d`
+- 本文件源哈希：`fbbd23fc82a6`
 - 同族其他技能组（技能组不同，不合并）：[势桓阶（huanjie_shi）](../generals/huanjie_shi.md)
 
 - 体力/性别/势力：3 / male / wei

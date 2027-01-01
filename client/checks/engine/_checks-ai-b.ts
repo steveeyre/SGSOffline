@@ -35,7 +35,7 @@ import { aiPlayOne } from '../../src/engine/local-ai-play'
 import { slashDamageAgainst } from '../../src/engine/ai-forecast'
 import { aiState } from '../../src/engine/local-ai-state'
 import { roleFitOf, deployRoleTerm, ROLE_FIT_WEIGHT } from '../../src/engine/ai-draft'
-import { rolesOf } from '../../src/engine/general-meta'
+import { archetypeOf } from '../../src/engine/general-archetypes'
 import { blockedByKongcheng, blockedByWeimu, fendiDodgeLimit, immuneToCardsView, negateOptions, pickDodge, pickSlash, pickYiliePair } from '../../src/engine/ai-respond-helpers'
 import { pickSharedTarget } from '../../src/engine/ai-respond-helpers'
 import { isRedCard } from '../../src/engine/card-utils'
@@ -1068,18 +1068,13 @@ console.log('[数值配置]')
 
 console.log('[选将表一致性]')
 {
-    // 抓将分两处取值：定位 / 布阵。两表各自维护，新增武将很容易只补一处；
-    // 而 rolesOf 缺省返回 ['core']，没登记的武将会被静默当成核心——
-    // 这里守「不错键」与「缺口不恶化」。
+    // 布阵表只登记偏离流派默认投影的覆盖条目，新增武将很容易拼错键；
+    // 这里守「不错键」与「缺口不恶化」（武将缺流派时 positionRoleOf 会落到 card 兜底）。
     const audit = auditGeneralTables()
-    check('定位表没有错键', audit.roles.extra.length === 0, audit.roles.extra.slice(0, 5))
     check('布阵表没有错键', audit.position.extra.length === 0, audit.position.extra.slice(0, 5))
-    // 缺口是待补技术债（这些武将还没有定位数据），守的是不要变多：
-    // 新增武将忘了登记会直接把这两条打红。布阵表的缺口口径是「既无覆盖条目、
-    // 也无 GENERAL_ROLES 主定位」——覆盖表自 2026-12-09 起不再全量登记。
-    check('定位表缺口不扩大', audit.roles.missing.length <= 129, audit.roles.missing.length)
+    // 流派大类覆盖全池，布阵缺口应为 0；新增武将忘了归类会直接把这条打红。
     check('布阵表缺口不扩大', audit.position.missing.length === 0, audit.position.missing)
-    check('选将两表 schema 一致（定位值合法/无空数组/位置职责合法）',
+    check('选将布阵表 schema 一致（位置职责合法）',
         audit.schema.length === 0, audit.schema.slice(0, 5))
 }
 
@@ -1125,23 +1120,22 @@ console.log('[技能权重覆盖]')
 console.log('[主帅角色先验]')
 {
     // roleFitOf 的 COMMANDER_FIT 是主帅适性的第二层（第一层是标签位置分）。
-    // 守三件事：表里没有拼错的 id、派生出来的 support/tank 真的进了主帅适性、权重确实参与布阵。
+    // 守三件事：表里没有拼错的 id、流派派生的辅守将真的进了主帅适性、权重确实参与布阵。
     // 定位改由流派派生后（data-general-calibration.md），不再要求给每名辅助/盾将手写 COMMANDER_FIT，
-    // 但派生若没落到 roleFitOf 上就等于白派生，所以改成查「拿到加成」而不是「有表项」。
+    // 但流派若没落到 roleFitOf 上就等于白派生，所以改成查「拿到加成」而不是「有表项」。
     const brawl = new Set(BRAWL_POOL_IDS)
     const derivedNoFit = GENERALS
         .filter((g) => brawl.has(g.id) && COMMANDER_FIT[g.id] === undefined)
         .filter((g) => {
-            const roles = rolesOf(g.id)
-            if (!roles.includes('support') && !roles.includes('tank')) return false
+            const category = archetypeOf(g.id)?.category
+            if (category !== '辅助' && category !== '回复' && category !== '防御') return false
             const floor =
-                (roles.includes('support') ? 8 : 0) +
-                (roles.includes('tank') ? 6 : 0) -
-                (roles.includes('damage') ? 6 : 0)
+                (category === '辅助' || category === '回复' ? 8 : 0) +
+                (category === '防御' ? 6 : 0)
             return roleFitOf(g, 'commander', Faction.COOL) < floor
         })
         .map((g) => g.id)
-    check('流派派生的辅助/盾将拿到主帅适性加成', derivedNoFit.length === 0,
+    check('流派派生的辅守将拿到主帅适性加成', derivedNoFit.length === 0,
         `${derivedNoFit.length}: ${derivedNoFit.slice(0, 8).join(',')}`)
 
     const knownIds = new Set(GENERALS.map((g) => g.id))

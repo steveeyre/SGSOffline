@@ -3,7 +3,7 @@ schema: 3
 id: chengong
 name: 陈宫 / 界陈宫
 status: auto-draft
-sourceHash: 9583ddb2b865a8d6644ba1d43b00ca5bbca2ed81432c6ad1f9c0aeb04fb64205
+sourceHash: 2e28e468f57a1792b79a0d323a7a04fb2790c46673f40ba59c4d169994e11bbf
 guideCovers: ["定位与运行逻辑","形态差异","给牌目标·明策","转化优先级·明策","卖血安全线·智迟"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","形态差异","给牌目标·明策","转
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`9583ddb2b865`
+- 本文件源哈希：`2e28e468f57a`
 - 同族其他技能组（技能组不同，不合并）：[SP陈宫（chengong_sp）](../generals/chengong_sp.md)
 
 ### 成员一览

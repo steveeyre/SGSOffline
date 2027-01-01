@@ -8,6 +8,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
@@ -812,7 +813,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TIANFENG_MOU_XIAOJIE,
 
 // 记录每名角色最后使用的普通锦囊牌（供效竭使用）
 registerCardUsedHook((state, user, card, _targets) => {
-    if (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED) {
+    if (isSkillOrdinaryTrickCard(card)) {
         user.tianfengMouLastNormalTrick = String(card.name)
     }
 })
@@ -829,13 +830,14 @@ registerSlashSettledHook((state, card) => {
                     options: [
                         { action: 'trick', label: `视为使用【${last}】` },
                         { action: 'draw', label: '摸一张牌' },
+                        { action: 'decline', label: '不发动' },
                     ],
                     tianfeng_mou_xiaojie_last: last,
                     })
         } else {
             askSkill(state, general, ASK_XIAOJIE_RESOLVE, '效竭',
                 '此【杀】结算完毕：摸一张牌？', {
-                    options: [{ action: 'draw', label: '摸一张牌' }],
+                    options: [{ action: 'draw', label: '摸一张牌' }, { action: 'decline', label: '不发动' }],
                     tianfeng_mou_xiaojie_last: '',
                     })
         }

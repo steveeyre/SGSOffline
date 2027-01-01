@@ -96,7 +96,7 @@ export function confirmCaseEquipStoneAxe({
 
     // 造成伤害
     const killDamage = calcKillDamage(state, targetGeneral, saTarget)
-    dealDamage(state, targetGeneral, saTarget, killDamage, saCtx.attackCard?.id, slashDamageOpts(targetGeneral, saCtx.attackCard, state.weaponEnhance === true))
+    dealDamage(state, targetGeneral, saTarget, killDamage, saCtx.attackCard?.id, slashDamageOpts(targetGeneral, saCtx.attackCard, state.weaponEnhance === true, state))
     noteSlashTargetResolved(state, saCtx.attackCard)
     return
 }
@@ -142,7 +142,7 @@ export function confirmCaseEquipKylinBow({
     if (!kbTarget?.alive) {
         // 目标已死，直接造伤：询问里的 killDamage 只是预览，这里按当前局面重算
         const killDamage = calcKillDamage(state, targetGeneral, kbTarget, kbCtx.attackCard)
-        dealDamage(state, targetGeneral, kbTarget, killDamage, kbCtx.attackCard?.id, slashDamageOpts(targetGeneral, kbCtx.attackCard, state.weaponEnhance === true))
+        dealDamage(state, targetGeneral, kbTarget, killDamage, kbCtx.attackCard?.id, slashDamageOpts(targetGeneral, kbCtx.attackCard, state.weaponEnhance === true, state))
         return
     }
     state.pendingResponseQueue.unshift({
@@ -180,7 +180,7 @@ export function confirmCaseEquipKylinBowAuto({
     }
     // 询问里的 killDamage 只是预览：伤害在弃马后按当前局面重算，保证只消耗一次加成
     const killDamage = calcKillDamage(state, targetGeneral, kaTarget, kaCtx.attackCard)
-    dealDamage(state, targetGeneral, kaTarget, killDamage, kaCtx.attackCard?.id, slashDamageOpts(targetGeneral, kaCtx.attackCard, state.weaponEnhance === true))
+    dealDamage(state, targetGeneral, kaTarget, killDamage, kaCtx.attackCard?.id, slashDamageOpts(targetGeneral, kaCtx.attackCard, state.weaponEnhance === true, state))
     noteSlashTargetResolved(state, kaCtx.attackCard)
     return
 }

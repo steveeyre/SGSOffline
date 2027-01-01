@@ -5,10 +5,8 @@
  * 随机游标、trace 的静音与恢复由调用方（local-ai）通过注入实现，这样本模块
  * 不反向依赖 local-ai 的模块级可变状态。
  *
- * 名字：原文件名是 `ai-mcts.ts`，但内容早已不止 MCTS（类型基座 + 注入 +
- * 克隆 + 采样 + rollout + expectimax 都在这里，真正的 ISMCTS 树在 `ai-ismcts.ts`）。
- * 2026-12-09 改名 `ai-sim.ts`（审计 §4.2），导入路径全部同步；历史 `CHANGELOG`
- * 与 `docs/log/` 里的 `ai-mcts.ts` 是当时的文件名，保留不改。
+ * 名字：内容不只是 MCTS（类型基座 + 注入 + 克隆 + 采样 + rollout +
+ * expectimax 都在这里，真正的 ISMCTS 树在 `ai-ismcts.ts`）。
  */
 import {
     ActionUnitType,
@@ -22,7 +20,9 @@ import {
     isSpireVariant,
 } from 'sgsoffline-shared'
 import { checkGameOver, getActiveGeneral, getAttackRange } from './game-state'
-import type { PendingContext } from './pending-context'
+import { pendingCtx, type PendingContext } from './pending-context'
+import { isDeclineResponseData, pendingIsMandatory } from './ask-policy'
+import { forcedRespondPayload } from './ai-forced-respond'
 import { chooseActionUnit } from './turn-manager'
 import { cardUseInfo } from './legal-actions'
 import { getRandomCursor, setRandomCursor } from './rng'
@@ -224,18 +224,36 @@ export function finishRespond(state: GameState, playerId: string, payload: Recor
     let result = deps.handleRespond(state, playerId, payload)
     if (result && 'error' in result) {
         const ctx = pending?.context
+        const mandatory = !!pending && pendingIsMandatory(pendingCtx(pending))
         console.warn('[local-ai] 首个负载被拒绝，改发放弃', {
             type: pending?.type,
             skillId: ctx?.skillId,
             count: ctx?.count,
             error: result.error,
             payload,
+            mandatory,
         })
-        result = deps.handleRespond(state, playerId, { action: 'decline' })
-        if (result && 'error' in result) {
-            console.warn('[local-ai] 放弃也被拒绝，强制跳过以避免卡死', { type: pending?.type, error: result.error })
-            if (state.pendingResponseQueue[0] === pending) state.pendingResponseQueue.shift()
-            return true
+        if (pending && mandatory) {
+            // 方案 A：强制窗不接受放弃（引擎会再拒），改发一个合法强制应答
+            const forced = forcedRespondPayload(state, pending)
+            result = forced ? deps.handleRespond(state, playerId, forced) : result
+            if (result && 'error' in result) {
+                console.warn('[local-ai] 强制窗未找到合法应答，强制跳过以避免卡死', {
+                    type: pending.type,
+                    skillId: ctx?.skillId,
+                    error: result.error,
+                    forced,
+                })
+                if (state.pendingResponseQueue[0] === pending) state.pendingResponseQueue.shift()
+                return true
+            }
+        } else {
+            result = deps.handleRespond(state, playerId, { action: 'decline' })
+            if (result && 'error' in result) {
+                console.warn('[local-ai] 放弃也被拒绝，强制跳过以避免卡死', { type: pending?.type, error: result.error })
+                if (state.pendingResponseQueue[0] === pending) state.pendingResponseQueue.shift()
+                return true
+            }
         }
     }
     // 兜底：响应未推进任何状态（引擎侧异常分支）时强制跳过该 pending，避免单机卡死

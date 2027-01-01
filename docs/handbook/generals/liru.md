@@ -3,7 +3,7 @@ schema: 3
 id: liru
 name: 界李儒
 status: auto-draft
-sourceHash: 93503f76e6db4c5bec0fbbc6ef5c8580e2340e906bef6013c704d285ca9b3388
+sourceHash: 0236569efc6afd241a48c8091da4d51bd6ae977c3735db57c91774245ad598dc
 guideCovers: ["给牌目标·灭计","判定与控顶·灭计","卖血安全线·焚城","使用时机·焚城"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·灭计","判定与控顶·灭计","卖血安全线�
 - 审校优先级：15（变体（界）；长文本技能：灭计）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`93503f76e6db`
+- 本文件源哈希：`0236569efc6a`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

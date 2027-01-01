@@ -5,7 +5,7 @@
 import { GameState, SeatRole, type LogMeta } from 'sgsoffline-shared'
 import { getGeneralById } from './generals'
 import { inferLogMeta } from './log-meta'
-import { rolesOf } from './general-meta'
+import { archetypeOf } from './general-archetypes'
 import { tauntScore, tauntVector } from './ai-taunt'
 import { enemyRankScore } from './ai-policy'
 import { experimentOn, noteExperiment } from './ai-variant'
@@ -141,11 +141,13 @@ export function analyzeStrategy(state: GameState, playerId: string): StrategyVie
         noteExperiment('focus_finish_first')
     }
 
-    // 对手的核心：体力和手牌撑起来的那个，通常也是他们所有资源倾斜的对象
-    const carryScore = (e: { g: GeneralView; index: number }): number =>
-        e.g.hp * 3 + e.g.hand.length * 2 +
-        (rolesOf(e.g.generalId).includes('core') ? 8 : 0) +
-        (isLordRole(e.g.seatRole) ? 4 : 0)
+    // 对手的核心：体力和手牌撑起来的那个；流派按牌差/特殊视为资源核心
+    const carryScore = (e: { g: GeneralView; index: number }): number => {
+        const category = archetypeOf(e.g.generalId)?.category
+        return e.g.hp * 3 + e.g.hand.length * 2 +
+            (category === '牌差' || category === '特殊' ? 8 : 0) +
+            (isLordRole(e.g.seatRole) ? 4 : 0)
+    }
     let enemyCarryIndex = -1
     let carryBest = -Infinity
     for (const enemy of enemies) {

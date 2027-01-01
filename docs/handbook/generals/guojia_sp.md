@@ -3,7 +3,7 @@ schema: 3
 id: guojia_sp
 name: SP郭嘉
 status: auto-draft
-sourceHash: 1ee4cceec85665e17c99a9fde133ea71051a0c28a83a8ab0190bf89826455c8d
+sourceHash: fb1dc835adfac3d7b4d74b7a3c24cb8c750d7fe7c46521f57541b29acee5c859
 guideCovers: ["代价取舍","补牌分配"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍","补牌分配"]
 - 审校优先级：11（变体（SP）；长文本技能：先谋）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`1ee4cceec856`
+- 本文件源哈希：`fb1dc835adfa`
 - 同族其他技能组（技能组不同，不合并）：[郭嘉 / 界郭嘉（guojia）](../generals/guojia&guojia_jie.md)、[谋郭嘉（guojia_mou）](../generals/guojia_mou.md)
 
 - 体力/性别/势力：3 / male / wei

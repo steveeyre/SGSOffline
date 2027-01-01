@@ -3,7 +3,7 @@ schema: 3
 id: zhanghe_xing
 name: 星张郃
 status: auto-draft
-sourceHash: 8de99883215df1009176d762bd9dd2fe10b716fec53620f8a919b64ec0ef5e41
+sourceHash: cd9ee89c72d0d26b9d125f6f001db4e0234b34ed58033eb547d91c0c4e86f5a2
 guideCovers: ["卖血安全线·知略","转化优先级·知略"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·知略","转化优先级·知略"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`8de99883215d`
+- 本文件源哈希：`cd9ee89c72d0`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

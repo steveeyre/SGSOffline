@@ -13,6 +13,7 @@
  */
 import { Card, CardCategory, CardSuit, GameState, GeneralInstance, TrickType } from 'sgsoffline-shared'
 import { addLog, isSlashLikeCard } from '../game-state'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { getGeneralName } from '../generals'
 import { hasSkill } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -27,8 +28,7 @@ export function luanzhanMarksOf(general: GeneralInstance): number {
 export function luanzhanCardApplies(general: GeneralInstance, card: Card): boolean {
     if (!hasSkill(general, LUANZHAN)) return false
     if (isSlashLikeCard(card)) return true
-    return card.category === CardCategory.TRICK
-        && card.trickType !== TrickType.DELAYED
+    return isSkillOrdinaryTrickCard(card)
         && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)
 }
 

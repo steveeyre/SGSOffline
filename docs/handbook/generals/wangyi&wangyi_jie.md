@@ -3,7 +3,7 @@ schema: 3
 id: wangyi
 name: 王异 / 界王异
 status: auto-draft
-sourceHash: cf4ae8b316785abcd398cee982f12041a204e61257081590bf98448b1c42cb47
+sourceHash: fc0103b5e7f03dbe1c7c57abc749f72dc6acf7ebd79a7cc54dca283735c71046
 guideCovers: ["形态差异","卖血安全线·贞烈","代价取舍·贞烈","给牌目标·秘计"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·贞烈","代价取舍·贞烈","�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`cf4ae8b31678`
+- 本文件源哈希：`fc0103b5e7f0`
 
 ### 成员一览
 

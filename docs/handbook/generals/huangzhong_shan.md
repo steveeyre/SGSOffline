@@ -3,7 +3,7 @@ schema: 3
 id: huangzhong_shan
 name: 闪黄忠
 status: auto-draft
-sourceHash: 926938d87c51f5be6f71420beb8ef041a96daf7675ac4f0bdd58a4be5aabcbfd
+sourceHash: b04e6d181903bf8a5f224bed1faffa39a16eb656a72285729e597d301846efff
 guideCovers: ["使用时机·摧锋","转化优先级·摧锋","使用时机·登难","转化优先级·登难","卖血安全线·献馘"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·摧锋","转化优先级·摧锋","使用时机·�
 - 审校优先级：16（变体（闪）；无检查引用：献馘）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`926938d87c51`
+- 本文件源哈希：`b04e6d181903`
 - 同族其他技能组（技能组不同，不合并）：[界黄忠（huangzhong_jie）](../generals/huangzhong_jie.md)
 
 - 体力/性别/势力：4 / male / shu

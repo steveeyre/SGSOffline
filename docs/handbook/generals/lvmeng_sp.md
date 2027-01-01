@@ -3,7 +3,7 @@ schema: 3
 id: lvmeng_sp
 name: SP吕蒙
 status: auto-draft
-sourceHash: c07587af7dc0213d68dac368fb4fa61f5437381b73a114b1802e240e60ed7e3f
+sourceHash: 83d9560b7af63c9a4402e68c7b4026759da648090cb96b0b38d31c6c91d33f98
 guideCovers: ["发动时机·克己","代价取舍·克己","发动时机·博图","使用时机·揭江","发动时机·揭江"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·克己","代价取舍·克己","发动时机·博�
 - 审校优先级：16（变体（SP）；无检查引用：克己）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`c07587af7dc0`
+- 本文件源哈希：`83d9560b7af6`
 - 同族其他技能组（技能组不同，不合并）：[谋吕蒙（lvmeng_mou）](../generals/lvmeng_mou.md)、[界吕蒙（lvmeng_jie）](../generals/lvmeng_jie.md)
 
 - 体力/性别/势力：4 / male / wu

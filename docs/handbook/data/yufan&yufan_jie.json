@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1c1275a013d808a09a1eadbda3ec638c83c5d4edf5087cc4938e5eeb2878a7bd",
+  "sourceHash": "03b4421c73047f0300300835a2d2552aa6a73a3c8ddf5b4e5f48aa51aef295ad",
   "group": {
     "id": "yufan",
     "name": "虞翻 / 界虞翻",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ba2f1854aeabb3bf09f7cc605d3d23cb1a2c669c529ff6cca78355f18438374a",
+      "sourceHash": "3645a93d81a7130be4e0b46e2d2406d9816a3e5499eadc57c2bc021ec842f56f",
       "general": {
         "id": "yufan",
         "name": "虞翻",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -77,6 +77,10 @@
               {
                 "file": "checks/engine/_checks-skills-1b.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ai.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -139,7 +143,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 10,
+        "implRefs": 9,
         "aiRefs": 1,
         "checkRefs": 7,
         "implFiles": [
@@ -149,7 +153,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 3
+            "count": 2
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -259,7 +263,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "76eb448be47832103a06007ccc0d84d14f1d02956b59a3589df394e524cf71ef",
+      "sourceHash": "f638563de3eae10edc91117b3a5b19178d30e818c29509d29bec6c360f914493",
       "general": {
         "id": "yufan_jie",
         "name": "界虞翻",
@@ -293,7 +297,7 @@
             "baseOnlyImplRefs": 3,
             "implRefs": 7,
             "aiRefs": 4,
-            "checkRefs": 17,
+            "checkRefs": 20,
             "registered": false,
             "implFiles": [
               {
@@ -323,6 +327,10 @@
               {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 4
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ai.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
@@ -393,7 +401,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 5,
+        "implRefs": 4,
         "aiRefs": 2,
         "checkRefs": 7,
         "implFiles": [
@@ -403,7 +411,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -571,7 +579,7 @@
             "baseOnlyImplRefs": 3,
             "implRefs": 7,
             "aiRefs": 4,
-            "checkRefs": 17,
+            "checkRefs": 20,
             "registered": false,
             "implFiles": [
               {
@@ -603,6 +611,10 @@
                 "count": 4
               },
               {
+                "file": "checks/engine/_checks-ai-strategy-ai.ts",
+                "count": 3
+              },
+              {
                 "file": "checks/engine/_variant-text-data.ts",
                 "count": 2
               }
@@ -629,7 +641,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 3,
             "aiRefs": 2,
-            "checkRefs": 6,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -655,6 +667,10 @@
               {
                 "file": "checks/engine/_checks-skills-1b.ts",
                 "count": 5
+              },
+              {
+                "file": "checks/engine/_checks-ai-strategy-ai.ts",
+                "count": 3
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",

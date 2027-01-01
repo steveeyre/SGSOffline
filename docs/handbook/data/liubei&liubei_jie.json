@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "b9c14b8b264ddb6db1ef067ff855f8ce7b1e042ca2e1b195c7cfa6e10b825ab1",
+  "sourceHash": "d6ebff79285f1ec6131cb7f6c4a2c9d20ec5ff41b57834f1dff844c3f0a04761",
   "group": {
     "id": "liubei",
     "name": "刘备 / 界刘备",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d58e4228b50a6f29d7ae48d0b1ff3f1969ad77ee22f4e3aa723a5c18073318b4",
+      "sourceHash": "69402f71da65798233509bfa9c8a74eb08a8fadca14fd40a0cff5bdb16eb27bb",
       "general": {
         "id": "liubei",
         "name": "刘备",
@@ -201,9 +201,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 42,
+        "implRefs": 41,
         "aiRefs": 3,
-        "checkRefs": 743,
+        "checkRefs": 750,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -243,7 +243,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 20
+            "count": 19
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -386,7 +386,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "8bc752c8ed3fc8e6dc407a47be286e07f4583ca9303599cb34617a2114d2f3db",
+      "sourceHash": "7d671d69635f0bdf8c649f6dc1f1940080942d21b342d25ef8002001843f302a",
       "general": {
         "id": "liubei_jie",
         "name": "界刘备",
@@ -610,7 +610,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 7,
+        "implRefs": 6,
         "aiRefs": 3,
         "checkRefs": 17,
         "implFiles": [
@@ -620,7 +620,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/general-tags.ts",

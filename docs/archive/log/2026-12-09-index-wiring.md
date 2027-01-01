@@ -999,6 +999,6 @@ node .batch/p2-attr-apply.mjs    # 全仓替换 src / checks / shared/src（128 
 
 ## 相关文档
 
-- 认知成本体检（上游，§3 P2-①）：[2026-12-08-onboarding-review.md](2026-12-08-onboarding-review.md)
-- 结构与依赖债：[2026-12-07-engine-structure-review.md](2026-12-07-engine-structure-review.md)
-- 守卫实现：[../../client/checks/repo/_skill-map-check.ts](../../client/checks/repo/_skill-map-check.ts)
+- 认知成本体检（上游，§3 P2-①）：[2026-12-08-onboarding-review.md](./2026-12-08-onboarding-review.md)
+- 结构与依赖债：[2026-12-07-engine-structure-review.md](./2026-12-07-engine-structure-review.md)
+- 守卫实现：[../../client/checks/repo/_skill-map-check.ts](../../../client/checks/repo/_skill-map-check.ts)

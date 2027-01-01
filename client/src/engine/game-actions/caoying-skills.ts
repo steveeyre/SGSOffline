@@ -15,7 +15,7 @@ import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { resolveSkillX } from './skill-x'
 import {
-    currentPhaseKey, hasCardInArea, hasSkill, isLimitedSkillSpent,
+    currentPhaseKey, hasCardInArea, hasCardInHandOrEquip, hasSkill, isLimitedSkillSpent,
     indexOfGeneral, recoverHp, tryResetChain,
 } from './base'
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, loseHp } from './damage'
@@ -370,7 +370,7 @@ export function maybeXingshangOnDeath(state: GameState, dying: GeneralInstance):
     for (const owner of state.generals) {
         if (!owner.alive || owner === dying) continue
         if (!hasSkill(owner, 'caoying_xingshang')) continue
-        if (!hasCardInArea(dying)) continue
+        if (!hasCardInHandOrEquip(dying)) continue
         if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'caoying_xingshang')) continue
         askSkill(state, owner, 'caoying_xingshang', '行殇',
             `获得【${getGeneralName(dying)}】的所有牌`, { caopi_jie_xingshang_targetIndex: indexOfGeneral(state, dying) }, false)
@@ -390,7 +390,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoying_xingshang', 
         dying.equip[slot] = undefined as any
         taken.push(card)
     }
-    taken.push(...dying.judgeZone.splice(0))
     taken.push(...dying.hand.splice(0))
     general.hand.push(...taken)
     addLog(state, `【${getGeneralName(general)}】【行殇】获得【${getGeneralName(dying)}】的${taken.length}张牌`)

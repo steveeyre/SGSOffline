@@ -317,7 +317,6 @@ function startZhanyanRound(state: GameState, general: GeneralInstance): void {
             skillId: `${ZHANYAN}_pick`,
             skillName: '绽炎',
             description: '弃置若干张与展示牌花色相同的手牌（至少一张；每张对展示此花色的角色各造成1点火焰伤害）',
-            mandatory: true,
             cardSelectOnActivate: true,
             minCards: 1,
             maxCards: candidates.length,

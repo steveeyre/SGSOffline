@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "01dd471e386701738aa9eae26b6d63e140ba4361ff2537f823c8a365736f2d39",
+  "sourceHash": "7ab0eafcdbbd4be017371116f59ad9d011461334256efee8df3976a277c7ad58",
   "group": {
     "id": "yuejin",
     "name": "乐进 / 界乐进",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e4f9908c731dd9006a510e6144cac446cb6f31975cb29797472d30996b727fc2",
+      "sourceHash": "3543db5a669db7b4620858e2629d65660feeebef8a9ea7307698f442508860ae",
       "general": {
         "id": "yuejin",
         "name": "乐进",
@@ -126,7 +126,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 34,
+        "implRefs": 33,
         "aiRefs": 1,
         "checkRefs": 10,
         "implFiles": [
@@ -136,10 +136,6 @@
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           },
           {
@@ -232,7 +228,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4c84ffa9c63689ac978d48058ca25b7cc695bf9ab8227b68cb2fe6868369596d",
+      "sourceHash": "327fdae28fbadbaea94ef9a2c88924f09de6b4c2810bf5d559eb51641e36042c",
       "general": {
         "id": "yuejin_jie",
         "name": "界乐进",
@@ -342,7 +338,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 2,
         "aiRefs": 1,
         "checkRefs": 3,
         "implFiles": [
@@ -352,10 +348,6 @@
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],

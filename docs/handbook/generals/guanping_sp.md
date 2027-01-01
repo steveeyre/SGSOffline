@@ -3,7 +3,7 @@ schema: 3
 id: guanping_sp
 name: SP关平
 status: auto-draft
-sourceHash: 0e8a0f469c1e761864514cfd19fe989252c1a16741bb68099d23a4d012bd1229
+sourceHash: 83a072025a32d0b575edfc0819d91ba920dee6069f4e2fd73a1cc79c223f5174
 guideCovers: ["代价取舍·龙吟","补牌分配·龙吟"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·龙吟","补牌分配·龙吟"]
 - 审校优先级：10（变体（SP）；无检查引用：义继）
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`0e8a0f469c1e`
+- 本文件源哈希：`83a072025a32`
 - 同族其他技能组（技能组不同，不合并）：[界关平（guanping_jie）](../generals/guanping_jie.md)
 
 - 体力/性别/势力：4 / male / shu

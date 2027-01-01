@@ -773,7 +773,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.unshift({
             type: ResponseType.TRICK_TARGET_CARD_PICK,
             targetGeneralIndex: indexOfGeneral(state, general),
-            context: { trickType: 'dismantle', targetIndex: pick, label: '卫戍' },
+            context: { trickType: 'dismantle', noJudge: true, targetIndex: pick, label: '卫戍' },
         })
         return
     },

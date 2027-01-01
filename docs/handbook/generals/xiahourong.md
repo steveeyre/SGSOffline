@@ -3,7 +3,7 @@ schema: 3
 id: xiahourong
 name: 夏侯荣
 status: auto-draft
-sourceHash: b38da74ec949998dc16e0daa549e4c252abce1317f46ae00ddc7b03fded46f8a
+sourceHash: 0c80406e5e530d0ec5e57ebbc0f1744585ea24afeacbd2edbce0870133c93547
 guideCovers: ["卖血安全线·奋剑","转化优先级·奋剑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·奋剑","转化优先级·奋剑"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：2 条操作逻辑
-- 本文件源哈希：`b38da74ec949`
+- 本文件源哈希：`0c80406e5e53`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

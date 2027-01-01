@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang
 name: 诸葛亮 / 界诸葛亮
 status: auto-draft
-sourceHash: ecede08628eebf18cc6cf064f4310a0caac5ebd8d8939b340c827bc5a63b55a8
+sourceHash: 2aea1d9ea3f082629f9edf8b4ddb80da31ba7af632140aa499aef919a548e4e3
 guideCovers: ["形态差异","判定与控顶·观星","发动时机·观星"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","判定与控顶·观星","发动时机·观星"]
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`ecede08628ee`
+- 本文件源哈希：`2aea1d9ea3f0`
 - 同族其他技能组（技能组不同，不合并）：[SP诸葛亮（zhugeliang_sp）](../generals/zhugeliang_sp.md)、[势诸葛亮（zhugeliang_shi）](../generals/zhugeliang_shi.md)
 
 ### 成员一览

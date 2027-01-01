@@ -14,7 +14,7 @@
  * 为什么单开一条：`budget:perf` 走 `--fast`（显式关掉搜索），只量规则计算，
  * 而玩家感受到的"卡死"恰恰来自被关掉的那部分。本条阈值是**现状护栏**：
  * 2026-12-11 实测慢步 p50 约 6.5s、单次最长 9.3s，先守住不倒退；
- * Worker 化与并行落地后再逐期收紧（见 docs/log/2026-12-11-smoothness-plan.md）。
+ * Worker 化与并行落地后再逐期收紧（见 docs/archive/log/2026-12-11-smoothness-plan.md）。
  *
  * 基线写在 `.batch/smooth-baseline.json`，每次跑都会打印与上次的差值。
  */

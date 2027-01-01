@@ -284,6 +284,17 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
             || (general.acquiredSkills ?? []).includes(skill.id)), [skills, general.acquiredSkills])
     const visibleTags = useMemo(() => tags, [tags])
 
+    // 同裳（向宠）：本轮与伙伴共享装备效果——自己没有装在槽位里时借用伙伴的
+    // （与引擎 effectiveWeaponOf / effectiveTreasureOf 同口径：自己的优先，没有才借）
+    const tsPartner = useMemo(() => {
+        if (general.tongshangPartner !== undefined) {
+            const p = gameState.generals[general.tongshangPartner]
+            return p?.alive ? p : undefined
+        }
+        const idx = generalIndex
+        return gameState.generals.find((g, i) => i !== idx && g.alive && g.tongshangPartner === idx)
+    }, [general, generalIndex, gameState.generals])
+
     const items = useMemo<RowItem[]>(() => {
         const out: RowItem[] = []
         for (const skill of visibleSkills) {
@@ -314,7 +325,9 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                     : skill.type === SkillType.AWAKENED ? 'awaken' : 'general',
             })
         }
-        if (general.equip.weapon?.name === 'zhangba_spear') {
+        const effWeapon = general.equip.weapon ?? tsPartner?.equip.weapon
+        const effTreasure = general.equip.treasure ?? tsPartner?.equip.treasure
+        if (effWeapon?.name === 'zhangba_spear') {
             out.push({
                 key: 'b:zhangba',
                 priority: BUTTON_PRIORITY,
@@ -329,8 +342,8 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
             })
         }
         // 木牛流马：扣置一张手牌 / 连同其下的牌移交给没有宝物的人 / 不选牌则为取回
-        if (general.equip.treasure?.name === 'muniu_liuma') {
-            const under = (general.equip.treasure as { underCards?: unknown[] }).underCards?.length ?? 0
+        if (effTreasure?.name === 'muniu_liuma') {
+            const under = (effTreasure as { underCards?: unknown[] }).underCards?.length ?? 0
             out.push({
                 key: 'b:muniu',
                 priority: BUTTON_PRIORITY,
@@ -360,7 +373,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
             })
         }
         return out
-    }, [visibleSkills, visibleTags, general, generalIndex, gameState, rogueMode, interactive])
+    }, [visibleSkills, visibleTags, general, generalIndex, gameState, rogueMode, interactive, tsPartner])
 
     // 折叠：按优先级从后往前收，直到放得下；主动技能按钮 priority 0，排在最后才被收
     const itemsKey = items.map((item) => item.key).join('|')

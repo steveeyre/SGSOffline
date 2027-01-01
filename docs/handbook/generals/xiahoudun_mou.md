@@ -3,7 +3,7 @@ schema: 3
 id: xiahoudun_mou
 name: 谋夏侯惇
 status: auto-draft
-sourceHash: 1d5d8faf5c58256179c3b18e5dca09846aaf936b447a6b4b24f263b5a1dba03a
+sourceHash: 3a234db23ad595de00fd32bd07aa575b821d6453e652ef6db33324c3b79b7b2d
 guideCovers: ["卖血安全线·刚烈","代价取舍·刚烈","代价取舍·清俭","补牌分配·清俭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·刚烈","代价取舍·刚烈","代价取舍·�
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`1d5d8faf5c58`
+- 本文件源哈希：`3a234db23ad5`
 - 同族其他技能组（技能组不同，不合并）：[夏侯惇 / 夏侯惇-竞（xiahoudun）](../generals/xiahoudun&xiahoudun_jing.md)
 
 - 体力/性别/势力：4 / male / wei

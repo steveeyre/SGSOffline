@@ -9,6 +9,7 @@ import { BasicCardName, Card, EquipSlot, Faction, GameState, SeatRole, TrickCard
 import { DECK_SIZE } from './deck-meta'
 import { PUBLIC_VALUE_FEATURES, publicValueFeatures } from './ai-value-public'
 import { isLordRole } from './lord-role'
+import { aiArmorCard } from './ai-equip'
 
 export const VALUE_FEATURES = [
     'bias',
@@ -126,16 +127,16 @@ export function valueFeatures(state: GameState, faction: Faction): number[] {
             if (g.hp <= 1) myLowHp++
             myWeakestHp = myWeakestHp === null ? g.hp : Math.min(myWeakestHp, g.hp)
             myPressure += Math.max(0, g.hand.length - Math.max(0, g.hp))
-            if (g.equip.armor) myArmor++
+            if (aiArmorCard(state, g)) myArmor++
         } else {
             foeMaxHp += g.maxHp
             if (g.hp <= 1) foeLowHp++
             foeWeakestHp = foeWeakestHp === null ? g.hp : Math.min(foeWeakestHp, g.hp)
             foePressure += Math.max(0, g.hand.length - Math.max(0, g.hp))
-            if (g.equip.armor) foeArmor++
+            if (aiArmorCard(state, g)) foeArmor++
         }
         if (isLordRole(g.seatRole)) {
-            const armor = g.equip.armor ? 1 : -1
+            const armor = aiArmorCard(state, g) ? 1 : -1
             if (mine) {
                 myCommanderHp += g.hp
                 myCommanderArmor = armor
@@ -409,7 +410,7 @@ export function leafScore(
             score += sign * g.hp * 10
             // 主帅的手牌就是下一轮的保命资源；裸装主帅更脆弱
             score += sign * Math.min(g.hand.length, 8) * 2
-            if (!g.equip.armor) score -= sign * 3
+            if (!aiArmorCard(state, g)) score -= sign * 3
         }
         score -= sign * g.judgeZone.filter(isDelayedInJudgeZone).length * 12
     }

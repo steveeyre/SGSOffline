@@ -3,7 +3,7 @@ schema: 3
 id: ganning_jie
 name: 界甘宁
 status: auto-draft
-sourceHash: 535391b61345656fc642a0eeba0a18746acd08ddc913ed821dabd4b99ca80f2b
+sourceHash: 1b7ce7e9cc1867f49aa20b4d3093b85f7a6221440bce93f7e624506c09d833de
 guideCovers: ["使用时机·奋威","发动时机·奇袭","代价取舍·奇袭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·奋威","发动时机·奇袭","代价取舍·奇�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`535391b61345`
+- 本文件源哈希：`1b7ce7e9cc18`
 - 同族其他技能组（技能组不同，不合并）：[甘宁（ganning）](../generals/ganning.md)、[SP甘宁（ganning_sp）](../generals/ganning_sp.md)、[神甘宁（ganning_shen）](../generals/ganning_shen.md)
 
 - 体力/性别/势力：4 / male / wu

@@ -3,7 +3,7 @@ schema: 3
 id: zhuhuan
 name: 界朱桓
 status: auto-draft
-sourceHash: 815f919c7edba0b8cf3686ad29392f5ef96577a2c160712af9f701e3b52423db
+sourceHash: a55c1acb09af09c6718ff60a0b164f38f3311513b445722c09ee30621331f60c
 guideCovers: ["补牌分配·平寇"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·平寇"]
 - 审校优先级：12（变体（界）；无检查引用：奋励）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`815f919c7edb`
+- 本文件源哈希：`a55c1acb09af`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

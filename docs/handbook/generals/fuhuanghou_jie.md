@@ -3,7 +3,7 @@ schema: 3
 id: fuhuanghou_jie
 name: 界伏皇后
 status: auto-draft
-sourceHash: 5ecab0f2cc385ed36b21a5cdca4ef38904020b814c79a37fcfb3981791b5f1d9
+sourceHash: 718c02670dd5c47c411fab045d674bdd3132cacf3f00612bb2a0f9185c57f844
 guideCovers: ["转化优先级·惴恐","给牌目标·求援"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·惴恐","给牌目标·求援"]
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`5ecab0f2cc38`
+- 本文件源哈希：`718c02670dd5`
 - 同族其他技能组（技能组不同，不合并）：[SP伏皇后（fuhuanghou_sp）](../generals/fuhuanghou_sp.md)
 
 - 体力/性别/势力：3 / female / qun

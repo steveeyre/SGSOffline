@@ -426,8 +426,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caopi_jie_fangzhu_discard',
 // 界曹丕 · 行殇
 // ═════════════════════════════════════════════════════════════
 
+// 判定区的牌不属于该角色，「其所有牌」只含手牌 + 装备区
 const deadAreaCards = (dying: GeneralInstance): Card[] => {
-    const cards: Card[] = [...dying.hand, ...dying.judgeZone]
+    const cards: Card[] = [...dying.hand]
     for (const card of Object.values(dying.equip)) if (card) cards.push(card)
     return cards
 }
@@ -443,6 +444,7 @@ export function maybeCaopiXingshangOnDeath(state: GameState, dying: GeneralInsta
                 ? [{ action: 'take', label: `获得其${cardCount}张牌` }]
                 : []),
             { action: 'heal', label: '回复1点体力' },
+            { action: 'decline', label: '不发动' },
         ]
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -484,8 +486,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_xingshang'
         const slot = (Object.keys(dying.equip) as (keyof typeof dying.equip)[])
             .find(k => dying.equip[k]?.id === id)
         if (slot) { const card = dying.equip[slot]!; dying.equip[slot] = undefined; kept.push(card); continue }
-        const jIdx = dying.judgeZone.findIndex(c => c.id === id)
-        if (jIdx >= 0) { kept.push(dying.judgeZone.splice(jIdx, 1)[0]); continue }
         const dIdx = state.discard.findIndex(c => c.id === id)
         if (dIdx >= 0) kept.push(state.discard.splice(dIdx, 1)[0])
     }

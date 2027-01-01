@@ -41,6 +41,7 @@ import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPh
 import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { cardLegalTargets } from '../legal-actions'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import './damage'
 import './damage'
 import './dying'
@@ -791,10 +792,11 @@ export function respondSkillChooseTarget(
                 skillId: 'guanqiujian_zhengrong',
                 skillName: '征荣',
                 trickType: 'zhengrong',
+                noJudge: true,
                 targetIndex: singleIdx,
                 label: '征荣',
                 guanqiujian_zhengrong_owner: state.generals.indexOf(targetGeneral),
-                description: `选择【${getGeneralName(zrVictim)}】区域内的一张牌置于你的武将牌上`,
+                description: `选择【${getGeneralName(zrVictim)}】手牌或装备区的一张牌置于你的武将牌上`,
             },
         })
         return
@@ -1077,7 +1079,8 @@ export function respondSkillChooseTarget(
         const zdFirst = zdPicks[0]
         const zdVictim = state.generals[zdFirst]
         if (!zdVictim?.alive) return
-        const zdPool = [...zdVictim.hand, ...Object.values(zdVictim.equip).filter((c): c is Card => !!c), ...(zdVictim.judgeZone ?? [])]
+        // 判定区的牌不属于该角色：「获得其一张牌」只含手牌 + 装备区
+        const zdPool = [...zdVictim.hand, ...Object.values(zdVictim.equip).filter((c): c is Card => !!c)]
         if (zdPool.length === 0) return
         askPickCard(state, targetGeneral, 'zhaoyun_zhaduo_pick', '诈夺',
             `选择获得【${getGeneralName(zdVictim)}】的一张牌`, {
@@ -1406,6 +1409,7 @@ export function respondSkillChooseTarget(
             targetGeneralIndex: state.generals.indexOf(targetGeneral),
             context: {
                 trickType: 'dismantle',
+                noJudge: true,
                 targetIndex: singleIdx,
                 label: '旋风',
                 lingtong_xuanfeng_remaining: Math.max(1, (ctx.remaining as number) ?? 2),
@@ -1548,8 +1552,8 @@ export function respondSkillPickCard(
         const zdPickVictim = state.generals[zdPickTargetIdx]
         const zdCardId = ids[0] ?? ''
         if (!zdPickVictim?.alive || !zdCardId) return { error: '请选择获得其一张牌' }
-        const zdPoolAll = [...zdPickVictim.hand, ...Object.values(zdPickVictim.equip).filter((c): c is Card => !!c), ...(zdPickVictim.judgeZone ?? [])]
-        if (!zdPoolAll.some(c => c.id === zdCardId)) return { error: '选择的牌不在其区域内' }
+        const zdPoolAll = [...zdPickVictim.hand, ...Object.values(zdPickVictim.equip).filter((c): c is Card => !!c)]
+        if (!zdPoolAll.some(c => c.id === zdCardId)) return { error: '选择的牌不在其手牌或装备区' }
         state.pendingResponseQueue.shift()
         const zdGot = gainCardByIdFrom(state, targetGeneral, zdPickVictim, zdCardId)
         if (!zdGot) return { error: '选择牌已不在其区域内' }
@@ -1558,11 +1562,11 @@ export function respondSkillPickCard(
         const zdAll = (ctx.zhaoyun_zhaduo_pick_all as number[] | undefined) ?? [zdPickTargetIdx]
         const zdNextIdx = zdRemaining.find((i) => {
             const v = state.generals[i]
-            return !!v?.alive && (v.hand.length > 0 || Object.values(v.equip).some(Boolean) || (v.judgeZone?.length ?? 0) > 0)
+            return !!v?.alive && (v.hand.length > 0 || Object.values(v.equip).some(Boolean))
         })
         if (zdNextIdx !== undefined) {
             const zdNextVictim = state.generals[zdNextIdx]
-            const zdNextPool = [...zdNextVictim.hand, ...Object.values(zdNextVictim.equip).filter((c): c is Card => !!c), ...(zdNextVictim.judgeZone ?? [])]
+            const zdNextPool = [...zdNextVictim.hand, ...Object.values(zdNextVictim.equip).filter((c): c is Card => !!c)]
             askPickCard(state, targetGeneral, 'zhaoyun_zhaduo_pick', '诈夺',
                 `选择获得【${getGeneralName(zdNextVictim)}】的一张牌`, {
                     count: 1, minCount: 1, mode: 'gain',
@@ -1611,7 +1615,7 @@ export function respondSkillPickCard(
         if (tieqiAttacker) {
             const tieqiDmg = calcKillDamage(state, tieqiAttacker, targetGeneral)
             dealDamage(state, tieqiAttacker, targetGeneral, tieqiDmg, ctx.attackCardId as string,
-                slashDamageOpts(tieqiAttacker, undefined))
+                slashDamageOpts(tieqiAttacker, undefined, false, state))
         }
         return
     }
@@ -3056,9 +3060,14 @@ function finishHuiyunRecast(state: GameState, owner: GeneralInstance | undefined
         if (si >= 0) {
             const hyRecast = user.hand.splice(si, 1)[0]
             enterDiscardPile(state, hyRecast)
-            const hyDrawn = drawForGeneral(state, user, 1)
-            user.hand.push(...hyDrawn)
-            addLog(state, `【${getGeneralName(user)}】【晖云】重铸${cardFullName(hyRecast)}`)
+            if (!drawAfterLoss(state, user, 1, {
+                mode: 'general',
+                log: `【${getGeneralName(user)}】【晖云】重铸${cardFullName(hyRecast)}`,
+            })) {
+                const hyDrawn = drawForGeneral(state, user, 1)
+                user.hand.push(...hyDrawn)
+                addLog(state, `【${getGeneralName(user)}】【晖云】重铸${cardFullName(hyRecast)}`)
+            }
         }
     }
 }

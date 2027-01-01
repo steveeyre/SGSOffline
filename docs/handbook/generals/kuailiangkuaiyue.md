@@ -3,7 +3,7 @@ schema: 3
 id: kuailiangkuaiyue
 name: 蒯良蒯越
 status: auto-draft
-sourceHash: fc369f1af86ecc25366f89dc343c3400a51883ed5d638a7d23aa14bf1cd95167
+sourceHash: c297c28acdb8eaf44f50cf6aba59071643bdb68dfdbd4a02271b37a67c5840e9
 guideCovers: ["补牌分配·荐降","发动时机·审时","代价取舍·审时"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·荐降","发动时机·审时","代价取舍·审�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`fc369f1af86e`
+- 本文件源哈希：`c297c28acdb8`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

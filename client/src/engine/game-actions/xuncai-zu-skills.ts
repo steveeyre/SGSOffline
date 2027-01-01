@@ -31,11 +31,14 @@ function startLieshi(state: GameState, general: GeneralInstance, data: { targetI
             skillName: '烈誓',
             description: '选择一项执行，然后令一名其他角色选择其余两项中的一项',
             // 手里没有【闪】/【杀】时对应项仍列出来，只置灰并说明原因（藏起来会让人以为只有一条路）
-            options: LIESHI_OPTIONS.map(o => (lieshiOptionUsable(general, o.action) ? o : {
-                ...o,
-                disabled: true,
-                disabledReason: lieshiDisabledReason(general, o.action),
-            })),
+            options: [
+                ...LIESHI_OPTIONS.map(o => (lieshiOptionUsable(general, o.action) ? o : {
+                    ...o,
+                    disabled: true,
+                    disabledReason: lieshiDisabledReason(general, o.action),
+                })),
+                { action: 'decline', label: '不发动' },
+            ],
             xuncai_zu_lieshi_ownerIndex: indexOfGeneral(state, general),
             ...(targetIndex !== undefined ? { xuncai_zu_lieshi_targetIndex: targetIndex } : {}),
         },

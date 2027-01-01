@@ -3,7 +3,7 @@ schema: 3
 id: sunqian
 name: 孙乾 / 界孙乾
 status: auto-draft
-sourceHash: 48724bd2deeec0507e9c566dbb8ba6afe6ae1338fabcd3a417ce36e0a05ac7d8
+sourceHash: 9755d47fee44a6f84cd21e682316f719b808009cf4eda66c25c8a9d091c33891
 guideCovers: ["形态差异","给牌目标·谦雅","使用时机·谦雅","转化优先级·说盟"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","给牌目标·谦雅","使用时机·谦雅","转�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`48724bd2deee`
+- 本文件源哈希：`9755d47fee44`
 
 ### 成员一览
 

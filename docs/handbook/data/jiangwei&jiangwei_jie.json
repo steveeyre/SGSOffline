@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "83f857f7a7306cb70d3d755b92f6fc73558683f3b1354d089f8b525e9a92f9a2",
+  "sourceHash": "201eb7c69a8b65684bd29f6551bf10f975353524f5ba9da1b499a29dab42908f",
   "group": {
     "id": "jiangwei",
     "name": "姜维 / 界姜维",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "23a48914b985842f405939f20d5d24483a165dd4a94ead76d679d40de5a83306",
+      "sourceHash": "8f374e4ad969cb8a4883e88c0d0983abdb184c45944369706ca746ca79dec4b6",
       "general": {
         "id": "jiangwei",
         "name": "姜维",
@@ -168,7 +168,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 32,
+        "implRefs": 30,
         "aiRefs": 4,
         "checkRefs": 28,
         "implFiles": [
@@ -193,15 +193,7 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           },
           {
@@ -219,6 +211,14 @@
           {
             "file": "src/engine/turn-end-phase.ts",
             "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 2
+          },
+          {
+            "file": "src/modes/Roguelike/roguelike-campaigns.ts",
+            "count": 7
           }
         ],
         "aiFiles": [
@@ -341,7 +341,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d01be82123b73bbf108c25e50576dd0f5e302a4df7c70cfd9f7c7699498270f2",
+      "sourceHash": "00184ababdbbfd8a8edf614eba782d623e01279614fb681fd3b594f9247094de",
       "general": {
         "id": "jiangwei_jie",
         "name": "界姜维",
@@ -505,7 +505,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 10,
+        "implRefs": 9,
         "aiRefs": 3,
         "checkRefs": 7,
         "implFiles": [
@@ -519,10 +519,6 @@
           },
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

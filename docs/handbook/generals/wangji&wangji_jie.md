@@ -3,7 +3,7 @@ schema: 3
 id: wangji
 name: 王基 / 界王基
 status: auto-draft
-sourceHash: 3381d879e70655decf870672a6e284b001e909ea6bc3169966c65b858f82d3a4
+sourceHash: d249ce08896109b9f1ec5fedc8040f1e09d42890f31e1132f75758af50b35ee4
 guideCovers: ["形态差异","代价取舍·奇制","补牌分配·奇制","代价取舍·进趋","补牌分配·进趋"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","代价取舍·奇制","补牌分配·奇制","代�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`3381d879e706`
+- 本文件源哈希：`d249ce088961`
 
 ### 成员一览
 
@@ -44,10 +44,10 @@ guideCovers: ["形态差异","代价取舍·奇制","补牌分配·奇制","代�
 
 - 界王基（wangji_jie） · `wangji_jie_qizhi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你使用牌指定目标后，你可以令你与一名非目标角色依次弃置一张牌，然后各摸一张牌。
-  - 引用：实现 11 处（`src/engine/game-actions/card-play.ts`×3、`src/engine/game-actions/wangji-jie-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×2 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-wangji-jie.ts`×3、`checks/engine/_checks-spec-optional-17.ts`×2、`checks/engine/_checks-spec-optional-41.ts`×2 等 4 个文件）；登记：否
+  - 引用：实现 11 处（`src/engine/game-actions/card-play.ts`×3、`src/engine/game-actions/wangji-jie-skills.ts`×3、`src/engine/ai-respond/skill-activate-confirm.ts`×2 等 6 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 11 处（`checks/engine/_checks-wangji-jie.ts`×5、`checks/engine/_checks-spec-optional-17.ts`×2、`checks/engine/_checks-spec-optional-41.ts`×2 等 4 个文件）；登记：否
 - 王基（wangji） · `wangji_qizhi`（被动技（passive）；使用牌时（on_use_card））
   - 权威描述：当你于回合内使用一张非装备牌指定目标后，你可以弃置不是此牌目标的一名角色的一张牌，然后该角色摸一张牌。
-  - 引用：实现 5 处（`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 4 处（`checks/engine/_checks-spec-optional-41.ts`×2、`checks/engine/_checks-wangji-jie.ts`×1、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/game-actions/card-play.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/respond-skill-activate.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-spec-optional-41.ts`×2、`checks/engine/_checks-wangji-jie.ts`×2、`checks/engine/_variant-text-data.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 进趋（wangji_jinqu）

@@ -6,7 +6,7 @@ import { KingdomSeal } from './KingdomSeal'
 import { GeneralPoolFilter, filterGeneralPool } from './GeneralPoolFilter'
 import { readStorageItem, safeStorage, writeStorageItem } from '../engine/storage-keys'
 import { announceOverlayOpen } from './overlay'
-import { rolesOf, type GeneralRole } from '../engine/general-meta'
+import { ARCHETYPE_CATEGORIES, archetypeOf, type ArchetypeCategory } from '../engine/general-archetypes'
 import './GeneralPicker.css'
 
 interface GeneralPickerProps {
@@ -19,15 +19,15 @@ interface GeneralPickerProps {
     onClose: () => void
 }
 
-/** 主定位分栏：默认只渲染一栏，避免点将弹窗一次铺满整个武将池 */
-const ROLE_TABS: ReadonlyArray<{ id: GeneralRole; label: string }> = [
-    { id: 'core', label: '核心' },
-    { id: 'damage', label: '输出' },
-    { id: 'tank', label: '防御' },
-    { id: 'support', label: '辅助' },
-    { id: 'control', label: '控制' },
-]
+/** 主分类分栏：直接使用 generals-tags 的流派大类（顺序同 ARCHETYPE_CATEGORIES），默认只渲染一栏，避免点将弹窗一次铺满整个武将池 */
+const CATEGORY_TABS: ReadonlyArray<{ id: ArchetypeCategory; label: string }> =
+    ARCHETYPE_CATEGORIES.map((c) => ({ id: c.category, label: c.category }))
 const PAGE_SIZE = 60
+
+/** 武将的流派大类；未归类的武将并入「特殊」，保证不会因缺流派从分栏里消失 */
+function categoryOf(generalId: string): ArchetypeCategory {
+    return archetypeOf(generalId)?.category ?? '特殊'
+}
 /** 记忆点将输入框上次的关键字（跨弹窗开关 / 页面刷新） */
 const PICKER_QUERY_KEY = 'sgsoffline.generalPicker.query'
 
@@ -36,18 +36,18 @@ function readPickerQuery(): string {
     return store ? (readStorageItem(store, PICKER_QUERY_KEY) ?? '') : ''
 }
 
-/** 点将弹窗：按武将主定位分栏，栏内按 generals.ts 定义顺序列出，支持姓名/技能检索 */
+/** 点将弹窗：按武将流派大类分栏，栏内按 generals.ts 定义顺序列出，支持姓名/技能检索 */
 export function GeneralPicker({ open, title, pool, usedIds, onPick, onClose }: GeneralPickerProps) {
     const [query, setQuery] = useState(readPickerQuery)
     const [kingdom, setKingdom] = useState('all')
-    const [role, setRole] = useState<GeneralRole>('core')
+    const [category, setCategory] = useState<ArchetypeCategory>('特殊')
     const [limit, setLimit] = useState(PAGE_SIZE)
     const { tooltip, onEnter, onMove, onLeave } = useTooltip(400)
-    const roleCounts = useMemo(() => {
-        const counts = new Map<GeneralRole, number>()
+    const categoryCounts = useMemo(() => {
+        const counts = new Map<ArchetypeCategory, number>()
         for (const g of pool) {
-            const primary = rolesOf(g.id)[0] ?? 'core'
-            counts.set(primary, (counts.get(primary) ?? 0) + 1)
+            const cat = categoryOf(g.id)
+            counts.set(cat, (counts.get(cat) ?? 0) + 1)
         }
         return counts
     }, [pool])
@@ -60,7 +60,7 @@ export function GeneralPicker({ open, title, pool, usedIds, onPick, onClose }: G
     useEffect(() => {
         if (!open) {
             setKingdom('all')
-            setRole('core')
+            setCategory('特殊')
             setLimit(PAGE_SIZE)
             return
         }
@@ -74,16 +74,16 @@ export function GeneralPicker({ open, title, pool, usedIds, onPick, onClose }: G
 
     useEffect(() => {
         setLimit(PAGE_SIZE)
-    }, [role, query, kingdom])
+    }, [category, query, kingdom])
 
     if (!open) return null
 
     const used = new Set(usedIds)
     const searching = query.trim().length > 0
-    const availableRoles = ROLE_TABS.filter((r) => (roleCounts.get(r.id) ?? 0) > 0)
-    const activeRole = (roleCounts.get(role) ?? 0) > 0 ? role : (availableRoles[0]?.id ?? role)
-    // 空搜索时只加载当前定位；输入关键词时跨全定位检索，避免“当前栏没有这个人”的误判
-    const scopedPool = searching ? pool : pool.filter((g) => (rolesOf(g.id)[0] ?? 'core') === activeRole)
+    const availableCategories = CATEGORY_TABS.filter((c) => (categoryCounts.get(c.id) ?? 0) > 0)
+    const activeCategory = (categoryCounts.get(category) ?? 0) > 0 ? category : (availableCategories[0]?.id ?? category)
+    // 空搜索时只加载当前流派；输入关键词时跨全流派检索，避免“当前栏没有这个人”的误判
+    const scopedPool = searching ? pool : pool.filter((g) => categoryOf(g.id) === activeCategory)
     const list = filterGeneralPool(scopedPool, query, kingdom)
     const shown = list.slice(0, limit)
 
@@ -102,23 +102,23 @@ export function GeneralPicker({ open, title, pool, usedIds, onPick, onClose }: G
                     />
                     <button className="btn btn-secondary gp-close" onClick={onClose}>关闭</button>
                 </div>
-                <div className="gp-roles" role="tablist" aria-label="按武将定位筛选">
-                    {availableRoles.map((r) => (
+                <div className="gp-roles" role="tablist" aria-label="按武将流派大类筛选">
+                    {availableCategories.map((c) => (
                         <button
-                            key={r.id}
+                            key={c.id}
                             role="tab"
-                            aria-selected={!searching && activeRole === r.id}
-                            className={`gp-role${!searching && activeRole === r.id ? ' active' : ''}`}
+                            aria-selected={!searching && activeCategory === c.id}
+                            className={`gp-role${!searching && activeCategory === c.id ? ' active' : ''}`}
                             onClick={() => {
                                 if (searching) setQuery('')
-                                setRole(r.id)
+                                setCategory(c.id)
                             }}
                         >
-                            {r.label}
-                            <span className="gp-role-count">{roleCounts.get(r.id) ?? 0}</span>
+                            {c.label}
+                            <span className="gp-role-count">{categoryCounts.get(c.id) ?? 0}</span>
                         </button>
                     ))}
-                    {searching && <span className="gp-role-note">正在全部定位中搜索</span>}
+                    {searching && <span className="gp-role-note">正在全部流派中搜索</span>}
                 </div>
                 <div className="gp-grid">
                     {shown.map((g) => {
@@ -150,7 +150,7 @@ export function GeneralPicker({ open, title, pool, usedIds, onPick, onClose }: G
                             </div>
                         )
                     })}
-                    {list.length === 0 && <div className="gp-empty">没有匹配的武将<br />清空搜索、切换势力或定位</div>}
+                    {list.length === 0 && <div className="gp-empty">没有匹配的武将<br />清空搜索、切换势力或流派</div>}
                     {shown.length < list.length && (
                         <button
                             className="btn btn-secondary gp-more"

@@ -3,7 +3,7 @@ schema: 3
 id: shixie
 name: 士燮
 status: auto-draft
-sourceHash: 10a50f0c6e0b36e6142e4f1156da0c4299fb03da7738b73f89376cd9af874ec6
+sourceHash: 8cd6c42144ff32987586942a18d3ee0419a999c9310613842f8eba775135417c
 guideCovers: ["定位与运行逻辑","补牌分配·避乱","使用时机·礼下"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","补牌分配·避乱","使用时机·礼�
 - 审校优先级：12（主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`10a50f0c6e0b`
+- 本文件源哈希：`8cd6c42144ff`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

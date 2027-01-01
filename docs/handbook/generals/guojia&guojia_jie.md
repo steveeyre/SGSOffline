@@ -3,7 +3,7 @@ schema: 3
 id: guojia
 name: 郭嘉 / 界郭嘉
 status: auto-draft
-sourceHash: 5377729a15aacbf4d3e6054de59c01e3075ef8e3691e111dd6d1129a0a9972b3
+sourceHash: f43f2612077fb2bc6c866f2f2576d5635002a47f5ccb21b0a9b67ebb356c62aa
 guideCovers: ["形态差异","给牌目标","卖血安全线"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","给牌目标","卖血安全线"]
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`5377729a15aa`
+- 本文件源哈希：`f43f2612077f`
 - 同族其他技能组（技能组不同，不合并）：[谋郭嘉（guojia_mou）](../generals/guojia_mou.md)、[SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
 
 ### 成员一览

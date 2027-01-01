@@ -3,7 +3,7 @@ schema: 3
 id: caoying
 name: 曹婴
 status: auto-draft
-sourceHash: 56ef4e58f76aba362277300318e6ebdd82ad291bb296d85dffd023dd637864af
+sourceHash: dd2bc348f6f02f4be0d34cccc212f6e7cab50118133d2ff8d339e2e463a4d882
 guideCovers: ["补牌分配·凌人"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·凌人"]
 - 审校优先级：8（长文本技能：凌人）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`56ef4e58f76a`
+- 本文件源哈希：`dd2bc348f6f0`
 
 - 体力/性别/势力：4 / female / wei
 - 将池：`brawl`

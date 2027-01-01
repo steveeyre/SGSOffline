@@ -15,6 +15,7 @@ import { predictDuel, evaluateAoe, aoeImmune } from './ai-forecast'
 import { isBlackCard, isSlashCard } from './card-utils'
 import { canCardTarget } from './legal-actions'
 import { armorIgnoredAgainst } from './ai-respond-helpers'
+import { aiArmorName, aiWeaponName } from './ai-equip'
 
 export interface LethalLine {
     /** 本回合手牌能兑现的最大单点伤害（含【酒】加成） */
@@ -63,8 +64,9 @@ export function lethalLine(
     // AI 在「已进入斩杀线」下却只剩摸牌可选（自对弈 seed 0 step 241、seed 5 step 195）。
     const armorIgnored = armorIgnoredAgainst(state, active, target)
     const slashLands = (card: Card): boolean => {
-        const armor = target.equip.armor?.name
-        const weapon = active.equip.weapon?.name
+        // 同裳共享：目标可能借伙伴的防具，攻击者也可能借伙伴的朱雀羽扇
+        const armor = aiArmorName(state, target)
+        const weapon = aiWeaponName(state, active)
         if (armor === EquipmentCardName.VINE && !armorIgnored) {
             const matches = card.name === BasicCardName.FIRE_SLASH
                 || card.name === BasicCardName.THUNDER_SLASH
@@ -80,10 +82,10 @@ export function lethalLine(
         && getAttackRange(active, target, state.generals).inRange) {
         let slashDamage = (opts.slashDamage ?? 1) + (opts.wineReady ? 1 : 0)
         // 白银狮子把大于 1 点的伤害压到 1；青釭剑无视防具时不压
-        if (target.equip.armor?.name === EquipmentCardName.SILVER_LION && slashDamage > 1
+        if (aiArmorName(state, target) === EquipmentCardName.SILVER_LION && slashDamage > 1
             && !armorIgnored) slashDamage = 1
         // 藤甲被火【杀】命中时火焰伤害 +1；无视防具时不加
-        if (target.equip.armor?.name === EquipmentCardName.VINE
+        if (aiArmorName(state, target) === EquipmentCardName.VINE
             && slashCard.name === BasicCardName.FIRE_SLASH
             && !armorIgnored) slashDamage += 1
         lethalIf('杀', slashDamage)
@@ -94,7 +96,7 @@ export function lethalLine(
         lethalIf('决斗', 1)
     }
     // 藤甲免疫南蛮/万箭的普通伤害；火攻是火焰伤害，穿藤甲反而更痛，单独判断
-    if (target.equip.armor?.name !== EquipmentCardName.VINE) {
+    if (aiArmorName(state, target) !== EquipmentCardName.VINE) {
         const aoe: Array<[string, string, 'slash' | 'dodge']> = [
             [TrickCardName.BARBARIANS, '南蛮入侵', 'slash'],
             [TrickCardName.ARROWS, '万箭齐发', 'dodge'],
@@ -124,7 +126,9 @@ export function lethalLine(
         const guess = guessHand(state, playerId, targetIndex)
         const guaranteed = [...knownSuits(state, targetIndex)].some((suit) => mySuits.has(suit))
         const chance = guaranteed ? 1 : guess.unknown === 0 ? 0 : 1 - Math.pow(1 - suitCover, guess.unknown)
-        if (chance >= 0.5) lethalIf('火攻', target.equip.armor?.name === EquipmentCardName.VINE ? 2 : 1)
+        if (chance >= 0.5) {
+            lethalIf('火攻', aiArmorName(state, target) === EquipmentCardName.VINE ? 2 : 1)
+        }
     }
     return { maxDamage, lethal: sources.length > 0, sources }
 }

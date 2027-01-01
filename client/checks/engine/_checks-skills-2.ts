@@ -254,7 +254,7 @@ console.log('[界徐庶：荐言]')
     gdMeng.goudeMask = 1
     triggerGoude(gd, gd.generals[0])
     const gdAsk = findPending(gd, 'mengda_goude')
-    check('苟得同势力执行过项后询问', !!gdAsk && (pendingCtx(gdAsk).options ?? []).length === 3, queue(gd))
+    check('苟得同势力执行过项后询问', !!gdAsk && (pendingCtx(gdAsk).options ?? []).filter((o: any) => o.action !== 'decline').length === 3, queue(gd))
     if (gdAsk) {
         gd.pendingResponseQueue = [gdAsk]
         handleRespond(gd, HUMAN_PLAYER_ID, { action: '2' } as any)
@@ -509,7 +509,8 @@ console.log('[界徐庶：荐言]')
     const pjXu = pj.generals[3]
     maybePingjian(pj, pjXu)
     const pjAsk = findPending(pj, 'xushao_pingjian')
-    const pjOptions = (pendingCtx(pjAsk).options ?? []) as { action: string; desc?: string }[]
+    const pjOptions = ((pendingCtx(pjAsk).options ?? []) as { action: string; desc?: string }[])
+        .filter((o) => o.action !== 'decline')
     check('评荐随机抽取三个技能', !!pjAsk && pjOptions.length === 3, pjOptions.map(o => o.action))
     // 悬停可读：候选是别的武将的技能，光给名字玩家选不明白（作者要求悬停展示技能详情）
     check('评荐的“获得”选项带技能原文',
@@ -817,7 +818,7 @@ console.log('[祖茂 / 蒋琬-竞]')
     runTurnStart(s)
     const jdAsk = findPending(s, 'zumao_juedi')
     check('绝地在准备阶段提供两个选项', !!jdAsk
-        && (pendingCtx(jdAsk).options as any[]).length === 2, queue(s))
+        && (pendingCtx(jdAsk).options as any[]).filter((o: any) => o.action !== 'decline').length === 2, queue(s))
     if (jdAsk) {
         s.pendingResponseQueue = [jdAsk]
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'draw' } as any)

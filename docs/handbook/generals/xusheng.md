@@ -3,7 +3,7 @@ schema: 3
 id: xusheng
 name: 徐盛
 status: auto-draft
-sourceHash: 6a880b0002c06c3fa1a3044e541337da56a72392fe20e1b8e8bb4d65a83fd31c
+sourceHash: c7c394033758eb65bdc8c4546951bdf2d5f5308e0ca103837a12698837b4b012
 guideCovers: ["给牌目标·破军","发动时机·破军"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·破军","发动时机·破军"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`6a880b0002c0`
+- 本文件源哈希：`c7c394033758`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

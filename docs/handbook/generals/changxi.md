@@ -3,7 +3,7 @@ schema: 3
 id: changxi
 name: 昌豨
 status: auto-draft
-sourceHash: e503b9b7e02d5b998b48abc2856afc3dc56524b402051750cee48dfb9bc0036e
+sourceHash: 2a3a3327710d8627d1301d0eae23d581dc98ccf28c085a5c74c738b91cbaa794
 ---
 
 # 昌豨（changxi）
@@ -16,7 +16,7 @@ sourceHash: e503b9b7e02d5b998b48abc2856afc3dc56524b402051750cee48dfb9bc0036e
 - 审校优先级：6（长文本技能：反侧）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`e503b9b7e02d`
+- 本文件源哈希：`2a3a3327710d`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

@@ -3,7 +3,7 @@ schema: 3
 id: jiangqin
 name: 蒋钦
 status: auto-draft
-sourceHash: 1e3945cad1ce4cf0d76a5bef874476956c52031fb4cf5fb5ca037b66cdcda408
+sourceHash: 4320b9766f2e36753ca7fd11a92936b1a8bc47a7cfc26332560d4a6185f0b378
 guideCovers: ["发动时机·尚义","代价取舍·尚义","代价取舍·俭衣"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·尚义","代价取舍·尚义","代价取舍·俭�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`1e3945cad1ce`
+- 本文件源哈希：`4320b9766f2e`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

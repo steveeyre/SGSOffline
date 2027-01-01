@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6c97ac5c1552fcc20907f5b2f87a7d5b447c448087eb7485b1d22af713d77f3e",
+  "sourceHash": "da88be1d48c3a4f3b1ca3fe09efd34467621080a6052554bd682c67cdd1624dd",
   "group": {
     "id": "fuqian",
     "name": "傅佥",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "2b50be6914f363994f302728c7c51e459d39307173d5c9f1799f373818da5d19",
+      "sourceHash": "fb1033b38a1e94187bd7d1dcd771336d59a6b3e6e06887f899fb487e9097e74b",
       "general": {
         "id": "fuqian",
         "name": "傅佥",
@@ -125,9 +125,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 39,
+        "implRefs": 38,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -154,10 +154,6 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
             "count": 1
           },
@@ -176,12 +172,20 @@
           {
             "file": "src/engine/turn-finish.ts",
             "count": 1
+          },
+          {
+            "file": "src/engine/turn-start-phase.ts",
+            "count": 1
           }
         ],
         "aiFiles": [],
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ex-tricks.ts",
             "count": 1
           },
           {

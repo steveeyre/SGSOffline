@@ -3,7 +3,7 @@ schema: 3
 id: huanggai_mou
 name: 谋黄盖
 status: auto-draft
-sourceHash: b5c2562b7078441b8d1f7a22494b946d5bbde7c7eb2baab9b9a4a0b7f06384ca
+sourceHash: 7d740817b9d487371df3afa5891ea352cb31ea4fe0d56cd03ba3f9df461165e0
 ---
 
 # 谋黄盖（huanggai_mou）
@@ -16,7 +16,7 @@ sourceHash: b5c2562b7078441b8d1f7a22494b946d5bbde7c7eb2baab9b9a4a0b7f06384ca
 - 审校优先级：9（变体（谋））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b5c2562b7078`
+- 本文件源哈希：`7d740817b9d4`
 - 同族其他技能组（技能组不同，不合并）：[黄盖（huanggai）](../generals/huanggai.md)、[界黄盖（huanggai_jie）](../generals/huanggai_jie.md)
 
 - 体力/性别/势力：4 / male / wu

@@ -19,7 +19,7 @@
 - 文件名调整：技能组卡与数据文件名包含组内全部武将 id（以 `&` 连接、无空格），便于按任意成员检索；旧短名文件（如 `guojia.md`、`xunyou_jie.md`）在生成时清理。
 - 通用逻辑扩充到 23 张：原 6 张（给牌、补牌、直伤、集火、留牌与防御、控制与拆牌）之外，新增过牌与牌差、杀与命中、多刀与连杀、锦囊使用、装备与距离、延时锦囊与判定、回复与生存、手牌管理与弃牌、卖血与受伤收益、转化与虚拟牌、响应与无懈、目标选择与队友协作、牌序与动作顺序、残局与斩杀、蓄爆与节奏、模式与主公技、技能发动与代价。武将卡按技能/流派/触发条件自动链接，并列出关联的已生成武将卡。
 - 作者规则按层级写入：`annotations/<generalId>.json`（形态）/ `annotations/groups/<groupId>.json`（技能组共用）/ `annotations/common/<topic>.json`（通用逻辑）。
-- 设计口径见 [docs/design/ai-general-handbook.md](../design/ai-general-handbook.md)。
+- 设计口径见 [docs/design/ai-general-handbook.md](../../design/ai-general-handbook.md)。
 
 ## 验证
 

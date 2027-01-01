@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "ecede08628eebf18cc6cf064f4310a0caac5ebd8d8939b340c827bc5a63b55a8",
+  "sourceHash": "2aea1d9ea3f082629f9edf8b4ddb80da31ba7af632140aa499aef919a548e4e3",
   "group": {
     "id": "zhugeliang",
     "name": "诸葛亮 / 界诸葛亮",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c634cd21697168946be5b76ff4b0be6d31c703d6c83ffb887b961feb578312a2",
+      "sourceHash": "aa58c22d36c47909d22c101c02f581119cb1eb3771cc8370b2e2d24a665c6847",
       "general": {
         "id": "zhugeliang",
         "name": "诸葛亮",
@@ -189,7 +189,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 20,
+        "implRefs": 19,
         "aiRefs": 2,
         "checkRefs": 34,
         "implFiles": [
@@ -223,7 +223,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 4
+            "count": 3
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -361,7 +361,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0cc85db3011e3c8d7cf221bcf702ce285ca7e4e9efa18855a694cbf5482b5903",
+      "sourceHash": "33e86081dd7261f0538e6760f7ac740fe0c80cfd08d16b01da3991aaac3e35b8",
       "general": {
         "id": "zhugeliang_jie",
         "name": "界诸葛亮",
@@ -532,7 +532,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 8,
+        "implRefs": 7,
         "aiRefs": 2,
         "checkRefs": 9,
         "implFiles": [
@@ -542,10 +542,6 @@
           },
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

@@ -3,7 +3,7 @@ schema: 3
 id: yufan
 name: 虞翻 / 界虞翻
 status: auto-draft
-sourceHash: 1c1275a013d808a09a1eadbda3ec638c83c5d4edf5087cc4938e5eeb2878a7bd
+sourceHash: 03b4421c73047f0300300835a2d2552aa6a73a3c8ddf5b4e5f48aa51aef295ad
 guideCovers: ["形态差异","判定与控顶·纵玄","代价取舍·纵玄","卖血安全线·直言","补牌分配·直言"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","判定与控顶·纵玄","代价取舍·纵玄","�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`1c1275a013d8`
+- 本文件源哈希：`03b4421c7304`
 
 ### 成员一览
 
@@ -42,10 +42,10 @@ guideCovers: ["形态差异","判定与控顶·纵玄","代价取舍·纵玄","�
 
 - 界虞翻（yufan_jie） · `yufan_jie_zongxuan`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当你距离1以内角色的牌每回合第一次因弃置而置入弃牌堆时，你可以将其中若干张牌置于牌堆顶。
-  - 引用：实现 7 处（`src/engine/game-actions/damage-triggers.ts`×5、`src/engine/game-actions/respond-target-pick.ts`×2）；AI 4 处（`src/engine/ai-respond-skill-pick.ts`×2、`src/engine/local-ai.ts`×2）；检查 17 处（`checks/engine/_checks-skills-1b.ts`×11、`checks/engine/_checks-skills-2.ts`×4、`checks/engine/_variant-text-data.ts`×2）；登记：否
+  - 引用：实现 7 处（`src/engine/game-actions/damage-triggers.ts`×5、`src/engine/game-actions/respond-target-pick.ts`×2）；AI 4 处（`src/engine/ai-respond-skill-pick.ts`×2、`src/engine/local-ai.ts`×2）；检查 20 处（`checks/engine/_checks-skills-1b.ts`×11、`checks/engine/_checks-skills-2.ts`×4、`checks/engine/_checks-ai-strategy-ai.ts`×3 等 4 个文件）；登记：否
 - 虞翻（yufan） · `yufan_zongxuan`（被动技（passive）；弃牌阶段（on_discard））
   - 权威描述：当你的牌因弃置而置入弃牌堆时，你可以将其中若干张牌置于牌堆顶。
-  - 引用：实现 3 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 6 处（`checks/engine/_checks-skills-1b.ts`×5、`checks/engine/_variant-text-data.ts`×1）；登记：否
+  - 引用：实现 3 处（`src/engine/game-actions/damage-triggers.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1）；AI 2 处（`src/engine/ai-respond-skill-pick.ts`×1、`src/engine/local-ai.ts`×1）；检查 9 处（`checks/engine/_checks-skills-1b.ts`×5、`checks/engine/_checks-ai-strategy-ai.ts`×3、`checks/engine/_variant-text-data.ts`×1）；登记：否
 - 文本一致性：存在 2 种不同描述
 
 ### 直言（yufan_zhiyan）

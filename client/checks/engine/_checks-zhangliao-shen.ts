@@ -42,7 +42,7 @@ const logText = (s: any) => s.log.map((l: any) => l.text ?? '').join('\n')
 }
 
 {
-    // ── 夺锐：放弃发动必须把询问弹出队列 ──
+    // ── 夺锐：锁定技强制窗，收到放弃必须被引擎拒绝且询问保留 ──
     const s = build(['zhangliao_shen', 'sunquan', 'zhenji'], ['zhoufei_jie', 'caocao', 'guojia'], 4174)
     const owner = s.generals[3]
     const victim = s.generals[0]
@@ -50,12 +50,16 @@ const logText = (s: any) => s.log.map((l: any) => l.text ?? '').join('\n')
     dealDamage(s, owner, victim, 1)
     const pending = s.pendingResponseQueue[0]
     const before = s.pendingResponseQueue.length
-    handleRespond(s, owner.playerId, { action: 'decline' } as any)
-    check('夺锐：放弃发动后询问出队（修复前队列原地不动，只能靠 AI 兜底强制跳过）',
-        s.pendingResponseQueue.length === before - 1 && s.pendingResponseQueue[0] !== pending,
-        `${before}→${s.pendingResponseQueue.length}`)
-    check('夺锐：放弃发动写进日志', logText(s).includes('放弃发动【夺锐】'), logText(s))
+    check('夺锐：锁定技强制窗（不可放弃）', pendingCtx(pending).mandatory === true)
+    const refused = handleRespond(s, owner.playerId, { action: 'decline' } as any) as any
+    check('夺锐：放弃发动被引擎拒绝、询问保留',
+        !!refused?.error && String(refused.error).includes('必须作出选择')
+        && s.pendingResponseQueue.length === before && s.pendingResponseQueue[0] === pending,
+        `${JSON.stringify(refused)} | ${before}→${s.pendingResponseQueue.length}`)
     check('夺锐：放弃后不废除任何装备栏', ((victim.abolishedSlots ?? []) as string[]).length === 0,
+        victim.abolishedSlots)
+    handleRespond(s, owner.playerId, { action: 'duorui:armor' } as any)
+    check('夺锐：改选防具栏可正常废除', ((victim.abolishedSlots ?? []) as string[]).join(',') === 'armor',
         victim.abolishedSlots)
 }
 

@@ -3,7 +3,7 @@ schema: 3
 id: xiahoudun
 name: 夏侯惇 / 夏侯惇-竞
 status: auto-draft
-sourceHash: 0a5d33fef8c5063dee5b4f85d33e7bdbe47d85dfd8b9bd1e7045fce48acda1f8
+sourceHash: c548f6dff53305b4d661a3139a6432fbf0fee7f06ae54e70b7ad2d1098c6a887
 guideCovers: ["形态差异","卖血安全线·刚烈","代价取舍·刚烈","给牌目标·清俭","使用时机·清俭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·刚烈","代价取舍·刚烈","�
 - 审校优先级：11（变体（竞））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`0a5d33fef8c5`
+- 本文件源哈希：`c548f6dff533`
 - 同族其他技能组（技能组不同，不合并）：[谋夏侯惇（xiahoudun_mou）](../generals/xiahoudun_mou.md)
 
 ### 成员一览

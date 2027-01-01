@@ -3,7 +3,7 @@ schema: 3
 id: luxun_sp
 name: SP陆逊
 status: auto-draft
-sourceHash: 8f5e037d4c0b1e64f3b9781787d080f4ef451def7a0a0c5572aa77e4e1711d78
+sourceHash: b5a062ea7250818fa5cc355871b51b100fa72cc6fa49a83a1f7f9611ad018cda
 guideCovers: ["发动时机·谄谀","补牌分配·谄谀","代价取舍·从风","补牌分配·从风"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·谄谀","补牌分配·谄谀","代价取舍·从�
 - 审校优先级：9（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`8f5e037d4c0b`
+- 本文件源哈希：`b5a062ea7250`
 - 同族其他技能组（技能组不同，不合并）：[陆逊 / 界陆逊（luxun）](../generals/luxun&luxun_jie.md)、[谋陆逊（luxun_mou）](../generals/luxun_mou.md)、[闪陆逊（luxun_shan）](../generals/luxun_shan.md)
 
 - 体力/性别/势力：3 / male / wu

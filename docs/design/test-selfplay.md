@@ -1,6 +1,6 @@
 # 自对弈验证
 
-> 口径（2026-12-06 核对）：文中出现的池规模都是**当时**的快照，规模以 `BRAWL_POOL_IDS` / 生成脚本输出为准，不写死。样本量、胜率是历史实测数值，不要按新池规模重算；需要新数据时用 `selfplay:pair:calib` 或 `check:swing` 重跑。
+> 口径：文中出现的池规模以 `BRAWL_POOL_IDS` / 生成脚本输出为准，不写死；样本量与胜率是实测参考值，需要新数据时用 `selfplay:pair:calib` 或 `check:swing` 重跑。
 
 三层验证，从“行为有没有变”到“变好还是变坏”：
 
@@ -92,8 +92,8 @@ npm run arena:parallel -- --games=400 --jobs=4 --patch=p.json --out=.batch/arena
   `pairElo`/`pairEloCi`、`pairBreakdown`（整对赢 / 整对输 / 一胜一负 / 无有效局）、`segments`（按种子连续切两段的
   胜率与区间）与 `hypothesis`（`--hypothesis` 预注册假设原样留痕）。分段只用于看稳定性，不参与显著性判定。
 - **种子切分纪律**：开发段（如 1000–1299）只做方向筛选，验收段（如 5000–5299）每个补丁只跑一次；
-  筛选和验收不共用种子，避免在同一批种子上反复挑补丁把噪声挑成结论。2026-11 起的区间宽度参考
-  （60 局约 ±13pp，200 局约 ±7pp，400 局约 ±5pp）是旧独立样本口径，配对口径以实际输出为准。
+  筛选和验收不共用种子，避免在同一批种子上反复挑补丁把噪声挑成结论。区间宽度参考
+  （60 局约 ±13pp，200 局约 ±7pp，400 局约 ±5pp）随样本变化，配对口径以实际输出为准。
 
 [^pair]: 配对口径定义在 `client/checks/engine/arena-stats.ts` 的 `pairedSummary` / `segmentPaired`，
    单进程 `_audit.ts` 与并行 `_arena-parallel.ts` 共用；`_audit-checks.ts` 的「配对统计」断言守住
@@ -124,7 +124,7 @@ npm run arena:parallel -- --games=400 --jobs=4 --patch=p.json --out=.batch/arena
 | 候选（`candidate`） | 命中了、样本够 | 才谈显著更强/更弱；`p ≥ 0.05` 只说「样本不足」 |
 
 流水里的 `kind` 字段跟着这三档写（`calibrate` / `no-hits` / `candidate`），画 Elo 阶梯时只取 `candidate`
-和零点 `calibrate`，`no-hits` 是「测量失败」必须先修开关自报命中（见 `CHANGELOG.md` F-241 / F-256）。
+和零点 `calibrate`，`no-hits` 是「测量失败」必须先修开关自报命中。
 
 ## 失误分类
 
@@ -281,17 +281,9 @@ node -e "const s=require('./.batch/verify-stats/summary.json'); console.log(s.se
 ```
 
 
-## 历史实验记录
-
-2026-11-15～11-19 的实验流水已迁到 [log/2026-11-selfplay-experiments.md](../log/2026-11-selfplay-experiments.md)：
-阶段 A/B/C 的成对 A/B、逐将策略与团队伤害/给牌/留牌模型验证、宏动作 PIMC、搜索改写初筛、
-叶节点量纲校准、ISMCTS 原型、预算与 CI 拆分、逐将上游吸收。
-本文只保留当前口径、命令与回归节奏；历史样本量与胜率以那份记录为准，不要据此重算。
-
 ---
 
 ## 相关文档
 
 - 工程结构与命令：[arch-overview.md](arch-overview.md)
-- 历史实验流水：[log/2026-11-selfplay-experiments.md](../log/2026-11-selfplay-experiments.md)
 - 标签校准：[data-general-calibration.md](data-general-calibration.md)

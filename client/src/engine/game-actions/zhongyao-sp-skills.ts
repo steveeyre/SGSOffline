@@ -193,9 +193,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUMO_SP, ((state, general, p
             options: [
                 ...HUMO_SP_BASICS.map(b => ({ action: String(b.name), label: b.label })),
                 ...HUMO_SP_TRICKS.map(t => ({ action: String(t), label: `【${HUMO_SP_TRICK_LABEL[t] ?? t}】` })),
+                { action: 'decline', label: '取消（收回扣置的牌）' },
             ],
-            // 牌已经扣到牌堆顶了，这一步没有"不发动"：要么选牌名用出去，要么由 handler 还原
-            mandatory: true,
+            // 文本「你可以」：牌虽已扣置，取消时由 handler 收回（方案 A：放弃项显式列出）
             zhongyao_sp_huomo_pickCardId: card.id,
         },
     })

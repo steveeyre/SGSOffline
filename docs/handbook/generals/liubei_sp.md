@@ -3,7 +3,7 @@ schema: 3
 id: liubei_sp
 name: SP刘备
 status: auto-draft
-sourceHash: 2e4e4b9438377f9189eb67d2491824bf3abc28cae1890bff51ab3a005f39a0e0
+sourceHash: 5d4eac832b0c492ede546e4d7f3c0d9f470c2221350a9686d2a73ad61fae2c0c
 guideCovers: ["转化优先级·乘变","补牌分配·乘变"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·乘变","补牌分配·乘变"]
 - 审校优先级：9（变体（SP）；长文本技能：乘变）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`2e4e4b943837`
+- 本文件源哈希：`5d4eac832b0c`
 - 同族其他技能组（技能组不同，不合并）：[刘备 / 界刘备（liubei）](../generals/liubei&liubei_jie.md)、[神刘备（liubei_shen）](../generals/liubei_shen.md)、[闪刘备（liubei_shan）](../generals/liubei_shan.md)
 
 - 体力/性别/势力：4 / male / shu

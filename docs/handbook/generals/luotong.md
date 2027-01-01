@@ -3,7 +3,7 @@ schema: 3
 id: luotong
 name: 骆统
 status: auto-draft
-sourceHash: 561d902d08c883a332cba8e2080b84980709056a1b2158ce198d70954056d564
+sourceHash: c01f21ae28bb3c2f0eaa20bb1bfa32eff03d687bc33c3c5ee6cb74badc409ddd
 guideCovers: ["补牌分配·仁政","卖血安全线·进谏"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·仁政","卖血安全线·进谏"]
 - 审校优先级：7（无检查引用：进谏）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`561d902d08c8`
+- 本文件源哈希：`c01f21ae28bb`
 - 同族其他技能组（技能组不同，不合并）：[谋骆统（luotong_mou）](../generals/luotong_mou.md)
 
 - 体力/性别/势力：3 / male / wu

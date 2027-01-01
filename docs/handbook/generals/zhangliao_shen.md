@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao_shen
 name: 神张辽
 status: auto-draft
-sourceHash: 090ed1a7a5ee167f43338874fbeeb39ba85699636842a242a5b620224ad45917
+sourceHash: 83fe81133945e887a2de016ce7ade234d03dd977530c7666b12474100e998d56
 guideCovers: ["卖血安全线·猝袭","代价取舍·猝袭","代价取舍·止啼","补牌分配·止啼"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·猝袭","代价取舍·猝袭","代价取舍·�
 - 审校优先级：12（变体（神）；无检查引用：止啼）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`090ed1a7a5ee`
+- 本文件源哈希：`83fe81133945`
 - 同族其他技能组（技能组不同，不合并）：[张辽 / 界张辽（zhangliao）](../generals/zhangliao&zhangliao_jie.md)、[谋张辽（zhangliao_mou）](../generals/zhangliao_mou.md)、[闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)
 
 - 体力/性别/势力：4 / male / wei

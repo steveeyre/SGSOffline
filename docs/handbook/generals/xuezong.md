@@ -3,7 +3,7 @@ schema: 3
 id: xuezong
 name: 薛综
 status: auto-draft
-sourceHash: 7cf8b18d236ac1a9e135710d9a3fda7538ab35b5da0850f9c7eee4e5e5b58f42
+sourceHash: db16e7c91a2b48230ba22b22921b0b0a04337a0bf3acf868d4622521693b58df
 guideCovers: ["发动时机·诫训","代价取舍·诫训"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·诫训","代价取舍·诫训"]
 - 审校优先级：6（长文本技能：诫训）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`7cf8b18d236a`
+- 本文件源哈希：`db16e7c91a2b`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`

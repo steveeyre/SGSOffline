@@ -62,7 +62,7 @@ import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import { applyIronChainHooks, applyNegateResolvedHooks, applySlashDodgedHooks, applySlashPreHooks } from '../rule-hooks'
 import { continueJudgePhase, continueTurnFromJudge, continueFromPrepPhase, findJudgeIntervenor, judgeInterveneSkillName, finishTurn, continueDelayedTrickJudge, beginActionPhase, beginExtraActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, finishDrawPhaseAfterXunxun, proceedAfterShuomeng, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, notifyDrawPhaseSkipped, enterDiscardPhaseOrSkip, enterDiscardPhase, startJudgePhase, continueEndPhase, runTurnStart, finishDiscardPhaseTail, finishDiscardPhaseIfSettled, resumeShuomengPhase } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, KINGDOM_NAMES, applyFieldMove, baozuSkillOf, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, isWithinDistanceOne, kingdomCount, kingdomOf, lowValueCard, markCentralCard, markGoude, maybeTianfengSijian, movableFieldCards, noteCardLoss, noteFenjiActiveLoss, recoverHp, registerDiscardBatchHook, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit, zhenyuBlockedReason , hasWushuangSkill } from './base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, KINGDOM_NAMES, applyFieldMove, baozuSkillOf, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearCentralMark, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasCardInHandOrEquip, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, isWithinDistanceOne, kingdomCount, kingdomOf, lowValueCard, markCentralCard, markGoude, maybeTianfengSijian, movableFieldCards, noteCardLoss, noteFenjiActiveLoss, recoverHp, registerDiscardBatchHook, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { askChooseTarget, askJiushiAfterDamage, askLuoying, askSkill, chainGeneral, checkKuanshiPrevent, checkMingzhe, dealDamage, drawForGeneral, expireXushaoJiePassive, handleDeath, loseHp, maybeHuaiyuanDeathTransfer, maybePingjian, maybeShanduanDamage, maybeShangshi, maybeWeishuDiscard, maybeZongxuan, mingdianCandidates, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerChenqing, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerNishou, triggerXianfuDamage, triggerYimou, triggerZhendanDraw, type TongxieDamageQueue } from './damage';
 import { registerDamageHook, registerDamageInterceptHook } from './damage-hook-registry';
 import { askJizhiOnTrickUse, jizhiDrawOnce, triggerDamagePassiveSkills } from './damage'
@@ -1069,7 +1069,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'guanyu_jie_yijue_show', ((s
                     skillName: '义绝',
                     description: `令【${getGeneralName(general)}】回复1点体力？`,
                     guanyu_jie_yijue_healIndex: state.generals.indexOf(general),
-                    options: [{ action: 'heal', label: '令其回复1点体力' }],
+                    options: [{ action: 'heal', label: '令其回复1点体力' }, { action: 'decline', label: '不回复' }],
                 },
             })
         }
@@ -1578,6 +1578,7 @@ export function confirmCaseYanyanJuzhan({
                 targetGeneralIndex: state.generals.indexOf(targetGeneral),
                 context: {
                     trickType: "steal",
+                    noJudge: true,
                     targetIndex: slashTargetIdx,
                     label: "拒战"
                 }
@@ -1625,12 +1626,13 @@ export function confirmCaseYanyanJieJuzhan({
         addJuzhanForbiddenTarget(targetGeneral, jjTargetIdx >= 0 ? jjTargetIdx : undefined, state.generals.indexOf(targetGeneral))
         const jjVictim = state.generals[jjTargetIdx]
         addLog(state, `【${name}】发动【拒战】，本回合不能再对【${jjVictim ? getGeneralName(jjVictim) : '对方'}】使用牌`)
-        if (jjVictim?.alive && hasCardInArea(jjVictim)) {
+        if (jjVictim?.alive && hasCardInHandOrEquip(jjVictim)) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.TRICK_TARGET_CARD_PICK,
                 targetGeneralIndex: state.generals.indexOf(targetGeneral),
                 context: {
                     trickType: "steal",
+                    noJudge: true,
                     targetIndex: jjTargetIdx,
                     label: "拒战",
                 },
@@ -2056,6 +2058,7 @@ export function confirmCasePangdeJianchu({
             skillId: 'pangde_jianchu',
             targetIndex: jcTargetIdx,
             trickType: "dismantle",
+            noJudge: true,
             label: "鞬出",
             pangde_jianchu_userIndex: state.generals.indexOf(targetGeneral),
             attackCardId: jcCtx.attackCardId,
@@ -2758,7 +2761,7 @@ export function confirmCaseZhaoyunZhaduo({
 }: ConfirmCaseArgs): { error: string } | void {
     const zdCandidates = state.generals
         .map((g, idx) => ({ g, idx }))
-        .filter(({ g }) => g.alive && g !== targetGeneral && hasCardInArea(g))
+        .filter(({ g }) => g.alive && g !== targetGeneral && hasCardInHandOrEquip(g))
         .map(({ idx }) => idx)
     if (zdCandidates.length < 2) {
         addLog(state, `【${name}】【诈夺】：可以获牌的其他角色不足两名，发动取消`)
@@ -2786,7 +2789,7 @@ export function confirmCaseLiufengXiansi({
     const xsCandidates = state.generals
         .map((g, idx) => ({ g, idx }))
         .filter(({ g, idx }) => g.alive && idx !== state.generals.indexOf(targetGeneral)
-            && hasCardInArea(g))
+            && hasCardInHandOrEquip(g))
         .map(({ idx }) => idx)
     if (xsCandidates.length === 0) {
         addLog(state, `【${name}】【陷嗣】：没有可获得牌的其他角色`)

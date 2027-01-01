@@ -3,7 +3,7 @@ schema: 3
 id: fuqian
 name: 傅佥
 status: auto-draft
-sourceHash: 6c97ac5c1552fcc20907f5b2f87a7d5b447c448087eb7485b1d22af713d77f3e
+sourceHash: da88be1d48c3a4f3b1ca3fe09efd34467621080a6052554bd682c67cdd1624dd
 ---
 
 # 傅佥（fuqian）
@@ -16,7 +16,7 @@ sourceHash: 6c97ac5c1552fcc20907f5b2f87a7d5b447c448087eb7485b1d22af713d77f3e
 - 审校优先级：8（长文本技能：绝勇）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`6c97ac5c1552`
+- 本文件源哈希：`da88be1d48c3`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

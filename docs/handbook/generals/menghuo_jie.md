@@ -3,7 +3,7 @@ schema: 3
 id: menghuo_jie
 name: 界孟获
 status: auto-draft
-sourceHash: e8ce8fe6f354d2459efc2065a623f13e77c570a0f0c550700303062893b8adb7
+sourceHash: 81a94d2347a7d3c500b23d972af4412e8693956a377259953ad5dc5baae19397
 guideCovers: ["发动时机·再起","补牌分配·再起"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·再起","补牌分配·再起"]
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`e8ce8fe6f354`
+- 本文件源哈希：`81a94d2347a7`
 - 同族其他技能组（技能组不同，不合并）：[孟获（menghuo）](../generals/menghuo.md)、[谋孟获（menghuo_mou）](../generals/menghuo_mou.md)、[SP孟获（menghuo_sp）](../generals/menghuo_sp.md)
 
 - 体力/性别/势力：4 / male / qun

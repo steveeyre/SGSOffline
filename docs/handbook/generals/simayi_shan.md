@@ -3,7 +3,7 @@ schema: 3
 id: simayi_shan
 name: 闪司马懿
 status: auto-draft
-sourceHash: a8c19b75d598a1ecca429cefd5ea0776da241b5ec91fdc6dcee5e922975f98d2
+sourceHash: a7149a4f8a3fbf1008d959a10ce8c9e4e344e7411412546fc2b4e2cf143cc573
 guideCovers: ["判定与控顶·鹰视","发动时机·蜕骨","补牌分配·蜕骨","卖血安全线·背誓"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["判定与控顶·鹰视","发动时机·蜕骨","补牌分配·�
 - 审校优先级：24（变体（闪）；无检查引用：鹰视；无检查引用：蜕骨；长文本技能：蜕骨；无检查引用：背誓）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`a8c19b75d598`
+- 本文件源哈希：`a7149a4f8a3f`
 - 同族其他技能组（技能组不同，不合并）：[司马懿 / 司马懿-竞（simayi）](../generals/simayi&simayi_jing.md)、[神司马懿（simayi_shen）](../generals/simayi_shen.md)、[SP司马懿（simayi_sp）](../generals/simayi_sp.md)
 
 - 体力/性别/势力：4 / male / wei

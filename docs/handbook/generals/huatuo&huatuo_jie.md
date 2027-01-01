@@ -3,7 +3,7 @@ schema: 3
 id: huatuo
 name: 华佗 / 界华佗
 status: auto-draft
-sourceHash: f9952801e5da4add6ca09ef3276692b0d167b0555dd04b53f7037d34aa708075
+sourceHash: 58c76d480be718668973c0303d8c0bcbc57f670a421bec3b2a72e86d6d0b6763
 guideCovers: ["形态差异","使用时机","发动时机","补牌分配"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","使用时机","发动时机","补牌分配"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`f9952801e5da`
+- 本文件源哈希：`58c76d480be7`
 - 同族其他技能组（技能组不同，不合并）：[SP华佗（huatuo_sp）](../generals/huatuo_sp.md)
 
 ### 成员一览

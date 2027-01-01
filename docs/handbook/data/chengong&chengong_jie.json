@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "9583ddb2b865a8d6644ba1d43b00ca5bbca2ed81432c6ad1f9c0aeb04fb64205",
+  "sourceHash": "2e28e468f57a1792b79a0d323a7a04fb2790c46673f40ba59c4d169994e11bbf",
   "group": {
     "id": "chengong",
     "name": "陈宫 / 界陈宫",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "35645b8896957653d0f3a8715855e4e889825925c425765580cd126de7bff13c",
+      "sourceHash": "ba0c9d67f71586317bda12acb20cad7d69830a18e7b65b3f22b3e4ab521bc17e",
       "general": {
         "id": "chengong",
         "name": "陈宫",
@@ -171,7 +171,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 31,
+        "implRefs": 30,
         "aiRefs": 1,
         "checkRefs": 19,
         "implFiles": [
@@ -217,7 +217,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 5
+            "count": 4
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -341,7 +341,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "baafd5d2784d684b7a483a4bed09ab134a68670bdbbc99e51707db3fa0e9e325",
+      "sourceHash": "231203df2b57059d345880aca217703b978f083533808db0102df2a13f499eb6",
       "general": {
         "id": "chengong_jie",
         "name": "界陈宫",
@@ -499,7 +499,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
+        "implRefs": 3,
         "aiRefs": 2,
         "checkRefs": 6,
         "implFiles": [
@@ -509,10 +509,6 @@
           },
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

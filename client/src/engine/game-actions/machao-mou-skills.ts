@@ -3,14 +3,14 @@
  *
  * 原在 `index.ts`（`mouyiChoices` 的秘密选择状态 + 选项处理器 + 登记）。
  *
- * 归位方式见 docs/log/2026-12-09-index-wiring.md §17。
+ * 归位方式见 docs/archive/log/2026-12-09-index-wiring.md §17。
  */
 import { drawCards } from '../deck'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { SkillOptionHandler, registerSkillOption } from '../skill-registry'
-import { hasCardInArea } from './base'
+import { hasCardInHandOrEquip } from './base'
 import { MOUYI_OPTIONS, applyMouyiSlashDamage } from './respond'
 import { GameState, ResponseType } from 'sgsoffline-shared'
 
@@ -56,7 +56,7 @@ export const machaoMouyiOption: SkillOptionHandler = (state, general, pending, a
     if (store.self === pick) {
         addLog(state, '【谋弈】双方所选相同，谋弈失败')
     } else if (store.self === 'gain') {
-        if (hasCardInArea(victim)) {
+        if (hasCardInHandOrEquip(victim)) {
             addLog(state, `【谋弈】【${getGeneralName(attacker)}】执行【直取敌营】`)
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_FANKUI_PICK,

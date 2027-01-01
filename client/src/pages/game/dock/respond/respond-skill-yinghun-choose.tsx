@@ -3,6 +3,7 @@ import { GENERAL_NAMES } from '../../display-parts'
 import { ResponseType } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { BoardTargetBar, boardTargetPromptOf } from '../board-target'
 /** 英魂（孙坚）：第一步在牌桌上点武将卡选目标（见 board-target），第二步在这里选执行哪项 */
 export function RespondSkillYinghunChooseBlock({ ctx: page }: { ctx: DockCtx }) {
@@ -31,7 +32,9 @@ export function RespondSkillYinghunChooseBlock({ ctx: page }: { ctx: DockCtx }) 
             令其摸1张，然后弃{lostHp}张
         </button>
         <button className="btn" onClick={() => dock.setYinghunTarget(null)}>重选目标</button>
-        <button className="btn" onClick={() => finish('skip')}>放弃</button>
+        {contextCanDecline(ctx) && (
+            <button className="btn" onClick={() => finish('skip')}>放弃</button>
+        )}
     </>
     )
 }

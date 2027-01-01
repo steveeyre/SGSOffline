@@ -20,6 +20,8 @@ import '../general-metrics'
 import { resolveTargets, resolveSkillResponse, registerSkillResponse, getSkillOption } from '../skill-registry'
 import { skillBlockedReason } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
+import { isDeclineResponseData, pendingIsMandatory } from '../ask-policy'
+import { cancelActiveSkillUseAtWindow } from './skill-use-cancel'
 import '../legal-actions'
 import { autoPindian, pindianPoolOf, resolvePindian } from './pindian'
 import '../transient-marks'
@@ -73,6 +75,7 @@ import { respondSkillFankuiPick, applyQiaobianSkip, respondSkillGuanxingArrange,
 import { handleConfirmDecline, respondTrickTargetCardPick, respondPeachSaveAsk } from './respond-confirm'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 import { handleNegateRespondImpl, tryAoeVirtualDodge, confirmCaseZhangliaoTuxi, confirmCaseDaqiaoLiuli, applyZhenshanResponse, applyWeijieResponse, applyZanheResponse } from './respond-batch'
+import { applyBixinResponse } from './bixin-core'
 import { advanceTurnGuarded, applyKaigongSwap, cannotUseHandCards, continueXingxue, maybeShize, negateWindowTimeoutImpl, pushFenchengStep, resumeLuanwuIfIdle, syncCardState, triggerChongzhen, triggerFenji, triggerJianying, triggerLiangyin } from './skill-core'
 import { countTuishiFailures, dispatchCardUse, gainRandomCardFrom, handleBasicCard, handleEquipCard, handleSlashUse, handleTrickCard, isCardUsableAsAttack, markBasicUsed, maybeDoubleSwords, maybeZhongyong, noteSlashTargetResolved, pushToGeneralPile, resumeSheyanUse, slashConvertSkill, slashDamageOpts, useVirtualSlash } from './card-play'
 import { respondSkillChooseTarget, respondSkillPickCard } from './respond-target-pick'
@@ -271,6 +274,23 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
     const targetGeneral = state.generals[pending.targetGeneralIndex];
     if (!targetGeneral || targetGeneral.playerId !== playerId) {
         return { error: "不是你需要响应" };
+    }
+    // 方案 A：强制窗（显式 mandatory / 选项里没有放弃项）收到放弃一律拒绝。
+    // 与界面、AI 共用 `ask-policy` 同一口径：界面本就不渲染放弃按钮，AI 在出口处改为
+    // 合法强制应答；这里兜住其余来源（外部负载、旧记录回放、补丁层改写）。
+    // 在一切状态变更之前拦截，被拒时不产生任何副作用。
+    {
+        const headCtx = pendingCtx(pending);
+        if (pendingIsMandatory(headCtx) && isDeclineResponseData(data, pending.type)) {
+            const label = headCtx.skillName ? `【${headCtx.skillName}】` : '当前询问';
+            return { error: `${label}必须作出选择，不能放弃` };
+        }
+    }
+    // 方案 A：主动窗第一步放弃 ⇒ 整段回滚通用记账（不记次、不动 skillsUsedThisTurn /
+    // skillUseCountsThisTurn / skillUsesByPhase、不置圣质）。按「首问窗口对象」精确匹配：
+    // 被动触发窗、主动技后续步骤窗都不会命中；已确认 mandatory 的强制窗在上面已被拒绝。
+    if (isDeclineResponseData(data, pending.type)) {
+        cancelActiveSkillUseAtWindow(state, targetGeneral, pending);
     }
     // 武翊（势赵云）/ 振翼（势赵云）：从手牌打出基本牌也计入“使用或打出过的牌名”；
     // 役魂（界左慈）：打出指定花色的牌时摸一张（亮牌展示不算）
@@ -475,6 +495,15 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
         }
         finishTurn(state)
         return
+    }
+    // 笔心（张芝·洗墨③）：需要使用基本牌时声明类别、摸 1 张，把该类别手牌当所需基本牌使用。
+    // 转化成功时 data 被改写为普通响应负载（cardId=虚拟基本牌），继续下面的 switch 正常结算。
+    if (data.action === 'bixin') {
+        const bxResult = applyBixinResponse(state, targetGeneral, pending, data as unknown as Record<string, unknown>)
+        if (bxResult !== 'continue') {
+            if (!bxResult || bxResult === 'stay') return
+            return bxResult
+        }
     }
     switch (pending.type) {
         case ResponseType.DODGE:
@@ -812,6 +841,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                         context: {
                             targetIndex: state.generals.indexOf(targetGeneral),
                             trickType: 'dismantle',
+                            noJudge: true,
                         },
                     })
                     addLog(state, `【${getGeneralName(tiaoxinUser)}】选择弃掉【${getGeneralName(targetGeneral)}】的一张牌`)
@@ -1647,7 +1677,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             state.pendingResponseQueue.shift()
             // 询问里的 killDamage 只是预览：弃完牌再按当前局面重算，保证加成只在这里消耗一次
             const killDamage = calcKillDamage(state, targetGeneral, kbTarget, ctx.attackCard)
-            dealDamage(state, targetGeneral, kbTarget, killDamage, ctx.attackCard?.id, slashDamageOpts(targetGeneral, ctx.attackCard, state.weaponEnhance === true))
+            dealDamage(state, targetGeneral, kbTarget, killDamage, ctx.attackCard?.id, slashDamageOpts(targetGeneral, ctx.attackCard, state.weaponEnhance === true, state))
             noteSlashTargetResolved(state, ctx.attackCard)
             return
         }
@@ -2090,6 +2120,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 context: {
                     targetIndex: chosenIdx,
                     trickType: 'dismantle',
+                    noJudge: true,
                     label: '奇制',
                     wangji_qizhi_userIndex: state.generals.indexOf(targetGeneral),
                 },

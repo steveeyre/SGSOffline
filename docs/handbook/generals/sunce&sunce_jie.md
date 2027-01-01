@@ -3,7 +3,7 @@ schema: 3
 id: sunce
 name: 孙策 / 界孙策
 status: auto-draft
-sourceHash: dcc9020c03bb01eff6f2e25f10ac9b9704edbf5f373e96affb54724d07d8e937
+sourceHash: c467c9028dacf18bbce1021b9d474ca6d24aa2754014b3d383b5e5feccdcfdf7
 guideCovers: ["形态差异","卖血安全线·激昂","使用时机·激昂","补牌分配·魂姿","给牌目标·立军"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·激昂","使用时机·激昂","�
 - 审校优先级：17（主公技模式差异；变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`dcc9020c03bb`
+- 本文件源哈希：`c467c9028dac`
 
 ### 成员一览
 

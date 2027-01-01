@@ -3,7 +3,7 @@ schema: 3
 id: xingganning
 name: 星甘宁
 status: auto-draft
-sourceHash: 6480d40c805f4cb011b6f0168208619dce57a6d52c3cbbba67454f762134980a
+sourceHash: 41156cd0804903a37faf740886c7def7ed66cf39a18b042715e293c6af697d92
 ---
 
 # 星甘宁（xingganning）
@@ -16,7 +16,7 @@ sourceHash: 6480d40c805f4cb011b6f0168208619dce57a6d52c3cbbba67454f762134980a
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`6480d40c805f`
+- 本文件源哈希：`41156cd08049`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

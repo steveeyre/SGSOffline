@@ -148,7 +148,7 @@
 
 .general-panel.chained { border-color: var(--indigo-400); }
 
-/* 已公开亮出的手牌不在武将卡上画：展示口径统一在卡左侧的卡牌简表（.hand-peek .peek-revealed） */
+/* 已公开亮出的手牌不画在武将卡上：也不画牌背，统一由卡左侧的明牌摞（.hand-peek .peek-revealed）展示 */
 
 .general-dead-overlay {
     position: absolute;
@@ -233,6 +233,13 @@ html[data-fx="0"] .general-dead-overlay {
         0 1px 3px rgba(40, 12, 6, 0.4);
     font-family: var(--font-ui);
     pointer-events: none;
+}
+
+/* 主视角座位卡（hideIdentity）：体力勾玉钉在立绘右下角，行动角标改钉右上角，两者不叠 */
+.general-panel:has(.general-hp-corner) .general-active-badge,
+.general-panel:has(.general-hp-corner) .general-acted-badge {
+    top: 2px;
+    bottom: auto;
 }
 
 /* 手里选着距离受限的牌（杀 / 顺手牵羊 / 兵粮寸断）却够不到这张卡：整张半透明，不报数值 */
@@ -345,7 +352,7 @@ html[data-fx="0"] .general-dead-overlay {
 
 .hp-gem.charging { animation: fxGemCharge 0.28s ease-out; }
 
-/* 紧凑口径（名条 / 高体力）：一枚勾玉 logo + ×数量，logo 保持原样不缩放，读数永远一行 */
+/* 紧凑口径（体力上限 >5）：一枚勾玉 logo + ×数量，logo 保持原样不缩放，读数永远一行 */
 .hp-gems.compact {
     align-items: center;
     gap: 1px;
@@ -522,12 +529,39 @@ html[data-fx="0"] .general-panel.target { animation: none; }
     flex: none;
     /* 与名字同一排时由 space-between 推右，这里再兜一层贴右 */
     margin-left: auto;
+    max-width: 100%;
+    min-width: 0;
 }
 
-.general-hand-count {
-    font-size: var(--text-12);
-    font-family: var(--font-ui);
-    color: var(--ink-400);
+/* 主视角座位卡（hideIdentity）没有名条，体力改在立绘右下角：
+   勾玉素材本身就是透明底 PNG（magatamas/*.png 是 RGBA，四角 alpha=0），不垫纸底/药丸，
+   直接压在立绘底部的暗色渐变上；只给这张卡用，其余座位卡的体力仍在名条里与名字同排 */
+.general-hp-corner {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.general-hp-corner .hp-gems {
+    padding: 0;
+    min-height: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* 透明勾玉直接压立绘：亮勾玉加深投影托住轮廓；空槽（0.png 本身是深灰）补一圈浅色投影，
+   浅色、深色原画上都读得清，又不需要一块底衬 */
+.general-hp-corner .hp-gem.on {
+    filter: drop-shadow(0 1px 2px rgba(12, 8, 4, 0.85)) drop-shadow(0 0 1px rgba(12, 8, 4, 0.7));
+}
+
+.general-hp-corner .hp-gem.off {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 1px rgba(255, 246, 224, 0.72)) drop-shadow(0 1px 1px rgba(12, 8, 4, 0.6));
 }
 
 /* 体力角标：右上角直接显示 hp/maxHp（势力角标已去掉） */

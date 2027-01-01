@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2d91facaf907e90c9dd56e36e6f15fd25acb8940504e0854d4f842a844516074",
+  "sourceHash": "5df8e2e5f18c268fc4b5572f65ff33584df499b8864b82de4ca7e0de8b6145c7",
   "group": {
     "id": "jiaxu",
     "name": "贾诩 / 界贾诩 / SP贾诩",
@@ -17,7 +17,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "effe691e4dc6d3d8e4b643e2186bbda0c2105f654fd1e5019ae70fd27b55dc00",
+      "sourceHash": "6f38f47f01f497c52ef2db978f7b40d0fe44e6c46e223b3b5b45cb506531b7eb",
       "general": {
         "id": "jiaxu",
         "name": "贾诩",
@@ -226,7 +226,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 35,
+        "implRefs": 33,
         "aiRefs": 3,
         "checkRefs": 90,
         "implFiles": [
@@ -465,7 +465,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "faff83b9e36fd1f5a62bb199fead5276bf56a2ba17918b09c6cf4ae6a367eeed",
+      "sourceHash": "e8f08b27c2ad528a3f53e36625729a62469f51579c210993e6fe1d17588b8697",
       "general": {
         "id": "jiaxu_jie",
         "name": "界贾诩",
@@ -679,7 +679,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 8,
+        "implRefs": 6,
         "aiRefs": 1,
         "checkRefs": 18,
         "implFiles": [
@@ -693,14 +693,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 4
+            "count": 3
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],
@@ -885,7 +881,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "f6092e62d5c9179474726299648a49f822154ebc9dcabf3be722efd204015903",
+      "sourceHash": "27d980093b528751aba455d9ca7b5611b9a744c8f70f9f9b36e6ba317eac6c29",
       "general": {
         "id": "jiaxu_sp",
         "name": "SP贾诩",
@@ -1080,16 +1076,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
+        "implRefs": 3,
         "aiRefs": 1,
         "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

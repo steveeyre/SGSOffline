@@ -3,7 +3,7 @@ schema: 3
 id: liuzan
 name: 留赞
 status: auto-draft
-sourceHash: 6d01ab0dd8ae18142c16b6fe40d53ed8ca868aa1f1e63189b73363fca56607fc
+sourceHash: 92b08993f5f5a42aad06ab800c704eef67c91b84e641b045e2976650fe5646a5
 guideCovers: ["补牌分配·奋音","发动时机·力激","代价取舍·力激"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·奋音","发动时机·力激","代价取舍·力�
 - 审校优先级：9（无检查引用：奋音）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`6d01ab0dd8ae`
+- 本文件源哈希：`92b08993f5f5`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

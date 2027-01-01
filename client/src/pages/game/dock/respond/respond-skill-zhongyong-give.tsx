@@ -2,6 +2,7 @@ import type { DockCtx } from '../context'
 import { ResponseType } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 /** 从 GamePage 的 action-dock 搬出。 忠勇（周仓）：交牌 */
 export function RespondSkillZhongyongGiveBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
@@ -33,7 +34,9 @@ export function RespondSkillZhongyongGiveBlock({ ctx: page }: { ctx: DockCtx }) 
                 交【闪】{zy.dodgeCardLabel ? `（${zy.dodgeCardLabel}）` : ''}
             </button>
         )}
-        <button className="btn" onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+        {contextCanDecline(zy) && (
+            <button className="btn" onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+        )}
     </>
     )
 }

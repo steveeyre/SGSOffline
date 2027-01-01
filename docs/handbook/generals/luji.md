@@ -3,7 +3,7 @@ schema: 3
 id: luji
 name: 陆绩
 status: auto-draft
-sourceHash: 42285f8bf2a22006027f0f1e2647141c7487c4aed08413481c566d17c719b90f
+sourceHash: c3f93de7f9e077ca15a2475ebe701f9ecea099fc564d76973c11284805d2fb60
 guideCovers: ["卖血安全线·怀橘","补牌分配·怀橘","卖血安全线·遗礼"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·怀橘","补牌分配·怀橘","卖血安全线�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`42285f8bf2a2`
+- 本文件源哈希：`c3f93de7f9e0`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`

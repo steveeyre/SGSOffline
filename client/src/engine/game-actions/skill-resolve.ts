@@ -31,8 +31,9 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import '../turn-manager'
-import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, discardCardsOf, drinkVirtualWine, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn, markWineUsed } from './base'
+import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, discardCardsOf, drinkVirtualWine, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, findCardInHandOrEquip, getCentralCards, hasCardInArea, hasCardInHandOrEquip, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn, markWineUsed } from './base'
 import { askChooseTarget, chainGeneral, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { triggerQingjian } from './xiahoudun-skills'
 import './damage'
 import './damage'
@@ -138,7 +139,7 @@ export function resolveMoukuiJing(
         state.pendingResponseQueue.unshift({
             type: ResponseType.TRICK_TARGET_CARD_PICK,
             targetGeneralIndex: indexOfGeneral(state, general),
-            context: { trickType: 'dismantle', label: '谋溃', targetIndex: targetIdx },
+            context: { trickType: 'dismantle', noJudge: true, label: '谋溃', targetIndex: targetIdx },
         })
         return
     }
@@ -1655,21 +1656,26 @@ export function resolveMingdian(state: GameState, owner: GeneralInstance, cardId
         enterDiscardPile(state, card)
     }
     owner.mingdianNames = [...(owner.mingdianNames ?? []), ...picked.map(c => String(c.name))]
-    const drawn = drawForGeneral(state, owner, picked.length)
-    owner.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(owner)}】发动【明典】，重铸${picked.map(c => cardFullName(c)).join('、')}，摸${drawn.length}张牌`)
-    const usedNames = owner.usedCardNamesThisTurn ?? []
-    if (picked.some(c => usedNames.includes(String(c.name)))) {
-        const handNames = new Set(owner.hand.map(c => String(c.name)))
-        const gainIdx = state.deck.findIndex(c => c.category === CardCategory.BASIC && !handNames.has(String(c.name)))
-        if (gainIdx >= 0) {
-            const gained = state.deck.splice(gainIdx, 1)[0]
-            owner.hand.push(gained)
-            addLog(state, `【明典】重铸了本回合使用过的牌名，获得${cardFullName(gained)}`)
-        } else {
-            addLog(state, '【明典】牌堆中没有手牌未拥有牌名的基本牌')
+    const mingdianLog = `【${getGeneralName(owner)}】发动【明典】，重铸${picked.map(c => cardFullName(c)).join('、')}，摸{n}张牌`
+    const mingdianTail = () => {
+        const usedNames = owner.usedCardNamesThisTurn ?? []
+        if (picked.some(c => usedNames.includes(String(c.name)))) {
+            const handNames = new Set(owner.hand.map(c => String(c.name)))
+            const gainIdx = state.deck.findIndex(c => c.category === CardCategory.BASIC && !handNames.has(String(c.name)))
+            if (gainIdx >= 0) {
+                const gained = state.deck.splice(gainIdx, 1)[0]
+                owner.hand.push(gained)
+                addLog(state, `【明典】重铸了本回合使用过的牌名，获得${cardFullName(gained)}`)
+            } else {
+                addLog(state, '【明典】牌堆中没有手牌未拥有牌名的基本牌')
+            }
         }
     }
+    if (drawAfterLoss(state, owner, picked.length, { mode: 'general', log: mingdianLog, after: mingdianTail })) return
+    const drawn = drawForGeneral(state, owner, picked.length)
+    owner.hand.push(...drawn)
+    addLog(state, mingdianLog.replace('{n}', String(drawn.length)))
+    mingdianTail()
 }
 
 
@@ -2476,9 +2482,12 @@ export function resolveLilunRecast(state: GameState, owner: GeneralInstance, ids
         enterDiscardPile(state, removed)
     }
     owner.lilunNames = [...(owner.lilunNames ?? []), String(first.name)]
-    const drawn = drawForGeneral(state, owner, 2)
-    owner.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(owner)}】【离论】重铸${cardFullName(first)}、${cardFullName(second)}，摸${drawn.length}张牌`)
+    const lilunLog = `【${getGeneralName(owner)}】【离论】重铸${cardFullName(first)}、${cardFullName(second)}，摸{n}张牌`
+    if (!drawAfterLoss(state, owner, 2, { mode: 'general', log: lilunLog })) {
+        const drawn = drawForGeneral(state, owner, 2)
+        owner.hand.push(...drawn)
+        addLog(state, lilunLog.replace('{n}', String(drawn.length)))
+    }
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
@@ -2813,10 +2822,10 @@ export function runZhuranMouJielu(
     const picked = resolveTargets(state, data)[0]
     // 没指定目标时自动挑一个可重置的：结营（神刘备）会取消重置，选了他等于白付代价
     const target = picked ?? state.generals.find(g => g.alive && g.chained
-        && !hasSkill(g, 'liubei_shen_jieying') && hasCardInArea(g))
+        && !hasSkill(g, 'liubei_shen_jieying') && hasCardInHandOrEquip(g))
     if (!target?.alive) return { error: '请选择一名已横置且有牌的角色' }
     if (!target.chained) return { error: '【截路】须选择已横置的角色' }
-    if (!hasCardInArea(target)) return { error: '该角色没有牌可弃置' }
+    if (!hasCardInHandOrEquip(target)) return { error: '该角色没有牌可弃置' }
     if (!tryResetChain(state, target, '截路')) return { error: '武将牌未能重置，无法发动【截路】' }
     const discarded = discardOneCardOf(state, target)
     if (!discarded) return

@@ -1,9 +1,9 @@
 # 塔防 P6：权重与经济校准（2026-12-07）
 
 本条目记录 P6 的校准过程与结论。数值的唯一出处仍是
-[td-tables.ts](../../client/src/modes/TowerDefense/td-tables.ts)
-与 [td-map.ts](../../client/src/modes/TowerDefense/td-map.ts)；
-设计口径见 [mode-roguelike-tower-defense.md](../design/mode-roguelike-tower-defense.md) §2.1 与 §6。
+[td-tables.ts](../../../client/src/modes/TowerDefense/td-tables.ts)
+与 [td-map.ts](../../../client/src/modes/TowerDefense/td-map.ts)；
+设计口径见 [mode-roguelike-tower-defense.md](../../design/mode-roguelike-tower-defense.md) §2.1 与 §6。
 
 ## 1. 节点权重（38 / 20 / 14）：实测与设计一致，不改
 

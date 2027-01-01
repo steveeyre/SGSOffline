@@ -3,7 +3,7 @@ schema: 3
 id: mizhu
 name: 糜竺
 status: auto-draft
-sourceHash: 29b0b3cfef95c079ac13032a62e9984893dadc80945ac7e111702c3c35fabf38
+sourceHash: b0b939c09979765ef1a5b31aeffc93fb6689788c1f267f03f1a98a4529af1bd1
 guideCovers: ["给牌目标·资援","发动时机·资援","补牌分配·巨贾"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·资援","发动时机·资援","补牌分配·巨�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`29b0b3cfef95`
+- 本文件源哈希：`b0b939c09979`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`

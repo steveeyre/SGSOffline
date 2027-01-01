@@ -160,6 +160,10 @@
     "note": "AI 策略增强 AI：别君翻面安全线 / 苟得选项加权 / 苦渡重铸牌与菜刀目标 / 绝途逼弃压敌核心"
   },
   {
+    "entry": "checks/engine/_checks-ai-strategy-aj.ts",
+    "note": "AI 策略增强 AJ：回合内牌序规划（先酒后杀/过牌/铁索/拆顺/连弩，同回合计划沿用）"
+  },
+  {
     "entry": "checks/engine/_ai-experiments-check.ts",
     "note": "实验开关账本：死名字与空开关"
   },
@@ -1190,8 +1194,8 @@
     "note": "条款级断言覆盖基线：零断言技能不许新增，四族未覆盖条款数只减不增"
   },
   {
-    "entry": "checks/repo/_ledger-recurrence-check.ts",
-    "note": "问题修复台账：新增条目必须归因技能并写现象/验证命令，顺带输出复发榜"
+    "entry": "checks/repo/_version-check.ts",
+    "note": "版本一致性：SemVer 格式、根/client/shared/package-lock/README/CHANGELOG 同版本"
   },
   {
     "entry": "checks/engine/_checks-b23.ts",
@@ -1816,7 +1820,8 @@
   {
     "entry": "checks/engine/_checks-caozhen-sp-fuhuanghou-yujin-new.ts",
     "note": "乱斗新增SP曹真司敌 / 修改界伏皇后惴恐 / 界于禁镇军"
-  },  {
+  },
+  {
     "entry": "checks/engine/_checks-brawl-offense-84.ts",
     "note": "拍板四项规则修复回归：陈式擎北任意花色多选/卫瓘忠允手牌二选一与区域选牌/闪诸葛诞摧冰人工弃场上牌与敌我判定/诸葛果羽化置顶置底人工窗口与AI"
   },
@@ -1901,4 +1906,3 @@
     "note": "主动技能选项窗口取消/放弃出口回归（讽言/秉正/怀异/排异/翦灭/胆守/献图/诛害/至柔/巧思）"
   }
 ]
-

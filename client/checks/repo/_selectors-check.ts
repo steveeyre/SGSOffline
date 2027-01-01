@@ -279,11 +279,22 @@ const viewSrc = read('pages/game/view-card.tsx')
 const pageCss = readGamePageCss()
 const nameRowBlock = /<div className="general-name-row">([\s\S]*?)<\/div>/.exec(displayParts)?.[1] ?? ''
 const nameRowCss = /\.general-name-row\s*\{([\s\S]*?)\}/.exec(pageCss)?.[1] ?? ''
+const hpCornerBlock = /<div className="general-hp-corner">([\s\S]*?)<\/div>/.exec(displayParts)?.[1] ?? ''
+const hpCornerCss = /\.general-hp-corner\s*\{([\s\S]*?)\}/.exec(pageCss)?.[1] ?? ''
 check(
     '武将名与勾玉画在同一排（general-name-row 同时包住名字与 HpGems）',
     nameRowBlock.includes('general-name') && nameRowBlock.includes('<HpGems')
-        && /display:\s*flex/.test(nameRowCss),
+        && /display:\s*flex/.test(nameRowCss)
+        && !nameRowBlock.includes('general-hand-count'),
     '名字与勾玉各自一行会白吃一张卡的高度；改布局请保持 general-name-row 同时包住两者'
+)
+check(
+    '主视角座位卡（hideIdentity，无信息条）在立绘右下角显示体力（general-hp-corner 内含 HpGems）',
+    /hideIdentity\s*&&\s*\(\s*<div className="general-hp-corner">/.test(displayParts)
+        && hpCornerBlock.includes('<HpGems')
+        && /position:\s*absolute/.test(hpCornerCss) && /right:/.test(hpCornerCss) && /bottom:/.test(hpCornerCss),
+    '主视角座位卡没有名条，体力只有这一个落点；角标条件必须是 hideIdentity（只给这张卡），'
+        + '改回 !hideIdentity 会变成所有座位卡都在立绘右下重复画一份勾玉'
 )
 
 // ── 座位角标按模式取字（统率才是「帅 / 锋」，其余模式分「暖 / 冷」）──
@@ -323,12 +334,13 @@ check(
 )
 
 check(
-    '手牌是一张一张摆开的（不叠压），牌背走 image/system/card-back.png 素材',
-    // 叠压的写法是给 .peek-card 一个负的 margin-top；一堆压成一条边就数不出手牌数
-    !/\.peek-card\s*\{[\s\S]*?margin-top:\s*-/.test(pageCss)
-        && /\.peek-stack\s*\{[\s\S]*?display:\s*grid/.test(pageCss)
-        && /\.peek-back\s*\{[\s\S]*?card-back\.png/.test(pageCss),
-    '牌背又压成一摞，只能看出「有牌」看不出「几张」，而且没有用统一的牌背素材'
+    '卡旁只列明牌：不画牌背，手牌数仍由卡左的「手牌 N」头标读出',
+    !displayParts.includes('peek-back') && displayParts.includes('peek-count')
+        && /<HandPeek\s+cards=\{general\.revealedCards/.test(displayParts)
+        && !/\.peek-back\s*\{/.test(pageCss) && /\.peek-count\s*\{/.test(pageCss)
+        && /\.peek-stack\s*\{[\s\S]*?display:\s*grid/.test(pageCss),
+    '牌背摞只能表达「有几张牌」、把卡左侧堆满还容易压进手牌区；'
+        + '明牌摞只放公开亮出的牌（revealedCards），手牌数由卡左的 peek-count 头标单独读出'
 )
 
 check(
@@ -400,16 +412,17 @@ check(
     'KingdomSeal 少了某个势力的贴图路径，或去掉了 onError 兜底（单文件版不内联 /image/*，会露出破图）'
 )
 check(
-    '点将弹窗按武将主定位分栏并分页渲染，避免打开即渲染整个武将池',
-    /rolesOf/.test(pickerSrc)
-        && /ROLE_TABS/.test(pickerSrc)
-        && /useState<GeneralRole>\(['"]core['"]\)/.test(pickerSrc)
+    '点将弹窗按武将流派大类分栏并分页渲染，避免打开即渲染整个武将池',
+    /archetypeOf/.test(pickerSrc)
+        && /ARCHETYPE_CATEGORIES/.test(pickerSrc)
+        && /CATEGORY_TABS/.test(pickerSrc)
+        && !/rolesOf|GENERAL_ROLES|GeneralRole/.test(pickerSrc)
         && /const\s*\[limit,\s*setLimit\]\s*=\s*useState\(PAGE_SIZE\)/.test(pickerSrc)
         && /list\.slice\(0,\s*limit\)/.test(pickerSrc)
         && /加载更多/.test(pickerSrc)
         && /\.gp-roles\s*\{/.test(pickerCss)
         && /\.gp-more\s*\{/.test(pickerCss),
-    '点将弹窗退化成一次渲染全池，或缺少按定位分栏/分页入口'
+    '点将弹窗退化成一次渲染全池，或缺少按流派大类分栏/分页入口，或又读回了已删除的 AI 定位表'
 )
 check('点将弹窗的搜索框记忆上次输入（关闭不重置、本地存储读写）',
     /PICKER_QUERY_KEY/.test(pickerSrc)

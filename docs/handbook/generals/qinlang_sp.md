@@ -3,7 +3,7 @@ schema: 3
 id: qinlang_sp
 name: SP秦朗
 status: auto-draft
-sourceHash: 154ceaf51514e80ba50e242db3db5f0878c558f27c8452df601db6a4156199a8
+sourceHash: d6a0a7acb7037e813f9afc24a43f9e23be6c2832190ebd608b95d254a584b627
 guideCovers: ["代价取舍·昊宠","补牌分配·昊宠","卖血安全线·矜谨","代价取舍·矜谨"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·昊宠","补牌分配·昊宠","卖血安全线·�
 - 审校优先级：11（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：14 条操作逻辑
-- 本文件源哈希：`154ceaf51514`
+- 本文件源哈希：`d6a0a7acb703`
 - 同族其他技能组（技能组不同，不合并）：[秦朗（qinlang）](../generals/qinlang.md)
 
 - 体力/性别/势力：4 / male / wei

@@ -26,9 +26,11 @@ import '../transient-marks'
 import '../damage-opts'
 import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
+import { noteTongshangSharedEffect, weaponEffectOf } from './tongshang-utils'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
 import { anranCardBlocked, GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, gezhiBlocksCategory, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, AOE_VIRTUAL_TRICKS, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import './damage'
 import './damage'
 import './dying'
@@ -178,6 +180,7 @@ export function handleDodgeSucceededAfterRemoval(
                 targetGeneralIndex: state.generals.indexOf(targetGeneral),
                 context: {
                     trickType: 'dismantle',
+                    noJudge: true,
                     label: '谋溃',
                     targetIndex: state.generals.indexOf(attacker),
                 },
@@ -191,13 +194,14 @@ export function handleDodgeSucceededAfterRemoval(
         addLog(state, `【${getGeneralName(attacker)}】【咆哮】：本回合下一次【杀】造成伤害时，此伤害+1`)
     }
 
-    // 贯石斧：弃2张牌使杀仍然命中
-    if (attacker?.equip.weapon?.name === EquipmentCardName.STONE_AXE
-        && !skillUseBlocked(state, attacker, 'weapon:stone_axe')) {
+    // 贯石斧：弃2张牌使杀仍然命中（同裳：共享伙伴的贯石斧）
+    const axeWeapon = attacker ? weaponEffectOf(state, attacker, EquipmentCardName.STONE_AXE) : undefined
+    if (axeWeapon && attacker && !skillUseBlocked(state, attacker, 'weapon:stone_axe')) {
         const totalCards = attacker.hand.length +
             Object.values(attacker.equip).filter(e => e != null && e !== attacker.equip.weapon).length
         if (totalCards >= 2) {
             consumeSkillUse(state, attacker, 'weapon:stone_axe')
+            noteTongshangSharedEffect(state, attacker, axeWeapon.shared)
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(attacker),
@@ -213,9 +217,11 @@ export function handleDodgeSucceededAfterRemoval(
         }
     }
 
-    // 青龙偃月刀：使用【杀】被【闪】抵消时，可再对相同目标使用一张【杀】
-    if (attacker?.equip.weapon?.name === EquipmentCardName.GREEN_DRAGON) {
+    // 青龙偃月刀：使用【杀】被【闪】抵消时，可再对相同目标使用一张【杀】（同裳：共享伙伴的青龙偃月刀）
+    const gdWeapon = attacker ? weaponEffectOf(state, attacker, EquipmentCardName.GREEN_DRAGON) : undefined
+    if (gdWeapon && attacker) {
         if (consumeSkillUse(state, attacker, 'weapon:green_dragon')) {
+            noteTongshangSharedEffect(state, attacker, gdWeapon.shared)
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(attacker),
@@ -295,10 +301,13 @@ export function calcKillDamage(state: GameState, attacker: GeneralInstance | nul
             if (!preview && !attacker.longhunSlashCardId) attacker.longhunBonus = false
             bonusLog('【龙魂】加成！杀伤害+1')
         }
-        if (target && attacker.equip.weapon?.name === EquipmentCardName.GUDING_BLADE && target.hand.length === 0
+        const gdBlade = target && target.hand.length === 0
+            ? weaponEffectOf(state, attacker, EquipmentCardName.GUDING_BLADE) : undefined
+        if (gdBlade
             && (preview ? !skillUseBlocked(state, attacker, 'weapon:guding') : consumeSkillUse(state, attacker, 'weapon:guding'))) {
             dmg += 1
             bonusLog(`【古锭刀】加成！目标无手牌，杀伤害+1`)
+            if (!preview) noteTongshangSharedEffect(state, attacker, gdBlade.shared)
         }
         if (attacker.luoyiActive) {
             dmg += 1
@@ -1382,9 +1391,12 @@ export function applyGuijieResponse(
         virtual: true,
     } as Card)
     ;data.cardId = virtualId
-    const drawn = drawForGeneral(state, general, 1)
-    general.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(general)}】发动【瑰杰】，弃两张同色牌摸${drawn.length}张，视为${pending.type === ResponseType.PEACH_SAVE_ASK ? '使用' : '打出'}一张【闪】`)
+    const guijieLog = `【${getGeneralName(general)}】发动【瑰杰】，弃两张同色牌摸{n}张，视为${pending.type === ResponseType.PEACH_SAVE_ASK ? '使用' : '打出'}一张【闪】`
+    if (!drawAfterLoss(state, general, 1, { mode: 'general', log: guijieLog })) {
+        const drawn = drawForGeneral(state, general, 1)
+        general.hand.push(...drawn)
+        addLog(state, guijieLog.replace('{n}', String(drawn.length)))
+    }
 }
 
 /** 重铸一张牌：置入弃牌堆后摸一张 */
@@ -1393,6 +1405,10 @@ export function recastYanghuCard(state: GameState, owner: GeneralInstance, cardI
     if ('error' in detached) return false
     enterDiscardPile(state, detached)
     maybeWeishuDiscard(state, owner)
+    if (drawAfterLoss(state, owner, 1, {
+        mode: 'general',
+        log: `【${getGeneralName(owner)}】【崇信】重铸${cardFullName(detached)}，摸了{n}张牌`,
+    })) return true
     const drawn = drawForGeneral(state, owner, 1)
     owner.hand.push(...drawn)
     addLog(state, `【${getGeneralName(owner)}】【崇信】重铸${cardFullName(detached)}，摸了${drawn.length}张牌`)

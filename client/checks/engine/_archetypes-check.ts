@@ -23,7 +23,6 @@ import {
     generalsOfArchetype,
     generalsWithTag,
 } from '../../src/engine/general-archetypes'
-import { derivedRolesOf, GENERAL_ROLES } from '../../src/engine/general-meta'
 
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
@@ -333,16 +332,6 @@ check(
 const uncovered = [...generalIds].filter((id) => archetypeOf(id) === undefined)
 console.log(`\n副标签覆盖 ${taggedRows.length} 名武将 / ${tagValues.length} 个标签`)
 console.log(`未纳入分类的武将：${uncovered.length} 名（如需归类，在对应流派下补一行）`)
-
-// 定位表（GENERAL_ROLES）只写例外：与流派派生值完全一致的条目属于冗余，规则见
-// docs/design/data-general-calibration.md「定位与流派」。
-const redundantRoles = Object.entries(GENERAL_ROLES)
-    .filter(([id, roles]) => {
-        const derived = derivedRolesOf(id)
-        return derived !== undefined && derived.length === roles.length && derived.every((r, i) => r === roles[i])
-    })
-    .map(([id]) => id)
-check('定位表不写与流派派生一致的条目', redundantRoles.length === 0, redundantRoles)
 
 finishChecks('武将流派检查')
 

@@ -3,7 +3,7 @@ schema: 3
 id: caoxiu_jie
 name: 界曹休
 status: auto-draft
-sourceHash: 770a866beba30fd759bed160ad645c24ef9ffd79c2871e94ff30449b2296b95b
+sourceHash: 7d076703b4bee7d9c848455610a1f094ed8c58abcac1473a807cef850cee4c28
 guideCovers: ["代价取舍·倾袭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·倾袭"]
 - 审校优先级：10（变体（界）；无检查引用：千驹）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`770a866beba3`
+- 本文件源哈希：`7d076703b4be`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

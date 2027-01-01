@@ -3,7 +3,7 @@ schema: 3
 id: guojia_mou
 name: 谋郭嘉
 status: auto-draft
-sourceHash: 445390a1cad447ed05ce4548c2fae876b31e65fcf99565c5b551ca2e32ebcb6e
+sourceHash: 5558a12862800083383bfdc0dd6b49a6244c7668a01e27070100e4458fb0b370
 guideCovers: ["转化优先级·天妒","发动时机·天妒","给牌目标·遗计","卖血安全线·遗计"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·天妒","发动时机·天妒","给牌目标·�
 - 审校优先级：12（变体（谋）；无检查引用：遗计）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`445390a1cad4`
+- 本文件源哈希：`5558a1286280`
 - 同族其他技能组（技能组不同，不合并）：[郭嘉 / 界郭嘉（guojia）](../generals/guojia&guojia_jie.md)、[SP郭嘉（guojia_sp）](../generals/guojia_sp.md)
 
 - 体力/性别/势力：3 / male / wei

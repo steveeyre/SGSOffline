@@ -15,8 +15,9 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { shuffleInPlace } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp, clearEquipSlot, triggerXiaoji, runAbolishSlotHooks } from './base'
+import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasCardInArea, hasCardInHandOrEquip, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp, clearEquipSlot, triggerXiaoji, runAbolishSlotHooks } from './base'
 import { askSkill, dealDamage, drawForGeneral, loseHp, triggerNishou } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { askPickCard } from './skill-primitives'
 import { registerDamageModifyHook } from './damage-modify-hooks'
@@ -38,7 +39,8 @@ const confirmLvbuMouLiyu: ResponseHandler = (state, general, pending, data) => {
     const victim = state.generals[victimIdx]
     if (!victim?.alive) return
     const want = Math.max(1, (ctx.lvbu_mou_liyu_gainCount as number) ?? 1)
-    const pool = [...victim.hand, ...equipCardsOf(victim)]
+    // 文本是「其区域里至多…张牌」，区域含判定区（不同于「其一张牌」）
+    const pool = [...victim.hand, ...equipCardsOf(victim), ...victim.judgeZone]
     if (pool.length === 0) return
     askPickCard(state, general, 'lvbu_mou_liyu_pick', '利驭',
         `选择获得【${getGeneralName(victim)}】至多${Math.min(want, pool.length)}张牌`, {
@@ -91,11 +93,22 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'lvbu_mou_liyu_pick', ((stat
     }
     if (ids.length === 0) return { error: '至少选择一张牌' }
     if (ids.length > want) return { error: `至多获得${want}张牌` }
-    const owned = new Set([...victim.hand.map(c => c.id), ...equipCardsOf(victim).map(c => c.id)])
+    const owned = new Set([...victim.hand.map(c => c.id), ...equipCardsOf(victim).map(c => c.id), ...victim.judgeZone.map(c => c.id)])
     if (!ids.every(id => owned.has(id))) return { error: '只能选择目标区域里的牌' }
     state.pendingResponseQueue.shift()
     const gained: Card[] = []
     for (const id of ids) {
+        const inHandOrEquip = victim.hand.some(c => c.id === id)
+            || Object.values(victim.equip).some(c => c?.id === id)
+        if (!inHandOrEquip) {
+            const jIdx = victim.judgeZone.findIndex(c => c.id === id)
+            if (jIdx >= 0) {
+                const taken = victim.judgeZone.splice(jIdx, 1)[0]
+                gained.push(taken)
+                general.hand.push(taken)
+            }
+            continue
+        }
         const detached = detachCardFromHandOrEquip(state, victim, id)
         if ('error' in detached) continue
         gained.push(detached)
@@ -366,7 +379,8 @@ const runHuanjieShiZhengshuo: SkillHandler = (state, general) => {
     shuffleInPlace(state.deck)
     for (const g of state.generals) {
         if (!g.alive) continue
-        draw(state, g, 4)
+        // 弃置所有手牌后再各摸四张：手牌被弃空后先给伤逝等时机询问，摸牌排在后面
+        if (!drawAfterLoss(state, g, 4, { mode: 'general' })) draw(state, g, 4)
     }
     addLog(state, `【${getGeneralName(general)}】【正朔】所有角色弃置所有手牌并洗牌，然后各摸四张牌`)
 }
@@ -595,7 +609,7 @@ export function triggerZhangliaoShenCuxi(state: GameState, active: GeneralInstan
         && hasSkill(g, 'zhangliao_shen_cuxi'))
     if (!owner) return
     if (owner.cuxiTurn === state.turnSerial) return
-    if (!hasCardInArea(owner)) return
+    if (!hasCardInHandOrEquip(owner)) return
     owner.cuxiTurn = state.turnSerial
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -794,9 +808,8 @@ export function maybeWenpinShouyu(
     if (!isSlashCard(card) && !blackTrick) return
     const owner = state.generals.find(g => g.alive && g !== user && g !== target
         && hasSkill(g, 'wenpin_yushou') && g.hp > target.hp
-        && g.shouyuTurn !== state.turnSerial && hasCardInArea(g))
+        && g.shouyuTurn !== state.turnSerial && hasCardInHandOrEquip(g))
     if (!owner) return
-    owner.shouyuTurn = state.turnSerial
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
@@ -807,6 +820,7 @@ export function maybeWenpinShouyu(
             options: [
                 { action: 'transfer', label: '摸一张牌，将此牌转移给你' },
                 { action: 'nullify', label: '令此牌无效，使用者于当前回合结束时重新获得之' },
+                { action: 'decline', label: '不发动' },
             ],
             wenpin_yushou_targetIndex: indexOfGeneral(state, target),
             wenpin_yushou_userId: indexOfGeneral(state, user),
@@ -830,6 +844,8 @@ const confirmWenpinShouyu: ResponseHandler = (state, general, pending, data) => 
     if (!cheapest) return
     const detached = detachCardFromHandOrEquip(state, general, cheapest.id)
     if ('error' in detached) return
+    // 每回合限一次只在真正弃牌发动时计次：点「不发动」不消耗本回合机会
+    general.shouyuTurn = state.turnSerial
     enterDiscardPile(state, detached)
     const action = String(data.action ?? 'nullify')
     if (action === 'transfer') {

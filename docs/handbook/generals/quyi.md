@@ -3,7 +3,7 @@ schema: 3
 id: quyi
 name: 麹义
 status: auto-draft
-sourceHash: 6dc7f56e110338973b37d42a1e0e7e98e57f2581b433f26896dd767465b695bc
+sourceHash: a2d964da3c49c674fa50c944d8e4b9f7390510bc45d93ce62623befc551b748a
 guideCovers: ["卖血安全线·骄恣"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·骄恣"]
 - 审校优先级：7（无检查引用：伏骑）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`6dc7f56e1103`
+- 本文件源哈希：`a2d964da3c49`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

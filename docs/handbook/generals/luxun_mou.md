@@ -3,7 +3,7 @@ schema: 3
 id: luxun_mou
 name: 谋陆逊
 status: auto-draft
-sourceHash: 079fa35e9d73e2eadc7a507662b41a486f0bf32e3c24dd3679567ca27bbf3e7d
+sourceHash: 3974e0c57637a9e5e4e135941c44bbf9a2e6768c513c38d4866bc5ba1b5a18ee
 guideCovers: ["转化优先级·隽谋","补牌分配·隽谋","卖血安全线·绽炎","使用时机·绽炎"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·隽谋","补牌分配·隽谋","卖血安全线�
 - 审校优先级：15（变体（谋）；长文本技能：隽谋；长文本技能：绽炎）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`079fa35e9d73`
+- 本文件源哈希：`3974e0c57637`
 - 同族其他技能组（技能组不同，不合并）：[陆逊 / 界陆逊（luxun）](../generals/luxun&luxun_jie.md)、[闪陆逊（luxun_shan）](../generals/luxun_shan.md)、[SP陆逊（luxun_sp）](../generals/luxun_sp.md)
 
 - 体力/性别/势力：3 / male / wu

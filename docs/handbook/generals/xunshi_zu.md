@@ -3,7 +3,7 @@ schema: 3
 id: xunshi_zu
 name: 族荀莳
 status: auto-draft
-sourceHash: c220817d0f74383fd30b645884e9ed269b9017283e0eca1480b4ae7ba42fcacd
+sourceHash: a310e2546e78e1b314fe9000fd922020cef810587f745b2f0a57ba2123f49424
 guideCovers: ["给牌目标·清绝","使用时机·清绝","补牌分配·萦香","卖血安全线·蹈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·清绝","使用时机·清绝","补牌分配·萦�
 - 审校优先级：17（变体（族）；长文本技能：清绝）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`c220817d0f74`
+- 本文件源哈希：`a310e2546e78`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`

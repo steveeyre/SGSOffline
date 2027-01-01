@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "0a5d33fef8c5063dee5b4f85d33e7bdbe47d85dfd8b9bd1e7045fce48acda1f8",
+  "sourceHash": "c548f6dff53305b4d661a3139a6432fbf0fee7f06ae54e70b7ad2d1098c6a887",
   "group": {
     "id": "xiahoudun",
     "name": "夏侯惇 / 夏侯惇-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "05cdaae9f3e81d1974f82710534a79f82e52e5f34fc98f7deb828420865dea1c",
+      "sourceHash": "144d018696daae2800801e685d4bebb4f7b3394226184a587d6209202b2d16f0",
       "general": {
         "id": "xiahoudun",
         "name": "夏侯惇",
@@ -124,7 +124,7 @@
       "generalRefs": {
         "implRefs": 9,
         "aiRefs": 3,
-        "checkRefs": 434,
+        "checkRefs": 448,
         "implFiles": [
           {
             "file": "src/engine/game-actions/damage-triggers.ts",
@@ -191,6 +191,10 @@
             "count": 66
           },
           {
+            "file": "checks/engine/_checks-ask-policy.ts",
+            "count": 7
+          },
+          {
             "file": "checks/engine/_checks-b24.ts",
             "count": 1
           },
@@ -209,10 +213,6 @@
           {
             "file": "checks/engine/_checks-brawl-defense-12.ts",
             "count": 4
-          },
-          {
-            "file": "checks/engine/_checks-brawl-defense-3.ts",
-            "count": 1
           }
         ]
       },
@@ -264,7 +264,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c234cfc72c3f2aec8aa25d2e59bf80cd9fc59195afd5c86c3400710c9e513576",
+      "sourceHash": "e2732cc6c0466d997d210da8c3495743ca55d1390da3bbb0d0290f25ac7c4cd9",
       "general": {
         "id": "xiahoudun_jing",
         "name": "夏侯惇-竞",
@@ -444,7 +444,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 12,
+        "implRefs": 11,
         "aiRefs": 2,
         "checkRefs": 14,
         "implFiles": [
@@ -454,7 +454,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 3
+            "count": 2
           },
           {
             "file": "src/engine/general-tags.ts",

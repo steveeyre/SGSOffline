@@ -3,7 +3,7 @@ schema: 3
 id: sima_hui
 name: 司马徽
 status: auto-draft
-sourceHash: ea9614708e59b5f8336b6b69ec4ffb9a8d066a5eabb8c500889f4565a30a4269
+sourceHash: 1afe94e663296128d29cf1547d7323f4a254a947dbd34c106e4de199f824220b
 ---
 
 # 司马徽（sima_hui）
@@ -16,7 +16,7 @@ sourceHash: ea9614708e59b5f8336b6b69ec4ffb9a8d066a5eabb8c500889f4565a30a4269
 - 审校优先级：8（长文本技能：隐士）
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`ea9614708e59`
+- 本文件源哈希：`1afe94e66329`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

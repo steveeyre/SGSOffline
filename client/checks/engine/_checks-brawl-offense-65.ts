@@ -50,8 +50,9 @@ function prep(aiIds: string[], enemyIds: string[], seed: number) {
         { ask: ask?.context, queue: s.pendingResponseQueue.map((p: any) => p.context?.skillId) })
     check('固政：人工选项窗口保留（每张牌一个 return 选项，不自动替玩家选择）',
         !!ask && Array.isArray(ask.context?.options)
-        && ask.context.options.length === 2
-        && ask.context.options.every((o: any) => String(o.action).startsWith('return:')),
+        && ((ask.context.options as any[]).filter((o: any) => o.action !== 'decline')).length === 2
+        && (ask.context.options as any[]).filter((o: any) => o.action !== 'decline')
+            .every((o: any) => String(o.action).startsWith('return:')),
         ask?.context?.options)
 
     const giver2 = s.generals[4]

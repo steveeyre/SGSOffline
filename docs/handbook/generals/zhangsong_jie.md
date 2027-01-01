@@ -3,7 +3,7 @@ schema: 3
 id: zhangsong_jie
 name: 界张松
 status: auto-draft
-sourceHash: bd8d18bc30a08d776b14e82c18d5d8a036b02784a3a44c03d07183a66e2189fa
+sourceHash: 7f40a66cc279b3e70db51f2a5ebbe9c4a001465617dbbfb08114b3dbbc0b91d0
 guideCovers: ["补牌分配·强识","给牌目标·献图","卖血安全线·献图"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·强识","给牌目标·献图","卖血安全线·�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`bd8d18bc30a0`
+- 本文件源哈希：`7f40a66cc279`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`

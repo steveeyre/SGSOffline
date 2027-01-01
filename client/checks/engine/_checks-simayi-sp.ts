@@ -174,7 +174,7 @@ console.log('[SP司马懿]')
 }
 
 {
-    // ── 蓄逆①：回复体力改为摸蓄谋牌堆顶的两张（而非从牌堆顶蓄谋） ──
+    // ── 蓄逆①：回复体力改为将牌堆顶的两张牌蓄谋（不回血） ──
     const s = build(['simayi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3911)
     s.pendingResponseQueue = []
     s.deck = Array.from({ length: 10 }, (_, i) => card(`dk-e-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
@@ -182,25 +182,36 @@ console.log('[SP司马懿]')
     smy.hp = 2
     smy.xumouCards = [
         card('xm-low', BasicCardName.ATTACK, CardSuit.SPADE, 5),
-        card('xm-mid', BasicCardName.DODGE, CardSuit.HEART, 6),
-        card('xm-top', BasicCardName.ATTACK, CardSuit.CLUB, 7),
     ]
     const handBefore = smy.hand.length
-    // 直接触发回复：蓄逆询问「改为摸蓄谋牌堆顶两张」
+    // 直接触发回复：蓄逆询问「改为将牌堆顶两张牌蓄谋」
     recoverHp(s, smy, 1)
     const ask = s.pendingResponseQueue[0]
-    check('蓄逆①：回复体力时弹出「改为摸蓄谋牌堆顶两张」询问',
+    check('蓄逆①：回复体力时弹出「改为将牌堆顶两张牌蓄谋」询问',
         (ask?.context as any)?.skillId === 'simayi_sp_xuying_heal',
         (ask?.context as any)?.skillId)
     handleRespond(s, smy.playerId, { action: 'xumou' } as any)
-    check('蓄逆①：改为摸蓄谋牌堆顶两张（堆顶 xm-top/xm-mid 进手牌，体能未回复）',
-        smy.hp === 2 && smy.hand.length === handBefore + 2
-        && smy.hand.some(c => c.id === 'xm-top') && smy.hand.some(c => c.id === 'xm-mid')
-        && (smy.xumouCards ?? []).map(c => c.id).join(',') === 'xm-low',
+    check('蓄逆①：改为将牌堆顶两张蓄谋（dk-e-0/dk-e-1 进蓄谋区，体能未回复，手牌不变）',
+        smy.hp === 2 && smy.hand.length === handBefore
+        && (smy.xumouCards ?? []).map(c => c.id).join(',') === 'xm-low,dk-e-0,dk-e-1',
         { hp: smy.hp, hand: smy.hand.map(c => c.id), xumou: (smy.xumouCards ?? []).map(c => c.id) })
-    check('蓄逆①：牌堆未被挪用（蓄谋区没被额外塞牌）',
-        s.deck.length === 10 && (smy.xumouCards ?? []).length === 1,
-        { deck: s.deck.length, xumou: (smy.xumouCards ?? []).length })
+    check('蓄逆①：牌堆顶两张已被蓄谋（牌堆 10 → 8）',
+        s.deck.length === 8 && s.deck[0]?.id === 'dk-e-2',
+        { deck: s.deck.length, top: s.deck[0]?.id })
+}
+
+{
+    // ── 蓄逆①：不发动时照常回复体力，牌堆与蓄谋区都不动 ──
+    const s = build(['simayi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3912)
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 10 }, (_, i) => card(`dk-f-${i}`, BasicCardName.DODGE, CardSuit.HEART, i + 1))
+    const smy = s.generals[3]
+    smy.hp = 2
+    recoverHp(s, smy, 1)
+    handleRespond(s, smy.playerId, { action: 'decline' } as any)
+    check('蓄逆①：不发动则照常回复体力（牌堆/蓄谋区不变）',
+        smy.hp === 3 && s.deck.length === 10 && (smy.xumouCards ?? []).length === 0,
+        { hp: smy.hp, deck: s.deck.length, xumou: (smy.xumouCards ?? []).length })
 }
 
 {

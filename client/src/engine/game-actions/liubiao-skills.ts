@@ -32,6 +32,7 @@ import { registerCardUsedHook } from './card-used-hooks'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
 import { hasSkill, indexOfGeneral } from './base'
 import { drawForGeneral, removeCardFromHandOrEquip } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { finishJudgePhaseAndContinue, finishTurn } from '../turn-manager'
 
 export const ZISHOU = 'liubiao_zishou'
@@ -159,6 +160,10 @@ function recastOne(state: GameState, general: GeneralInstance, cardId: string): 
     if (!card) return false
     const removed = removeCardFromHandOrEquip(state, general, cardId)
     if ('error' in removed) return false
+    if (drawAfterLoss(state, general, 1, {
+        mode: 'general',
+        log: `【${getGeneralName(general)}】【宗室】重铸${cardFullName(card)}，摸{n}张牌`,
+    })) return true
     const drawn = drawForGeneral(state, general, 1)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【宗室】重铸${cardFullName(card)}，摸${drawn.length}张牌`)

@@ -5,6 +5,9 @@ client/dist/
 *.tsbuildinfo
 client/tsconfig.tsbuildinfo
 
+# 本地智能体记忆与工作区数据
+.workbuddy/
+
 # ── 本地环境与日志 ──────────────────────────────
 .env
 .env.*

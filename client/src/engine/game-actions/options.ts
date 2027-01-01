@@ -18,7 +18,7 @@ import { drawCards } from '../deck'
 import { addLog, getActiveGeneral, getAttackRange, maybeChunlaoPickup } from '../game-state'
 import { cardFullName, SUIT_SYMBOL } from '../card-utils'
 import { continueFromPrepPhase, enterDiscardPhaseOrSkip, finishJudgePhaseAndContinue, finishTurn, runTurnStart } from '../turn-manager'
-import { checkTuntian, changeMaxHp, clearCentralMark, clearEquipSlot, detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn, markWineUsed } from './base'
+import { checkTuntian, changeMaxHp, clearCentralMark, clearEquipSlot, detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasCardInHandOrEquip, hasSkill, indexOfGeneral, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn, markWineUsed } from './base'
 import { askPickCard } from './responses/shared'
 import { checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeShangshi, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { markDaili, settleJianbaiKeep } from './expansion-cards'
@@ -173,7 +173,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const skillId = (ctx.skillId as string | undefined) ?? 'gongsunyuan_jie_huaiyi'
         state.pendingResponseQueue.shift()
         if (action !== 'red' && action !== 'black') {
-            cancelActiveSkillUse(state, general, skillId)
+            cancelActiveSkillUse(state, general, skillId, pending)
             addLog(state, `【${name}】【怀异】取消发动（不展示手牌、不消耗本阶段限次）`)
             return
         }
@@ -556,6 +556,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const ctx = pendingCtx(pending)
         const name = getGeneralName(general)
         state.pendingResponseQueue.shift()
+        if (action === 'decline') return
         const lgTargetIdx = ctx.huangzhong_liegong_targetIndex as number
         const lgVictim = state.generals[lgTargetIdx]
         if (ctx.huangzhong_liegong_noDodge) {
@@ -623,6 +624,11 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const selfIdx = state.generals.indexOf(general)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
+            if (action === 'decline') {
+                addLog(state, `【${name}】放弃发动【绝地】`)
+                continueFromPrepPhase(state)
+                return
+            }
             if (action === 'give') {
                 const candidates = ((ctx.zumao_juedi_candidates as number[]) ?? [])
                     .filter(idx => state.generals[idx]?.alive)
@@ -727,6 +733,10 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
+            if (action === 'decline' || !action) {
+                addLog(state, `【${name}】放弃发动【良助】`)
+                return
+            }
             const lzHealer = state.generals[ctx.sp_sunshangxiang_liangzhu_healerIndex as number]
             if (action === 'target' && lzHealer?.alive) {
                 // 返乡要求「发动过良助令其摸牌」的角色：只有选项二才算
@@ -791,6 +801,10 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
+            if (action === 'decline' || !action) {
+                addLog(state, `【${name}】放弃发动【固政】`)
+                return
+            }
             const gzIds = (ctx.zhangzhao_guzheng_cardIds as string[]) ?? []
             const gzBackId = action.startsWith('return:') ? action.slice(7) : undefined
             const gzGiver = state.generals[ctx.zhangzhao_guzheng_giverIndex as number]
@@ -942,6 +956,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         // ── 邀名（界全琮）：赈赡追加的额外一次发动
         'quancong_yaoming_free': (state, general, pending, action) => {
             state.pendingResponseQueue.shift()
+            if (action === 'decline') return
             const qfIdx = pending.targetGeneralIndex
             const qfOwner = state.generals[qfIdx]
             if (!qfOwner?.alive) return
@@ -1054,13 +1069,14 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 return
             }
             const zlSrc = state.generals[ctx.wangyi_jie_zhenlie_choice_sourceIndex as number]
-            if (zlSrc?.alive && hasCardInArea(zlSrc)) {
+            if (zlSrc?.alive && hasCardInHandOrEquip(zlSrc)) {
                 addLog(state, `【${name}】【贞烈】获得【${getGeneralName(zlSrc)}】一张牌`)
                 state.pendingResponseQueue.unshift({
                     type: ResponseType.TRICK_TARGET_CARD_PICK,
                     targetGeneralIndex: state.generals.indexOf(general),
                     context: {
                         trickType: 'steal',
+                        noJudge: true,
                         targetIndex: state.generals.indexOf(zlSrc),
                         label: '贞烈',
                     },
@@ -1159,7 +1175,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action !== 'discard' && action !== 'draw') {
-                cancelActiveSkillUse(state, general, 'dongyun_bingzheng')
+                cancelActiveSkillUse(state, general, 'dongyun_bingzheng', pending)
                 addLog(state, `【${name}】放弃发动【秉正】`)
                 return
             }
@@ -1277,7 +1293,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action !== 'draw' && action !== 'damage') {
-                cancelActiveSkillUse(state, general, 'zhonghui_paiyi')
+                cancelActiveSkillUse(state, general, 'zhonghui_paiyi', pending)
                 addLog(state, `【${name}】放弃发动【排异】`)
                 return
             }
@@ -1964,6 +1980,11 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
+            if (action === 'decline' || !action) {
+                addLog(state, `【${name}】放弃发动【窃听】`)
+                advanceTurnGuarded(state)
+                return
+            }
             const ending = state.generals[ctx.caifuren_qieting_endingIndex as number]
             const colon = action.indexOf(':')
             const act = colon >= 0 ? action.slice(0, colon) : action
@@ -2057,7 +2078,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const dsItem = Number(action)
             if (!dsTarget?.alive) return
             if (![1, 2, 3, 4].includes(dsItem)) {
-                cancelActiveSkillUse(state, general, 'zhuran_danshou')
+                cancelActiveSkillUse(state, general, 'zhuran_danshou', pending)
                 addLog(state, `【${name}】放弃发动【胆守】`)
                 return
             }
@@ -2105,7 +2126,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action !== 'red' && action !== 'black') {
-                cancelActiveSkillUse(state, general, 'zhangchunhua_jianmie')
+                cancelActiveSkillUse(state, general, 'zhangchunhua_jianmie', pending)
                 addLog(state, `【${name}】放弃发动【翦灭】`)
                 return
             }
@@ -2295,7 +2316,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             if (option === 1) {
                 const candidates = state.generals
                     .map((g, idx) => ({ g, idx }))
-                    .filter(({ g, idx }) => g.alive && idx !== selfIdx && hasCardInArea(g))
+                    .filter(({ g, idx }) => g.alive && idx !== selfIdx && hasCardInHandOrEquip(g))
                     .map(({ idx }) => idx)
                 if (candidates.length > 0) {
                     state.pendingResponseQueue.unshift({

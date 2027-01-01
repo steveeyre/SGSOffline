@@ -3,7 +3,7 @@ schema: 3
 id: yuanhuan
 name: 袁涣
 status: auto-draft
-sourceHash: b5c723c4f821edd6e1a11b882f91a055c8a94dd7f70750fc3b794ef7b04849f7
+sourceHash: 624739c714d9da1b2b5376a95e7acac042c49ff645500071edf0eb3d8cc98d81
 ---
 
 # 袁涣（yuanhuan）
@@ -16,7 +16,7 @@ sourceHash: b5c723c4f821edd6e1a11b882f91a055c8a94dd7f70750fc3b794ef7b04849f7
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b5c723c4f821`
+- 本文件源哈希：`624739c714d9`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

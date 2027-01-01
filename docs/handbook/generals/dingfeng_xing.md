@@ -3,7 +3,7 @@ schema: 3
 id: dingfeng_xing
 name: 星丁奉
 status: auto-draft
-sourceHash: d202a8715733ad25dbe5f62b97f0eb13a22a329114d8b6ab007d2039065161e3
+sourceHash: e3f64f79476ed7ddc41bc72f8d1010927e27de7b15a81e1fa3aa9ae807426940
 guideCovers: ["给牌目标·荡尘","发动时机·荡尘","补牌分配·翦羽"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·荡尘","发动时机·荡尘","补牌分配·翦�
 - 审校优先级：11（长文本技能：荡尘；无检查引用：翦羽）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`d202a8715733`
+- 本文件源哈希：`e3f64f79476e`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

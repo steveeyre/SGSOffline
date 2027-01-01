@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "3ce684a1df9f85eac496159ad8afef12b189239dfab01e8a65500cdd2d8ee4c9",
+  "sourceHash": "93c717c587b2546816fa986c3cb29ddd0d3c39188007d90b1277a2f62e03963d",
   "group": {
     "id": "liujinliupei",
     "name": "刘衿刘佩",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "ebc3d0f4e4929fa46813f6896453db2a3dd49858b04af17996756a9e16438347",
+      "sourceHash": "0ad6be5d14d5488d8010ab781f63429fbc59444c3156ad0163ef51e9b14f8f92",
       "general": {
         "id": "liujinliupei",
         "name": "刘衿刘佩",
@@ -129,7 +129,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 15,
+        "implRefs": 13,
         "aiRefs": 1,
         "checkRefs": 11,
         "implFiles": [
@@ -174,11 +174,11 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
+            "file": "src/engine/general-tags.ts",
             "count": 1
           },
           {
-            "file": "src/engine/general-tags.ts",
+            "file": "src/engine/turn-finish.ts",
             "count": 1
           }
         ],

@@ -1,8 +1,6 @@
 # 技能挂载模型（谁在什么时点生效）
 
-> 本文补的是 `arch-overview.md` 缺的那一层：**技能逻辑住在哪、在什么时点被调用、同一点上谁先谁后**。
-> 12-07 的重构把武将逻辑从核心结算里搬了出去，搬法（锚点 + order）只记在 `docs/log/2026-12-07-engine-structure-review.md`
-> 的施工日志里；那篇按日期写、允许过期，所以把结论固化到这里。锚点表由 `npm run map:anchors` 生成，不手写。
+> 本文说明技能逻辑住在哪、在什么时点被调用、同一点上谁先谁后。锚点表由 `npm run map:anchors` 生成，不手写。
 
 ## 一、五种挂法
 
@@ -24,14 +22,13 @@
 **核心留同名空壳 + 包内 `initXxxHook` 注册实现**，调用点签名不变。这不是第六种挂法，是第 4 种在"调用点太多搬不动"时的落地方式。
 
 登记写在哪：**目标态是自己包的模块求值时自登记**。`game-actions/index.ts` 的顶格登记已清空
-（基线 0）；`skill-wiring.ts` 不再保留 `register*` 登记，只做模块依赖注入（`init*` / `setJudgeRunner`），响应处理器与 `autoExecute` 续接均由实现模块求值时自登记
-（2026-12-09 从 index 搬出，见 [../log/2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md)）。
+（基线 0）；`skill-wiring.ts` 不再保留 `register*` 登记，只做模块依赖注入（`init*` / `setJudgeRunner`），响应处理器与 `autoExecute` 续接均由实现模块求值时自登记。
 已按自登记范式迁回的有：伤害钩子 / 伤害拦截钩子（在各技能包 `init*Skills` 中登记）、
 `registerSkillOption`（`zhangjiao-zhi-skills.ts` 众信、`caoren-skills.ts` 解围、`guotu-jie-skills.ts` 急攻）、
 全部 `registerSkillHandler`（分别落在 `zhangjiao-zhi-skills.ts` / `card-play-tail.ts` / `skill-resolve.ts` 求值时自登记）、
 `registerDiscardBatchHook`（李严督粮，`respond-common.ts`），以及实现所在的 `skill-response.ts` 响应处理器、
 `skill-asks.ts` / `skill-asks-branches.ts` / `card-play-tail.ts` / `respond-batch.ts` / `pindian.ts` 的响应处理器（模块求值时自登记）。
-`skill-wiring.ts` 已无任何 `register*` 调用，只保留模块依赖注入（`init*` / `setJudgeRunner`）；响应处理器与 `autoExecute` 续接均已迁回实现模块自登记。
+`skill-wiring.ts` 已无任何 `register*` 调用，只保留模块依赖注入（`init*` / `setJudgeRunner`）；响应处理器与 `autoExecute` 续接均由实现模块自登记。
 新技能请在自己的包里登记，`_skill-map-check.ts` 会拦"index.ts 登记变多"和"wiring 里长实现"。
 
 ## 二、为什么是"锚点"而不是事件总线
@@ -169,7 +166,7 @@
 | `registerCardUsedHook` | — | — | `game-actions/zaozhi-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/zhangte-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/zhangyi-skills.ts` |
-| `registerCardUsedHook` | — | — | `game-actions/zhongyan-zu-skills.ts` ×2 |
+| `registerCardUsedHook` | — | — | `game-actions/zhongyan-zu-skills.ts` ×3 |
 | `registerCardUsedHook` | — | — | `game-actions/zhongyao-sp-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/zhugeguo-skills.ts` ×2 |
 | `registerCardUsedHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` ×3 |
@@ -626,10 +623,8 @@ npm run map:anchors                     # 刷新本文第三节
 - 技能包 = 一个武将一个文件，命名 `<武将 id>-skills.ts`（`sunjian-shan-skills.ts` 对应 id `sunjian_shan`
   去下划线连写）；闪 / 界 / 族等变体靠 id 前缀区分，不靠额外后缀。
   新增禁止，只有合并旧包时才删编号；`_skill-map-check.ts` 的断言 6 会拦新编号。
-- `-tail` 的意思是"从同名文件里拆出来的一半"（`respond-tail.ts`、`card-play-tail.ts`），是搬迁过程的临时命名，
-  新文件按职责命名，不要沿用。同类里已经收拾过一例：`skill-asks-b.ts` 的 `-b` 只表示"第二个文件"，
-  2026-12-08 改名 `skill-asks-branches.ts`（说的是内容：询问分支），并把 `equipCountOf` / `reduceMaxHp` /
-  `gainArmorPoints` 归到 `base.ts`、虚拟锦囊与借刀杀人的目标候选归到 `skill-candidates.ts`。
+- `-tail` 的意思是"从同名文件里拆出来的一半"（`respond-tail.ts`、`card-play-tail.ts`），是拆分过程的临时命名，
+  新文件按职责命名，不要沿用。
 
 ## 七、三个容易踩的坑
 
@@ -643,6 +638,5 @@ npm run map:anchors                     # 刷新本文第三节
 ## 相关文档
 
 - 目录与分层：[arch-overview.md](arch-overview.md)
-- 结构债与搬迁方法（施工日志，按当时快照）：[../log/2026-12-07-engine-structure-review.md](../log/2026-12-07-engine-structure-review.md)
 - 挂载点地图与断言：[../../client/checks/repo/_skill-map-check.ts](../../client/checks/repo/_skill-map-check.ts)
 - 依赖方向守卫：[../../client/checks/engine/_import-guard-check.ts](../../client/checks/engine/_import-guard-check.ts)

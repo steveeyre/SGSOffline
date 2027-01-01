@@ -3,7 +3,7 @@ schema: 3
 id: zhangyu
 name: 张裕
 status: auto-draft
-sourceHash: c2d0be03ef11e9c69cab30b06275e5d769d875cb566246c9a061c5b2cc483e44
+sourceHash: 26949d4c7a77a4e1f83c8a631b07553e62049030c6b4d886d041c4bdfc034ba4
 guideCovers: ["定位与运行逻辑","使用时机·相谶","发动时机·相谶","卖血安全线·命定","使用时机·命定"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","使用时机·相谶","发动时机·相�
 - 审校优先级：20（特殊/未分类流派；长文本技能：相谶；长文本技能：命定）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`c2d0be03ef11`
+- 本文件源哈希：`26949d4c7a77`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

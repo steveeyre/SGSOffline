@@ -3,7 +3,7 @@ schema: 3
 id: zuti
 name: 祖逖
 status: auto-draft
-sourceHash: a8d2e0a30aa854f1db2de9119a55a3f9e227648a30eed8af9a353225efb457ae
+sourceHash: 845f98f3cd744b35192b4537d1c44b908fcbdaf072a4d1c120ab58b0ec316b7f
 ---
 
 # 祖逖（zuti）
@@ -16,7 +16,7 @@ sourceHash: a8d2e0a30aa854f1db2de9119a55a3f9e227648a30eed8af9a353225efb457ae
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a8d2e0a30aa8`
+- 本文件源哈希：`845f98f3cd74`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

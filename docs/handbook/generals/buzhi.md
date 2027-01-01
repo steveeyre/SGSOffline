@@ -3,7 +3,7 @@ schema: 3
 id: buzhi
 name: 步骘
 status: auto-draft
-sourceHash: f420bc6a0dd2b27c198fdc08d10d325790d77c1a6814a4bcb11ee0269df598b0
+sourceHash: 7174b640f70418350f4826e35cff06eb8373fe5cc8edc4fa505c1ec0d171de70
 guideCovers: ["代价取舍·弘德","补牌分配·弘德","发动时机·定叛","代价取舍·定叛"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·弘德","补牌分配·弘德","发动时机·定�
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`f420bc6a0dd2`
+- 本文件源哈希：`7174b640f704`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`

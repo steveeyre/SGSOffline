@@ -111,6 +111,6 @@ node scripts/run-engine-checks.mjs checks/opponent/_duel.ts
 
 ## 相关文档
 
-- AI 强度路线图与 §9 实验记录：[ai-strength-roadmap.md](../design/ai-strength-roadmap.md)
-- 既有实验流水：[2026-12-16-ai-strength-experiments.md](2026-12-16-ai-strength-experiments.md)
-- 冻结旧版本陪练：[2026-12-15-ai-load-rejected-and-frozen-opponent.md](2026-12-15-ai-load-rejected-and-frozen-opponent.md)
+- AI 强度路线图与 §9 实验记录：[ai-strength-roadmap.md](../../design/ai-strength-roadmap.md)
+- 既有实验流水：[2026-12-16-ai-strength-experiments.md](./2026-12-16-ai-strength-experiments.md)
+- 冻结旧版本陪练：[2026-12-15-ai-load-rejected-and-frozen-opponent.md](./2026-12-15-ai-load-rejected-and-frozen-opponent.md)

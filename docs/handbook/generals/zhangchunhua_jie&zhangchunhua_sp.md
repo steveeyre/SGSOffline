@@ -3,7 +3,7 @@ schema: 3
 id: zhangchunhua_jie
 name: 界张春华 / SP张春华
 status: auto-draft
-sourceHash: 85935a52b1a6897b1b5fddcb75b9c5b134894659875f68405482d8747acc8618
+sourceHash: 9cf204b10b003c740e26884f6eb9f35039476075770fab2848675e6ba4126186
 guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·伤逝","卖血安全线·绝情","代价取舍·绝情"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·�
 - 审校优先级：11（变体（界）；变体（SP））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`85935a52b1a6`
+- 本文件源哈希：`9cf204b10b00`
 
 ### 成员一览
 
@@ -46,14 +46,14 @@ guideCovers: ["发动时机·翦灭","转化优先级·翦灭","补牌分配·�
 
 - 界张春华（zhangchunhua_jie） · `zhangchunhua_jueqing`（被动技（passive）；受到伤害后（on_damage_received））
   - 权威描述：每当你造成或受到伤害后，你可以弃置伤害来源和受伤害角色各一张牌。
-  - 引用：实现 5 处（`src/engine/general-meta.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhangchunhua-skills.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 3 处（`checks/engine/_checks-core.ts`×2、`checks/engine/_checks-skills-4.ts`×1）；登记：否
+  - 引用：实现 5 处（`src/engine/general-meta.ts`×2、`src/engine/ai-respond/skill-activate-confirm.ts`×1、`src/engine/game-actions/zhangchunhua-skills.ts`×1 等 4 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 5 处（`checks/engine/_checks-core.ts`×4、`checks/engine/_checks-skills-4.ts`×1）；登记：否
 - 文本一致性：一致
 
 ### 伤逝（zhangchunhua_shangshi）
 
 - 界张春华（zhangchunhua_jie）、SP张春华（zhangchunhua_sp） · `zhangchunhua_shangshi`（被动技（passive）；on_hp_changed）
   - 权威描述：当你的手牌数小于X时，你可以将手牌摸至X张（X为你已损失的体力值）。
-  - 引用：实现 24 处（`src/engine/general-meta.ts`×11、`src/engine/game-actions/damage-triggers.ts`×4、`src/engine/turn-discard-phase.ts`×4 等 8 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 16 处（`checks/engine/_checks-engine-rules.ts`×9、`checks/engine/_checks-sunluban-sp.ts`×4、`checks/modes/_checks-oddity.ts`×3）；登记：否
+  - 引用：实现 25 处（`src/engine/general-meta.ts`×11、`src/engine/game-actions/damage-triggers.ts`×4、`src/engine/turn-discard-phase.ts`×4 等 9 个文件）；AI 1 处（`src/engine/local-ai.ts`×1）；检查 19 处（`checks/engine/_checks-engine-rules.ts`×12、`checks/engine/_checks-sunluban-sp.ts`×4、`checks/modes/_checks-oddity.ts`×3）；登记：否
 - 文本一致性：一致
 
 ### 翦灭（zhangchunhua_jianmie）

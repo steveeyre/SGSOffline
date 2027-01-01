@@ -8,6 +8,7 @@ import {
     ResponseType, TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { getGeneralName } from '../generals'
 import { cardFullName, isSlashName } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
@@ -66,7 +67,8 @@ function isDamageCardObj(card: Card): boolean {
 }
 
 function isOrdinaryTrickCard(card: Card): boolean {
-    return card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    // 举策 / 抗明：EX 锦囊（以逸待劳 / 调虎离山）不计入技能口径的普通锦囊牌
+    return isSkillOrdinaryTrickCard(card)
 }
 
 function isBasicOrOrdinaryTrick(card: Card): boolean {

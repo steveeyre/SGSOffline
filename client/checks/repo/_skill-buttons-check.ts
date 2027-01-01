@@ -18,7 +18,7 @@ import { join } from 'node:path'
 import { check, finishChecks } from '../harness'
 import { readGamePageCss } from './_page-css'
 import { BasicCardName, CardCategory, CardSuit } from 'sgsoffline-shared'
-import { ACTIVE_SKILL_IDS, ACTIVE_SKILLS_FOR, panelSkillDefsOf } from '../../src/pages/game/skill-buttons'
+import { ACTIVE_SKILL_IDS, ACTIVE_SKILLS_FOR, EXTRA_SKILL_ACTIONS, panelSkillDefsOf } from '../../src/pages/game/skill-buttons'
 import { skillAnnotationOf } from '../../src/pages/game/skill-annotations'
 import { getGeneralById, skillBaseId } from '../../src/engine/generals'
 
@@ -194,6 +194,28 @@ check(
     sameNameButtonAndTag.join('；')
 )
 
+// 同一武将的主动技按钮不能重复（同 id 或同名）：界貂蝉右下角出现两个「离魂」就是这个症状——
+// ACTIVE_SKILL_IDS 与 EXTRA_SKILL_ACTIONS 同时登记了同一个 id，而 ACTIVE_SKILLS_FOR 直接拼接两份表。
+const dupButtons: string[] = []
+const allButtonGenerals = new Set([...Object.keys(ACTIVE_SKILL_IDS), ...Object.keys(EXTRA_SKILL_ACTIONS)])
+for (const generalId of allButtonGenerals) {
+    if (!getGeneralById(generalId)) continue
+    const list = ACTIVE_SKILLS_FOR(generalId)
+    const idCount = new Map<string, number>()
+    const nameCount = new Map<string, number>()
+    for (const s of list) {
+        idCount.set(s.id, (idCount.get(s.id) ?? 0) + 1)
+        nameCount.set(s.name, (nameCount.get(s.name) ?? 0) + 1)
+    }
+    for (const [id, n] of idCount) if (n > 1) dupButtons.push(`${generalId}: ${id} ×${n}`)
+    for (const [name, n] of nameCount) if (n > 1) dupButtons.push(`${generalId}: 同名「${name}」×${n}`)
+}
+check(
+    '同一武将的主动技按钮不重复（同 id / 同名）',
+    dupButtons.length === 0,
+    `重复按钮（多半是 ACTIVE_SKILL_IDS 与 EXTRA_SKILL_ACTIONS 各登记了一遍）：${dupButtons.join('；')}`
+)
+
 // 技能标注：把「已经用过哪些花色 / 类别」贴在技能上，供玩家参考
 {
     const g = (extra: Record<string, unknown>) => extra as any
@@ -273,9 +295,9 @@ check(
         g({ jianlouSubtypesThisTurn: ['plus_horse', 'weapon'] }))
     check('技能标注：舰楼显示本回合已获得装备副类别',
         jianlou?.short === '获武·+1' && !!jianlou.full.includes('每回合每个副类别限一次'), `short=${jianlou?.short}`)
-    const bixin = skillAnnotationOf('zhangzhi_bixin', g({ bixinDeclaredThisRound: [CardCategory.TRICK] }))
-    check('技能标注：笔心显示本轮已声明类别',
-        bixin?.short === '锦' && !!bixin.full.includes('每种类别限声明1次'), `short=${bixin?.short}`)
+    const bixin = skillAnnotationOf('zhangzhi_bixin', g({ bixinDeclaredCounts: { [CardCategory.TRICK]: 1 }, bixinStage: 0 }))
+    check('技能标注：笔心显示整局已声明次数',
+        bixin?.short === '锦1' && !!bixin.full.includes('每种类别限声明1次'), `short=${bixin?.short}`)
 }
 
 finishChecks('技能按钮表检查')

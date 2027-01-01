@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_mou
 name: 谋赵云
 status: auto-draft
-sourceHash: 12575431bfd9d1abc00cb052b899de41249a1283abb4f5e49f37df1b1e22a8e0
+sourceHash: 177fee1852ec013ae289509f2d5b359be0170b6e1f85c963abbe6f0078da606f
 guideCovers: ["使用时机·龙胆","补牌分配·龙胆"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·龙胆","补牌分配·龙胆"]
 - 审校优先级：11（变体（谋）；长文本技能：积著）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`12575431bfd9`
+- 本文件源哈希：`177fee1852ec`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)
 
 - 体力/性别/势力：4 / male / shu

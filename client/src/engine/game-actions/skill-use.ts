@@ -31,9 +31,10 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import { enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, drinkVirtualWine, findCardInHandOrEquip, getDiscardPileCards, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, judgeZoneAbolishedSkillLabel, markCentralCard, recoverHp, runAbolishSlotHooks, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
+import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, drinkVirtualWine, findCardInHandOrEquip, getDiscardPileCards, hasCardInArea, hasCardInHandOrEquip, hasSkill, hasWeimu, indexOfGeneral, judgeZoneAbolishedSkillLabel, markCentralCard, recoverHp, runAbolishSlotHooks, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
 import { huanshiWineBlocked } from './zhuji-skills'
 import { askSkill, checkMingzhe, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip, triggerNishou } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import './damage'
 import './damage'
 import './dying'
@@ -156,9 +157,12 @@ function useCaseHuanggaiKurou(a: SkillUseCaseArgs): { error: string } | void {
             },
         })
     } else if (general.alive) {
-        const drawn = drawCards(state, 2)
-        general.hand.push(...drawn)
-        addLog(state, `【${name}】摸了2张牌`)
+        // 失去体力后已损失体力值变化，伤逝要先于苦肉的摸牌结算
+        if (!drawAfterLoss(state, general, 2, { mode: 'raw', log: `【${name}】摸了2张牌` })) {
+            const drawn = drawCards(state, 2)
+            general.hand.push(...drawn)
+            addLog(state, `【${name}】摸了2张牌`)
+        }
     }
     return
 }
@@ -192,6 +196,11 @@ function useCaseSunquanZhiheng(a: SkillUseCaseArgs): { error: string } | void {
         }
         return 0
     })()
+    const zhihengLog = `【${name}】发动【制衡】，弃${discardedCards.map(c => cardFullName(c)).join('、')}，摸 {n} 张牌${extraDraw > 0 ? `（额外摸${extraDraw}张）` : ''}`
+    if (drawAfterLoss(state, general, discardCount + extraDraw, { mode: 'raw', log: zhihengLog })) {
+        markUsed(zhihengSkill)
+        return
+    }
     const drawn = drawCards(state, discardCount + extraDraw)
     general.hand.push(...drawn)
     markUsed(zhihengSkill)
@@ -449,6 +458,8 @@ function useCaseDaqiaoJieGuose(a: SkillUseCaseArgs): { error: string } | void {
     })
     markUsed('daqiao_jie_guose')
     addLog(state, `【${name}】发动【国色】（♦牌当乐不思蜀），对【${getGeneralName(target)}】放置`)
+    const gsLog = `【国色】结算结束，${name}摸了{n}张牌`
+    if (drawAfterLoss(state, general, 1, { mode: 'general', log: gsLog })) return
     const gsDrawn = drawForGeneral(state, general, 1)
     general.hand.push(...gsDrawn)
     addLog(state, `【国色】结算结束，${name}摸了${gsDrawn.length}张牌`)
@@ -490,6 +501,8 @@ function useCaseDaqiaoJieGuoseDiscard(a: SkillUseCaseArgs): { error: string } | 
         addLog(state, `【${name}】发动【国色】，弃置${cardFullName(removedCard)}，并弃置【${getGeneralName(chosen!)}】判定区的【乐不思蜀】`)
     }
     markUsed('daqiao_jie_guose_discard')
+    const gsLog2 = `【国色】结算结束，${name}摸了{n}张牌`
+    if (drawAfterLoss(state, general, 1, { mode: 'general', log: gsLog2 })) return
     const gsDrawn2 = drawForGeneral(state, general, 1)
     general.hand.push(...gsDrawn2)
     addLog(state, `【国色】结算结束，${name}摸了${gsDrawn2.length}张牌`)
@@ -1231,6 +1244,11 @@ function useCaseGuyongShenxing(a: SkillUseCaseArgs): { error: string } | void {
         if ('error' in removed) return removed
         cards.push(removed)
     }
+    const shenxingLog = `【${name}】发动【慎行】，弃置${cards.map(c => cardFullName(c)).join('、')}，摸 {n} 张牌`
+    if (drawAfterLoss(state, general, 1, { mode: 'raw', log: shenxingLog })) {
+        markUsed(shenxingSkillId)
+        return
+    }
     const drawn = drawCards(state, 1)
     general.hand.push(...drawn)
     markUsed(shenxingSkillId)
@@ -1945,11 +1963,11 @@ function useCaseZhuranDanshou(a: SkillUseCaseArgs): { error: string } | void {
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'zhuran_danshou')) return { error: '你没有此技能' }
-    if (!hasCardInArea(general)) return { error: '你没有牌' }
+    if (!hasCardInHandOrEquip(general)) return { error: '你没有牌' }
     const dsTarget = targets[0]
     if (!dsTarget) return { error: '请选择一名角色' }
     const dsUsed = general.danshouItems ?? []
-    const dsHasCards = hasCardInArea(dsTarget)
+    const dsHasCards = hasCardInHandOrEquip(dsTarget)
     const dsOptions: { action: string; label: string }[] = []
     if (!dsUsed.includes(1) && dsHasCards) {
         dsOptions.push({ action: '1', label: '①弃置其一张牌' })
@@ -2457,6 +2475,8 @@ export function handleUseSkill(
         : undefined
     const prevShengzhiNext = actor?.shengzhiNext
     const fxSeqBefore = state.fxSeq ?? 0
+    // 首问窗口识别：发动前队首的窗口不算本次主动技的首问（技能没弹窗时保持同一引用）
+    const headBeforeUse = state.pendingResponseQueue[0]
     const result = handleUseSkillImpl(state, playerId, data)
     if (result && 'error' in result) undoSkillUse?.()
     if (!result && actor && skillKey) {
@@ -2479,6 +2499,9 @@ export function handleUseSkill(
                 phaseKey: phaseKeyAtStart,
                 autoPushedSkillId,
                 prevShengzhiNext,
+                firstWindow: state.pendingResponseQueue[0] !== headBeforeUse
+                    ? state.pendingResponseQueue[0]
+                    : undefined,
             })
         }
         // 沉雅 / 简远（族王浑 / 族王沦）：有人发动“出牌阶段限一次”的技能后触发

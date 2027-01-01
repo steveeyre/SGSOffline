@@ -18,6 +18,7 @@ import { enterDiscardPile } from './card-loss-hooks'
  */
 import { BasicCardName, IntentUseCard, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName } from 'sgsoffline-shared'
 import { cardDisplayName, cardFullName, cardNameOf } from '../card-utils'
+import { isExTrickName } from '../cards'
 import { drawCards } from '../deck'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
@@ -132,11 +133,11 @@ function commonShefuMatches(fubingCard: Card, used: Card): boolean {
     return !!color && color === cardColorOf(used) && fubingCard.category === used.category
 }
 
-/** 程昱版可记录的全部非装备牌牌名 */
+/** 程昱版可记录的全部非装备牌牌名（EX 锦囊【以逸待劳】【调虎离山】不进设伏牌名池） */
 const NON_EQUIP_NAMES: string[] = [
     ...Object.values(BasicCardName),
     ...Object.values(TrickCardName),
-].map(String)
+].map(String).filter(name => !isExTrickName(name))
 
 /** 程昱版可记录的牌名（非装备） */
 const NAME_OPTIONS: { action: string; label: string }[] = NON_EQUIP_NAMES.map(name => ({

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "6dc7f56e110338973b37d42a1e0e7e98e57f2581b433f26896dd767465b695bc",
+  "sourceHash": "a2d964da3c49c674fa50c944d8e4b9f7390510bc45d93ce62623befc551b748a",
   "group": {
     "id": "quyi",
     "name": "麹义",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e5b62696e575a51e4b8bb8922ea67d36d495f674018b5a2024b3a106f1d9500d",
+      "sourceHash": "046464b694069df6850105c64e3b4259c2c7884520eb842422480049c85734c6",
       "general": {
         "id": "quyi",
         "name": "麹义",
@@ -128,7 +128,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 12,
+        "implRefs": 10,
         "aiRefs": 1,
         "checkRefs": 14,
         "implFiles": [
@@ -142,7 +142,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 5
+            "count": 4
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -150,7 +150,7 @@
           },
           {
             "file": "src/engine/position-roles.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/modes/Roguelike/roguelike-campaigns.ts",

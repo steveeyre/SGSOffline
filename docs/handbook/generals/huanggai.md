@@ -3,7 +3,7 @@ schema: 3
 id: huanggai
 name: 黄盖
 status: auto-draft
-sourceHash: 3eec6f550e6446c92c6722b6d67e043ad4cafa029be634d68924babd4658107c
+sourceHash: 440e9106850f5cd46986c770b3daff07ea340b23f45a2acb99e296b300a8d0b7
 guideCovers: ["形态差异","卖血安全线","发动时机","补牌分配"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线","发动时机","补牌分配"]
 - 审校优先级：7（无 AI 引用：将计）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`3eec6f550e64`
+- 本文件源哈希：`440e9106850f`
 - 同族其他技能组（技能组不同，不合并）：[界黄盖（huanggai_jie）](../generals/huanggai_jie.md)、[谋黄盖（huanggai_mou）](../generals/huanggai_mou.md)
 
 - 体力/性别/势力：4 / male / wu

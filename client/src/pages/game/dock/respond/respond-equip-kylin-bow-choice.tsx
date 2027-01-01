@@ -3,6 +3,7 @@ import { type Card, ResponseType } from 'sgsoffline-shared'
 import { GENERAL_NAMES } from '../../display-parts'
 import { emit } from '../../../../actions'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
 
 type Slot = 'weapon' | 'armor' | 'plus_horse' | 'minus_horse' | 'treasure'
@@ -13,6 +14,7 @@ export function RespondEquipKylinBowChoiceBlock({ ctx: page }: { ctx: DockCtx })
     const dock = page
     if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.EQUIP_KYLIN_BOW_CHOICE)) return null
     const kbCtx = pendingCtx(dock.pendingResponse)
+    const canDecline = contextCanDecline(kbCtx)
     const kbTarget = dock.generals[kbCtx.targetIndex ?? -1]
     const targetName = kbTarget ? (GENERAL_NAMES[kbTarget.generalId] ?? kbTarget.generalId) : '目标'
     const equip = kbTarget?.equip
@@ -44,9 +46,11 @@ export function RespondEquipKylinBowChoiceBlock({ ctx: page }: { ctx: DockCtx })
                 {!chosen && (
                     <span className="skill-confirm-label">麒麟弓：先点一张要弃置的手牌</span>
                 )}
-                <button className="btn btn-secondary" onClick={() => emit.respond({ action: 'cancel' })}>
-                    放弃
-                </button>
+                {canDecline && (
+                    <button className="btn btn-secondary" onClick={() => emit.respond({ action: 'cancel' })}>
+                        放弃
+                    </button>
+                )}
             </>
         )
     }
@@ -75,7 +79,9 @@ export function RespondEquipKylinBowChoiceBlock({ ctx: page }: { ctx: DockCtx })
                     麒麟弓：{targetName}没有可弃置的坐骑牌，伤害照常结算
                 </span>
             )}
-            <button className="btn" onClick={() => emit.respond({ action: 'decline' })}>放弃</button>
+            {canDecline && (
+                <button className="btn" onClick={() => emit.respond({ action: 'decline' })}>放弃</button>
+            )}
         </>
     )
 }

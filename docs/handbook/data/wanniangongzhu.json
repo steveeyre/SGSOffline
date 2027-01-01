@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "1d144d3baa36dafd8d00bd9dc392549fe76d1a52044bf77516612c4a43d45f81",
+  "sourceHash": "a772e07836eb328045dfe4d6f0e58ac6d63500bc61432f5b9381b04aa960e846",
   "group": {
     "id": "wanniangongzhu",
     "name": "万年公主",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c63c38c6cc7635d580e7f4f3b9b51aecca188452c648dcfffaa02aeb2b4689cc",
+      "sourceHash": "4077a6474de58151b6e54dc10802ae790ed750791fbff17647bf64365e9c0db6",
       "general": {
         "id": "wanniangongzhu",
         "name": "万年公主",
@@ -125,16 +125,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 2,
         "aiRefs": 0,
         "checkRefs": 9,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

@@ -36,6 +36,7 @@ import {
     currentRound, discardCardsOf, hasSkill, indexOfGeneral, kingdomOf, recoverHp,
 } from './base'
 import {currentPhaseKey, loseHp, drawToHand} from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { engineDeps, isDamageCard } from './generals-shared'
 import { registerCardTargetedHook } from '../rule-hooks'
 import { registerEquipEnterHook } from './equip-enter-hooks'
@@ -364,12 +365,17 @@ function recastCards(state: GameState, general: GeneralInstance, cardIds: string
         recast.push(card)
     }
     if (recast.length > 0) {
+        const juelog = `【${getGeneralName(general)}】重铸${recast.length}张牌，摸了{n}张牌`
+        const lockDrawn = (_s: GameState, _g: GeneralInstance, drawn: Card[]) => {
+            const lock = general.xiaojueAllowedCardIds ?? []
+            general.xiaojueAllowedCardIds = [...lock, ...drawn.map(c => c.id)]
+            general.xiaojueRestrictTurn = state.turnSerial
+            for (const c of drawn) c.xiaojueLockTurn = state.turnSerial
+        }
+        if (drawAfterLoss(state, general, recast.length, { mode: 'general', log: juelog, after: lockDrawn })) return recast
         const drawn = drawToHand(state, general, recast.length)
-        const lock = general.xiaojueAllowedCardIds ?? []
-        general.xiaojueAllowedCardIds = [...lock, ...drawn.map(c => c.id)]
-        general.xiaojueRestrictTurn = state.turnSerial
-        for (const c of drawn) c.xiaojueLockTurn = state.turnSerial
-        addLog(state, `【${getGeneralName(general)}】重铸${recast.length}张牌，摸了${drawn.length}张牌`)
+        lockDrawn(state, general, drawn)
+        addLog(state, juelog.replace('{n}', String(drawn.length)))
     }
     return recast
 }

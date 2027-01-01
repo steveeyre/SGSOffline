@@ -3,7 +3,7 @@ schema: 3
 id: lingtong
 name: 凌统 / 界凌统
 status: auto-draft
-sourceHash: 819bb34145cbc1fbb7bb23f7d8f822336cb041b4f9739e6af3c02cf3abe981bd
+sourceHash: 4505a986ff09be7d7d9e90bea481a5d57d2f948d3a36e4fe96e361be15841230
 guideCovers: ["形态差异","代价取舍·旋风"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","代价取舍·旋风"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`819bb34145cb`
+- 本文件源哈希：`4505a986ff09`
 
 ### 成员一览
 

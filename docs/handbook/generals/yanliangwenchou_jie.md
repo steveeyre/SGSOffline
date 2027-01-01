@@ -3,7 +3,7 @@ schema: 3
 id: yanliangwenchou_jie
 name: 界颜良文丑
 status: auto-draft
-sourceHash: 2821a6a264f3c18f775609ac419b6c63a932d60abb5b952453de263c78ad9726
+sourceHash: 4bfeac4b6429c0ddaef8412130f00916a0abe50a36df8cd52dbb369172ba17f3
 guideCovers: ["代价取舍·双雄"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·双雄"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`2821a6a264f3`
+- 本文件源哈希：`4bfeac4b6429`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

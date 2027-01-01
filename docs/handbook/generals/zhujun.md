@@ -3,7 +3,7 @@ schema: 3
 id: zhujun
 name: 朱儁
 status: auto-draft
-sourceHash: 8aa25c01d946401913b8f319872d59536b8e9be0a7c3a427cd796d03e352166a
+sourceHash: 809cb140b9466a745c7945cae12c004c0d228b07c7cd93fdbef2c96afd50478a
 guideCovers: ["补牌分配·摧破"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·摧破"]
 - 审校优先级：2
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`8aa25c01d946`
+- 本文件源哈希：`809cb140b946`
 - 同族其他技能组（技能组不同，不合并）：[闪朱儁（zhujun_shan）](../generals/zhujun_shan.md)
 
 - 体力/性别/势力：4 / male / qun

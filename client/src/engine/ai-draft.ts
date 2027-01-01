@@ -30,7 +30,8 @@ import { cardNameLength } from './card-name-length'
 import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } from './turn-manager'
 import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
-import { hasRole, rolesOf, synergyWeight } from './general-meta'
+import { synergyWeight } from './general-meta'
+import { archetypeOf } from './general-archetypes'
 import { bestDeployment, pickValue, positionScore, rankDeployments, type TagSlot } from './position-score'
 import { hasTags, tagGeneralScore } from './tag-score'
 import { expectedSlashes } from './deck-meta'
@@ -179,20 +180,20 @@ export function scoreGeneral(def: GeneralDefinition): number {
  * 前锋位偏输出。量级约 ±40，不可直接叠加到布阵总分，只在 `deployRoleTerm` 里折算后使用。
  */
 export function roleFitOf(def: GeneralDefinition, role: 'commander' | 'flank', faction: Faction): number {
-    const roles = rolesOf(def.id)
+    const category = archetypeOf(def.id)?.category
     if (role === 'commander') {
         let fit = COMMANDER_FIT[def.id] ?? 0
         if (faction === Faction.COOL && PRESSURE_COMMANDERS.includes(def.id)) fit += 6
         if (faction === Faction.WARM && SUPPORT_COMMANDERS.includes(def.id)) fit += 6
-        if (roles.includes('support')) fit += 8
-        if (roles.includes('tank')) fit += 6
-        if (roles.includes('damage')) fit -= 6
+        if (category === '辅助' || category === '回复') fit += 8
+        if (category === '防御') fit += 6
+        if (category === '菜刀' || category === '直伤') fit -= 6
         return fit
     }
     let flankFit = 0
-    if (roles.includes('damage')) flankFit += 6
-    if (roles.includes('control')) flankFit += 3
-    if (roles.includes('support')) flankFit -= 3
+    if (category === '菜刀' || category === '直伤') flankFit += 6
+    if (category === '控制') flankFit += 3
+    if (category === '辅助' || category === '回复') flankFit -= 3
     return flankFit + (def.skills ?? []).reduce((sum, skill) => sum + (FLANK_SKILL_SCORE[skill.id] ?? FLANK_SKILL_SCORE[skillBaseId(skill.id)] ?? 0), 0)
 }
 

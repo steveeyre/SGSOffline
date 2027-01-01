@@ -3,7 +3,7 @@ schema: 3
 id: masu_jie
 name: 界马谡
 status: auto-draft
-sourceHash: 3d19872c7e139472b241e9a95430929c786a420e8d1aa4cc5572c0439871a4d4
+sourceHash: 130cc7d690bf0ac15f88d7af001540459cc35a93dec3f6c1909c77c52c7e7a46
 guideCovers: ["发动时机·散谣","代价取舍·散谣"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·散谣","代价取舍·散谣"]
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`3d19872c7e13`
+- 本文件源哈希：`130cc7d690bf`
 - 同族其他技能组（技能组不同，不合并）：[谋马谡（masu_mou）](../generals/masu_mou.md)
 
 - 体力/性别/势力：3 / male / shu

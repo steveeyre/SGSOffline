@@ -3,7 +3,7 @@ schema: 3
 id: caochong_jie
 name: 界曹冲
 status: auto-draft
-sourceHash: 63bc4d86eea449556c90f724d611ad999115fdf3e1f34ecabf0b8de917ced8af
+sourceHash: aacba8156486c048d38d6aa3daaaf779cc78ef19d82fc65b2a1834fbb23398cd
 guideCovers: ["卖血安全线·称象","代价取舍·仁心"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·称象","代价取舍·仁心"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`63bc4d86eea4`
+- 本文件源哈希：`aacba8156486`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

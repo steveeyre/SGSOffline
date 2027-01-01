@@ -3,7 +3,7 @@ schema: 3
 id: diaochan
 name: 貂蝉 / 界貂蝉
 status: auto-draft
-sourceHash: 10962e58353da39a6564d794f7f6f1cc870c5950f88294c7cd97ccab83074e04
+sourceHash: 922483c3257564c3a685f572c075b0711cca7d8f6ccb464ceebc953ada349a33
 guideCovers: ["形态差异","转化优先级·离间","发动时机·离间","补牌分配·闭月"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","转化优先级·离间","发动时机·离间","�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`10962e58353d`
+- 本文件源哈希：`922483c32575`
 - 同族其他技能组（技能组不同，不合并）：[SP貂蝉（diaochan_sp）](../generals/diaochan_sp.md)、[神貂蝉（diaochan_shen）](../generals/diaochan_shen.md)
 
 ### 成员一览

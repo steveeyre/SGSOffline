@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d2cf825cb4781c0eea5cfbb6f302fc5127a4da2b1a90f29ce2d5a2b3e9c19589",
+  "sourceHash": "5eb0d7c2a5cdd18d0bbd4639d7d69d47ead62a5055268461e8c8b19d75b4c618",
   "group": {
     "id": "gongsunyuan_jie",
     "name": "界公孙渊",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b725660d36dd1877ce3acd558de4290835319a5f06a01b8f615ba876f9ea052c",
+      "sourceHash": "74e3087f3881e5bce286ff8aede7bbd7156301bf4e1c6c670e9b5d64d6b91ba6",
       "general": {
         "id": "gongsunyuan_jie",
         "name": "界公孙渊",
@@ -51,7 +51,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 8,
-            "checkRefs": 9,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -103,6 +103,10 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-ask-policy.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-spec-optional-50.ts",
                 "count": 1
               }
@@ -111,9 +115,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 5,
+        "implRefs": 4,
         "aiRefs": 1,
-        "checkRefs": 9,
+        "checkRefs": 11,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -121,7 +125,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -149,6 +153,10 @@
           },
           {
             "file": "checks/engine/_checks-ai-b.ts",
+            "count": 2
+          },
+          {
+            "file": "checks/engine/_checks-ask-policy.ts",
             "count": 2
           },
           {
@@ -276,7 +284,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 9,
             "aiRefs": 8,
-            "checkRefs": 9,
+            "checkRefs": 11,
             "registered": false,
             "implFiles": [
               {
@@ -326,6 +334,10 @@
               {
                 "file": "checks/engine/_checks-brawl-cancel-batch.ts",
                 "count": 3
+              },
+              {
+                "file": "checks/engine/_checks-ask-policy.ts",
+                "count": 2
               },
               {
                 "file": "checks/engine/_checks-spec-optional-50.ts",

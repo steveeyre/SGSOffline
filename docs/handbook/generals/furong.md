@@ -3,7 +3,7 @@ schema: 3
 id: furong
 name: 傅肜
 status: auto-draft
-sourceHash: be7162a63c2ef13570ae1da4c85fdf40b9d2d53e64129b7314625f7cf031ae29
+sourceHash: 9c3df42662100857ec24cf64939cabadd434700b8e0db2460784eaaea023009c
 ---
 
 # 傅肜（furong）
@@ -16,7 +16,7 @@ sourceHash: be7162a63c2ef13570ae1da4c85fdf40b9d2d53e64129b7314625f7cf031ae29
 - 审校优先级：8
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`be7162a63c2e`
+- 本文件源哈希：`9c3df4266210`
 
 - 体力/性别/势力：5 / male / shu
 - 将池：`brawl`

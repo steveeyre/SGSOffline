@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2da3527d2d7d99a0372c144e1b30e006d264ef0d6fdb3b982a407ad1984bec5d",
+  "sourceHash": "a576caa19850170003c6398b3195d87e26ca2e695a3ce48eb084db821157692a",
   "group": {
     "id": "yanyan",
     "name": "严颜 / 界严颜",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "7e677b4d2e83f05f44ff199213f4a09878fab50559bd0f2114e67df719d6c6e5",
+      "sourceHash": "da4b34bd4aaf53dcace0cac805e786284d31ed5d40713f67aaef1e03566fd98c",
       "general": {
         "id": "yanyan",
         "name": "严颜",
@@ -108,7 +108,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
+        "implRefs": 3,
         "aiRefs": 2,
         "checkRefs": 11,
         "implFiles": [
@@ -118,7 +118,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/modes/Roguelike/roguelike-campaigns.ts",

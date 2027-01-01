@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e0b9158de22ba72c2cad951a9987da232515a1c28aea3952b5b57e14cf163661",
+  "sourceHash": "96c8c9a472c36daa00684866b84c45fb62765278b0d7370449abb4642452ce77",
   "group": {
     "id": "zhugejin",
     "name": "诸葛瑾 / 界诸葛瑾",
@@ -361,7 +361,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "80e912de786a313ae6c192a022ebc56efa56e40e09a5e25110bf5b8897333c10",
+      "sourceHash": "5c5a9cd901d7b10460d42b7efdea390d126ed1953479c92fea7ffa681876b25c",
       "general": {
         "id": "zhugejin_jie",
         "name": "界诸葛瑾",
@@ -587,7 +587,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 6,
+        "implRefs": 5,
         "aiRefs": 2,
         "checkRefs": 14,
         "implFiles": [
@@ -597,7 +597,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 4
+            "count": 3
           },
           {
             "file": "src/engine/general-tags.ts",

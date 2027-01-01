@@ -10,8 +10,6 @@ import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, getAttackRange, toClientView, addLog, maybeChunlaoPickup } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS, skillBaseId } from '../../src/engine/generals'
 import { POSITION_ROLE_BY_ID, positionRoleOf } from '../../src/engine/position-roles'
-import { GENERAL_ROLES, rolesOf } from '../../src/engine/general-meta'
-import { archetypeOf } from '../../src/engine/general-archetypes'
 import { GENERAL_ARCHETYPE_LIST } from '../../src/engine/general-archetypes'
 import { GENERAL_TAGS } from '../../src/engine/general-tags'
 import {
@@ -131,12 +129,11 @@ console.log('[统率三军将池]')
 }
 
 
-console.log('[武将档案：四张表的覆盖一致性]')
+console.log('[武将档案：三张表的覆盖一致性]')
 {
-    // P2⑩ 第一步：先断言，后改表。四张表按 id 散落在 general-meta / position-roles /
-    // general-archetypes / general-tags，漏配一个武将不会 tsc 报错，只会让 AI 评分静默取兜底值。
+    // P2⑩ 第一步：先断言，后改表。三张表按 id 散落在 position-roles / general-archetypes /
+    // general-tags，漏配一个武将不会 tsc 报错，只会让 AI 评分静默取兜底值。
     const archIds = new Set(GENERAL_ARCHETYPE_LIST.map(([id]) => id))
-    const rolesIds = Object.keys(GENERAL_ROLES)
     const tagIds = Object.keys(GENERAL_TAGS)
     const posIds = Object.keys(POSITION_ROLE_BY_ID)
     // 池外标记：标签表里允许出现非武将的键（斗地主地主技）
@@ -150,28 +147,14 @@ console.log('[武将档案：四张表的覆盖一致性]')
         tagIds.every((id) => !!getGeneralById(id) || NON_GENERAL_TAG_KEYS.has(id)),
         tagIds.filter((id) => !getGeneralById(id) && !NON_GENERAL_TAG_KEYS.has(id)))
 
-    // 档案缺口：已配定位角色、或已在乱斗池里出场的武将，档案表必须有条目。
-    // 基线是历史欠账（这 5 个新武将只进了将池没进档案），只许减少。
-    // 基线 0：全池武将都已有流派行。此前这 5 行缩进少 4 个空格，文本探针按 `^\s{4}\[`
-    // 扫不到，才误判成「5 个缺口」；断言走运行时数组，不受排版影响。
+    // 档案缺口：乱斗池里出场的武将，档案表（流派大类）必须有条目。
+    // 基线是历史欠账（只进了将池没进档案），只许减少；当前全池已覆盖，基线 0。
     const ARCHETYPE_GAP_BASELINE: string[] = []
-    const archGap = [...new Set([...rolesIds, ...BRAWL_POOL_IDS])]
+    const archGap = [...new Set([...BRAWL_POOL_IDS])]
         .filter((id) => !archIds.has(id)).sort()
     check(`档案表没有新的缺口（基线 ${ARCHETYPE_GAP_BASELINE.length} 个）`,
         archGap.every((id) => ARCHETYPE_GAP_BASELINE.includes(id)),
         archGap.filter((id) => !ARCHETYPE_GAP_BASELINE.includes(id)))
-
-    // 兜底方向：rolesOf 在没登记时按流派取，不许把辅助/菜刀/防御这类一律当核心。
-    // 兜底一旦回到 ['core']，AI 会把辅助当核心去抢、把 core 当 canDamage 去出杀。
-    // 只管兜底路径：显式登记成 core 的（如界陆逊）是人工口径，不在本条范围内。
-    const CORE_FORBIDDEN = new Set(['辅助', '回复', '防御', '菜刀', '直伤', '控制'])
-    const wrongCore = [...archIds].filter((id) => {
-        if (GENERAL_ROLES[id]) return false
-        const roles = rolesOf(id)
-        const arch = archetypeOf(id)
-        return !!arch && CORE_FORBIDDEN.has(arch.category) && roles.length === 1 && roles[0] === 'core'
-    })
-    check('武将不会因缺定位而被当成核心', wrongCore.length === 0, wrongCore.sort())
 }
 
 console.log('[通用状态位：护甲/手牌上限/翻面]')
@@ -1747,7 +1730,7 @@ console.log('[受伤后询问锚点：慨公 / 解围 / 矜谨]')
     const kgAsk = k1.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'lidian_ji_kaigong') as any
     check('慨公：造成伤害后询问（对面座位=0，两项选项）',
         !!kgAsk && pendingCtx(kgAsk).lidian_ji_kaigong_otherIndex === 0
-        && (pendingCtx(kgAsk).options as any[]).length === 2, queue(k1))
+        && (pendingCtx(kgAsk).options as any[]).filter(o => o.action !== 'decline').length === 2, queue(k1))
 
     // 同回合限一次：已有询问在队列里时不再追加
     const kgCount = k1.pendingResponseQueue.filter((p: any) => pendingCtx(p).skillId === 'lidian_ji_kaigong').length
@@ -1761,7 +1744,7 @@ console.log('[受伤后询问锚点：慨公 / 解围 / 矜谨]')
     dealDamage(jw, jw.generals[0], cr, 1)
     const jwAsk = jw.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'caoren_mou_jiewei') as any
     check('解围：背面朝上受伤后询问（翻面 / 护甲两项）',
-        !!jwAsk && (pendingCtx(jwAsk).options as any[]).length === 2, queue(jw))
+        !!jwAsk && (pendingCtx(jwAsk).options as any[]).filter(o => o.action !== 'decline').length === 2, queue(jw))
 
     const jw2 = build(['caoren_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3663)
     dealDamage(jw2, jw2.generals[0], jw2.generals[3], 1)
@@ -1986,6 +1969,42 @@ console.log('[结算前段防止 / 改判：绝情 / 利熏 / 制蛮 / 倾袭（
     check('绝情：伤害来源与受伤害角色各弃置一张牌',
         jqAtk.hand.length === 0 && jqTgt.hand.length === 0,
         `atkHand=${jqAtk.hand.length} tgtHand=${jqTgt.hand.length}`)
+
+    // 绝情：判定区的牌不属于该角色 → 「各一张牌」只算手牌 / 装备区，不能弃判定区
+    const jq2 = build(['zhangchunhua_jie', 'guojia', 'zhenji'], ['sunquan', 'huatuo', 'caocao'], 3711)
+    const jq2Atk = jq2.generals.find((g) => g.generalId === 'zhangchunhua_jie')!
+    const jq2Tgt = jq2.generals.find((g) => g.generalId === 'sunquan')!
+    jq2Atk.hand = []
+    jq2Atk.judgeZone = [card('jq2-a-judge', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6, CardCategory.TRICK, { trickType: 'delayed' })]
+    jq2Tgt.hand = []
+    jq2Tgt.judgeZone = [card('jq2-t-judge', TrickCardName.SUPPLY_SHORTAGE, CardSuit.CLUB, 4, CardCategory.TRICK, { trickType: 'delayed' })]
+    dealDamage(jq2, jq2Atk, jq2Tgt, 1)
+    check('绝情：双方只有判定区有牌时不询问', !findPending(jq2, 'zhangchunhua_jueqing'), queue(jq2))
+
+    const jq3 = build(['zhangchunhua_jie', 'guojia', 'zhenji'], ['sunquan', 'huatuo', 'caocao'], 3712)
+    const jq3Atk = jq3.generals.find((g) => g.generalId === 'zhangchunhua_jie')!
+    const jq3Tgt = jq3.generals.find((g) => g.generalId === 'sunquan')!
+    jq3Atk.hand = [card('jq3-a-hand', BasicCardName.DODGE, CardSuit.HEART, 3)]
+    jq3Atk.judgeZone = [card('jq3-a-judge', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6, CardCategory.TRICK, { trickType: 'delayed' })]
+    jq3Tgt.hand = []
+    jq3Tgt.judgeZone = [card('jq3-t-judge', TrickCardName.SUPPLY_SHORTAGE, CardSuit.CLUB, 4, CardCategory.TRICK, { trickType: 'delayed' })]
+    dealDamage(jq3, jq3Atk, jq3Tgt, 1)
+    check('绝情：仅一方有牌可弃时仍询问', !!findPending(jq3, 'zhangchunhua_jueqing'), queue(jq3))
+    handleRespond(jq3, jq3Atk.playerId, { action: 'confirm' } as any)
+    const jq3Picks = jq3.pendingResponseQueue
+        .filter((p) => p.type === 'trick_target_card_pick' && pendingCtx(p).label === '绝情')
+    check('绝情：受伤害角色只有判定区牌时不生成对其的选牌询问（只问伤害来源）',
+        jq3Picks.length === 1 && pendingCtx(jq3Picks[0]).targetIndex === jq3.generals.indexOf(jq3Atk),
+        JSON.stringify(jq3Picks.map((p) => pendingCtx(p).targetIndex)))
+    const jq3Reject = handleRespond(jq3, jq3Atk.playerId, { action: 'judge', cardId: 'jq3-a-judge' } as any)
+    check('绝情：指定判定区牌会被拒绝（判定区牌与手牌都不动）',
+        !!jq3Reject && 'error' in jq3Reject
+        && jq3Atk.judgeZone.length === 1 && jq3Atk.hand.length === 1,
+        `${JSON.stringify(jq3Reject)} hand=${jq3Atk.hand.length} judge=${jq3Atk.judgeZone.length}`)
+    handleRespond(jq3, jq3Atk.playerId, { action: 'hand' } as any)
+    check('绝情：改弃手牌可正常结算，判定区牌不动',
+        jq3Atk.judgeZone.length === 1 && jq3Atk.hand.length === 0,
+        `atkHand=${jq3Atk.hand.length} judge=${jq3Atk.judgeZone.length}`)
 
     // 利熏①（李肃）：受到的伤害被防止，换成等量的「珠」
     const lx = build(['lisu', 'guojia', 'zhenji'], ['sunquan', 'huatuo', 'caocao'], 3702)
@@ -2398,7 +2417,8 @@ console.log('[整函数下沉：明哲 / 泥首 / 评荐]')
     const pjG = pj.generals.find((g) => g.generalId === 'xushao')!
     maybePingjian(pj, pjG, 'action')
     const pjAsk = findPending(pj, 'xushao_pingjian')
-    const pjPicks = pjAsk ? (pendingCtx(pjAsk).options as any[]).length : 0
+    const pjPicks = pjAsk
+        ? (pendingCtx(pjAsk).options as any[]).filter(o => o.action !== 'decline').length : 0
     const jPj = build(['xushao_jie', 'huatuo', 'caocao'], ['sunquan', 'guojia', 'zhenji'], 3751)
     const jPjG = jPj.generals.find((g) => g.generalId === 'xushao_jie')!
     maybePingjian(jPj, jPjG, 'action')

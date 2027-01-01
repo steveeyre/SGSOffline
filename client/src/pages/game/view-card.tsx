@@ -55,7 +55,7 @@ export function ViewCard({ general, activeGeneral, isDdz, isPair, isFour, rogueM
                 {/* 左列：立绘 + 名字/身份。名字原来在立绘右侧那一列，把勾玉和技能都往下推；
                     搬到立绘底下正好填掉那块空白，右列从第一行就能排技能 */}
                 <div className="view-left">
-                    <div className={`view-face ${isActing ? 'acting' : ''}`}>
+                    <div className={`view-face ${isActing ? 'acting' : ''}${general.flipped ? ' flipped' : ''}`}>
                         <KingdomSeal kingdom={general.kingdom} />
                         <div className="general-marks general-marks-main">
                             <GeneralMarkTokens general={general} showStates={false} />
@@ -64,7 +64,7 @@ export function ViewCard({ general, activeGeneral, isDdz, isPair, isFour, rogueM
                         <WineStateBadge general={general} inFace />
                         {image
                             ? <img src={image} alt={name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                            : <span>{name[0]}</span>}
+                            : <span className="view-face-fallback">{name[0]}</span>}
                     </div>
                     <div className="view-title">
                         <div className="view-name">{name}</div>

@@ -3,7 +3,7 @@ schema: 3
 id: wenpin
 name: 文聘 / 文聘-竞
 status: auto-draft
-sourceHash: 90f9c8f3c6a3e1a9c2fc82663fec56e492440c8bfa3471ccaf070378a37709c0
+sourceHash: fa8ebec543925410f28814be3a0f33afda637d15be7b2557fcfe72627310b3ff
 guideCovers: ["代价取舍·守御","补牌分配·守御"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·守御","补牌分配·守御"]
 - 审校优先级：7（变体（竞））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`90f9c8f3c6a3`
+- 本文件源哈希：`fa8ebec54392`
 - 同族其他技能组（技能组不同，不合并）：[SP文聘（wenpin_sp）](../generals/wenpin_sp.md)
 
 ### 成员一览

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4cc3f5f3368e313b4ac5ef00a3ffeff9b714f39428838755e3e5dcffe7c23f24",
+  "sourceHash": "c6b85ce091e66291eedcac25076967d4791083cabc14cbffe9dd0c97a7a74cca",
   "group": {
     "id": "xunyou",
     "name": "荀攸 / 界荀攸",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "45cc9dce9f20057e55f2d672efc9b181b487d8d7e30592b81789a3f7a72fa7f6",
+      "sourceHash": "dfdf45ff77f2bd2dc7d4669eafc17a12aeac4bc97f01d316f9602e98ab1a8723",
       "general": {
         "id": "xunyou",
         "name": "荀攸",
@@ -184,7 +184,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 26,
+        "implRefs": 25,
         "aiRefs": 2,
         "checkRefs": 8,
         "implFiles": [
@@ -210,7 +210,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 6
+            "count": 5
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -330,7 +330,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a71cf34114135f031fa667e956ea6ed05916b70c50161f418f9233db9e1eefa8",
+      "sourceHash": "daaae7b17832e15f111cf9e234e837d830faefc5708ef0ad381ca92c249015ad",
       "general": {
         "id": "xunyou_jie",
         "name": "界荀攸",
@@ -497,16 +497,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
+        "implRefs": 3,
         "aiRefs": 2,
         "checkRefs": 4,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

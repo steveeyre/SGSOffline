@@ -3,7 +3,7 @@ schema: 3
 id: quancong
 name: 界全琮
 status: auto-draft
-sourceHash: f30de2c6563ccf91527a83ca91f4c29e2ab4669f6862ee93259b9b2664263ad2
+sourceHash: 51a35507cee2393b732f116fd9f934a610a2958aa91243dc9241733fe1db56ef
 guideCovers: ["卖血安全线·邀名","使用时机·邀名","使用时机·赈赡","转化优先级·赈赡"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·邀名","使用时机·邀名","使用时机·�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`f30de2c6563c`
+- 本文件源哈希：`51a35507cee2`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`

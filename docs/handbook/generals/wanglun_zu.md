@@ -3,7 +3,7 @@ schema: 3
 id: wanglun_zu
 name: 族王沦
 status: auto-draft
-sourceHash: 4d8340aa68d95d5b542c4b00a885b992d4e3a770409282abeb2b13360e0e3c34
+sourceHash: 4af764c5bdfedfb3b74d4bea6cdbc0ddba39879fc7fa4816cb1ac1d53236552b
 guideCovers: ["运行逻辑·中流","转化优先级·求心","发动时机·求心","发动时机·简远","转化优先级·中流"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["运行逻辑·中流","转化优先级·求心","发动时机·�
 - 审校优先级：26（变体（族）；零实现引用：中流；无检查引用：中流）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`4d8340aa68d9`
+- 本文件源哈希：`4af764c5bdfe`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

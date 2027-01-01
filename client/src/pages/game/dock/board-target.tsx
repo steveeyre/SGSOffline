@@ -13,6 +13,7 @@
  */
 import { ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from '../../../engine/pending-context'
+import { contextCanDecline } from '../../../engine/ask-policy'
 import { emit } from '../../../actions'
 import type { DockCtx } from './context'
 
@@ -61,7 +62,7 @@ export function boardTargetPromptOf(ctx: DockCtx): BoardTargetPrompt | null {
             if (opts.commit) { opts.commit(index); return }
             ctx.handleRespond(undefined, { targetIndex: index })
         },
-        decline: opts.decline ? () => ctx.handleRespond(undefined, { action: 'decline' }) : undefined,
+        decline: opts.decline && contextCanDecline(pctx) ? () => ctx.handleRespond(undefined, { action: 'decline' }) : undefined,
     })
 
     switch (pendingResponse.type) {
@@ -80,7 +81,7 @@ export function boardTargetPromptOf(ctx: DockCtx): BoardTargetPrompt | null {
                         emit.respond({ targetIndex: index })
                         ctx.clearSelection()
                     },
-                    decline: pctx?.mandatory ? undefined : () => ctx.handleRespond(undefined, { action: 'decline' }),
+                    decline: contextCanDecline(pctx) ? () => ctx.handleRespond(undefined, { action: 'decline' }) : undefined,
                 }
             }
             return {
@@ -90,7 +91,7 @@ export function boardTargetPromptOf(ctx: DockCtx): BoardTargetPrompt | null {
                     emit.respond({ targetIndices: picked.slice(0, maxPicks) })
                     ctx.clearSelection()
                 },
-                decline: pctx?.mandatory ? undefined : () => ctx.handleRespond(undefined, { action: 'decline' }),
+                decline: contextCanDecline(pctx) ? () => ctx.handleRespond(undefined, { action: 'decline' }) : undefined,
             }
         }
         case ResponseType.SKILL_SHENSU_TARGET:
@@ -139,10 +140,10 @@ export function boardTargetPromptOf(ctx: DockCtx): BoardTargetPrompt | null {
                     action: 'confirm',
                     targetIndices: ctx.selectedTargets,
                 }),
-                decline: () => ctx.handleRespond(undefined, {
+                decline: contextCanDecline(pctx) ? () => ctx.handleRespond(undefined, {
                     action: 'decline',
                     generalIndex: pendingResponse.targetGeneralIndex,
-                }),
+                }) : undefined,
             }
         case ResponseType.SKILL_YINGHUN_CHOOSE: {
             // 英魂：第一步点武将卡选一名其他角色，第二步在操作坞里选摸X弃1 / 摸1弃X
@@ -152,10 +153,10 @@ export function boardTargetPromptOf(ctx: DockCtx): BoardTargetPrompt | null {
                     exclude: [pendingResponse.targetGeneralIndex],
                     commit: (index) => { ctx.setYinghunTarget(index) },
                 }),
-                decline: () => {
+                decline: contextCanDecline(pctx) ? () => {
                     ctx.setYinghunTarget(null)
                     ctx.handleRespond(undefined, { action: 'skip' })
-                },
+                } : undefined,
             }
         }
         default:

@@ -3,7 +3,7 @@ schema: 3
 id: caoren_mou
 name: 谋曹仁
 status: auto-draft
-sourceHash: 107f9b37275b93b29ff4c3a3bd8a1a86a28e3131273ea5f70757848ae30365ae
+sourceHash: 486101b6bb753d80f543c3c192210d6ecf757acee2c122d0e85070db00f65bc8
 guideCovers: ["发动时机·据守","代价取舍·据守","卖血安全线·解围","代价取舍·解围"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·据守","代价取舍·据守","卖血安全线·�
 - 审校优先级：11（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`107f9b37275b`
+- 本文件源哈希：`486101b6bb75`
 - 同族其他技能组（技能组不同，不合并）：[曹仁（caoren）](../generals/caoren.md)、[SP曹仁（caoren_sp）](../generals/caoren_sp.md)
 
 - 体力/性别/势力：4 / male / wei

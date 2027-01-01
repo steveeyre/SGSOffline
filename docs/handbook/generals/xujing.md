@@ -3,7 +3,7 @@ schema: 3
 id: xujing
 name: 许靖
 status: auto-draft
-sourceHash: c43c4664ba5425dbfefc136d5a17e1847641a7601924aeec9c12aec4c06555ad
+sourceHash: 55e0e419dd99c955beaaa71044e3835533c620f4de4957d8f3c6881b65a05ba9
 guideCovers: ["补牌分配·博名","卖血安全线·恶荐","补牌分配·恶荐"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·博名","卖血安全线·恶荐","补牌分配·�
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`c43c4664ba54`
+- 本文件源哈希：`55e0e419dd99`
 - 同族其他技能组（技能组不同，不合并）：[SP许靖（xujing_sp）](../generals/xujing_sp.md)
 
 - 体力/性别/势力：3 / male / shu

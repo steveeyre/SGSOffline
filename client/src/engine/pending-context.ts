@@ -818,6 +818,13 @@ chenqun_zu_damage_order_sourceIndex?: number
     zhangchunhua_shangshi_target?: number
     /** 伤逝由弃牌阶段触发：结算后续接弃牌阶段的收尾流程 */
     zhangchunhua_shangshi_discardPhase?: boolean
+    /** 失去手牌/已损失体力变化后延后到伤逝结算完再执行的摸牌（张数 / 方式 / 日志） */
+    zhangchunhua_shangshi_draw_count?: number
+    zhangchunhua_shangshi_draw_mode?: 'general' | 'raw'
+    zhangchunhua_shangshi_draw_log?: string
+    zhangchunhua_shangshi_draw_cause?: 'card'
+    /** 延后摸牌完成后的内存收尾回调序号（shangshi-timing.ts 内部使用） */
+    zhangchunhua_shangshi_draw_after?: number
     jiangqin_shangyi_cards?: Card[]
     jiangqin_shangyi_targetIndex?: number
     caochun_shanjia_discardCount?: number
@@ -983,6 +990,11 @@ chenqun_zu_damage_order_sourceIndex?: number
     trickType?: string
     /** 拆/顺选牌时只允许选目标手牌（手牌不公开，随机抽一张） */
     onlyHand?: boolean
+    /**
+     * 拆/顺选牌时只允许选目标的手牌或装备区。
+     * 判定区的牌不属于该角色，凡是文本写「弃置/获得其一张牌」（而非「区域内」「场上一张牌」）的技能都要置 true。
+     */
+    noJudge?: boolean
     liuyan_tuyi_count?: number
     /** 屯田在弃牌阶段里触发：结算完要把弃牌阶段收尾，否则会停在「还需弃 0 张」 */
     dengai_tuntian_discardPhase?: boolean

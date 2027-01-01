@@ -6,6 +6,7 @@ import { Card, EquipmentCardName, GameState, SeatRole } from 'sgsoffline-shared'
 import { generalHasSkillMaybe as hasSkill } from './skill-state'
 import { isRedCard as isRed } from './card-utils'
 import { isLordRole } from './lord-role'
+import { effectiveArmorOf } from './game-actions/tongshang-core'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -76,7 +77,10 @@ export interface DamageContext {
 export function effectiveDamage(g: GeneralView, ctx: DamageContext = {}): number {
     if (ctx.hpLoss) return 0
     let amount = Math.max(0, ctx.amount ?? 1)
-    const armor = g.equip?.armor?.name
+    // 同裳共享防具：由调用方传 state 时按生效防具算（自己的优先、没有才借伙伴的）
+    const armor = ctx.state
+        ? effectiveArmorOf(ctx.state, g)?.card.name
+        : g.equip?.armor?.name
     if (amount > 0 && !ctx.ignoresArmor && armor) {
         if (armor === EquipmentCardName.SILVER_LION && amount > 1) amount = 1
         if (armor === EquipmentCardName.VINE && ctx.nature === 'fire') amount += 1

@@ -34,7 +34,7 @@ import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerCardResolvedHook, registerCardUsedHook } from './card-used-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { pendingCtx } from '../pending-context'
-import { isExTrickName } from '../cards'
+import { isExTrickName, isSkillOrdinaryTrickCard } from '../cards'
 
 export interface ZaozhiSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
@@ -272,8 +272,7 @@ function clearJisuMarker(card: Card): void {
 
 /** 积粟只改写「通常会进入弃牌堆」的牌（基本牌 / 即时锦囊）；装备与延时锦囊正常进入各自区域。 */
 function isJisuDiscardBound(card: Card): boolean {
-    return card.category === CardCategory.BASIC
-        || (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED)
+    return card.category === CardCategory.BASIC || isSkillOrdinaryTrickCard(card)
 }
 
 // 积粟：标记本次使用的实体牌；不接管用牌流程，让原牌正常校验、结算与触发各时机。
@@ -471,7 +470,7 @@ registerSkillOption(ASK_XUFUREN_ZHIRU_DISABLE, (state, recipient, pending, actio
     if (String(action ?? '') === 'cancel') {
         const zrCtx = pendingCtx(pending)
         const zrOwner = state.generals[zrCtx.xufuren_zhiro_ownerIndex ?? -1]
-        if (zrOwner) cancelActiveSkillUse(state, zrOwner, XUFUREN_ZHIRU)
+        if (zrOwner) cancelActiveSkillUse(state, zrOwner, XUFUREN_ZHIRU, pending)
         return
     }
     const ctx = pendingCtx(pending)
@@ -650,7 +649,7 @@ registerSkillOption(ASK_MAJUN_QIAOSI_NAME, (state, recipient, pending, action) =
     if (String(action ?? '') === 'cancel') {
         const qsCtx = pendingCtx(pending)
         const qsOwner = state.generals[qsCtx.majun_qiaosi_ownerIndex ?? -1]
-        if (qsOwner) cancelActiveSkillUse(state, qsOwner, MAJUN_QIAOSI)
+        if (qsOwner) cancelActiveSkillUse(state, qsOwner, MAJUN_QIAOSI, pending)
         return
     }
     const ctx = pendingCtx(pending)

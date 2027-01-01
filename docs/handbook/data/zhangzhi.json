@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "40e87f6755354d58b8a3671a39f972b1ce325ca3e3a8c603c52f2a27a272205a",
+  "sourceHash": "3844aad7dfd9e5a6845b885b0a56454b2c5a8508463676b1083e9c7639136c96",
   "group": {
     "id": "zhangzhi",
     "name": "张芝",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a3a6e0d376f1045fcc778f54a3a58d6213c68ffa27bd8e4abec8d2a9030bf5f5",
+      "sourceHash": "03f250effe9b35be5c2db947e53071394908145b79181cebf45b42e7f37c8bfe",
       "general": {
         "id": "zhangzhi",
         "name": "张芝",
@@ -48,7 +48,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
+            "aiRefs": 5,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
@@ -57,11 +57,15 @@
                 "count": 1
               },
               {
-                "file": "src/engine/game-actions/zhongyan-zu-skills.ts",
+                "file": "src/engine/game-actions/bixin-core.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1
@@ -125,16 +129,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 2,
         "aiRefs": 1,
-        "checkRefs": 9,
+        "checkRefs": 13,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {
@@ -159,7 +159,7 @@
           },
           {
             "file": "checks/engine/_checks-zhongyan-zu.ts",
-            "count": 7
+            "count": 11
           }
         ]
       },
@@ -233,7 +233,7 @@
             "literalImplRefs": 2,
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
-            "aiRefs": 1,
+            "aiRefs": 5,
             "checkRefs": 4,
             "registered": false,
             "implFiles": [
@@ -242,11 +242,15 @@
                 "count": 1
               },
               {
-                "file": "src/engine/game-actions/zhongyan-zu-skills.ts",
+                "file": "src/engine/game-actions/bixin-core.ts",
                 "count": 1
               }
             ],
             "aiFiles": [
+              {
+                "file": "src/engine/local-ai-play-candidates.ts",
+                "count": 4
+              },
               {
                 "file": "src/engine/local-ai.ts",
                 "count": 1

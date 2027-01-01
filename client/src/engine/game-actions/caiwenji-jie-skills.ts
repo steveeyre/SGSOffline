@@ -16,7 +16,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
-import { detachCardFromHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral } from './base'
+import { detachCardFromHandOrEquip, hasCardInArea, hasCardInHandOrEquip, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathSelfAskHook } from './dying-hooks'
 import { cardsDiscardedByThisTurn } from './wangji-jie-skills'
@@ -112,7 +112,7 @@ registerDeathSelfAskHook(10, ({ state, dead, killer, duanchangSkillOptions }) =>
     const options = [
         ...(skillOptions.length > 0
             ? [{ action: 'lose', label: `【${getGeneralName(killer)}】失去一个技能` }] : []),
-        ...(hasCardInArea(killer)
+        ...(hasCardInHandOrEquip(killer)
             ? [{ action: 'discard', label: `【${getGeneralName(killer)}】弃置所有牌` }] : []),
     ]
     if (options.length === 0) return

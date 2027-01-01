@@ -32,10 +32,10 @@
 
 本文中的「散牌」统一指 `hand-tendency.ts` 的 `other` 维度：装备、普通锦囊、酒等除【杀】【闪】【桃】【无懈可击】以外的非核心手牌。
 
-**档案缺口守卫**（`checks/engine/_checks-core.ts` 的「武将档案：四张表的覆盖一致性」）：有四张按 `generalId` 索引的表
-—— `GENERAL_ROLES`、`POSITION_ROLE_BY_ID`、`GENERAL_ARCHETYPE_LIST`（流派行）、`GENERAL_TAGS`（`tags:gen` 生成）。
+**档案缺口守卫**（`checks/engine/_checks-core.ts` 的「武将档案：三张表的覆盖一致性」）：有三张按 `generalId` 索引的表
+—— `POSITION_ROLE_BY_ID`、`GENERAL_ARCHETYPE_LIST`（流派行）、`GENERAL_TAGS`（`tags:gen` 生成）。
 漏配不会 tsc 报错，只会让 AI 评分静默取兜底值，所以守卫分两层：① 每张表的键必须都是 `generals.ts` 里真实存在的武将
-（标签表放开池外标记如 `landlord`）；② 已在 `GENERAL_ROLES` 或 `BRAWL_POOL_IDS` 里的武将，流派行必须有条目 ——
+（标签表放开池外标记如 `landlord`）；② `BRAWL_POOL_IDS` 里的武将，流派行必须有条目 ——
 缺口基线写在代码里（`ARCHETYPE_GAP_BASELINE`），只许减少，名单以代码为准、不抄进文档。
 
 ## 二、维度与接入
@@ -146,14 +146,7 @@
 - 如果技能改变受伤收益，加到 `ai-damage.ts` 的 `damageTriggerValue`；
 - 最后补 `[记忆]` 或对应技能检查。
 
-## 四、分池记录
-
-逐池、逐将的判据表与实现改动已迁入 [docs/log/2026-12-06-ai-keep-tendency-pools.md](../log/2026-12-06-ai-keep-tendency-pools.md)；其中的人数、规则条数都是当时的快照，现状以代码与 `BRAWL_POOL_IDS` 为准。
-
----
-
 ## 相关文档
 
 - 所属模型：[ai-opponent-model.md](ai-opponent-model.md) §7「留牌倾向」是总模型里的入口；规则方向表与细节口径统一收在本篇
 - 消费方：[ai-decision-chain.md](ai-decision-chain.md)（留牌与弃牌）、[ai-play-scoring.md](ai-play-scoring.md)（保留惩罚）
-- 分池记录：[docs/log/2026-12-06-ai-keep-tendency-pools.md](../log/2026-12-06-ai-keep-tendency-pools.md)

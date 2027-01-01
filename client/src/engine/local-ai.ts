@@ -43,7 +43,7 @@ import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals,
 import { aiChooseBloodyActor } from '../modes/BloodyBattle/bloody-actor'
 import { slashMaxTargets } from './game-actions/card-play'
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
-import { hasRole, rolesOf, synergyWeight } from './general-meta'
+import { synergyWeight } from './general-meta'
 import { bestDeployment, pickValue, positionScore, rankDeployments } from './position-score'
 import { DECK_META_TONGSHUAI161, deckMetaOf, expectedSlashes, type DeckMeta } from './deck-meta'
 import {
@@ -61,6 +61,7 @@ import { analyzeStrategy } from './ai-strategy'
 import { chainSplashValue, dodgeHoldValue, delayedSuccessChance, evaluateAoe, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView, trickImpactValue, trickLandChance } from './ai-forecast'
 import { damageAppetite, damageSeverity } from './ai-damage'
 import { planGuanxing } from './ai-guanxing'
+import { aiArmorCard, aiHasWeapon, aiWeaponCard } from './ai-equip'
 import {
     duplicateEquipPenalty, duplicateKeepDelta, equipKeepValue, keepBaseOf, keepTieBreak,
     skillKeepDelta, situationalKeepDelta, trickKeepValue,
@@ -97,6 +98,8 @@ export { publicViolations }
 import { borrowSwordPairOk, ENGINE_TARGET_TRICKS, cardUseInfo, quoteVirtualUse, skillUseInfo, slashQuota, usableCardIds, zhichiImmuneNow } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
+import { isDeclineResponseData, pendingIsMandatory } from './ask-policy'
+import { forcedRespondPayload } from './ai-forced-respond'
 import { beginDecision, endDecision, setAuditMuted } from './ai-audit'
 import { activeTeachTable, isTeachComplex, teachAdjustment } from './ai-teach'
 import { applyChoicePatches, applyPatchToOptions, experimentOn, forcedPlayRule, hasHookRules, noteExperiment, noteThresholdDecision, pickBestChoice, setVariantMuted, thresholdFor, type Choice } from './ai-variant'
@@ -310,14 +313,20 @@ export let keepCtx: KeepContext | null = null
 let playCtxKey = ''
 
 /** 敌方一回合最多能出几张杀：不限次数的技能/标记与诸葛连弩会突破一张的限制 */
-export function enemySlashAttempts(g: GeneralView, meta: DeckMeta = DECK_META_TONGSHUAI161): number {
+export function enemySlashAttempts(
+    g: GeneralView, meta: DeckMeta = DECK_META_TONGSHUAI161, state?: GameState,
+): number {
     const base = expectedSlashes(g.hand.length, meta)
     const unlimited = knowsSkill(g, 'zhangfei_paoxiao') || knowsSkill(g, 'zhangfei_mou_paoxiao')
         || (knowsSkill(g, 'chenwu_yilie')
             && (g.xiongwangBasic ?? 0) === (g.xiongwangDrawTwo ?? 0))
         || !!(g as any).wuyiNoLimit
     if (unlimited) return Math.max(base, 2)
-    if (g.equip.weapon?.name === EquipmentCardName.CROSSBOW) return Math.max(base, 2)
+    // 同裳共享：连弩可能在伙伴的装备区里
+    const crossbow = state
+        ? aiHasWeapon(state, g, EquipmentCardName.CROSSBOW)
+        : g.equip.weapon?.name === EquipmentCardName.CROSSBOW
+    if (crossbow) return Math.max(base, 2)
     return base
 }
 
@@ -1430,6 +1439,16 @@ export function aiRespond(state: GameState, playerId: string = AI_PLAYER_ID): bo
             payload.action = 'decline'
         }
     }
+    // 方案 A：强制窗不接受放弃。各分支默认值 / 保牌收口把负载压成 decline 时，
+    // 在出口处换成引擎会接受的合法强制应答（引擎侧 handleRespondImpl 同样拒绝 decline）。
+    if (pendingIsMandatory(ctx) && isDeclineResponseData(payload, pending.type)) {
+        const forced = forcedRespondPayload(state, pending)
+        if (forced) {
+            for (const key of Object.keys(payload)) delete payload[key]
+            Object.assign(payload, forced)
+            traceMeta.forcedMandatory = true
+        }
+    }
     const respondKey = respondKeyOf(pending.type, payload)
     // 轨迹候选与实际响应共用同一份 payload。补丁或保牌策略改写最终选择后，
     // 选中项仍以出口值为准；未选中的明确 decline 也可独立重放。
@@ -1676,10 +1695,16 @@ export function mengmoChainBlocked(state: GameState): boolean {
  * 被乐（【乐不思蜀】）的代价是否值得留无懈：手牌超出上限越多、身上有武器/防具越该留。
  * 「手牌偏厚」对齐手牌上限（旧固定 hand>=5 会漏掉低上限武将刚超上限的局面）。
  */
-export function overindulgenceReserveWorthy(general: GeneralInstance, handLimit: number): boolean {
+export function overindulgenceReserveWorthy(
+    general: GeneralInstance, handLimit: number, state?: GameState,
+): boolean {
     const excess = Math.max(0, general.hand.length - handLimit)
+    // 同裳共享：装备也可能在伙伴的装备区里
+    const hasEquip = state
+        ? !!(aiWeaponCard(state, general) || aiArmorCard(state, general))
+        : (!!general.equip.weapon || !!general.equip.armor)
     return excess >= 2
-        || (excess >= 1 && (!!general.equip.weapon || !!general.equip.armor))
+        || (excess >= 1 && hasEquip)
         || general.hand.length >= handLimit + 1
 }
 
@@ -2422,7 +2447,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
             }
             if (frontIndex < 0) return false
             const front = state.generals[frontIndex]
-            return overindulgenceReserveWorthy(front, getHandLimit(front, state.generals))
+            return overindulgenceReserveWorthy(front, getHandLimit(front, state.generals), state)
         })()
         // 目标自己手里是【无懈+桃】时，用他自己的无懈挡拆/顺会把他的手牌压到只剩【桃】；
         // 敌方若反无懈（明牌无懈 p=1），拆/顺必然命中桃。放行时敌方随机选 n 张中的 1 张，

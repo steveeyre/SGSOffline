@@ -3,7 +3,7 @@ schema: 3
 id: zhugejin_xing
 name: 星诸葛瑾
 status: auto-draft
-sourceHash: 0bd168b7168d2b552e07dc453396627a958f9ebc2d28a025cf9481603c66fe10
+sourceHash: 879b8d881da36ef070d61a830341f59aba60d14c131b06ecf61e5a550d8aa293
 guideCovers: ["给牌目标·尊谏","发动时机·尊谏","使用时机·弘雅","补牌分配·弘雅"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·尊谏","发动时机·尊谏","使用时机·弘�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`0bd168b7168d`
+- 本文件源哈希：`879b8d881da3`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`

@@ -3,7 +3,7 @@ schema: 3
 id: caochong_shu
 name: 数曹冲
 status: auto-draft
-sourceHash: adc9d3865bc8af82194fcebbb5a23d1c6cd62d4580ec3114a5cbd481bf9ad01f
+sourceHash: 1c1a4b7c57163afb20909f5ad1509e169aa8ff41083a19b7cbec9692d51fa5c9
 guideCovers: ["代价取舍·仁心"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·仁心"]
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：2 条操作逻辑
-- 本文件源哈希：`adc9d3865bc8`
+- 本文件源哈希：`1c1a4b7c5716`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

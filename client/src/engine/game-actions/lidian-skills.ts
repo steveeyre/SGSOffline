@@ -82,6 +82,8 @@ export function triggerKaigong(
             disabledReason: '对方没有手牌，无法支付',
         })
     if (options.every(o => o.disabled)) return
+    // 文本「可以」：列出放弃项（方案 A：带 options 的窗口没有放弃项会被判强制窗）
+    options.push({ action: 'decline', label: '不发动' })
     // 造成 / 受到伤害后的询问要立即结算，不能排在群伤余下目标之后
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,

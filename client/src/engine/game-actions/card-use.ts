@@ -20,6 +20,7 @@ import { resolveTargets } from '../skill-registry'
 import { expansionCardUseBlocked, gezhiBlocksCard, hasSkill, markCentralCard, noteFenjiActiveLoss } from './base'
 import { maybeHuangzuXiaojun } from './huangzu-skills'
 import { askSkill, drawForGeneral } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
 import { asWumouSlash, wumouConvertsToSlash } from './lvbu-shen-skills'
 import { jieyongLastRed } from './card-play-tail'
@@ -27,6 +28,7 @@ import { yujinBlocks } from './luxun-shan-skills'
 import { maybeWangchenZhongliu } from './wangchen-zu-skills'
 import { noteXiaceHandCardUsed, xiaceHandCardBlocked } from './chengong-sp-skills'
 import { maybeYiyingTaxDefer } from './brawl-hand-skills'
+import { noteTongshangSharedEffect, weaponEffectOf } from './tongshang-utils'
 import { maybeWangrongFengziDefer } from './wangrong-skills'
 import {
     grantWuyiSkills, maybeDangchenExtra, maybeHongyaDefer, maybeYihunDraw, noteGuquUsed,
@@ -636,13 +638,17 @@ export function handleUseCardImpl(
         return lnOutcome
     }
 
-    // 朱雀羽扇：可以将一张♦手牌当【火杀】使用
-    if (data.extra?.zhuque && general.equip.weapon?.name === EquipmentCardName.ZHUQUE_FAN) {
+    // 朱雀羽扇：可以将一张♦手牌当【火杀】使用（同裳：共享伙伴的朱雀羽扇）
+    const zhuqueWeapon = data.extra?.zhuque
+        ? weaponEffectOf(state, general, EquipmentCardName.ZHUQUE_FAN)
+        : undefined
+    if (zhuqueWeapon) {
         if (skillUseBlocked(state, general, 'weapon:zhuque')) {
             return { error: `【朱雀羽扇】本回合发动次数已达上限（${SKILL_USE_LIMIT} 次）` }
         }
         if (card.suit !== CardSuit.DIAMOND) return { error: '朱雀羽扇须使用♦牌' }
         consumeSkillUse(state, general, 'weapon:zhuque')
+        noteTongshangSharedEffect(state, general, zhuqueWeapon.shared)
         const zhuqueOutcome = deps.handleBasicCard(state, general, { ...card, name: BasicCardName.FIRE_SLASH, nature: 'fire' }, cardIdx, targets)
         if (zhuqueOutcome && 'error' in zhuqueOutcome) return zhuqueOutcome
         deps.triggerJianying(state, general, card)
@@ -655,10 +661,18 @@ export function handleUseCardImpl(
         general.hand.splice(cardIdx, 1)
         enterDiscardPile(state, card)
         markCentralCard(state, card)
-        const drawn = drawCards(state, 1)
-        noteDeckDraws(state, drawn, { cause: 'card' })
-        general.hand.push(...drawn)
-        addLog(state, `【${getGeneralName(general)}】重铸${cardFullName(card)}，摸了 1 张牌`)
+        // 重铸是“先失去手牌、再摸一张”：失去手牌后要先给伤逝等时机留出询问，
+        // 不能先摸牌把手牌数补回来（否则伤逝检测时已不满足手牌数小于 X）。
+        if (!drawAfterLoss(state, general, 1, {
+            mode: 'raw',
+            cause: 'card',
+            log: `【${getGeneralName(general)}】重铸${cardFullName(card)}，摸了 1 张牌`,
+        })) {
+            const drawn = drawCards(state, 1)
+            noteDeckDraws(state, drawn, { cause: 'card' })
+            general.hand.push(...drawn)
+            addLog(state, `【${getGeneralName(general)}】重铸${cardFullName(card)}，摸了 1 张牌`)
+        }
         notifyRecast(state, general, card)
         return
     }

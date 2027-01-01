@@ -3,7 +3,7 @@ schema: 3
 id: chenlin_mou
 name: 谋陈琳
 status: auto-draft
-sourceHash: 8d57ec65f516fff3ad4576e63be1a86b214add3c9b2716f5ae534ae652a93a4a
+sourceHash: d811b1e5172c1ca41724b00d58f08101bcef5fbd80281d802daad5c5190e6527
 guideCovers: ["给牌目标·邀作","卖血安全线·邀作"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·邀作","卖血安全线·邀作"]
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`8d57ec65f516`
+- 本文件源哈希：`d811b1e5172c`
 - 同族其他技能组（技能组不同，不合并）：[陈琳（chenlin）](../generals/chenlin.md)
 
 - 体力/性别/势力：3 / male / qun

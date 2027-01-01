@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "4bd1550400eec39972be5271dd29de0be7051f9d529a301c19a3b41b3e4e5053",
+  "sourceHash": "9b217f966ab8c4c92584c1c524dcc8a88160253550ed179940b538b2ce8b64b9",
   "group": {
     "id": "fuhuanghou_sp",
     "name": "SP伏皇后",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b42e974a28604a5175e07162440d04780f26b25a75a6a1540003e93878e2cf06",
+      "sourceHash": "429cd45d99c2cef0550f1e904cc292435b458f9d90e9cd774db7503ac3c0ba8d",
       "general": {
         "id": "fuhuanghou_sp",
         "name": "SP伏皇后",
@@ -141,16 +141,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 2,
         "aiRefs": 1,
         "checkRefs": 10,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {

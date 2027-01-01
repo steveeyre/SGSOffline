@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao_xing
 name: 星张辽
 status: auto-draft
-sourceHash: 080705d945beb63637f5b0c0459aa4a8d7d05239be513bb0446bea2f12dd5864
+sourceHash: e7ccf20c4f08f5be8e332ad18d4766c02a7c1292bdaee773e35e461a5ab20efd
 guideCovers: ["卖血安全线·威风"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·威风"]
 - 审校优先级：2
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`080705d945be`
+- 本文件源哈希：`e7ccf20c4f08`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "a07c7532bc85edc124d7975592f1cce347c8d34eb385441ab300fddcc19de6a7",
+  "sourceHash": "4efcf751291224a1626be01b622cc431bc788904f17fe312194541adcf722c72",
   "group": {
     "id": "zhuran_jie",
     "name": "界朱然",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "cafee97cea12fc03a15d595b4caa69e230938e7bad63f4b29e3121c0764f2345",
+      "sourceHash": "a274f821f851e53f18075b90f999d4bdad9b1ee7ef8144153decc3154a786626",
       "general": {
         "id": "zhuran_jie",
         "name": "界朱然",
@@ -116,7 +116,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 14,
+        "implRefs": 13,
         "aiRefs": 1,
         "checkRefs": 13,
         "implFiles": [
@@ -126,7 +126,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 6
+            "count": 5
           },
           {
             "file": "src/engine/general-tags.ts",

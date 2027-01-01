@@ -557,8 +557,8 @@
 ## 相关文档
 
 - [接手成本：第二轮的「四类硬成本」逐条落地](./2026-12-11-onboarding-cost-fixes.md)
-- [触发器模型](../design/arch-trigger-model.md)
-- [待响应上下文口径](../design/data-pending-context.md)
+- [触发器模型](../../design/arch-trigger-model.md)
+- [待响应上下文口径](../../design/data-pending-context.md)
 
   第六十四批迁移（蔡文姬 / 吴懿窄读取）：`judge.ts` 悲歌弃牌读取改用 `pendingCtx`，
   `applyBeigeSuitEffects` 参数与 `beigeCtx` 改为 `PendingContext`，登记 `caiwenji_jie_beige_suit`；

@@ -6,6 +6,7 @@
 import { BasicCardName, Card, CardCategory, GameState, GeneralInstance, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardDisplayName, cardFullName, SUIT_SYMBOL, suitSymbol } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { rememberCards } from '../ai-memory'
@@ -13,6 +14,7 @@ import { clanSkillIdOf, discardCardsOf, aliveGeneralIndices, generalAttackRange,
 import { noteWanshaSpCardUsed } from './jiaxu-sp-skills'
 import { noteHuanggaiZhaxiangCardUsed } from './huanggai-skills'
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, drawCardsForGeneral } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { noteSkillUsesReset } from '../rule-reconciler'
 import { notifyRecast } from './recast-hooks'
 import { registerResponseCardUseHook } from './response-card-use-hooks'
@@ -128,7 +130,7 @@ export function noteExpansionCardUsed(
     // 延时锦囊不是「普通锦囊」，记录下来的牌名也没法当作普通锦囊使用
     if (!playedByResponse && hasSkill(general, 'caiwenji_sp_moshi') && isActive && state.turnPhase === TurnPhase.ACTION
         && (card.category === CardCategory.BASIC
-            || (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED))) {
+            || isSkillOrdinaryTrickCard(card))) {
         const list = general.moshiCards ?? []
         if (list.length < 2) {
             general.moshiCards = [...list, { name: String(card.name), category: String(card.category) }]
@@ -295,19 +297,27 @@ export function settleJianbaiKeep(state: GameState, general: GeneralInstance, ke
     const kept = general.hand.filter(c => String(c.suit) === keepSuit)
     const recast = general.hand.filter(c => String(c.suit) !== keepSuit)
     if (kept.length === 0) return
-    let drawn: Card[] = []
+    let deferred = false
     if (recast.length > 0) {
         general.hand = kept
         discardCardsOf(state, general, recast)
         for (const c of recast) notifyRecast(state, general, c)
-        drawn = drawForGeneral(state, general, recast.length)
-        general.hand.push(...drawn)
+        deferred = drawAfterLoss(state, general, recast.length, {
+            mode: 'general',
+            log: `【${getGeneralName(general)}】【坚白】保留${kept.length}张同花色牌，重铸${recast.length}张并摸{n}张`,
+        })
     }
     // 保留次数按本回合累计（三种类别各触发一次，同一张牌最多被保留三次）；无牌可重铸同样算一次保留
     const keptMap = { ...(general.jianbaiKept ?? {}) }
     for (const c of kept) keptMap[c.id] = (keptMap[c.id] ?? 0) + 1
     general.jianbaiKept = keptMap
-    addLog(state, `【${getGeneralName(general)}】【坚白】保留${kept.length}张同花色牌${recast.length > 0 ? `，重铸${recast.length}张并摸${drawn.length}张` : ''}`)
+    if (recast.length > 0 && !deferred) {
+        const drawn = drawForGeneral(state, general, recast.length)
+        general.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【坚白】保留${kept.length}张同花色牌，重铸${recast.length}张并摸${drawn.length}张`)
+    } else if (recast.length === 0) {
+        addLog(state, `【${getGeneralName(general)}】【坚白】保留${kept.length}张同花色牌`)
+    }
 }
 
 // 坚白①：响应中「使用」的牌（【闪】【桃】【无懈可击】等）同样触发；「打出」由

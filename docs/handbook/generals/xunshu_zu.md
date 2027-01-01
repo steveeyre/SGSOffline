@@ -3,7 +3,7 @@ schema: 3
 id: xunshu_zu
 name: 族荀淑
 status: auto-draft
-sourceHash: 02b00c7fe7bc072e21cfa9e5d336fe9f6f48bb61a0693b9c9ae3c24b107b1a6a
+sourceHash: f431d1bd855f91123ba7e6a536aca768febc0dcf50159306a1b0a7a28e37aba2
 guideCovers: ["发动时机·神君","使用时机·八龙","卖血安全线·蹈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·神君","使用时机·八龙","卖血安全线·�
 - 审校优先级：13（变体（族））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`02b00c7fe7bc`
+- 本文件源哈希：`f431d1bd855f`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

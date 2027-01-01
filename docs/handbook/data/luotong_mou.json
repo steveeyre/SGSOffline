@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "69e05363c00f9ae4ad9508146a4b6ba38b468d731a20dbf82a24682635ceae38",
+  "sourceHash": "adfcfd0cc45863f9b3701eb53bd3aa9ca73828b7c2ff2b6ad5376f011c2bcfb2",
   "group": {
     "id": "luotong_mou",
     "name": "谋骆统",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a9501aaee5c304f5d9b0db6599ef16ac7546d5167d153b8738bf294a856e5161",
+      "sourceHash": "4abb8f6ccca10a674d3f1233c86fe7b532a160c93a3643d155614324000eab50",
       "general": {
         "id": "luotong_mou",
         "name": "谋骆统",
@@ -49,7 +49,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -79,6 +79,10 @@
               {
                 "file": "checks/engine/_checks-five-new-generals.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ex-tricks.ts",
+                "count": 1
               }
             ]
           }
@@ -133,16 +137,12 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 3,
+        "implRefs": 2,
         "aiRefs": 0,
-        "checkRefs": 4,
+        "checkRefs": 6,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {
@@ -155,6 +155,10 @@
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
             "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ex-tricks.ts",
+            "count": 2
           },
           {
             "file": "checks/engine/_checks-five-new-generals.ts",
@@ -245,7 +249,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 2,
             "aiRefs": 2,
-            "checkRefs": 5,
+            "checkRefs": 6,
             "registered": false,
             "implFiles": [
               {
@@ -275,6 +279,10 @@
               {
                 "file": "checks/engine/_checks-five-new-generals.ts",
                 "count": 2
+              },
+              {
+                "file": "checks/engine/_checks-ex-tricks.ts",
+                "count": 1
               }
             ]
           }

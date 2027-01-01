@@ -3,7 +3,7 @@ schema: 3
 id: liubei
 name: 刘备 / 界刘备
 status: auto-draft
-sourceHash: b9c14b8b264ddb6db1ef067ff855f8ce7b1e042ca2e1b195c7cfa6e10b825ab1
+sourceHash: d6ebff79285f1ec6131cb7f6c4a2c9d20ec5ff41b57834f1dff844c3f0a04761
 guideCovers: ["形态差异","给牌目标","转化优先级"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","给牌目标","转化优先级"]
 - 审校优先级：13（无 AI 引用：激将；主公技模式差异；变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`b9c14b8b264d`
+- 本文件源哈希：`d6ebff79285f`
 - 同族其他技能组（技能组不同，不合并）：[神刘备（liubei_shen）](../generals/liubei_shen.md)、[SP刘备（liubei_sp）](../generals/liubei_sp.md)、[闪刘备（liubei_shan）](../generals/liubei_shan.md)
 
 ### 成员一览

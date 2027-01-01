@@ -3,7 +3,7 @@ schema: 3
 id: niufu
 name: 牛辅
 status: auto-draft
-sourceHash: bac303f2e1d929979605b4348c41330df4138428a8ed552f0714020ee866f722
+sourceHash: 3722c607892831566cf000dd9f8465b210688f75f6af75cb5b301084b71076f8
 ---
 
 # 牛辅（niufu）
@@ -16,7 +16,7 @@ sourceHash: bac303f2e1d929979605b4348c41330df4138428a8ed552f0714020ee866f722
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`bac303f2e1d9`
+- 本文件源哈希：`3722c6078928`
 
 - 体力/性别/势力：6 / male / qun
 - 将池：`brawl`

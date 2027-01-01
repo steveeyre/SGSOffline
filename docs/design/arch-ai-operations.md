@@ -43,12 +43,12 @@ npm run typecheck
 | 武将原画 | `client/public/generals/<武将id>.webp` + `client/src/data/generalImages.ts` | 复用他人原画必须在 `client/src/data/generalArtFallbacks.ts` 显式登记 |
 | 武将操作手册 | `client/scripts/gen-general-handbook.mjs` 生成的 `docs/handbook/` | 攻略内容维护在 `docs/handbook/generals/*.md` 的「攻略整理（多来源整合）」小节；改源后 `npm run handbook:gen -- --all` |
 | AI 决策口径 | `client/src/engine/ai-*.ts`；总览见 [ai-decision-chain.md](ai-decision-chain.md) 与 [ai-strength-roadmap.md](ai-strength-roadmap.md) | 改动默认策略须做成对 A/B，见 §1.6 |
-| 修复台账 | 根目录 `CHANGELOG.md` 的「问题修复台账」 | 编号唯一递增；条目须含文本/口径依据、修复前现象、改动位置、验证命令 |
+| 版本与更新日志 | 根目录 `CHANGELOG.md`，口径见 [arch-versioning.md](arch-versioning.md) | 每次提交用 `npm run version:bump -- patch|minor|major` 递增版本号，并在 `CHANGELOG.md` 顶部补全新版本条目 |
 | 报 bug 现场包 | 对局界面「报bug」导出的 `sgsoffline-bug-*.json`，由 `npm run bug -- <文件>` 读取 | 回归断言范式见 `checks/engine/_bug-report-check.ts` |
 
-**权威优先级**：用户本轮明确指令 > 用户会话中已确认口径 > `generals.ts` 技能文本（语义）/ 当前代码与检查（实现） > `docs/design/` > 历史 log / `CHANGELOG.md` / 素材评审表。旧评审表或旧日志与用户最新要求冲突时，以最新要求为准；设计文档与代码/检查不一致时先核实再改，不要盲从旧文档。
+**权威优先级**：用户本轮明确指令 > 用户会话中已确认口径 > `generals.ts` 技能文本（语义）/ 当前代码与检查（实现） > `docs/design/` > `docs/archive/` 历史归档 / 素材评审表。旧评审表或归档日志与用户最新要求冲突时，以最新要求为准；设计文档与代码/检查不一致时先核实再改，不要盲从旧文档。
 
-**先探路再读全文**：优先 `npm run where -- <武将/技能/关键词>`，再用 Grep 与 `Read offset/limit` 定位；不要整读 `CHANGELOG.md`、`generals.ts`、`skill-spec.tsv`、`docs/handbook/`。大输出只看 `FAIL`、错误签名与结尾摘要；引用写「文件 + 符号/技能名」，不写易漂移行号。
+**先探路再读全文**：优先 `npm run where -- <武将/技能/关键词>`，再用 Grep 与 `Read offset/limit` 定位；不要整读 `generals.ts`、`skill-spec.tsv`、`docs/handbook/`。大输出只看 `FAIL`、错误签名与结尾摘要；引用写「文件 + 符号/技能名」，不写易漂移行号。
 
 ### 0.2 最小验证闭环
 
@@ -74,7 +74,7 @@ npm run check                                  # 全量清单；很慢，用后�
 先确定：武将 id（与既有 id 不冲突、变体用 `_jie`/`_jing` 中缀）、所属将池、每个技能的名字/完整描述、技能实现与 AI 策略、原画来源。然后按下面顺序做，每步都有检查兜底：
 
 1. **定义与将池**：在 `client/src/engine/generals.ts` 武将定义分区补 `id/name/maxHp/gender/kingdom/skills`，技能对象写 `id/name/description/type/trigger`；把武将 id 加入目标 `*_POOL_IDS`（`CLASSIC_POOL_IDS` / `BALANCE_POOL_IDS` / `BALANCE_EXT_POOL_IDS` / `BRAWL_POOL_IDS`）。保持所在池分区的既有排序风格。
-2. **流派分类**：在 `client/src/engine/general-archetypes.ts` 对应大类/子流派下加一行（一人多值时按文件头示例写副标签）；跑 `npm run check -- archetypes`，按输出同步 `checks/engine/_archetypes-check.ts` 的分档人数 `EXPECTED`、副标签计数 `EXPECTED_TAGS` 与主分类指纹 `PRIMARY_FINGERPRINT`（指纹值看检查输出）。定位默认由流派派生；只有确实偏离派生时才在 `general-meta.ts` 的 `GENERAL_ROLES` 或 `position-roles.ts` 的 `POSITION_ROLE_BY_ID` 加例外。
+2. **流派分类**：在 `client/src/engine/general-archetypes.ts` 对应大类/子流派下加一行（一人多值时按文件头示例写副标签）；跑 `npm run check -- archetypes`，按输出同步 `checks/engine/_archetypes-check.ts` 的分档人数 `EXPECTED`、副标签计数 `EXPECTED_TAGS` 与主分类指纹 `PRIMARY_FINGERPRINT`（指纹值看检查输出）。点将界面分栏与 AI 定位都直接读流派大类（`archetypeOf(id).category`）；布阵默认由流派投影，只有确实偏离投影时才在 `position-roles.ts` 的 `POSITION_ROLE_BY_ID` 加覆盖条目。
 3. **位置评分表**：在 `docs/general-tags/generals-tags.xlsx` 的「武将标签」页为新人补一行十维（R/A/O/C/S/K/Q/G/D/X，口径见 [data-position-score.md](data-position-score.md)），然后 `cd client && npm run tags:gen`。`checks/engine/_position-check.ts` 会核对行数等于四池并集、生成物与 xlsx 哈希一致。
 4. **原画**：把 `client/public/generals/<武将id>.webp` 放好，在 `client/src/data/generalImages.ts` 加 `id: '/generals/<武将id>.webp'`；如果暂时复用别人的图，改指向复用文件并在 `client/src/data/generalArtFallbacks.ts` 登记 `id: '被复用图key'`。跑 `npm run check -- images`。
 5. **技能实现**：新建或追加 `client/src/engine/game-actions/<主题>-skills.ts`。按 [arch-trigger-model.md](arch-trigger-model.md) 选挂法：主动技 `registerSkillHandler`、二次选择 `registerSkillOption`、响应窗口 `registerSkillResponse`、结算中间被动生效用锚点钩子、回合固定时点优先复用已有锚点；**新技能不要新增第 5 类静态 `maybeXxx` 出口**。把新包加进 `game-actions/skill-packs-load.ts` 唯一清单；需要回调注入的包再按 `skill-packages.ts` 分发。合法的手动选择窗口/多牌选择不能由引擎自动代选。
@@ -104,7 +104,7 @@ npm run check                                  # 全量清单；很慢，用后�
 3. 只做一个根因的补丁；新增/调整断言放在已有分片对应位置（通用结算进 `_checks-engine-rules`，AI 进 `_checks-ai*`，武将技能进对应技能/批次的 `_checks-skills-*` / `_checks-brawl-*`），断言标签保留技能名。
 4. 运行 `npm run typecheck`、`npm run check:affected`（会从 git diff 识别受影响技能并直接跑对应检查），再跑涉及分片的单跑命令。
 5. 若改公共引擎机制或 hook 顺序，再跑 `npm run check:selfplay:fast`、`npm run check:regression`；最终 `npm run check`。
-6. 在 `CHANGELOG.md` 问题修复台账追加条目（编号取当前最大 F 编号 + 1），格式要求见 §1.4。
+6. 按 [arch-versioning.md](arch-versioning.md) 递增版本号（`npm run version:bump -- patch|minor|major`），并在 `CHANGELOG.md` 顶部补全新版本条目。
 
 AI 侧补充：改技能 AI 分支时先 `npm run where` 看是否已有同类通用策略（如集火目标、拆顺选牌），优先抽到通用 helper 而不是按武将堆分支；涉及默认开启的实验开关必须做成对 A/B（见 §1.6）。
 
@@ -114,14 +114,14 @@ AI 侧补充：改技能 AI 分支时先 `npm run where` 看是否已有同类�
 
 - 玩家报 bug：把 `Downloads/` 里的 `sgsoffline-bug-*.json` 交给 `npm run bug -- <文件>`；需要重放时加 `--apply`，换焦点步用 `--step=<n>`，列出所有步骤用 `--list`。先读它打印的焦点步日志与步前盘面，不要让玩家复述。
 - 自对弈/批量失败：按根 `AGENTS.md` 的自对弈触发词跑 `selfplay:bug`，看 `.batch/bug-*/summary.txt` 与 `failing.jsonl` 前 20 条；单局复现用 `npm run repro -- --seed=<seed> --pool=brawl --fast --dump=.batch/repro-<seed>.json`。
-- 检查失败：按报错里的检查路径单跑该片，不要把整份 `CHANGELOG.md`（很大）和整局日志一次读进上下文。
+- 检查失败：按报错里的检查路径单跑该片，不要把整局日志一次读进上下文。
 
 **修复闭环**：
 
 1. 写/定位一个“修复前会失败”的最小断言：优先用现有检查分片；玩家现场包照 `checks/engine/_bug-report-check.ts` 的做法做 `bundle.before.state` 的 JSON 往返 + `importSessionContext(state, bundle.before.context)`，再调当时相同入口。
 2. 判断根因类别（字符串契约 / AI 与引擎合法性不一致 / 变体继承 / 响应链重复入队），只改一个根因；修完重跑同一断言与相关分片。
 3. 按影响面验证：`npm run typecheck` → 单跑检查 → `npm run check:affected`（改实现时）→ `npm run check:selfplay:fast` → `npm run check:regression`（引擎核心）→ 全量 `npm run check`。
-4. 在 `CHANGELOG.md` 问题修复台账写一条新记录：标题带 `F-<递增编号> · …`（标题必须含 `generals.ts` 中真实技能名 `【…】` 或写「基建：非单一技能改动」），正文包含「修复前现象 / 根因 / 改动 / 验证命令」；`_ledger-recurrence-check.ts` 会检查唯一编号、归因与字段。
+4. 按 [arch-versioning.md](arch-versioning.md) 递增版本号并补全 `CHANGELOG.md` 新版本条目（标题含技能名或标明涉及的模块；正文写清现象、根因、改动与验证命令）。
 
 其他背景：现场包只读且快照只留最近一段操作步，对局结束后不能导出；自对弈判定必须是 0 卡死 / 0 异常 / 0 超时 / 0 崩溃 / 0 协议错误 / 拒绝动作不超过 `--allow-rejected`（默认 0）。
 
@@ -148,7 +148,7 @@ AI 侧补充：改技能 AI 分支时先 `npm run where` 看是否已有同类�
 
 ### 1.8 文档、手册与生成物
 
-- 新增长文：设计口径进 `docs/design/<领域>-<主题>.md`（全小写 ASCII，领域取 `arch-`/`ai-`/`data-`/`mode-`/`test-`），末尾写「相关文档」块，并在 `docs/README.md` 登记；实施记录进 `docs/log/YYYY-MM-DD-<主题>.md` 并登记到 `docs/README.md`。`npm run check -- doc-links` 会检查链接、命名与索引覆盖。
+- 新增长文：设计口径进 `docs/design/<领域>-<主题>.md`（全小写 ASCII，领域取 `arch-`/`ai-`/`data-`/`mode-`/`test-`），末尾写「相关文档」块，并在 `docs/README.md` 登记；版本变更写进根目录 `CHANGELOG.md`（1.0 之前的实施日志已归档到 `docs/archive/log/`）。`npm run check -- doc-links` 会检查链接、命名与索引覆盖。
 - 不要手改生成物：`client/src/engine/general-tags.ts` 由 xlsx + `tags:gen` 生成；`docs/handbook/` 的自动内容由 `handbook:gen -- --all` 生成（攻略小节与 frontmatter `guideCovers` 除外，可按手册口径维护）；`docs/design/arch-trigger-model.md` 的锚点表由 `npm run map:anchors` 刷新。
 - 改技能描述、技能名或武将定义后，记得重生成手册并跑 `handbook-check`。
 
@@ -161,6 +161,7 @@ AI 侧补充：改技能 AI 分支时先 `npm run where` 看是否已有同类�
 | 类型错误 | `npm run typecheck` |
 | 字符串契约 | `npm run check -- skill-id variant context-keys import-guard skill-packages skill-map` |
 | 技能文本/条款/断言 | `npm run check -- skill-spec skill-text-lock skill-assert-coverage skill-smoke` |
+| 版本一致性 | `npm run version:check`、`npm run check -- version` |
 | 文档与索引 | `npm run check -- doc-links` |
 | 手册与标签 | `npm run handbook:check`、`npm run check -- position-check` |
 | UI 静态契约 | `npm run check -- selectors dock-registry design-token images media` |
@@ -189,8 +190,8 @@ AI 侧补充：改技能 AI 分支时先 `npm run where` 看是否已有同类�
 | `_position-check` 报标签行数/哈希不一致 | 在 `docs/general-tags/generals-tags.xlsx` 补/改行后 `cd client && npm run tags:gen`；生成物与 xlsx 哈希必须同步 |
 | `_archetypes-check` 报人数/指纹/副标签不符 | 改 `general-archetypes.ts` 后同步 `_archetypes-check.ts` 的 `EXPECTED` / `EXPECTED_TAGS` / `PRIMARY_FINGERPRINT`；副标签按 `ARCHETYPE_CATEGORIES`/`ARCHETYPE_EXTRA_TAGS` 合法取值，不写裸大类 |
 | `_wiring-gate-check` 报新武将未登记 / 池内主动技数变化 | 按 `checks/engine/ai-wiring-baseline.ts` 头部命令重跑 `probe:general` 并用 `scripts/gen-wiring-baseline.mjs` 更新；零触发项按 4 局复核 |
-| `_doc-links-check` 报链接/命名/索引问题 | 相对链接必须可解析；`docs/design` 用 kebab-case 领域前缀且有「相关文档」块；每个 design/log 都要在 `docs/README.md` 登记 |
-| `_ledger-recurrence-check` 报台账字段缺失/重号 | 新条目编号递增；标题含真实技能名 `【…】` 或「基建：」；正文含「修复前现象」与「验证」命令 |
+| `_doc-links-check` 报链接/命名/索引问题 | 相对链接必须可解析；`docs/design` 用 kebab-case 领域前缀且有「相关文档」块；每个 design 都要在 `docs/README.md` 登记（`archive/` 与 `reports/` 不参与校验） |
+| `_version-check` 报版本不一致 | 用 `npm run version:bump -- <level>` 同步版本号并补全 `CHANGELOG.md` 顶部新版本条目，再跑 `npm run version:check` |
 | `_images-check` / `_media-check` | 原画统一 `.webp` 且文件名等于 id；复用原画必须登记 `generalArtFallbacks.ts`；语音牌 id 在 `client/src/data/cardImages.ts` 的 `CARD_MEDIA_ID` 覆盖 |
 | `_dock-registry-check` / `_selectors-check` | 新操作坞块在 `respond/index.ts` 与 `handled-types.ts` 登记；选择器/牌桌派生值放 `pages/game/selectors.ts`，组件路径以当前迁移后的 `dock/` 为准 |
 | `tsc` 报 `.batch/opponents/...` 旧快照错误 | `.batch/` 是本地忽略产物，不参与正式检查；不要让快照目录进入 tsconfig/提交 |
@@ -201,10 +202,11 @@ AI 侧补充：改技能 AI 分支时先 `npm run where` 看是否已有同类�
 - **不自动 git commit / 不覆盖、不回退外部未提交改动**；禁止 `git add -A`、`git add -u`、`git commit -a`；提交前显式列路径并查 `git diff --cached --stat`。用户明确要求提交时再按工程验证后流程推送。
 - **检查规划**：改完先跑 `npm run check:plan`（只打印）；`check:affected` 仅覆盖引擎技能文件，不能替代 docs/手册/标签/UI 检查；提交前仍以 `npm run check` 收口。
 - **启动自检**：查看 `git status --short` → `npm run where -- <目标>` → 实施 → `npm run check:plan -- --files=<改动文件>` 按顺序验证。
-- 一个根因一条断言，修完要留“修复前会失败”的检查；确实无法断言时把复现条件写进 `CHANGELOG.md` 台账并在回报中说明。
+- 一个根因一条断言，修完要留“修复前会失败”的检查；确实无法断言时把复现条件写进 `CHANGELOG.md` 对应版本条目并在回报中说明。
 - 临时脚本只放 `client/checks/`（复用 `harness.ts`）或 `client/.batch/`；验证日志放 `client/.batch/`，不在仓库根目录建 `.batch/`。
 - 新增/修改检查片只改 `client/checks-manifest.json`；断言/夹具统一用 `checks/harness.ts` 的 `check` / `finishChecks` / `buildMatch` / `forcedLineup` 等。
-- 修复/改动记录只写根目录 `CHANGELOG.md` 的对应节；不要另起一份台账。
+- 修复/改动记录写进根目录 `CHANGELOG.md` 对应版本条目，并在同一提交递增版本号；不再另建问题台账或实施日志。
+- 每次提交按 [arch-versioning.md](arch-versioning.md) 更新版本号与 `CHANGELOG.md`。
 - 语言与命令：Windows PowerShell 语法（`;`、引号、`&`），文档链接用相对路径，不在 design 文档写死会变化的计数。
 
 ## 5. 给下一个智能体的回报模板
@@ -225,6 +227,7 @@ AI 侧补充：改技能 AI 分支时先 `npm run where` 看是否已有同类�
 ## 相关文档
 
 - 协作约定与自对弈触发词：[AGENTS.md](../../AGENTS.md)
+- 版本口径与发布流程：[arch-versioning.md](arch-versioning.md)
 - 工程总览与模块职责：[arch-overview.md](arch-overview.md)
 - 技能挂载模型（五种挂法与锚点）：[arch-trigger-model.md](arch-trigger-model.md)
 - 技能规则口径库与文本锁流程：[test-skill-rule-baseline.md](test-skill-rule-baseline.md)

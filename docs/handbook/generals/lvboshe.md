@@ -3,7 +3,7 @@ schema: 3
 id: lvboshe
 name: 吕伯奢
 status: auto-draft
-sourceHash: 4981c7f6494a6e0d977a56b2d4f989a6386452c2a936d27bac57ff7ea2d733d4
+sourceHash: 688f15ce2f617105c6113abbb4efcbdf7c4793c7e15e05877028bf239727b1bf
 guideCovers: ["卖血安全线·请君","转化优先级·请君"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·请君","转化优先级·请君"]
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：3 条操作逻辑
-- 本文件源哈希：`4981c7f6494a`
+- 本文件源哈希：`688f15ce2f61`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

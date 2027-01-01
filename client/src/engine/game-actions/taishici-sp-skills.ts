@@ -147,6 +147,8 @@ registerSlashTargetsHook((state, general, card, targets) => {
         const options: { action: string; label: string }[] = []
         if (canGain) options.push({ action: 'gain', label: '获得其一张手牌' })
         if (canDiscard) options.push({ action: 'discard', label: '弃置其区域内的一张牌' })
+        // 文本「可以」：放弃项显式列出（方案 A：带 options 的窗口没有放弃项会被判强制窗）
+        options.push({ action: 'decline', label: '不发动' })
         askSkill(
             state, general, ZHENFENG, '振锋',
             `对【${getGeneralName(target)}】发动【振锋】：获得其一张手牌或弃置其区域内的一张牌`,

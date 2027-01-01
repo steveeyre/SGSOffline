@@ -41,7 +41,7 @@ export function maybeYanjingPrep(state: GameState, general: GeneralInstance): bo
         '对一名其他角色造成1点火焰伤害，然后跳过本回合下X个阶段、其下回合第X个阶段（X为其体力值）',
         {
             huangfusong_yanjing_cands: cands,
-            options: [{ action: 'yanjing', label: '发动【焰靖】' }],
+            options: [{ action: 'yanjing', label: '发动【焰靖】' }, { action: 'decline', label: '不发动' }],
         })
     return true
 }
@@ -130,7 +130,7 @@ export function maybeFenyueTurnEnd(state: GameState): void {
             `（${yang ? '阳' : '阴'}）${what}：${yang ? '摸两张牌' : '使用一张牌'}？`,
             {
                 huangfusong_fenyue_form: yang ? 'yang' : 'yin',
-                options: [{ action: 'fenyue', label: yang ? '摸两张牌' : '使用一张牌' }],
+                options: [{ action: 'fenyue', label: yang ? '摸两张牌' : '使用一张牌' }, { action: 'decline', label: '不发动' }],
             },
             false)
         addLog(state, `【${getGeneralName(g)}】可发动【奋钺】（${yang ? '阳' : '阴'}）`)

@@ -3,7 +3,7 @@ schema: 3
 id: xiahoushi
 name: 界夏侯氏
 status: auto-draft
-sourceHash: e79153a5497eb0d6fecb72fcddc0a3fb46edce7ce7e7c18aea16ecd4ff20d688
+sourceHash: 99d050e656acadbf7ef661965f32ccce3ee4c1d1cbc5872da33b8979541175c2
 guideCovers: ["发动时机·燕语","补牌分配·燕语","补牌分配·樵拾"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·燕语","补牌分配·燕语","补牌分配·樵�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`e79153a5497e`
+- 本文件源哈希：`99d050e656ac`
 
 - 体力/性别/势力：3 / female / shu
 - 将池：`brawl`

@@ -16,6 +16,7 @@ import { guessHand, knownHand } from './ai-memory'
 import { keepValue } from './ai-keep-context'
 import { chainSplashValue } from './ai-forecast'
 import { damageSeverity, effectiveDamage } from './ai-damage'
+import { aiArmorCard, aiHasArmor, aiHasHorse } from './ai-equip'
 import { rememberDeckTop } from './ai-memory'
 import { EQUIP_SLOTS, evaluateBorrowAlly, otherAliveIndex, pickAllyStealCard, pickFankuiTransferCardId, pickHarvestCard, pickSharedTarget, pickSlash, pickYijiReceiverByNeed, planTuxi, rankEnemies } from './ai-respond-helpers'
 import { respondChooseTarget, respondSkillPickCard } from './ai-respond-targets'
@@ -170,8 +171,9 @@ export function respondSkillInteractions(
                 const handShort = Math.max(0, 3 - g.hand.length) * 4
                 const covered = team.filter(({ g: ally }) => ally.alive
                     && getAttackRange(ally, g, state.generals).inRange).length * 8
-                const defense = (g.equip.armor ? 8 : 0) + (g.equip.plus_horse ? 6 : 0)
-                    + (g.equip.minus_horse ? 2 : 0)
+                const defense = (aiArmorCard(state, g) ? 8 : 0)
+                    + (aiHasHorse(state, g, 'plus') ? 6 : 0)
+                    + (aiHasHorse(state, g, 'minus') ? 2 : 0)
                 return wounded + handShort + covered - defense
             }
             const pick = candidates
@@ -249,7 +251,7 @@ export function respondSkillInteractions(
             }
             const enemy = rankEnemies(state, playerId)
                 .find(({ index, g }) => discardable.includes(index) &&
-                    (equippedCards(g).length > 0 || g.judgeZone.length > 0))
+                    equippedCards(g).length > 0)
             if (enemy) {
                 payload.targetIndex = enemy.index
                 break
@@ -917,7 +919,8 @@ export function respondSkillInteractions(
             const poolAll: Card[] = [
                 ...owner.hand,
                 ...Object.values(owner.equip).filter((c): c is Card => !!c),
-                ...owner.judgeZone,
+                // 忠允是「弃置其一张牌」：判定区的牌不属于该角色，不算候选
+                ...(ctx.skillId === 'weiguan_zhongyun_pick' ? [] : owner.judgeZone),
             ]
             const zdCandidates = ctx.skillId === 'yanbaihu_zhidao' && Array.isArray(ctx.yanbaihu_zhidao_candidateIds)
                 ? new Set(ctx.yanbaihu_zhidao_candidateIds as string[])
@@ -1150,7 +1153,8 @@ export function respondSkillInteractions(
             // 优先把杀/伤害导向敌方核心；范围内只剩队友时优先卖血/仁王盾/藤甲队友，不丢给残血普通队友。
             const candidates: number[] = ctx.candidateIndices ?? []
             const allyBackfire = (g: (typeof state.generals)[number]) =>
-                damageBackfire(g) + ((g.equip.armor?.name === 'nioh_shield' || g.equip.armor?.name === 'vine') ? 3 : 0)
+                damageBackfire(g) + ((aiHasArmor(state, g, EquipmentCardName.NIOH_SHIELD)
+                    || aiHasArmor(state, g, EquipmentCardName.VINE)) ? 3 : 0)
             const scored = candidates
                 .map((index) => ({ index, g: state.generals[index] }))
                 .filter(({ g }) => !!g?.alive)
@@ -1345,7 +1349,8 @@ export function respondSkillInteractions(
             const victim = state.generals[ctx.targetIndex ?? -1]
             if (victim) {
                 const isAllyVictim = !isEnemy(state, victim, playerId)
-                const delayed = victim.judgeZone.filter(isDelayedTrickInJudgeZone)
+                // noJudge：「弃置/获得其一张牌」不能动判定区（判定区的牌不属于该角色）
+                const delayed = ctx.noJudge === true ? [] : victim.judgeZone.filter(isDelayedTrickInJudgeZone)
                 // 队友：先处理判定区的乐/兵粮（拆掉、顺走都是在帮他）
                 if (isAllyVictim) {
                     if (delayed.length > 0) {
@@ -1382,7 +1387,12 @@ export function respondSkillInteractions(
                         }
                     }
                     // 兜底：必须给出一个合法选择，否则响应会被判无效
-                    payload.action = 'hand'
+                    if (victim.hand.length > 0) {
+                        payload.action = 'hand'
+                        break
+                    }
+                    const allyFallbackSlot = stealableEquipSlots(victim)[0]
+                    if (allyFallbackSlot) payload.action = allyFallbackSlot
                     break
                 }
                 // 敌方：判定区的乐/兵粮通常是己方放的，不应主动拆掉；无其他牌时才处理。
@@ -1465,7 +1475,7 @@ export function respondSkillInteractions(
             // 对自己火攻且已横置：弃同花色牌点燃自己，火焰伤害会经铁索传给横置敌人
             let selfChainWorth = false
             if (ctx.victimIndex === targetIndex && holder && victim.chained) {
-                const fireDamage = effectiveDamage(victim, { amount: 1, nature: 'fire' })
+                const fireDamage = effectiveDamage(victim, { state, amount: 1, nature: 'fire' })
                 if (victim.hp > fireDamage) {
                     const splash = chainSplashValue(state, holder, targetIndex, fireDamage, 'fire')
                     const selfCost = damageSeverity(victim, { state, source: holder, amount: 1, nature: 'fire' })

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "819bb34145cbc1fbb7bb23f7d8f822336cb041b4f9739e6af3c02cf3abe981bd",
+  "sourceHash": "4505a986ff09be7d7d9e90bea481a5d57d2f948d3a36e4fe96e361be15841230",
   "group": {
     "id": "lingtong",
     "name": "凌统 / 界凌统",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b9f4a8aae65176d2d6d2f369037925c3576f031817d6cd2790b3c0381b4b4326",
+      "sourceHash": "a9678d7f176e849b601f124acc7c898ad8bf3a64d1efcbacfd20b138a9d3ad7e",
       "general": {
         "id": "lingtong",
         "name": "凌统",
@@ -139,7 +139,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 6,
+        "implRefs": 5,
         "aiRefs": 2,
         "checkRefs": 5,
         "implFiles": [
@@ -149,7 +149,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/general-tags.ts",

@@ -3,7 +3,7 @@ schema: 3
 id: sundeng_jie
 name: 界孙登
 status: auto-draft
-sourceHash: 48b743c3d20785e8285345e9a8eb8d6d140fb5503fb3bc489a1b30b4bff48c7c
+sourceHash: a32517a161a4d13f8bfd6b18616bc01b6cf9a1f75828fa55dfd5871572e38987
 guideCovers: ["补牌分配·匡弼"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·匡弼"]
 - 审校优先级：9（变体（界）；长文本技能：匡弼）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`48b743c3d207`
+- 本文件源哈希：`a32517a161a4`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

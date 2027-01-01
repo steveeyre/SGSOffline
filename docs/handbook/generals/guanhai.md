@@ -3,7 +3,7 @@ schema: 3
 id: guanhai
 name: 管亥
 status: auto-draft
-sourceHash: 95f928b8d26d0dfb5b3d5561fdee4ed74f6aa8da22e42dac2f756276aef85c86
+sourceHash: c229cd09d23be4d0dc94b7ad1fc3e54d0118632bb215e9b50b1b508b2a43beb8
 guideCovers: ["转化优先级·卸尾","发动时机·卸尾","转化优先级·诱阙","发动时机·诱阙"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·卸尾","发动时机·卸尾","转化优先级�
 - 审校优先级：10（长文本技能：诱阙）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`95f928b8d26d`
+- 本文件源哈希：`c229cd09d23b`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

@@ -579,6 +579,7 @@ export function maybeChenqunShiFaen(
             options: [
                 { action: 'draw', label: '令其摸一张牌' },
                 { action: 'discard', label: '令其弃置一张牌' },
+                { action: 'decline', label: '不发动' },
             ],
             chenqun_shi_faen_shiUserIndex: indexOfGeneral(state, user),
         },

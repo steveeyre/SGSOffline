@@ -3,7 +3,7 @@ schema: 3
 id: dianwei_jie
 name: 界典韦
 status: auto-draft
-sourceHash: b33423f3f5d8f688831d569fcfbbe47c85da3bd6129cf087897ed14309f75d2c
+sourceHash: d7285528a4acb33550172c536089ab7a02fbdeb0f9ccda9b2fb0dd8b8fc5219d
 guideCovers: ["卖血安全线·强袭","使用时机·强袭","卖血安全线·狞恶","代价取舍·狞恶"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·强袭","使用时机·强袭","卖血安全线�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`b33423f3f5d8`
+- 本文件源哈希：`d7285528a4ac`
 - 同族其他技能组（技能组不同，不合并）：[谋典韦（dianwei_mou）](../generals/dianwei_mou.md)
 
 - 体力/性别/势力：4 / male / wei

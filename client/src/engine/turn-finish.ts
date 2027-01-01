@@ -209,6 +209,8 @@ export function finishTurn(state: GameState): void {
                 endPhaseSkill: true,
                 targetSelectOnActivate: true,
                 maxTargets: 1,
+                // 「令一名角色」：可以选自己
+                targetCandidates: state.generals.map((g, i) => (g.alive ? i : -1)).filter(i => i >= 0),
                 cardSelectOnActivate: true,
                 minCards: 2,
                 maxCards: 2,

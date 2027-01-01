@@ -206,5 +206,5 @@ ESM 活绑定，`init` 之后读到注入值，因此块内调用点一个都没
 ## 相关文档
 
 - [接手成本复评（第二轮）](./2026-12-10-onboarding-review-2.md)：本文是其 §3 的 B2 展开
-- [触发器模型](../../docs/design/arch-trigger-model.md)
-- [架构总览](../../docs/design/arch-overview.md)
+- [触发器模型](../../design/arch-trigger-model.md)
+- [架构总览](../../design/arch-overview.md)

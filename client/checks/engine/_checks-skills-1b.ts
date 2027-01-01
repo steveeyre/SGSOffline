@@ -892,7 +892,9 @@ console.log('[良助]')
     const ask = findPending(s, 'sp_sunshangxiang_liangzhu')
     check('SP孙尚香自己回血也询问良助', !!ask, queue(s))
     if (ask) {
-        check('良助给出两个选项', (pendingCtx(ask).options ?? []).length === 2, pendingCtx(ask).options)
+        check('良助给出两个选项',
+            (pendingCtx(ask).options ?? []).filter(o => o.action !== 'decline').length === 2,
+            pendingCtx(ask).options)
         s.pendingResponseQueue = [ask]
         const before = sp.hand.length
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'target' } as any)

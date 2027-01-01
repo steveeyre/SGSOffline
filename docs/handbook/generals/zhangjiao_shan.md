@@ -3,7 +3,7 @@ schema: 3
 id: zhangjiao_shan
 name: 闪张角
 status: auto-draft
-sourceHash: 1d9f53fff8d9a1da9f8670168a209337053c455d3e7cb9e0a94fdb5dcefe3429
+sourceHash: 35a6afc4b636dcb7a91a62ab85ac04d625bf70981c375c6c8bd71d20329da1e3
 guideCovers: ["给牌目标·相濡","卖血安全线·相濡","发动时机·惊雷"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·相濡","卖血安全线·相濡","发动时机·�
 - 审校优先级：15（变体（闪）；无检查引用：悟道；无检查引用：惊雷）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`1d9f53fff8d9`
+- 本文件源哈希：`35a6afc4b636`
 - 同族其他技能组（技能组不同，不合并）：[张角 / 界张角（zhangjiao）](../generals/zhangjiao&zhangjiao_jie.md)
 
 - 体力/性别/势力：3 / male / qun

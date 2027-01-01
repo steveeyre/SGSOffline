@@ -116,65 +116,45 @@ node scripts/run-engine-checks.mjs checks/modes/HappyPair/_pair-calib-game.ts \
 - 控制只统计“获得敌方牌 + 日志可识别的弃置敌方牌”，拆牌类技能可能少计。
 - 搜索关闭时 AI 水平有限，弱将可能因为对手更弱而刷出好看的数据；重要结论用 `--search` 小样本复核。
 - 阵亡过早的武将 `ownTurns` 少，按回合折算的指标噪声大；`--min-games` 与多轮重跑是主要缓解手段。
-- **xlsx 读取（2026-12-05 修复）**：旧解析器遇到自闭合空单元格（`<c r="L3" s="3"/>`）会把下一格吞进来，
-  使 66 名武将的 `现有 R` 读成空值（其余维度恰好未受影响）。两个读取器已统一到 `scripts/lib/xlsx-read.mjs`；
-  修复前批次（`pair-calib-run1`–`run3`）里 `现有 R` 为空的行，其 R 维差值不可信，需要重跑或忽略该列。
+- **xlsx 读取**：解析器正确跳过自闭合空单元格（`<c r="L3" s="3"/>`），不会把下一格吞进来；
+  两个读取器统一在 `scripts/lib/xlsx-read.mjs`。
 
-## 定位表（roles）与流派表（archetype）的关系
+## 流派表（archetype）与 AI 定位的关系
 
-四张武将表按职责分工，不要互相抄名单：
+三张武将表按职责分工，不要互相抄名单：
 
 | 表 | 回答什么 | 唯一读入口 | 谁在消费 |
 |---|---|---|---|
-| `GENERAL_ARCHETYPE_LIST`（`general-archetypes.ts`） | 这名武将靠什么赢：主分类 + 子流派 + 副标签 | `archetypeOf` / `generalsWithTag` | 台账、选将、本文件的校准口径 |
-| `GENERAL_ROLES`（`general-meta.ts`） | 主职责（可多值），**只写偏离流派的例外** | `rolesOf` / `hasRole` | `ai-draft` 抓将协同、`ai-respond-helpers` 能否输出、`ai-strategy` 核心加权 |
+| `GENERAL_ARCHETYPE_LIST`（`general-archetypes.ts`） | 这名武将靠什么赢：主分类（8 大类）+ 子流派 + 副标签 | `archetypeOf` / `generalsWithTag` | 台账、点将界面分栏、本文件的校准口径、**全部 AI 定位**（抓将 / 布阵 / AI 出牌） |
 | `GENERAL_TAGS`（`general-tags.ts`） | 玩法标签（`landlord` 等），与强度无关 | `tagsOf` / `hasTags` | 模式选池、位置评分 |
-| `POSITION_ROLE_BY_ID`（`position-roles.ts`） | 坐哪个位置（七值单值），**只写偏离主定位的覆盖** | `positionRoleOf` | 布阵、位置评分、审计报表 |
+| `POSITION_ROLE_BY_ID`（`position-roles.ts`） | 坐哪个位置（七值单值），**只写偏离流派默认投影的覆盖** | `positionRoleOf` | 布阵、位置评分、审计报表 |
 
-**派生链只有这一条**，别在别处再写一遍优先级：
+`general-meta.ts` 现在只剩配合权重（`synergyWeight` / `skillSynergyWeight`），**不再有任何定位分类表**。
+历史上那张五值 `GENERAL_ROLES`（`core / damage / tank / support / control`，其中 `core` 即「核心 = 牌差 + 特殊」）
+与 `rolesOf` / `hasRole` 已于 2027-01-01 整体删除；AI 各处直接读 `archetypeOf(id).category`
+（八类：特殊 / 辅助 / 牌差 / 菜刀 / 直伤 / 控制 / 防御 / 回复）。
+
+**派生链只有这一条**：
 
 ```
-rolesOf(id)        = GENERAL_ROLES[id] ?? ROLE_BY_ARCHETYPE[archetypeOf(id).category] ?? ['core']
-positionRoleOf(id) = POSITION_ROLE_BY_ID[id] ?? LEGACY_ROLE_MAP[rolesOf(id)[0]] ?? 'card'
+positionRoleOf(id) = POSITION_ROLE_BY_ID[id] ?? POSITION_ROLE_BY_ARCHETYPE[archetypeOf(id).category] ?? 'card'
                      └ source: 'explicit' | 'derived' | 'fallback'
 ```
 
-- `rolesOf` 的流派映射：辅助/回复 → `support`、防御 → `tank`、菜刀/直伤 → `damage`、控制 → `control`、牌差/特殊 → `core`。
-- 之前兜底是直接 `['core']`，把「没登记」和「真的是核心」混成同一件事：`ai-strategy` 给 core 额外 +8 抓将权重、
-  `ai-respond-helpers` 把 core 当 `canDamage`，于是辅助型武将会被当成核心去抢、去出杀。
-- 兜底的副作用仍在：`rolesOf` 缺省必然返回 `['core']`，所以「有没有数据」不能用它判断，要用 `hasRoleSource`；
-  布阵侧同理，用 `positionRoleOf(id).source === 'fallback'`。
-- `source === 'fallback'` 是**缺数据**，不是判定。检查与报表守这一条（`_checks-core`「武将均有定位来源」、
-  `general-tables.ts` 的缺口审计），而不是守「覆盖表里必须有这个键」。
-
-**冗余清零的两步**（改完各自的守卫会打红，见下）：
-
-1. 定位表：`GENERAL_ROLES` 里与流派派生完全一致的条目已全部删除（脚本复用
-   `.batch/p2-roles-redundancy.mjs` 复核，现冗余 0）。表里只剩两类：真例外（多定位或偏离流派）与「连流派都没有」的显式条目。
-2. 布阵表：`POSITION_ROLE_BY_ID` 里与 `LEGACY_ROLE_MAP[rolesOf[0]]` 一致的条目已全部删除
-   （`.batch/p2-position-redundancy.mjs` 复核），现表只剩「位置职责比主定位细」的覆盖（如主定位 damage 却坐 `burst`）。
-
-守卫：`_archetypes-check.ts`「定位表不写与流派派生一致的条目」。新增武将时**只补流派表**，定位与布阵缺省由派生给出；
-要偏离派生才写显式条目，并在行尾注明「主定位 X（派生 Y）→ 此处按 Z」。
-
-两个坑：
-
-- `positionRoleOf` 的派生输入是 `rolesOf`（含流派），**不是** `GENERAL_ROLES`：历史上有四处各写一份优先级
-  （`roleOfGeneral`、`hasPositionRoleSource`、`general-tables.ts` 的 `missingOf`、报表），定位表瘦身后那些副本会让
-  大批武将悄悄掉进 `'card'` 兜底。现已收成一个函数，改口径只改它。
-- 删条目属于行为改动，即便「值与派生一致」也要先跑 `.batch/p2-roles-verify.mjs` / `.batch/p2-position-verify.mjs`
-  这类逐 id A/B（它们拿 `git show HEAD:` 的旧表对比），再看检查；口径见 `log/2026-12-10-context-shared.md`。
-
-改 `rolesOf` 的口径属于 AI 行为改动，`check:swing` 的 `--patch` 只能改候选分/否决，切不了角色表，所以用固定种子对比：
-
-```bash
-npm run selfplay:bug -- --from=2400 --count=40 --out=.batch/roles-ab-new   # 新兜底
-npm run selfplay:bug -- --from=2400 --count=40 --out=.batch/roles-ab-old   # 临时还原旧兜底
-```
-
-40 局两侧都是 0 卡死 / 0 拒绝，暖冷胜率 18:22 与 20:20 的差异落在 ±10pp 噪声内，**不足以下强度结论**；
-要改结论必须跑成对大批量（≥200 局同种子段）或另做带开关的对比。守卫是 `_checks-core`
-「武将不会因缺定位而被当成核心」，只查兜底路径，显式登记成 `['core']` 的（如界陆逊）按人工口径豁免。
+- 流派大类 → AI 语义：
+  - 抓将阵容（`ai-respond-helpers.compositionBonus`、`ai-draft.roleFitOf`）：输出侧 = 菜刀 / 直伤 / 牌差 / 特殊，
+    辅守侧 = 辅助 / 回复 / 防御；主帅适性：辅助 / 回复 +8、防御 +6、菜刀 / 直伤 −6；边锋：菜刀 / 直伤 +6、控制 +3、辅助 / 回复 −3。
+  - 对手核心加权（`ai-strategy` 的 `carryScore`）：牌差 / 特殊 +8。
+  - 布阵默认投影（`position-roles.POSITION_ROLE_BY_ARCHETYPE`）：辅助→`support`、牌差→`card`、菜刀→`blade`、
+    直伤→`burst`、控制→`control`、防御→`tank`、回复→`heal`、特殊→`card`。
+- 点将界面（`GeneralPicker.tsx`）按 `ARCHETYPE_CATEGORIES` 的八个流派大类分栏，口径与 `generals-tags.xlsx` 一致；
+  栏内数字是当前武将池的分布（乱斗池 569 人：辅助 108 / 控制 116 / 牌差 123 / 菜刀 102 / 直伤 56 / 防御 49 / 回复 10 / 特殊 5）。
+- `source === 'fallback'` 是**缺数据**，不是判定：`archetypeOf(id)` 为空才会落到 `'card'`。当前全池 623 人都有流派行；
+  检查与报表守这一条（`_checks-core`「档案表没有新的缺口」、`general-tables.ts` 的缺口审计），而不是守「覆盖表里必须有这个键」。
+- 覆盖表只登记偏离默认投影的条目：`POSITION_ROLE_BY_ID` 现为 71 条（2027-01-01 随流派投影重算，清掉 90 条与默认一致的冗余）。
+  新增武将时**只补流派表**；要偏离默认投影才在布阵表写条目，并在行尾注明「流派 X（派生 Y）→ 此处按 Z」。
+- 删条目、改流派投影都属于 AI 行为改动：即便「值与派生一致」也先看固定种子对比
+  （`npm run selfplay:bug -- --from=2400 --count=40` + `npm run check:regression`），不凭单次对局下强度结论。
 
 ---
 

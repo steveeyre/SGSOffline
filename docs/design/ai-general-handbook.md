@@ -103,4 +103,3 @@ npm run handbook:check               # 源哈希 / 文件完整性校验
 - 上游： [generals.ts 技能文本](../../client/src/engine/generals.ts)、[data-general-calibration.md](data-general-calibration.md)（标签校准口径）
 - 旁路： [ai-keep-tendency.md](ai-keep-tendency.md)（留牌倾向）、[ai-decision-chain.md](ai-decision-chain.md)（AI 决策链）
 - 下游： [test-skill-audit.md](test-skill-audit.md)（技能覆盖审计）、[docs/handbook/README.md](../handbook/README.md)（生成产物）
-- 试点记录：[docs/log/2026-12-25-general-handbook-pilot.md](../log/2026-12-25-general-handbook-pilot.md)

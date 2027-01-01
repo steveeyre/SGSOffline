@@ -3,7 +3,7 @@ schema: 3
 id: mifang
 name: 糜芳
 status: auto-draft
-sourceHash: e5ebd1773b7506ac42913bcd46e99fe386a953003c92e884abde1ce4e0fe0dbe
+sourceHash: 7cfdebb3b7a90620290a55cf4369134664fd9098c1bf52e0e10e406f0f1ef2ab
 guideCovers: ["卖血安全线·火厄","转化优先级·火厄"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·火厄","转化优先级·火厄"]
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`e5ebd1773b75`
+- 本文件源哈希：`7cfdebb3b7a9`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`

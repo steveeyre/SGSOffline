@@ -15,7 +15,7 @@ import { aiRespond } from '../../src/engine/local-ai'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
 import {
     BIXIN, FEIBAI, GUANGU, MANWANG, PANQIN, XIMUO,
-    maybeBixinEnd, maybeBixinPrep,
+    bixinUsedBasicNames, maybeBixinEnd, maybeBixinPrep,
 } from '../../src/engine/game-actions/zhongyan-zu-skills'
 
 console.log('[孟获 / 族钟琰 / 张芝]')
@@ -346,7 +346,8 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     check('笔心：准备阶段排上询问', maybeBixinPrep(s, zz))
     const ask = findPending(s, BIXIN)
     check('笔心：询问里给出三种类别',
-        ((ask?.context as any)?.options ?? []).length === 3, (ask?.context as any)?.options)
+        ((ask?.context as any)?.options ?? []).filter((o: any) => o.action !== 'decline').length === 3,
+        (ask?.context as any)?.options)
     const handBefore = zz.hand.length
     handleRespond(s, zz.playerId, { action: 'basic' } as any)
     check('笔心：声明基本牌后摸三张', zz.hand.length === handBefore + 3, zz.hand.length)
@@ -363,6 +364,37 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     maybeBixinPrep(s, zz)
     const again = handleRespond(s, zz.playerId, { action: 'basic' } as any)
     check('笔心：同类别本局限声明一次', !!(again && 'error' in again), again)
+}
+
+{
+    // ── 笔心：「你本轮使用过的基本牌除外」 ──
+    const s = build(['zhangzhi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3215)
+    s.pendingResponseQueue = []
+    s.turnSerial = 21
+    s.roundSerial = 4
+    s.turnPhase = TurnPhase.TURN_START
+    s.activeGeneralIndex = 3
+    const zz = s.generals[3]
+    zz.hand = [card('bx-u1', BasicCardName.ATTACK, CardSuit.SPADE, 6)]
+    s.deck = [card('bx-u2', BasicCardName.ATTACK, CardSuit.CLUB, 7)]
+    // 本轮正常使用过【桃】→ 记入本轮已用基本牌
+    runCardUsedHooks(s, zz, card('bx-used-peach', BasicCardName.PEACH, CardSuit.HEART, 5))
+    check('笔心：本轮使用过的基本牌被记录', bixinUsedBasicNames(s, zz).includes(BasicCardName.PEACH),
+        bixinUsedBasicNames(s, zz))
+    check('笔心：准备阶段排上询问', maybeBixinPrep(s, zz))
+    handleRespond(s, zz.playerId, { action: 'basic' } as any)
+    const bxAsk = findPending(s, `${BIXIN}_basic`)
+    const bxOpts = ((bxAsk?.context as any)?.options ?? []) as { action: string }[]
+    check('笔心：转化选项剔除本轮已使用的【桃】', !!bxAsk && bxOpts.length > 0
+        && !bxOpts.some(o => o.action === 'peach') && bxOpts.some(o => o.action === 'slash'),
+        bxOpts.map(o => o.action))
+    const bxBad = handleRespond(s, zz.playerId, { action: 'peach' } as any)
+    check('笔心：直接提交本轮用过的基本牌被拒绝且询问保留',
+        !!(bxBad && 'error' in bxBad) && !!findPending(s, `${BIXIN}_basic`), bxBad)
+    // 换到下一轮：本轮记录清空
+    s.roundSerial = 5
+    check('笔心：换轮后已用基本牌记录清空', bixinUsedBasicNames(s, zz).length === 0,
+        bixinUsedBasicNames(s, zz))
 }
 
 {
@@ -457,6 +489,131 @@ console.log('[孟获 / 族钟琰 / 张芝]')
         s.pendingResponseQueue.map(q => (q.context as any)?.skillId ?? q.type))
     check('笔心：视为火【杀】的虚拟牌名保留火杀', JSON.stringify(s.log ?? []).includes('火【杀】'),
         JSON.stringify(s.log ?? []).slice(-200))
+}
+
+{
+    // ── 笔心：每种类别整局限声明（stage<3 时 1 次；洗墨③交换数字后 3 次） ──
+    const s = build(['zhangzhi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3211)
+    s.pendingResponseQueue = []
+    s.turnSerial = 12
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    const zz = s.generals[3]
+    zz.hand = [card('bx-l1', BasicCardName.ATTACK, CardSuit.SPADE, 6)]
+    s.deck = [
+        card('bx-l2', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+        card('bx-l3', BasicCardName.ATTACK, CardSuit.HEART, 8),
+        card('bx-l4', BasicCardName.ATTACK, CardSuit.DIAMOND, 9),
+        card('bx-l5', BasicCardName.ATTACK, CardSuit.SPADE, 10),
+    ]
+    maybeBixinPrep(s, zz)
+    handleRespond(s, zz.playerId, { action: 'basic' } as any)
+    if (findPending(s, `${BIXIN}_basic`)) handleRespond(s, zz.playerId, { action: 'decline' } as any)
+    check('笔心：整局已声明次数记在 bixinDeclaredCounts（basic=1）',
+        (zz.bixinDeclaredCounts ?? {}).basic === 1, zz.bixinDeclaredCounts)
+    // 换轮也不清空（整局限一次）
+    s.roundSerial = 9
+    s.pendingResponseQueue = []
+    maybeBixinPrep(s, zz)
+    const again = handleRespond(s, zz.playerId, { action: 'basic' } as any)
+    check('笔心：同一类别跨轮仍不能再次声明（整局限一次）', !!(again && 'error' in again), again)
+
+    // stage=3：交换数字后每种类别限 3 次
+    zz.zhangzhi_bixin_stage = 3
+    s.pendingResponseQueue = []
+    zz.hand = [card('bx-m1', BasicCardName.ATTACK, CardSuit.SPADE, 2)]
+    s.deck = [
+        card('bx-m2', BasicCardName.DODGE, CardSuit.HEART, 3),
+        card('bx-m3', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+    ]
+    // 第 2 次声明 basic（整局计数 1 → 2）
+    check('笔心：stage=3 时准备阶段不再询问', !maybeBixinPrep(s, zz), s.pendingResponseQueue.length)
+    s.pendingResponseQueue = []
+    handleUseSkill(s, zz.playerId, { skillId: BIXIN } as any)
+    const st3Ask = findPending(s, BIXIN)
+    check('笔心：stage=3 出牌阶段可主动发动（需要基本牌时）', !!st3Ask,
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, zz.playerId, { action: 'basic' } as any)
+    check('笔心：stage=3 第二次声明 basic（计数 2/3）',
+        (zz.bixinDeclaredCounts ?? {}).basic === 2, zz.bixinDeclaredCounts)
+    if (findPending(s, `${BIXIN}_basic`)) handleRespond(s, zz.playerId, { action: 'decline' } as any)
+    s.pendingResponseQueue = []
+    handleUseSkill(s, zz.playerId, { skillId: BIXIN } as any)
+    handleRespond(s, zz.playerId, { action: 'basic' } as any)
+    check('笔心：stage=3 第三次声明 basic（计数 3/3）',
+        (zz.bixinDeclaredCounts ?? {}).basic === 3, zz.bixinDeclaredCounts)
+    if (findPending(s, `${BIXIN}_basic`)) handleRespond(s, zz.playerId, { action: 'decline' } as any)
+    // 第 4 次 basic 不再可选，直接提交报错
+    s.pendingResponseQueue = []
+    handleUseSkill(s, zz.playerId, { skillId: BIXIN } as any)
+    const st3Ask2 = findPending(s, BIXIN)
+    const st3Opts = (((st3Ask2?.context as any)?.options ?? []) as Array<{ action: string }>).map(o => o.action)
+    check('笔心：stage=3 同一类别满 3 次后不再列出', !!st3Ask2 && !st3Opts.includes('basic'), st3Opts.join(','))
+    const over = handleRespond(s, zz.playerId, { action: 'basic' } as any)
+    check('笔心：stage=3 第 4 次声明 basic 被拒', !!(over && 'error' in over), over)
+}
+
+{
+    // ── 笔心（洗墨③）：响应窗口「需要使用基本牌时」声明类别摸 1 张，把该类别手牌当所需基本牌使用 ──
+    const s = build(['zhangzhi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3212)
+    s.pendingResponseQueue = []
+    s.turnSerial = 21
+    s.roundSerial = 7
+    const zz = s.generals[3]
+    zz.zhangzhi_bixin_stage = 3
+    zz.hp = 1
+    zz.hand = [
+        card('bx-r1', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+        card('bx-r2', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+    ]
+    s.deck = [card('bx-r3', BasicCardName.DODGE, CardSuit.HEART, 3)]
+    s.pendingResponseQueue = [{
+        type: ResponseType.DODGE,
+        targetGeneralIndex: 3,
+        context: {
+            attackerGeneralIndex: 0,
+            attackCard: card('bx-atk', BasicCardName.ATTACK, CardSuit.SPADE, 9),
+            dodgesReceived: 0,
+            requiredDodges: 1,
+        },
+    } as any]
+    const bxRes = handleRespond(s, zz.playerId, { action: 'bixin', bixinCategory: 'basic' } as any)
+    check('笔心响应：声明基本牌摸 1 张，两张手牌当【闪】使用',
+        !(bxRes && 'error' in bxRes) && (zz.bixinDeclaredCounts ?? {}).basic === 1
+        && !zz.hand.some(c => c.id === 'bx-r1' || c.id === 'bx-r2')
+        && s.discard.some(c => c.id === 'bx-r1') && s.discard.some(c => c.id === 'bx-r2')
+        && s.pendingResponseQueue.length === 0,
+        { res: bxRes, counts: zz.bixinDeclaredCounts, hand: zz.hand.map(c => c.id), queue: s.pendingResponseQueue.length })
+}
+
+{
+    // ── 笔心响应：本轮已用过【闪】则不能转化【闪】；声明类别错误报错且询问保留 ──
+    const s = build(['zhangzhi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3213)
+    s.pendingResponseQueue = []
+    s.turnSerial = 22
+    s.roundSerial = 8
+    const zz = s.generals[3]
+    zz.zhangzhi_bixin_stage = 3
+    zz.hand = [card('bx-s1', BasicCardName.ATTACK, CardSuit.SPADE, 6)]
+    s.pendingResponseQueue = [{
+        type: ResponseType.DODGE,
+        targetGeneralIndex: 3,
+        context: {
+            attackerGeneralIndex: 0,
+            attackCard: card('bx-atk2', BasicCardName.ATTACK, CardSuit.SPADE, 9),
+            dodgesReceived: 0,
+            requiredDodges: 1,
+        },
+    } as any]
+    // 本轮已使用过【闪】
+    runCardUsedHooks(s, zz, card('bx-used-dodge', BasicCardName.DODGE, CardSuit.HEART, 2))
+    const bad = handleRespond(s, zz.playerId, { action: 'bixin', bixinCategory: 'basic' } as any)
+    check('笔心响应：本轮用过【闪】时不能转化【闪】（报错且响应保留）',
+        !!(bad && 'error' in bad) && s.pendingResponseQueue.length === 1
+        && (zz.bixinDeclaredCounts ?? {}).basic === undefined,
+        { bad, counts: zz.bixinDeclaredCounts, queue: s.pendingResponseQueue.length })
+    const badCat = handleRespond(s, zz.playerId, { action: 'bixin', bixinCategory: 'nope' } as any)
+    check('笔心响应：非法类别被拒', !!(badCat && 'error' in badCat), badCat)
 }
 
 finishChecks('孟获 / 族钟琰 / 张芝检查')

@@ -28,7 +28,7 @@ import { DEFENSE_RESPONSES } from './defense'
 
  * （例如 control 引用 card-play，card-play 又回到响应表），此时读到对方导出的表会是 undefined，
 
- * 并且会被永久捕获进数组。由 initGameActions 在运行时调用，见 docs/log/2026-12-09-index-wiring.md §13。
+ * 并且会被永久捕获进数组。由 initGameActions 在运行时调用，见 docs/archive/log/2026-12-09-index-wiring.md §13。
  */
 
 export function buildArchetypeResponseTables(): Array<Record<string, ResponseHandler>> {

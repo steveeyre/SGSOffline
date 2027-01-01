@@ -3,7 +3,7 @@ schema: 3
 id: zhenji_shan
 name: 闪甄姬
 status: auto-draft
-sourceHash: 5455dad586e21508f48ee67182bff21e3eb70965b09f936a4b854b2c7dabad1f
+sourceHash: 663238492c91e198f1a5fc3f54f2c406fe37c7e2d0b714880deb7c9dd3b514ff
 guideCovers: ["转化优先级·济乡","代价取舍·济乡","发动时机·称贤"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·济乡","代价取舍·济乡","发动时机·�
 - 审校优先级：9（变体（闪））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`5455dad586e2`
+- 本文件源哈希：`663238492c91`
 - 同族其他技能组（技能组不同，不合并）：[甄姬 / 界甄姬（zhenji）](../generals/zhenji&zhenji_jie.md)
 
 - 体力/性别/势力：3 / female / wei

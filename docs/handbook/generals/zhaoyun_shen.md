@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_shen
 name: 神赵云
 status: auto-draft
-sourceHash: 9455df66e9cfaefc3b29d22b39a6ca0cb89ad6e3861df54a931bb608d0fb385b
+sourceHash: 6bdc2124a9475e546cc2928962f2d487a80590fb7cd0bcb2179286e96bfbfc4e
 guideCovers: ["补牌分配·绝境","代价取舍·龙魂"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·绝境","代价取舍·龙魂"]
 - 审校优先级：16（变体（神）；无检查引用：绝境；长文本技能：龙魂）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`9455df66e9cf`
+- 本文件源哈希：`6bdc2124a947`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)
 
 - 体力/性别/势力：2 / male / shu

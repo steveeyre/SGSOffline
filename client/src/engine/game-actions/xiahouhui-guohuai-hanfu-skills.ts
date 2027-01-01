@@ -23,10 +23,12 @@ import {
 import { addLog, isSlashLikeCard } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { drawCards } from '../deck'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse } from '../skill-registry'
 import { askChooseTarget, askSkill, drawForGeneral, triggerNishou } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { performSkillJudge } from './judge'
 import { askPickCard } from './skill-primitives'
 import {
@@ -117,20 +119,25 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, XIAOHOUHUI_YISHI, (state, ge
     discardCardsOf(state, general, picked)
     addLog(state, `【${getGeneralName(general)}】【宜室】弃置${picked.map(cardFullName).join('、')}（点数之和为13）`)
 
+    const yishiTail = (_s: GameState, _g: GeneralInstance, drawn: Card[]) => {
+        for (const c of drawn) {
+            if (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB) {
+                c.xiahouhuiYishiFreeTurn = state.turnSerial
+            } else if (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND) {
+                const arr = general.xiahouhuiYishiNoHandLimitIds ?? []
+                if (!arr.includes(c.id)) arr.push(c.id)
+                general.xiahouhuiYishiNoHandLimitIds = arr
+            }
+        }
+        addLog(state, drawn.length > 0
+            ? `【${getGeneralName(general)}】【宜室】摸${drawn.length}张牌：${drawn.map(cardFullName).join('、')}`
+            : `【${getGeneralName(general)}】【宜室】没有摸到牌`)
+    }
+    // 先弃牌再摸两倍：弃牌后先给伤逝等询问，摸牌排在后面
+    if (drawAfterLoss(state, general, picked.length * 2, { mode: 'general', after: yishiTail })) return
     const drawn = drawForGeneral(state, general, picked.length * 2)
     general.hand.push(...drawn)
-    for (const c of drawn) {
-        if (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB) {
-            c.xiahouhuiYishiFreeTurn = state.turnSerial
-        } else if (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND) {
-            const arr = general.xiahouhuiYishiNoHandLimitIds ?? []
-            if (!arr.includes(c.id)) arr.push(c.id)
-            general.xiahouhuiYishiNoHandLimitIds = arr
-        }
-    }
-    addLog(state, drawn.length > 0
-        ? `【${getGeneralName(general)}】【宜室】摸${drawn.length}张牌：${drawn.map(cardFullName).join('、')}`
-        : `【${getGeneralName(general)}】【宜室】没有摸到牌`)
+    yishiTail(state, general, drawn)
 })
 
 // ─────────────────────────────────────────────────────────────
@@ -332,7 +339,7 @@ export function maybeHanfuWeipoOnTargets(
 ): void {
     if (!state || !user || !card || !targets?.length) return
     const isSlash = card.category === CardCategory.BASIC && isSlashLikeCard(card)
-    const isNormalTrick = card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    const isNormalTrick = isSkillOrdinaryTrickCard(card)
     if (!isSlash && !isNormalTrick) return
     for (const target of targets) {
         if (!target || target === user || !target.alive) continue

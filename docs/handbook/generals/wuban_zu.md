@@ -3,7 +3,7 @@ schema: 3
 id: wuban_zu
 name: 族吴班
 status: auto-draft
-sourceHash: cf07a1462be774cd301befabb2715bd0dfc3a36a0ae326082254deabfab82f7b
+sourceHash: 3d11ee34e6073f1f535bd629a0e60f87136f655961d2b41918b99adce6633211
 guideCovers: ["发动时机·斩钉"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·斩钉"]
 - 审校优先级：14（变体（族）；无检查引用：穆荫）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`cf07a1462be7`
+- 本文件源哈希：`3d11ee34e607`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

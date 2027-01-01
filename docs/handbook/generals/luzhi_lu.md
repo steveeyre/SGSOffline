@@ -3,7 +3,7 @@ schema: 3
 id: luzhi_lu
 name: 卢植
 status: auto-draft
-sourceHash: b932ba59b714158f78e5b0ac0835f92e2afa6ddabadd120264bf96d69b4fae14
+sourceHash: e9572ebb39f4b02b4aa4e4df4b98499f492f206895b502a30e7aa61f5beb03f0
 ---
 
 # 卢植（luzhi_lu）
@@ -16,7 +16,7 @@ sourceHash: b932ba59b714158f78e5b0ac0835f92e2afa6ddabadd120264bf96d69b4fae14
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`b932ba59b714`
+- 本文件源哈希：`e9572ebb39f4`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

@@ -4,6 +4,7 @@ import { emit } from '../../../../actions'
 import { getGeneralById } from '../../../../engine/generals'
 import { getHandLimit } from '../../../../engine/game-state'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { HANDLED_RESPONSE_TYPES } from './handled-types'
 import { generalIdHasSkill } from '../../../../engine/skill-state'
 import { isSlashCard } from '../../../../engine/card-utils'
@@ -348,6 +349,28 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             </button>
         )
     })()}
+    {/* 笔心（张芝·洗墨③）：需要使用基本牌时声明类别，摸 1 张并把该类别手牌当所需基本牌使用 */}
+    {(dock.pendingResponse?.type === ResponseType.DODGE || dock.pendingResponse?.type === ResponseType.AOE_DODGE
+        || dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
+        const bxGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        if (!generalIdHasSkill(bxGen?.generalId ?? '', 'zhangzhi_bixin')) return null
+        if ((bxGen?.bixinStage ?? 0) < 3) return null
+        const bxCounts = bxGen?.bixinDeclaredCounts ?? {}
+        const bxCats: Array<[string, string]> = [['basic', '基本牌'], ['trick', '锦囊牌'], ['equipment', '装备牌']]
+        const bxOpen = bxCats.filter(([key]) => (bxCounts[key] ?? 0) < 3)
+        if (bxOpen.length === 0) return null
+        return (
+            <>
+                {bxOpen.map(([key, label]) => (
+                    <button key={`bixin-${key}`} className="btn btn-skill"
+                        {...hintProps(dock, `笔心：声明${label}并摸1张，把该类别手牌当所需基本牌使用`)}
+                        onClick={() => dock.handleRespond(undefined, { action: 'bixin', bixinCategory: key } as never)}>
+                        笔心（{label}）
+                    </button>
+                ))}
+            </>
+        )
+    })()}
     {/* 乘变（SP刘备）：把一张手牌当【杀】打出（各有次数上限，超限由服务端拒绝） */}
     {dock.pendingResponse?.type === ResponseType.ATTACK_DUEL && (() => {
         const cbGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
@@ -498,7 +521,9 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             dock.respondTargetSelect && dock.selectedTargets.length > 0
                 ? { targetIndex: dock.selectedTargets[0] }
                 : undefined)}>出牌响应</button>
-    <button className="btn" onClick={() => dock.handleRespond(undefined)}>放弃响应<KeyHint keys="Esc" /></button>
+    {contextCanDecline(pendingCtx(dock.pendingResponse)) && (
+        <button className="btn" onClick={() => dock.handleRespond(undefined)}>放弃响应<KeyHint keys="Esc" /></button>
+    )}
     </>
     )
 }

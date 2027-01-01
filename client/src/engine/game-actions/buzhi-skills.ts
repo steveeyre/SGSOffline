@@ -23,7 +23,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { skillPendingCtx } from '../pending-context'
-import { currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, slashQuota } from './base'
+import { currentPhaseKey, hasCardInArea, hasCardInHandOrEquip, hasSkill, indexOfGeneral, slashQuota } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage';
 import { registerDamageHook, registerDamageInterceptHook } from './damage-hook-registry';
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -135,7 +135,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_hongde_target', (
     state.pendingResponseQueue.shift()
     if ((ctx.buzhi_hongde_action ?? '') === 'hongde_discard') {
         // 「令其弃置一张牌」：弃哪张由该角色自己挑，引擎只负责把询问推给他
-        if (!hasCardInArea(target)) {
+        if (!hasCardInHandOrEquip(target)) {
             addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】弃置一张牌，但其没有牌可弃`)
             return
         }

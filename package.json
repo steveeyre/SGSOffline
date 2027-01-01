@@ -16,6 +16,8 @@
     "check:plan": "node client/scripts/check-plan.mjs",
     "check:ci": "npm run check && npm run budget:perf && npm run build:standalone && npm run budget",
     "typecheck": "npm run typecheck --workspace=client",
+    "version:check": "node client/scripts/version.mjs check",
+    "version:bump": "node client/scripts/version.mjs bump",
     "where": "node client/scripts/where.mjs",
     "selfplay:bug": "npm run selfplay:bug --workspace=client --",
     "selfplay:review": "npm run selfplay:review --workspace=client --",

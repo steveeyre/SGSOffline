@@ -110,15 +110,18 @@ const equip = (id: string, name: EquipmentCardName, slot: EquipSlot) =>
     // 人工选目标（敌方）→ 进入区域选牌人工窗口；AI 选判定区关键牌
     handleRespond(s, wg.playerId, { targetIndex: 5 } as any)
     const areaAsk = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === 'weiguan_zhongyun_pick')
-    check('忠允修复：选定目标后进入区域选牌人工窗口（含判定区/装备区）',
+    check('忠允修复：选定目标后进入区域选牌人工窗口（候选为手牌/装备区）',
         !!areaAsk && (areaAsk.context as any).areaPickAction === 'discard', areaAsk?.context)
     const aiPick: any = {}
     respondSkillInteractions(s, AI_PLAYER_ID, areaAsk as any, areaAsk!.context as any, 0, aiPick, [], {})
-    check('忠允修复 AI：区域弃牌优先敌方判定区延时锦囊',
-        aiPick.cardId === 'wg-foe-ld', aiPick)
+    // 「弃置其一张牌」不含判定区：AI 只能从手牌/装备区里选，不能借机拆掉判定区的牌
+    check('忠允修复 AI：区域弃牌只选手牌/装备区，不选判定区延时锦囊',
+        aiPick.cardId === 'wg-foe-armor', aiPick)
     handleRespond(s, wg.playerId, { cardId: aiPick.cardId } as any)
-    check('忠允修复：人工选牌后弃置敌方判定区关键牌',
-        foe.judgeZone.length === 0 && s.discard.some(c => c.id === 'wg-foe-ld'), { judge: foe.judgeZone.length, discard: s.discard.map(c => c.id) })
+    check('忠允修复：人工选牌后弃置敌方装备区关键牌，判定区不受影响',
+        foe.judgeZone.length === 1 && s.discard.some(c => c.id === 'wg-foe-armor')
+        && !s.discard.some(c => c.id === 'wg-foe-ld'),
+        { judge: foe.judgeZone.length, discard: s.discard.map(c => c.id) })
 
     // 另一分支：人工选“摸一张牌”应直接摸牌不进入弃牌流程
     const s2 = prep(146003, ['weiguan', 'caocao', 'guojia'])

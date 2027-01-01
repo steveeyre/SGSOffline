@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "5f939f2580395d661d842eae9f442cc90457155616961d846622acbeff973646",
+  "sourceHash": "3a9124dc4f1f467499a95a8759ea5d5be93ed98bbee1f33292f0367aa4837851",
   "group": {
     "id": "chengpu",
     "name": "程普 / 界程普",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "528889fd4fd706fb5cee6680c4032da881c0da3096438d7f31f8818c72a6d7e2",
+      "sourceHash": "e29b843794ded910a0f7335c32b8bb301a4cc99f91d8d0223ff9bff7948e02aa",
       "general": {
         "id": "chengpu",
         "name": "程普",
@@ -142,7 +142,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 17,
+        "implRefs": 16,
         "aiRefs": 1,
         "checkRefs": 10,
         "implFiles": [
@@ -160,7 +160,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -269,7 +269,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "03a553a5d41a2097add0fe71fa6a40edd98f8fea64bfb0f95492ec71d016a578",
+      "sourceHash": "123dc76e4ce80cf50bd197720bf873f109993f6fc52fca07d9b18bc974bc5621",
       "general": {
         "id": "chengpu_jie",
         "name": "界程普",
@@ -399,7 +399,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 4,
+        "implRefs": 2,
         "aiRefs": 2,
         "checkRefs": 5,
         "implFiles": [
@@ -408,15 +408,7 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],

@@ -3,7 +3,7 @@ schema: 3
 id: bulianshi_jie
 name: 界步练师
 status: auto-draft
-sourceHash: d522d7bf285a3f53674633d31cb4d6fec0575c9321329941afc27fc4c1e7b77a
+sourceHash: 6fc576793d3dbeff5ee4441ba5f11ff06de0df6f67f695f3abe557f673ec74e6
 guideCovers: ["给牌目标","发动时机","使用时机","补牌分配"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标","发动时机","使用时机","补牌分配"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`d522d7bf285a`
+- 本文件源哈希：`6fc576793d3d`
 
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`

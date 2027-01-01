@@ -3,7 +3,7 @@ schema: 3
 id: zumao
 name: 祖茂
 status: auto-draft
-sourceHash: 4a5c4b1ad5dc7170c644a914b18cad57787cad4883ad61b722505997f457020f
+sourceHash: 53011019a6af045fc4d1bb6b7889b6f5a4f884a40d3b89ecb4c0ee31342fede6
 guideCovers: ["补牌分配·引兵"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·引兵"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`4a5c4b1ad5dc`
+- 本文件源哈希：`53011019a6af`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`balance_ext`、`brawl`

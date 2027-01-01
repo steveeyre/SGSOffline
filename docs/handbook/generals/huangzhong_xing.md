@@ -3,7 +3,7 @@ schema: 3
 id: huangzhong_xing
 name: 星黄忠
 status: auto-draft
-sourceHash: f1053f4e1ea968dde22ddaa7eb888fce52a3fe458f9876092a58c7920cc2eb45
+sourceHash: 8094f767c4e655159dcb9f859551a306c88b0f4605d083d1886d8e0d0fc4acd7
 ---
 
 # 星黄忠（huangzhong_xing）
@@ -16,7 +16,7 @@ sourceHash: f1053f4e1ea968dde22ddaa7eb888fce52a3fe458f9876092a58c7920cc2eb45
 - 审校优先级：8
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`f1053f4e1ea9`
+- 本文件源哈希：`8094f767c4e6`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

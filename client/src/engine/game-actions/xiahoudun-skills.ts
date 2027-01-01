@@ -34,8 +34,9 @@ export function queueGangliePrompts(
         if (!attacker || !attacker.alive) return
         const mouOwnerIdx = state.generals.indexOf(target)
         const mouSrcIdx = state.generals.indexOf(attacker)
+        // 判定区的牌不属于该角色：文本「一张牌」只算手牌 + 装备区
         const areaOf = (g: GeneralInstance) =>
-            g.hand.length + Object.values(g.equip).filter(Boolean).length + g.judgeZone.length
+            g.hand.length + Object.values(g.equip).filter(Boolean).length
         const canDiscard = areaOf(target) > 0 || (attacker !== target && areaOf(attacker) > 0)
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -47,6 +48,7 @@ export function queueGangliePrompts(
                 options: [
                     ...(canDiscard ? [{ action: 'ganglie_mou_option1', label: '弃置你或伤害来源的一张牌' }] : []),
                     { action: 'ganglie_mou_option2', label: `对【${getGeneralName(attacker)}】造成1点伤害` },
+                    { action: 'decline', label: '不发动' },
                 ],
                 xiahoudun_ganglie_mouOwnerIndex: mouOwnerIdx,
                 xiahoudun_ganglie_mouSourceIndex: mouSrcIdx,

@@ -3,7 +3,7 @@ schema: 3
 id: luyusheng
 name: 陆郁生
 status: auto-draft
-sourceHash: ae18f9aff9c00fda9be83cfd7c92bca78b7bbe4beceb3482fc1f212dcaeef816
+sourceHash: a85dfe32c100ef47cd7f7453e2eb24acacb14bb6e731de2a8423520e9999aadb
 guideCovers: ["代价取舍·润微","补牌分配·润微","卖血安全线·藏心","代价取舍·藏心"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·润微","补牌分配·润微","卖血安全线·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`ae18f9aff9c0`
+- 本文件源哈希：`a85dfe32c100`
 - 同族其他技能组（技能组不同，不合并）：[族陆郁生（luyusheng_zu）](../generals/luyusheng_zu.md)
 
 - 体力/性别/势力：3 / female / wu

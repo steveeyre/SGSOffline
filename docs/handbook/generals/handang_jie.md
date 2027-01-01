@@ -3,7 +3,7 @@ schema: 3
 id: handang_jie
 name: 界韩当
 status: auto-draft
-sourceHash: 3bb3dc239068743c12b6fcfcb9e0c855133271eb613fbf43e1a08fd4f7c6812d
+sourceHash: f44540491207cb4ce3e09f5ce708d624d9626a66d1701151f99570e8454abf04
 guideCovers: ["发动时机·弓骑","代价取舍·弓骑","使用时机·解烦","发动时机·解烦"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·弓骑","代价取舍·弓骑","使用时机·解�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`3bb3dc239068`
+- 本文件源哈希：`f44540491207`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

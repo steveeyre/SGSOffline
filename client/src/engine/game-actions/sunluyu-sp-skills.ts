@@ -8,6 +8,7 @@
 import { Card, CardCategory, CardSuit, ResponseType, TrickType, TurnPhase, type GameState, type GeneralInstance } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
@@ -250,7 +251,7 @@ registerCardDeclaredHook((state, user, card) => {
     const key = currentPhaseKey(state)
     if (user.sunluyuSpZhixiPhaseKey !== key) return
     const isSlash = isSlashLikeCard(card)
-    const isOrdinaryTrick = card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    const isOrdinaryTrick = isSkillOrdinaryTrickCard(card)
     if (!isSlash && !isOrdinaryTrick) return
     if (user.hand.length === 0) return
     const ownerIdx = user.sunluyuSpZhixiOwnerIndex

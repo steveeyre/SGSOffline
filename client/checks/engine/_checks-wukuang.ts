@@ -17,6 +17,12 @@ import {
 import { ZUODING_SP } from '../../src/engine/game-actions/zhongyao-sp-skills'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { toClientView } from '../../src/engine/game-state'
+import { lethalLine } from '../../src/engine/lethal'
+import { aoeImmune, predictSlash } from '../../src/engine/ai-forecast'
+import { effectiveDamage } from '../../src/engine/ai-damage'
+import { slashDamageBonus } from '../../src/engine/general-playbook'
+import { armorIgnoredAgainst } from '../../src/engine/ai-respond-helpers'
+import { aiHasBaguaArmor, aiHasHorse, aiHasWeapon } from '../../src/engine/ai-equip'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
 import { currentPhaseKey, markCentralCard } from '../../src/engine/game-actions/base'
 import { reorderGeneralHand } from '../../src/engine/hand-order'
@@ -24,7 +30,11 @@ import { listPlayOptions } from '../../src/engine/local-ai'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { cardUseInfo } from '../../src/engine/legal-actions'
 import { dealDamage } from '../../src/engine/game-actions/damage'
-import { effectiveArmorOf } from '../../src/engine/game-actions/tongshang-utils'
+import { effectiveArmorOf, effectiveWeaponOf, weaponEffectOf } from '../../src/engine/game-actions/tongshang-utils'
+import { muniuUnderCards, maybeZhaoguMirrorEnd, useCaseEquipMuniuLiuma, yuxiDrawBonus } from '../../src/engine/game-actions/treasures'
+import { slashQuota } from '../../src/engine/game-actions/base'
+import { maybeDoubleSwords, slashDamageOpts } from '../../src/engine/game-actions/card-play'
+import { getAttackRange } from '../../src/engine/game-state'
 import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
 
 console.log('[吴匡 / 势诸葛亮 / 向宠]')
@@ -471,6 +481,198 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
         !(res && 'error' in res), res)
     check('同裳：伙伴发动的是对方的装备，不触发向宠的摸牌',
         xc2.hand.length === 0, xc2.hand.length)
+}
+
+{
+    // ── 同裳：共享全部装备效果（武器特效 / 宝物），且双向生效 ──
+    const s = build(['xiangchong', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3517)
+    s.pendingResponseQueue = []
+    s.roundSerial = 5
+    const xc = s.generals[3]
+    const partner = s.generals[4]
+    xc.tongshangPartner = 4
+    xc.tongshangRound = 5
+
+    // 武器：借伙伴的诸葛连弩 ⇒ 杀次数不限；反向伙伴也借向宠的连弩
+    partner.equip.weapon = card('ts-xb-cross', EquipmentCardName.CROSSBOW, CardSuit.DIAMOND, 1,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+    check('同裳：向宠借伙伴的诸葛连弩（杀次数不限）', slashQuota(s, xc) >= 99, slashQuota(s, xc))
+    check('同裳：effectiveWeaponOf 标出共享来源',
+        effectiveWeaponOf(s, xc)?.card.id === 'ts-xb-cross' && effectiveWeaponOf(s, xc)?.shared === true,
+        effectiveWeaponOf(s, xc))
+    xc.equip.weapon = card('ts-xb-cross2', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+    partner.equip.weapon = undefined
+    check('同裳：伙伴反向共享向宠的诸葛连弩', slashQuota(s, partner) >= 99, slashQuota(s, partner))
+
+    // 武器特效：青釭剑共享 ⇒ 向宠的杀无视防具；朱雀羽扇（加强）共享 ⇒ 普通杀视为火杀
+    xc.equip.weapon = undefined
+    partner.equip.weapon = card('ts-xb-qg', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    const qgOpts = slashDamageOpts(xc, card('ts-sl-qg', BasicCardName.ATTACK, CardSuit.SPADE, 7), false, s)
+    check('同裳：共享伙伴的青釭剑使【杀】无视防具',
+        qgOpts.ignoresArmor === true && weaponEffectOf(s, xc, EquipmentCardName.QINGGANG_SWORD)?.shared === true,
+        qgOpts)
+    partner.equip.weapon = card('ts-xb-zq', EquipmentCardName.ZHUQUE_FAN, CardSuit.DIAMOND, 1,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 4 })
+    const zqOpts = slashDamageOpts(xc, card('ts-sl-zq', BasicCardName.ATTACK, CardSuit.SPADE, 8), true, s)
+    check('同裳（加强）：共享伙伴的朱雀羽扇使普通【杀】视为火杀', zqOpts.nature === 'fire', zqOpts)
+    check('同裳（加强）：不共享时朱雀羽扇不生效（伙伴自己仍生效）',
+        slashDamageOpts(xc, card('ts-sl-zq2', BasicCardName.ATTACK, CardSuit.SPADE, 8), false, s).nature === 'normal'
+        && slashDamageOpts(partner, card('ts-sl-zq3', BasicCardName.ATTACK, CardSuit.SPADE, 8), true, s).nature === 'fire')
+
+    // 雌雄双股剑：共享触发，向宠发动伙伴的武器效果摸一张
+    partner.equip.weapon = card('ts-xb-ds', EquipmentCardName.DOUBLE_SWORDS, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    xc.hand = []
+    s.deck = [card('ts-ds-draw', BasicCardName.DODGE, CardSuit.HEART, 9)]
+    maybeDoubleSwords(s, 3, 2, card('ts-sl-ds', BasicCardName.ATTACK, CardSuit.HEART, 3))
+    check('同裳：借伙伴的雌雄双股剑可触发（异性目标）',
+        s.pendingResponseQueue.some(p => (p.context as Record<string, unknown>)?.skillId === 'equip_double_swords'),
+        s.pendingResponseQueue.length)
+    check('同裳：向宠发动伙伴的武器效果摸一张牌',
+        xc.hand.some(c => c.id === 'ts-ds-draw'), xc.hand.map(c => c.id))
+    s.pendingResponseQueue = []
+
+    // 宝物：玉玺（摸牌阶段多摸一张）、照骨镜（出牌阶段结束时视为使用并摸一张）
+    partner.equip.weapon = undefined
+    partner.equip.treasure = card('ts-tr-yx', EquipmentCardName.YUXI, CardSuit.HEART, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.TREASURE })
+    check('同裳：共享伙伴的玉玺（摸牌阶段多摸一张）', yuxiDrawBonus(s, xc) === 1, yuxiDrawBonus(s, xc))
+    partner.equip.treasure = card('ts-tr-zg', EquipmentCardName.ZHAOGU_MIRROR, CardSuit.DIAMOND, 13,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.TREASURE })
+    xc.hand = [card('ts-zg-peach', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    s.deck = [card('ts-zg-draw', BasicCardName.DODGE, CardSuit.HEART, 9)]
+    const zgHung = maybeZhaoguMirrorEnd(s, xc)
+    check('同裳：共享伙伴的照骨镜可发动', zgHung === true, zgHung)
+    handleRespond(s, xc.playerId, { action: 'zhaogu_yes' } as any)
+    check('同裳：发动伙伴的照骨镜摸一张牌',
+        xc.hand.some(c => c.id === 'ts-zg-draw'), xc.hand.map(c => c.id))
+    s.pendingResponseQueue = []
+
+    // 宝物：六龙骖驾（共享攻击范围修正）
+    partner.equip.treasure = undefined
+    const distBefore = getAttackRange(xc, s.generals[0], s.generals).distance
+    partner.equip.treasure = card('ts-tr-ll', EquipmentCardName.LIULONG_CANJIA, CardSuit.HEART, 13,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.TREASURE })
+    const distAfter = getAttackRange(xc, s.generals[0], s.generals).distance
+    check('同裳：共享伙伴的六龙骖驾使攻击距离 -X',
+        distAfter === distBefore - 1, `${distBefore}→${distAfter}`)
+    const revBefore = distBefore
+    const revAfter = getAttackRange(s.generals[0], xc, s.generals).distance
+    check('同裳：共享伙伴的六龙骖驾使对方计算与向宠的距离 +X',
+        revAfter === revBefore + 1, `${revBefore}→${revAfter}`)
+
+    // 宝物：木牛流马（借伙伴的扣置 / 取回 / 移交，移走的是伙伴装备区里的牌）
+    partner.equip.treasure = card('ts-tr-mn', EquipmentCardName.MUNIU_LIUMA, CardSuit.DIAMOND, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.TREASURE })
+    xc.hand = [card('ts-mn-c1', BasicCardName.ATTACK, CardSuit.SPADE, 4)]
+    const mnPut = useCaseEquipMuniuLiuma(s, xc, { cardIds: ['ts-mn-c1'] })
+    check('同裳：向宠可把牌扣置到伙伴的【木牛流马】下',
+        !(mnPut && 'error' in mnPut) && muniuUnderCards(partner).length === 1 && xc.hand.length === 0,
+        mnPut ?? `under=${muniuUnderCards(partner).length}`)
+    const mnTake = useCaseEquipMuniuLiuma(s, xc, {})
+    check('同裳：扣置的牌可取回到向宠手里',
+        !(mnTake && 'error' in mnTake) && xc.hand.some(c => c.id === 'ts-mn-c1') && muniuUnderCards(partner).length === 0,
+        mnTake ?? xc.hand.map(c => c.id))
+    xc.muniuPhaseKey = undefined
+    xc.hand = [card('ts-mn-c2', BasicCardName.ATTACK, CardSuit.CLUB, 5)]
+    const mnMove = useCaseEquipMuniuLiuma(s, xc, { cardIds: ['ts-mn-c2'], targetIndices: [5] })
+    check('同裳：可把伙伴的【木牛流马】移交给其他人',
+        !(mnMove && 'error' in mnMove) && !partner.equip.treasure
+        && s.generals[5].equip.treasure?.id === 'ts-tr-mn', mnMove ?? '')
+}
+
+{
+    // ── 同裳：AI 预估侧共享感知（F-1521 遗留）──
+    // 席位：向宠(3) 与目标曹操(4) 相邻；伙伴华佗(5) 持有共享装备。
+    const s = build(['xiangchong', 'caocao', 'huatuo'], ['guojia', 'zhenji', 'sunquan'], 3518)
+    s.pendingResponseQueue = []
+    s.roundSerial = 6
+    s.turnPhase = TurnPhase.ACTION
+    const xc = s.generals[3]
+    const foe = s.generals[4]
+    const mate = s.generals[5]
+    xc.tongshangPartner = 5
+    xc.tongshangRound = 6
+    foe.hp = 1
+    foe.hand = []
+    foe.equip = {} as any
+    xc.hand = [card('ts-mate-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+
+    // ① 武器：伙伴的朱雀羽扇（攻击范围 4）让普通【杀】能穿目标的藤甲——斩杀线认这条路径
+    mate.equip.weapon = card('ts-ai-zq', EquipmentCardName.ZHUQUE_FAN, CardSuit.DIAMOND, 1,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 4 })
+    foe.equip.armor = card('ts-ai-vine', EquipmentCardName.VINE, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    check('同裳 AI：共享伙伴的朱雀羽扇使斩杀线认定普通【杀】可穿藤甲',
+        lethalLine(s, xc.playerId, 4).sources.includes('杀'), lethalLine(s, xc.playerId, 4))
+    check('同裳 AI：aiHasWeapon 识别共享的朱雀羽扇',
+        aiHasWeapon(s, xc, EquipmentCardName.ZHUQUE_FAN) === true)
+    xc.tongshangRound = 0
+    check('同裳 AI：无共享时同一条路径不成立（普通【杀】被藤甲免疫）',
+        !lethalLine(s, xc.playerId, 4).sources.includes('杀'), lethalLine(s, xc.playerId, 4))
+    xc.tongshangRound = 6
+
+    // ② 武器：伙伴的青釭剑 ⇒ AI 认定无视防具
+    mate.equip.weapon = card('ts-ai-qg', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    check('同裳 AI：共享伙伴的青釭剑使 armorIgnoredAgainst 成立',
+        armorIgnoredAgainst(s, xc, foe) === true)
+    xc.tongshangRound = 0
+    check('同裳 AI：无共享时青釭剑不生效', armorIgnoredAgainst(s, xc, foe) === false)
+    xc.tongshangRound = 6
+
+    // ③ 武器：伙伴的古锭刀 ⇒ 目标空手时【杀】伤害 +1
+    mate.equip.weapon = card('ts-ai-gd', EquipmentCardName.GUDING_BLADE, CardSuit.SPADE, 1,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    const gdBonus = slashDamageBonus(s, xc, foe, 'current')
+    check('同裳 AI：共享伙伴的古锭刀计入【杀】伤害加成',
+        gdBonus.reasons.includes('古锦刀') && gdBonus.amount === 1, gdBonus)
+    xc.tongshangRound = 0
+    check('同裳 AI：无共享时古锭刀不计入伤害加成',
+        slashDamageBonus(s, xc, foe, 'current').amount === 0)
+    xc.tongshangRound = 6
+    mate.equip.weapon = undefined
+
+    // ④ 防具：目标借伙伴的藤甲 ⇒ 火伤 +1、南蛮免疫；八卦阵 ⇒ 命中率减半
+    mate.equip.armor = card('ts-ai-vine2', EquipmentCardName.VINE, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    foe.equip.armor = undefined
+    // 目标本身是伙伴一侧：令目标华佗借向宠的藤甲（双向）
+    xc.equip.armor = mate.equip.armor
+    mate.equip.armor = undefined
+    check('同裳 AI：目标共享伙伴的藤甲时 aoeImmune 南蛮成立',
+        aoeImmune(s, mate, 'barbarians', undefined) === true)
+    check('同裳 AI：目标共享伙伴的藤甲时火焰伤害 +1',
+        effectiveDamage(mate, { state: s, amount: 1, nature: 'fire' }) === 2,
+        effectiveDamage(mate, { state: s, amount: 1, nature: 'fire' }))
+    check('同裳 AI：无 state 时仍按目标自身面板（不吃共享）',
+        effectiveDamage(mate, { amount: 1, nature: 'fire' }) === 1)
+
+    // 八卦阵共享：横扫向宠自己的防具替换成八卦阵，伙伴华佗也共享命中率减半
+    xc.equip.armor = card('ts-ai-bagua', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    check('同裳 AI：aiHasBaguaArmor 识别伙伴借来的八卦阵', aiHasBaguaArmor(s, mate) === true)
+    const oddsShared = predictSlash(mate, card('ts-ai-s1', BasicCardName.ATTACK, CardSuit.SPADE, 8), {
+        state: s, dodgeChance: 0,
+    })
+    const oddsOwn = predictSlash(mate, card('ts-ai-s2', BasicCardName.ATTACK, CardSuit.SPADE, 8), { dodgeChance: 0 })
+    check('同裳 AI：predictSlash 计入共享八卦阵（命中率 1→0.5）',
+        oddsShared.hitChance === 0.5 && oddsOwn.hitChance === 1,
+        `${oddsShared.hitChance}/${oddsOwn.hitChance}`)
+
+    // ⑤ 坐骑：伙伴的 +1 马对敌方计算距离生效；AI 侧 aiHasHorse 同步识别
+    xc.equip.armor = undefined
+    mate.equip.plus_horse = card('ts-ai-plus', EquipmentCardName.PLUS_HORSE, CardSuit.HEART, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.PLUS_HORSE })
+    check('同裳 AI：aiHasHorse 识别共享的 +1 马', aiHasHorse(s, xc, 'plus') === true)
+    check('同裳 AI：aiHasHorse 无共享时不成立', (() => {
+        xc.tongshangRound = 0
+        const off = aiHasHorse(s, xc, 'plus')
+        xc.tongshangRound = 6
+        return off === false
+    })())
 }
 
 {

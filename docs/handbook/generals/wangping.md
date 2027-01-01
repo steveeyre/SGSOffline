@@ -3,7 +3,7 @@ schema: 3
 id: wangping
 name: 王平
 status: auto-draft
-sourceHash: 76764632710bd2d8c1f5c89f0fbc1a5c3e1b37db6ae91efcc92e30738cef0239
+sourceHash: a7bb011ac980c3ff33590678690e991bcf01e931f447ef9752eb120c5c97e8da
 guideCovers: ["发动时机·飞军","代价取舍·飞军","代价取舍·兵略"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·飞军","代价取舍·飞军","代价取舍·兵�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`76764632710b`
+- 本文件源哈希：`a7bb011ac980`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`balance_ext`、`brawl`

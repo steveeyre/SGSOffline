@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e243dc247b5a6450a753230e9f5dd4f3e36aa6bed95853b991e6829cafc33918",
+  "sourceHash": "133098f103a1597735f891e18ca5a11b1e10a9c51680fe0d241abe8d5155e3b3",
   "group": {
     "id": "zhuji",
     "name": "朱绩",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b81e7d9154803a10ce92663babbe1f08cd1cc6165ff7170218d2dc9c7f6e5a72",
+      "sourceHash": "6ae5a8eae7c93c717fb9b4135008237a11f3babd4e769a14f63224697cccea67",
       "general": {
         "id": "zhuji",
         "name": "朱绩",
@@ -145,7 +145,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 29,
+        "implRefs": 28,
         "aiRefs": 1,
         "checkRefs": 35,
         "implFiles": [
@@ -190,11 +190,11 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
+            "file": "src/engine/general-tags.ts",
             "count": 1
           },
           {
-            "file": "src/engine/general-tags.ts",
+            "file": "src/engine/position-score.ts",
             "count": 1
           }
         ],

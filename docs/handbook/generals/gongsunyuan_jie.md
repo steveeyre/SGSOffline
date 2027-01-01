@@ -3,7 +3,7 @@ schema: 3
 id: gongsunyuan_jie
 name: 界公孙渊
 status: auto-draft
-sourceHash: d2cf825cb4781c0eea5cfbb6f302fc5127a4da2b1a90f29ce2d5a2b3e9c19589
+sourceHash: 5eb0d7c2a5cdd18d0bbd4639d7d69d47ead62a5055268461e8c8b19d75b4c618
 guideCovers: ["卖血安全线·怀异","转化优先级·怀异"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·怀异","转化优先级·怀异"]
 - 审校优先级：9（变体（界）；长文本技能：怀异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`d2cf825cb478`
+- 本文件源哈希：`5eb0d7c2a5cd`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`
@@ -32,7 +32,7 @@ guideCovers: ["卖血安全线·怀异","转化优先级·怀异"]
 
 - 界公孙渊（gongsunyuan_jie） · `gongsunyuan_jie_huaiyi`（主动技（active）；出牌阶段（主动）（active））
   - 权威描述：出牌阶段限一次，你可以展示所有手牌，若包含：一种颜色，你摸一张牌，然后此技能视为未发动过；两种颜色，你弃置其中一种颜色的所有牌，获得至多X名角色的各一张牌（X为你以此法弃置的手牌数），然后若你获得的牌大于两张，你失去1点体力。
-  - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1 等 5 个文件）；AI 8 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 9 处（`checks/engine/_checks-skills-1.ts`×5、`checks/engine/_checks-brawl-cancel-batch.ts`×3、`checks/engine/_checks-spec-optional-50.ts`×1）；登记：否
+  - 引用：实现 9 处（`src/engine/game-actions/skill-use.ts`×4、`src/engine/game-actions/options.ts`×2、`src/engine/game-actions/respond-target-pick.ts`×1 等 5 个文件）；AI 8 处（`src/engine/ai-play-skill-offers.ts`×5、`src/engine/ai-respond-targets.ts`×1、`src/engine/ai-skill-option.ts`×1 等 4 个文件）；检查 11 处（`checks/engine/_checks-skills-1.ts`×5、`checks/engine/_checks-brawl-cancel-batch.ts`×3、`checks/engine/_checks-ask-policy.ts`×2 等 4 个文件）；登记：否
 - 文本一致性：一致
 
 ## 攻略整理（多来源整合）

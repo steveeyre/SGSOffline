@@ -3,7 +3,7 @@ schema: 3
 id: yanfuren
 name: 严夫人
 status: auto-draft
-sourceHash: 7e3e81b158239666bfd933dec5660ea1b630011255ee2f0b659bf601a81fb0c4
+sourceHash: 525940ba6750ead7d99556fc757f2c873b68afd612cf439a759636e6e62b9d3f
 ---
 
 # 严夫人（yanfuren）
@@ -16,7 +16,7 @@ sourceHash: 7e3e81b158239666bfd933dec5660ea1b630011255ee2f0b659bf601a81fb0c4
 - 审校优先级：6
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`7e3e81b15823`
+- 本文件源哈希：`525940ba6750`
 - 同族其他技能组（技能组不同，不合并）：[SP严夫人（yanfuren_sp）](../generals/yanfuren_sp.md)
 
 - 体力/性别/势力：3 / female / qun

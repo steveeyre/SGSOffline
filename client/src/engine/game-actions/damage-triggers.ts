@@ -10,7 +10,7 @@ import { addFx, addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha, skillBlockedReason } from '../skill-state'
-import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, findCardAnywhere, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom, virtualCardRegistry } from './base'
+import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, findCardAnywhere, getCentralCards, hasCardInArea, hasCardInHandOrEquip, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom, virtualCardRegistry } from './base'
 import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { resolveSkillX } from './skill-x'
 import { maybeZhurongSpTanluanHit } from './liujinliupei-skills'
@@ -784,7 +784,7 @@ export function canGezhiOwner(
     if (owner.gezhiTurn === state.turnSerial) return false
     if (owner === source) return false
     if (victim !== owner && !getAttackRange(owner, victim, state.generals).inRange) return false
-    if (!hasCardInArea(owner) || !hasCardInArea(source)) return false
+    if (!hasCardInHandOrEquip(owner) || !hasCardInHandOrEquip(source)) return false
     const ownerIdx = indexOfGeneral(state, owner)
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'chenqun_zu_gezhi'
         && p.targetGeneralIndex === ownerIdx)) return false

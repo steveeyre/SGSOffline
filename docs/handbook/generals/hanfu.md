@@ -3,7 +3,7 @@ schema: 3
 id: hanfu
 name: 韩馥
 status: auto-draft
-sourceHash: 5fb064fbd37c02d30a40321327e838b585154ac1e24b62a3aeec4e3e7b669ede
+sourceHash: 7b252fcc025db4606119f6b27aa7bdabe021fd530d06314b3a3007205afda3c9
 ---
 
 # 韩馥（hanfu）
@@ -16,7 +16,7 @@ sourceHash: 5fb064fbd37c02d30a40321327e838b585154ac1e24b62a3aeec4e3e7b669ede
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`5fb064fbd37c`
+- 本文件源哈希：`7b252fcc025d`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

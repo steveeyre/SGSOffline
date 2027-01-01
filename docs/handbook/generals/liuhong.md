@@ -3,7 +3,7 @@ schema: 3
 id: liuhong
 name: 刘宏
 status: auto-draft
-sourceHash: 67dfbcef8e0ec45de34b2a1a851d1a03e7932a0ed25e702e56744bdba738cd44
+sourceHash: 101606b416b8f673c0e6669b042f1f42178b6a44e08840f0181066bd2fc507e5
 ---
 
 # 刘宏（liuhong）
@@ -16,7 +16,7 @@ sourceHash: 67dfbcef8e0ec45de34b2a1a851d1a03e7932a0ed25e702e56744bdba738cd44
 - 审校优先级：6
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`67dfbcef8e0e`
+- 本文件源哈希：`101606b416b8`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

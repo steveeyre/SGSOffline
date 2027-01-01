@@ -291,11 +291,13 @@ export function skillAnnotationOf(
         }
     }
     if (skillId === 'zhangzhi_bixin') {
-        const cats = sortByOrder(general.bixinDeclaredThisRound ?? [], CATEGORY_ORDER)
+        const counts = general.bixinDeclaredCounts ?? {}
+        const limit = (general.bixinStage ?? 0) >= 3 ? 3 : 1
+        const cats = CATEGORY_ORDER.filter((c) => (counts[c] ?? 0) > 0)
         if (cats.length === 0) return undefined
         return {
-            short: cats.map((c) => CATEGORY_SHORT[c] ?? '').filter(Boolean).join('·'),
-            full: `【笔心】本轮已声明过的牌的类别：${cats.map((c) => CATEGORY_LABEL[c] ?? c).join('、')}（每种类别限声明1次）`,
+            short: cats.map((c) => `${CATEGORY_SHORT[c] ?? ''}${counts[c] ?? 0}`).filter(Boolean).join('·'),
+            full: `【笔心】整局已声明次数：${cats.map((c) => `${CATEGORY_LABEL[c] ?? c}${counts[c] ?? 0}次`).join('、')}（每种类别限声明${limit}次）`,
         }
     }
     return undefined

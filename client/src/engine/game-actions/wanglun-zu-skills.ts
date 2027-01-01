@@ -2,7 +2,7 @@
  * 族王沦 · 求心（主动技入口）。
  *
  * 原在 `index.ts` 与它的 `registerSkillHandler` 相邻；搬来后注册随包走，index 只 import 本文件。
- * 见 docs/log/2026-12-09-index-wiring.md §15。
+ * 见 docs/archive/log/2026-12-09-index-wiring.md §15。
  */
 import { GameState, GeneralInstance } from 'sgsoffline-shared'
 import { addLog } from '../game-state'

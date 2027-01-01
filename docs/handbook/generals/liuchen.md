@@ -3,7 +3,7 @@ schema: 3
 id: liuchen
 name: 界刘谌
 status: auto-draft
-sourceHash: 734dab778681a518d2b0838132b9e2cdcbe968f191bad48c532a21f6718dbdb2
+sourceHash: a25e5670546d774055841931cb921028177169ca7f76dd8a6d64f4e9bae786b1
 guideCovers: ["发动时机·战绝","补牌分配·战绝","转化优先级·勤王","补牌分配·勤王"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·战绝","补牌分配·战绝","转化优先级·�
 - 审校优先级：13（变体（界）；主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`734dab778681`
+- 本文件源哈希：`a25e5670546d`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

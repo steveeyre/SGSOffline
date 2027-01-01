@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "872cee0e78145900ec90794bd73e3182c2a42337260c499794235af978b887bc",
+  "sourceHash": "e1099333b4d41601807cb0cf39f0c5587bd4231a87d5b2a49b4b5d6a7b9d5c0e",
   "group": {
     "id": "zhangxiu",
     "name": "张绣",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5ab9467b14701e4a3cf7f575ffdcfb9b51b5f2d441fb77b53e42a04437d7f66c",
+      "sourceHash": "88fb7b4d3901c097b252bcadb729224a18e89b96bdcfd138da1a2da8c2b55a8a",
       "general": {
         "id": "zhangxiu",
         "name": "张绣",
@@ -145,7 +145,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 10,
+        "implRefs": 8,
         "aiRefs": 1,
         "checkRefs": 9,
         "implFiles": [
@@ -155,7 +155,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 5
+            "count": 4
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -163,7 +163,7 @@
           },
           {
             "file": "src/engine/position-roles.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/modes/Roguelike/roguelike-campaigns.ts",

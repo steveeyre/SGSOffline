@@ -3,7 +3,7 @@ schema: 3
 id: jiangwei_shen
 name: 神姜维
 status: auto-draft
-sourceHash: 61cae9c8ac5949b06d7c73cb7c178ab0ed37e9c00c0ef6fe876bf502584478dd
+sourceHash: 87c99c1a209363c5d521c3ab108c6d85be19ef3aa1ebdf963bfdb2902d51b461
 ---
 
 # 神姜维（jiangwei_shen）
@@ -16,7 +16,7 @@ sourceHash: 61cae9c8ac5949b06d7c73cb7c178ab0ed37e9c00c0ef6fe876bf502584478dd
 - 审校优先级：13（变体（神））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`61cae9c8ac59`
+- 本文件源哈希：`87c99c1a2093`
 - 同族其他技能组（技能组不同，不合并）：[姜维 / 界姜维（jiangwei）](../generals/jiangwei&jiangwei_jie.md)、[谋姜维（jiangwei_mou）](../generals/jiangwei_mou.md)、[SP姜维（jiangwei_sp）](../generals/jiangwei_sp.md)
 
 - 体力/性别/势力：4 / male / shu

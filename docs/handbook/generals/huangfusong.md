@@ -3,7 +3,7 @@ schema: 3
 id: huangfusong
 name: 皇甫嵩
 status: auto-draft
-sourceHash: c21433f6992074c33bdedd4df97d91cbd574c6ce7f4df25272615027a2d0506a
+sourceHash: 0c2faae4fe4eb7797409b4fe8c85c7aa5747774cd869c5221ebdfeee9c9041f7
 guideCovers: ["发动时机·焰靖","卖血安全线·奋钺","发动时机·奋钺"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·焰靖","卖血安全线·奋钺","发动时机·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`c21433f69920`
+- 本文件源哈希：`0c2faae4fe4e`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

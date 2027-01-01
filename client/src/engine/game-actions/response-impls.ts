@@ -3,7 +3,7 @@
  *
  * 于是 responses 依赖 index、index 又依赖 responses 的表，求值顺序一旦变化就会读到半成品。
  * 现在两边都直接 import 本文件，index → responses 变成单向。
- * 见 docs/log/2026-12-09-index-wiring.md §13。
+ * 见 docs/archive/log/2026-12-09-index-wiring.md §13。
  */
 import { cardNameLength } from '../card-name-length'
 import { cardFullName } from '../card-utils'

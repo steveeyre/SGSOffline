@@ -35,7 +35,7 @@ export interface PindianDeps {
     dropSlashDodgePrompts: (state: GameState, cardId: string, targetIdx: number) => boolean
     gainRandomCardFrom: (state: GameState, picker: GeneralInstance, victim: GeneralInstance) => Card | undefined
     handAndEquipOf: (general: GeneralInstance) => Card[]
-    slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean) => DamageOpts
+    slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean, state?: GameState) => DamageOpts
     useVirtualSlash: (
         state: GameState, source: GeneralInstance, targetIndex: number,
         opts?: {
@@ -96,6 +96,7 @@ export function askJibianIfNeeded(state: GameState): boolean {
                     { action: '1', label: '摸一张牌（点数-1）' },
                     { action: '2', label: '摸两张牌（点数-2）' },
                     { action: '3', label: '摸三张牌（点数-3）' },
+                    { action: 'decline', label: '不发动' },
                 ],
             })
         // 每回合技能次数上限用完时 askSkill 不会入队，继续询问下一位
@@ -544,7 +545,7 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
                 addLog(state, `【${getGeneralName(initiator)}】发动【专对】获胜，【${getGeneralName(opponent)}】不能使用【闪】响应`)
                 const qzKillDamage = deps.calcKillDamage(state, initiator, opponent)
                 dealDamage(state, initiator, opponent, qzKillDamage, qzPinAttackId,
-                    deps.slashDamageOpts(initiator, undefined))
+                    deps.slashDamageOpts(initiator, undefined, false, state))
             }
             break
         }

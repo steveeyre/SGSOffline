@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_shi
 name: 势赵云
 status: auto-draft
-sourceHash: 09f43abc6682d0a5d2f95e973e72f0a170b8b1af098e80930a0c69f1465209e1
+sourceHash: cb194bb684de5f6c9f76df0212af623dcc901c13e78a1a54a45774d8057aeae1
 ---
 
 # 势赵云（zhaoyun_shi）
@@ -16,7 +16,7 @@ sourceHash: 09f43abc6682d0a5d2f95e973e72f0a170b8b1af098e80930a0c69f1465209e1
 - 审校优先级：12（变体（势）；无检查引用：武翊）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`09f43abc6682`
+- 本文件源哈希：`cb194bb684de`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[闪赵云（zhaoyun_shan）](../generals/zhaoyun_shan.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)
 
 - 体力/性别/势力：4 / male / shu

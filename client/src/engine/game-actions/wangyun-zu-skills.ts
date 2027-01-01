@@ -1250,6 +1250,7 @@ export function initCangzhuoRecordsState(state: GameState): void {
                 options: [
                     ...CANGZHUO_NAMES.map(name => ({ action: String(name), label: `记录【${cardNameOf(name)}】` })),
                     { action: 'done', label: '结束记录' },
+                    { action: 'decline', label: '不发动' },
                 ],
                 wolong_jie_cangzhuo_max: x,
             },

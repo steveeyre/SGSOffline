@@ -3,7 +3,7 @@ schema: 3
 id: lvmeng_mou
 name: 谋吕蒙
 status: auto-draft
-sourceHash: 4c42ab03d63fac58e3ae59ee4df4f5dd2814623349ba1cf3677be2d7e44f4e85
+sourceHash: a6f9f98461f8b1e828ecbad74328e0691f2c73ebfd53081435ac3f18c632ce61
 guideCovers: ["给牌目标·英博"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·英博"]
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`4c42ab03d63f`
+- 本文件源哈希：`a6f9f98461f8`
 - 同族其他技能组（技能组不同，不合并）：[SP吕蒙（lvmeng_sp）](../generals/lvmeng_sp.md)、[界吕蒙（lvmeng_jie）](../generals/lvmeng_jie.md)
 
 - 体力/性别/势力：4 / male / wu

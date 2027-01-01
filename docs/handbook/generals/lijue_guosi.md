@@ -3,7 +3,7 @@ schema: 3
 id: lijue_guosi
 name: 李傕郭汜
 status: auto-draft
-sourceHash: d1fd8200cd5abddca1327075b141478022b21ed5d9a6241825df7837df2774be
+sourceHash: d6371623080a8a99c020e8c23ba14244dd20da86db75a5633afca69b5de2bea7
 guideCovers: ["使用时机·凶算","补牌分配·凶算"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·凶算","补牌分配·凶算"]
 - 审校优先级：4
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`d1fd8200cd5a`
+- 本文件源哈希：`d6371623080a`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

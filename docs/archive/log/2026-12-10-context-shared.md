@@ -1,6 +1,6 @@
 # 上下文键收尾：白名单与剩余 200
 
-承接 [2026-12-09-index-wiring.md](2026-12-09-index-wiring.md) §36（335 个字段批量前缀化、基线 613 → 278）。
+承接 [2026-12-09-index-wiring.md](./2026-12-09-index-wiring.md) §36（335 个字段批量前缀化、基线 613 → 278）。
 这篇只做一件事：把 278 里「本来就不该按技能前缀」的部分挑出来固化成白名单，让基线的数字真正代表欠账。
 
 ## 1. 分类怎么来的
@@ -600,7 +600,7 @@ P2⑩ 原本的口号是「四表收成一张」，实际拆开看，**数据不
 （`xizhicai_mou` 的覆盖条目因与派生一致被删后，旧写法会假红）。
 余下红项都属并行会话在建的闪武将：`_archetypes-check` 的条数/指纹基线（他们在加行，425 → 435 还在动）、
 `_position-check` 的标签行数缺口、`_checks-ai-b` 的布阵缺口与技能登记——不是本批引入，等他们收口再对齐基线。
-口径写进 [../design/data-general-calibration.md](../design/data-general-calibration.md)「定位表与流派表的关系」。
+口径写进 [../design/data-general-calibration.md](../../design/data-general-calibration.md)「定位表与流派表的关系」。
 
 ## 4.18 P2⑪ 开刀：牌桌派生值出组件、观星浮层自立
 
@@ -811,6 +811,6 @@ P2 主线状态：P2⑧（拆 `index.ts`）、P2⑨（`context` 前缀化，我�
 
 ## 相关文档
 
-- [../design/data-pending-context.md](../design/data-pending-context.md) — 前缀规则、白名单口径、守卫与已还清单
-- [2026-12-09-index-wiring.md](2026-12-09-index-wiring.md) — 上一批（335 个改名、index 拆分）
-- [2026-12-08-onboarding-review.md](2026-12-08-onboarding-review.md) — 认知成本体检与 P2-⑨ 原始条目
+- [../design/data-pending-context.md](../../design/data-pending-context.md) — 前缀规则、白名单口径、守卫与已还清单
+- [2026-12-09-index-wiring.md](./2026-12-09-index-wiring.md) — 上一批（335 个改名、index 拆分）
+- [2026-12-08-onboarding-review.md](./2026-12-08-onboarding-review.md) — 认知成本体检与 P2-⑨ 原始条目

@@ -42,6 +42,11 @@
    "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
   },
   {
+   "id": "madai_xing_yinfeng",
+   "verdict": "fallback",
+   "note": "锁定技二选一，没有放弃项，落到默认选项（询问已声明 mandatory）"
+  },
+  {
    "id": "menghuo_sp_panqin",
    "verdict": "flow",
    "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
@@ -135,16 +140,6 @@
    "id": "zhoufei_kongsheng_end",
    "verdict": "flow",
    "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
-  },
-  {
-   "id": "liyan_fuhan",
-   "verdict": "flow",
-   "note": "出牌阶段开始时询问；拒绝后照常 beginActionPhase 进入出牌阶段"
-  },
-  {
-   "id": "madai_xing_yinfeng",
-   "verdict": "fallback",
-   "note": "锁定技二选一，没有放弃项，落到默认选项（询问已声明 mandatory）"
   }
  ],
  "crashed": []

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "734dab778681a518d2b0838132b9e2cdcbe968f191bad48c532a21f6718dbdb2",
+  "sourceHash": "a25e5670546d774055841931cb921028177169ca7f76dd8a6d64f4e9bae786b1",
   "group": {
     "id": "liuchen",
     "name": "界刘谌",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "df6c505fcc9f82a0c7d2914407d04d225a35607dbc7c3cdd09ab0552367d2a36",
+      "sourceHash": "2e44478c45c0f0e11047dc89bbb8360428c50cbbec5e0c1a5fc6899ff21497b3",
       "general": {
         "id": "liuchen",
         "name": "界刘谌",
@@ -145,7 +145,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 5,
+        "implRefs": 3,
         "aiRefs": 1,
         "checkRefs": 15,
         "implFiles": [
@@ -155,14 +155,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 2
-          },
-          {
-            "file": "src/engine/general-tags.ts",
             "count": 1
           },
           {
-            "file": "src/engine/position-roles.ts",
+            "file": "src/engine/general-tags.ts",
             "count": 1
           }
         ],

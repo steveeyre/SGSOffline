@@ -3,7 +3,7 @@ schema: 3
 id: xiahouba
 name: 夏侯霸
 status: auto-draft
-sourceHash: df2b6031bf8147cdee6fc829579f3429ae3f3710274d01912f0f200e5040f158
+sourceHash: 87368615bfa8d60af3f70f5fb0259049020ae4f62b9f46d0bc44347e07eab445
 ---
 
 # 夏侯霸（xiahouba）
@@ -16,7 +16,7 @@ sourceHash: df2b6031bf8147cdee6fc829579f3429ae3f3710274d01912f0f200e5040f158
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`df2b6031bf81`
+- 本文件源哈希：`87368615bfa8`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

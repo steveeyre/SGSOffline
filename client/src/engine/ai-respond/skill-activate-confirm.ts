@@ -11,6 +11,7 @@ import { effectiveDamage, damageSeverity, damageTriggerValue } from '../ai-damag
 import { slashNature } from '../ai-forecast'
 import { isWeak } from '../ai-policy'
 import { damageBackfire } from '../ai-synergy'
+import { aiHasArmor, aiWeaponCard } from '../ai-equip'
 import { focusMargin, tauntPresetOf } from '../ai-taunt'
 import { chooseDongxuYangMove, hongyuanPicks, hongyuanShouldActivate, jijiangOwnerChoice, jijiangVictimChoice, pickDimengPair, pickFankuiTransferCardId, planTuxi, zhaduoDuelDanger } from '../ai-respond-helpers'
 import { findRennengLord, kongchengGiftBlocked, pickDinganFollowUpChoice, pickFuningPlan, pickTianxiangTarget, rennengSlotRanking, stealableEquipSlots } from '../general-playbook'
@@ -610,7 +611,7 @@ return
         const wyOpts = (((ctx as any).options as any[]) ?? []).map((o) => String(o.action ?? ''))
         const hasFoeCards = state.generals.some((g) =>
             g.alive && g !== self && g.faction !== self.faction
-            && (g.hand.length > 0 || Object.values(g.equip ?? {}).some(Boolean) || (g.judgeZone?.length ?? 0) > 0))
+            && (g.hand.length > 0 || Object.values(g.equip ?? {}).some(Boolean)))
         if (wyOpts.includes('discard') && self.hand.length >= 2 && hasFoeCards) payload.action = 'discard'
         else if (wyOpts.includes('draw')) payload.action = 'draw'
         else if (wyOpts.includes('discard')) payload.action = 'discard'
@@ -885,22 +886,66 @@ return
         else if (xzOpts.includes('guess_no')) payload.action = 'guess_no'
         return
     }
-    // 苟得（孟达）：按场面加权取项——视为杀参与团队集火 > 摸牌（稳定收益）> 弃置手牌压敌 > 变更势力兜底。
-    // 变更势力只是为下轮蹭到同势力项做准备，本身无即时牌差，留到前三项都不可用时再选。
+    // 苟得（孟达）：逐项按当前场面打分，取最高分项执行（不固定顺序）。
+    //  - 视为使用【杀】：引擎自动挑「不同势力优先、体力最低」的目标；能补刀残血敌方最值，
+    //    敌方手牌多（更可能有【闪】）打折，无敌方目标则无意义；
+    //  - 摸一张牌：稳定 +1 牌，手牌少时价值更高；
+    //  - 弃置一名角色手牌：引擎实际挑「除自己外手牌最多者」随机弃一张，若最多的是队友则很低；
+    //  - 变更势力：引擎按 wei→shu→wu→qun 固定循环取下一个势力，只有改成与更多队友同势力
+    //    （后续同势力角色执行项时自己能再蹭到苟得）才值得，否则只是兜底。
     if (skillId === 'mengda_goude') {
         if (!self?.alive) return
         const gdOpts = (((ctx as any).options as any[]) ?? []).map((o) => String(o.action ?? ''))
-        const gdFoes = aliveEnemies(state, playerId)
-        // 视为使用【杀】：有存活敌方时参与集火
-        if (gdOpts.includes('4') && gdFoes.length > 0) { payload.action = '4'; return }
-        // 摸一张牌：无条件稳定收益
-        if (gdOpts.includes('1')) { payload.action = '1'; return }
-        // 弃置一名角色手牌：压手牌多的敌方；敌方都空手牌时不硬选
-        if (gdOpts.includes('2') && gdFoes.some(({ g }) => g.hand.length > 0)) { payload.action = '2'; return }
-        // 变更势力：最后兜底（更容易在下轮蹭到同势力项）
-        if (gdOpts.includes('8')) { payload.action = '8'; return }
-        const gdFirst = gdOpts[0]
-        if (gdFirst) payload.action = gdFirst
+        if (gdOpts.length === 0) return
+        const gdOthers = state.generals.filter((g) => g.alive && g !== self)
+        const gdTeammates = myGenerals(state, playerId).filter(({ g }) => g.alive && g !== self).map(({ g }) => g)
+        const gdKingdomOf = (g: { kingdom?: string; kingdomOverride?: string }): string =>
+            String(g.kingdomOverride ?? g.kingdom ?? '')
+        const gdScore: Record<string, number> = {}
+
+        if (gdOpts.includes('4')) {
+            const gdTargets = [...gdOthers].sort((a, b) => {
+                const ea = a.faction === self.faction ? 1 : 0
+                const eb = b.faction === self.faction ? 1 : 0
+                return ea - eb || a.hp - b.hp
+            })
+            const gdT = gdTargets[0]
+            let s4 = 0
+            if (gdT && gdT.faction !== self.faction) {
+                s4 = 28
+                if (gdT.hp <= 1) s4 += 22
+                else if (gdT.hp === 2) s4 += 8
+                if (gdT.hand.length >= 2) s4 -= 10
+                else if (gdT.hand.length === 0) s4 += 8
+            }
+            gdScore['4'] = s4
+        }
+        if (gdOpts.includes('1')) gdScore['1'] = self.hand.length <= 2 ? 36 : 30
+        if (gdOpts.includes('2')) {
+            const gdVictim = [...gdOthers].sort((a, b) => b.hand.length - a.hand.length)[0]
+            let s2 = 0
+            if (gdVictim && gdVictim.hand.length > 0) {
+                s2 = gdVictim.faction === self.faction
+                    ? 6
+                    : 26 + Math.min(6, (gdVictim.hand.length - 1) * 2)
+            }
+            gdScore['2'] = s2
+        }
+        if (gdOpts.includes('8')) {
+            const gdCycle: Record<string, string> = { wei: 'shu', shu: 'wu', wu: 'qun', qun: 'wei' }
+            const gdCur = gdKingdomOf(self)
+            const gdNxt = gdCycle[gdCur] ?? 'wei'
+            const gdNowMatch = gdTeammates.filter((g) => gdKingdomOf(g) === gdCur).length
+            const gdNextMatch = gdTeammates.filter((g) => gdKingdomOf(g) === gdNxt).length
+            gdScore['8'] = gdNextMatch > gdNowMatch ? 24 + (gdNextMatch - gdNowMatch) * 4 : 5
+        }
+        let gdBest = gdOpts[0]
+        let gdBestScore = gdScore[gdBest] ?? 0
+        for (const a of gdOpts) {
+            const sc = gdScore[a] ?? 0
+            if (sc > gdBestScore) { gdBest = a; gdBestScore = sc }
+        }
+        payload.action = gdBest
         return
     }
     // 寅谋（谋庞统）：开局按场面选阴阳；回合结束满足条件时发动看三给一；对局中按当前阴阳状态选择选项
@@ -2603,13 +2648,14 @@ if (skillId === 'zuoci_jie_xinsheng') {
     // 不能固定按 基本→锦囊→装备 的顺序，否则会把手里最要紧的一整类牌折掉。
     if (skillId === 'zhangzhi_bixin' && self?.alive) {
         const bxOptions = (ctx.options as { action: string }[] | undefined) ?? []
-        const declared = self.bixinDeclared ?? []
+        const bxCounts = (self.bixinDeclaredCounts ?? {}) as Record<string, number>
+        const bxLimit = (self.zhangzhi_bixin_stage ?? 0) >= 3 ? 3 : 1
         const categoryOf = (action: string) => action === 'basic' ? CardCategory.BASIC
             : action === 'trick' ? CardCategory.TRICK
                 : action === 'equip' ? CardCategory.EQUIPMENT : undefined
         const bxCandidates = bxOptions
             .map(o => ({ action: o.action, cat: categoryOf(o.action) }))
-            .filter((o): o is { action: string; cat: CardCategory } => !!o.cat && !declared.includes(o.cat))
+            .filter((o): o is { action: string; cat: CardCategory } => !!o.cat && (bxCounts[String(o.cat)] ?? 0) < bxLimit)
             .map((o) => {
                 const cards = self.hand.filter(c => c.category === o.cat)
                 const cost = cards.reduce((sum, c) => sum + keepValue(c), 0)
@@ -3130,7 +3176,7 @@ if (skillId === 'zuoci_jie_xinsheng') {
     // 没有两个可拿牌的敌人、或全是无双/卖血反伤时，宁可放弃也不白挨【决斗】
     if (skillId === 'zhaoyun_zhaduo') {
         const zdOthers = state.generals.filter((g) => g.alive && g !== self
-            && (g.hand.length > 0 || Object.values(g.equip).some(Boolean) || g.judgeZone.length > 0))
+            && (g.hand.length > 0 || Object.values(g.equip).some(Boolean)))
         const zdFoes = zdOthers.filter((g) => isEnemy(state, g, playerId))
         const zdSafeDuel = zdFoes.some((g) => zhaduoDuelDanger(g) <= 2)
         if (self?.alive && zdFoes.length >= 2 && zdSafeDuel
@@ -3376,7 +3422,7 @@ if (skillId === 'zuoci_jie_xinsheng') {
         const twFoe = !!twSelf && state.generals.some((g, i) => g.alive && i !== targetIndex
             && isEnemy(state, g, playerId)
             && getAttackRange(twSelf, g, state.generals).inRange
-            && (g.hand.length > 0 || equippedCards(g).length > 0 || g.judgeZone.length > 0))
+            && (g.hand.length > 0 || equippedCards(g).length > 0))
         if (twFoe) payload.action = 'confirm'
         return
     }
@@ -4731,12 +4777,14 @@ if (skillId === 'zuoci_jie_xinsheng') {
                 }
             }
             const kdCards = kdBest ? [kdBest.a.id, kdBest.b.id] : []
+            // 文本是「令一名角色」，可以选自己（额外回合给自己也很强）：候选含自己，按菜刀/手牌强度排序。
             const kdTargetPool = state.generals
                 .map((g, i) => ({ g, i }))
-                .filter(({ g }) => g.alive && g !== self)
-            const kdAlly = kdTargetPool.filter(({ g }) => !isEnemy(state, g, playerId))
+                .filter(({ g }) => g.alive)
+            const kdAlly = kdTargetPool.filter(({ g }) => g === self || !isEnemy(state, g, playerId))
             const kdRank = (g: GeneralInstance) => {
-                const kdWeapon = g.equip?.weapon ? 1 : 0
+                // 额外回合只对「当场就能出杀」的角色有意义：武器（攻击范围/特效）权重最高，其次手里的【杀】
+                const kdWeapon = g.equip?.weapon ? 3 : 0
                 const kdSlash = g.hand.filter(isSlash).length
                 return kdWeapon + kdSlash * 2 + g.hand.length * 0.1
             }
@@ -5334,14 +5382,16 @@ if (skillId === 'zuoci_jie_xinsheng') {
             const needed = Number(ctx.requiredDodges ?? 1)
             // 弃掉武器后攻击范围会变为 1，需按弃牌后的范围判断能否转移
             const inRangeAfter = (card: Card, g: GameState['generals'][number]) => {
-                const range = self.equip.weapon?.id === card.id ? 1 : (self.equip.weapon?.attackRange ?? 1)
+                // 同裳共享：自己没武器时攻击范围也来自伙伴的武器；弃掉自己的武器才回落到 1
+                const effWeapon = aiWeaponCard(state, self)
+                const range = effWeapon?.id === card.id ? 1 : (effWeapon?.attackRange ?? 1)
                 return getAttackRange(self, g, state.generals).distance <= range
             }
             const enemyTargetsFor = (card: Card) => state.generals.filter(
                 (g) => g.alive && g !== self && g !== attacker && isEnemy(state, g, playerId) && inRangeAfter(card, g))
             const allyBackfire = (g: GameState['generals'][number]) =>
-                damageBackfire(g) + ((g.equip.armor?.name === EquipmentCardName.NIOH_SHIELD
-                    || g.equip.armor?.name === EquipmentCardName.VINE) ? 3 : 0)
+                damageBackfire(g) + ((aiHasArmor(state, g, EquipmentCardName.NIOH_SHIELD)
+                    || aiHasArmor(state, g, EquipmentCardName.VINE)) ? 3 : 0)
             // 攻略：优先转给敌方核心/卖血队友（郭嘉、曹操）或仁王盾/藤甲队友；不把伤害丢给残血或普通队友
             const sellBloodTargetsFor = (card: Card) => state.generals.filter(
                 (g) => g.alive && g !== self && g !== attacker

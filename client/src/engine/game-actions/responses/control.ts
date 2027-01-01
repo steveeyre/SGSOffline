@@ -8,7 +8,7 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { type PendingContext } from '../../pending-context'
 import { continueFromPrepPhase, finishTurn } from '../../turn-manager'
-import { KINGDOM_NAMES, cardCategoryLabel, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, aliveGeneralIndices, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
+import { KINGDOM_NAMES, cardCategoryLabel, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, aliveGeneralIndices, hasCardInArea, hasCardInHandOrEquip, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
 import { removeCardFromHandOrEquip, dealDamage } from '../damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
 import { takeCardFromArea } from '../skill-primitives'
@@ -314,7 +314,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
         const duanjinCandidates = ((ctx.lidian_ji_duanjin_candidateIndices as number[]) ?? [])
-            .filter(i => state.generals[i]?.alive && hasCardInArea(state.generals[i]))
+            .filter(i => state.generals[i]?.alive && hasCardInHandOrEquip(state.generals[i]))
         if (duanjinCandidates.length === 0) return
         // 文本是「你可以弃置一名…其他角色的一张牌」：弃谁、弃哪张都由发动者选。
         // 以前这里直接取第一个候选 + lowValueCard，等于替玩家做了两个决定。
@@ -390,6 +390,10 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         const kgOther = state.generals[ctx.lidian_ji_kaigong_otherIndex as number]
+        if (action === 'decline' || !action) {
+            addLog(state, `【${getGeneralName(general)}】放弃发动【慨公】`)
+            return
+        }
         if (action === 'other') {
             if (!kgOther?.alive || kgOther.hand.length === 0) return
             const kgPicks = [...kgOther.hand]
@@ -453,7 +457,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             .map((g, i) => ({ g, i }))
             .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, general)
                 && getAttackRange(general, g, state.generals).inRange
-                && hasCardInArea(g))
+                && hasCardInHandOrEquip(g))
             .map(({ i }) => i)
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({

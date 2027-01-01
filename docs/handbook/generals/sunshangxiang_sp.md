@@ -3,7 +3,7 @@ schema: 3
 id: sunshangxiang_sp
 name: SP孙尚香
 status: auto-draft
-sourceHash: 19a0fe31ff7f06c68cdc6059c1ccdf07be0bbfa3354039d72f3feda04a33114b
+sourceHash: f9c76198a233923eb516511f00e97f84ed712afde9449c09cd0f9545fc14b191
 guideCovers: ["补牌分配·良助"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·良助"]
 - 审校优先级：10（变体（SP）；无检查引用：返乡）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`19a0fe31ff7f`
+- 本文件源哈希：`f9c76198a233`
 - 同族其他技能组（技能组不同，不合并）：[孙尚香 / 界孙尚香（sunshangxiang）](../generals/sunshangxiang&sunshangxiang_jie.md)
 
 - 体力/性别/势力：3 / female / shu

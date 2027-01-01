@@ -30,6 +30,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
@@ -49,8 +50,7 @@ export const YANBAIHU_JILI = 'yanbaihu_jili'
 const isRedSuit = (suit: CardSuit | undefined): boolean =>
     suit === CardSuit.HEART || suit === CardSuit.DIAMOND
 
-const isOrdinaryTrick = (card: Card): boolean =>
-    card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+const isOrdinaryTrick = (card: Card): boolean => isSkillOrdinaryTrickCard(card)
 
 const isDanlaoCard = (card: Card): boolean =>
     isSlashLikeCard(card) || isOrdinaryTrick(card)

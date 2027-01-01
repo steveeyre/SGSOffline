@@ -22,7 +22,7 @@ import { enterDiscardPile } from './card-loss-hooks'
  *      再令选定角色跑一次 `runJudgePhase`（判定其判定区里的牌），期间给司马懿挂 `tempSkills: simayi_guicai`，
  *      到该回合结束再清掉（`maybeFuxiaoTurnEnd` 里处理）。
  *   ① 「你回复体力时，可以改为蓄谋牌堆顶的两张牌」：通过 `registerHealPreHook` 拦下回复并弹确认，
- *      选「改为蓄谋牌堆顶两张」时从蓄谋牌堆顶（最后置入的两张）取牌进手牌，不回复体力。
+ *      选「改为将牌堆顶两张牌蓄谋」时从牌堆顶摸两张牌并置入蓄谋区（`placeXumou`），不回复体力。
  */
 import {
     BasicCardName,
@@ -41,6 +41,7 @@ import { hasSkill, indexOfGeneral, notifyHpChanged, recoverHp, registerHealPreHo
 import { cardFullName } from '../card-utils'
 import { cardUseInfoOutsideAction } from '../legal-actions'
 import { registerCardUseInterceptHook } from './card-use-intercept'
+import { drawCards } from '../deck'
 
 export const XUMOU = 'simayi_sp_xumou'
 export const FUXIAO = 'simayi_sp_fuxiao'
@@ -387,19 +388,18 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XUYING}_target`, ((st
     }
 }) as ResponseHandler)
 
-// 蓄逆①：回复体力时，可以改为摸蓄谋牌堆顶的两张牌（先拦下回复，确认后再决定）
+// 蓄逆①：回复体力时，可以改为将牌堆顶的两张牌蓄谋（先拦下回复，确认后再决定）
 const XUYING_HEAL = 'simayi_sp_xuying_heal'
 registerHealPreHook((state, target, amount) => {
     if (amount <= 0 || !target.alive) return amount
     if (!hasSkill(target, XUYING) || target.xuyingHealBypass) return amount
-    if ((target.xumouCards?.length ?? 0) === 0) return amount
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {
             skillId: XUYING_HEAL, skillName: '蓄逆',
-            description: '你回复体力时，可以改为摸蓄谋牌堆顶的两张牌？',
-            options: [{ action: 'xumou', label: '改为摸蓄谋牌堆顶两张' }, { action: 'decline', label: '照常回复体力' }],
+            description: '你回复体力时，可以改为将牌堆顶的两张牌蓄谋？',
+            options: [{ action: 'xumou', label: '改为将牌堆顶两张牌蓄谋' }, { action: 'decline', label: '照常回复体力' }],
             simayi_sp_xuying_heal_amount: amount,
         },
     })
@@ -410,12 +410,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUYING_HEAL, ((state,
     const ctx = skillPendingCtx(pending, XUYING_HEAL)
     const amount = ctx.simayi_sp_xuying_heal_amount ?? 1
     if (String(data.action ?? '') === 'xumou') {
-        const pile = general.xumouCards ?? []
-        const take = Math.min(2, pile.length)
-        const top = pile.slice(pile.length - take)
-        general.xumouCards = pile.slice(0, pile.length - take)
-        general.hand.push(...top)
-        addLog(state, `【${getGeneralName(general)}】【蓄逆】改为摸蓄谋牌堆顶的${top.length}张牌`)
+        const top = drawCards(state, 2)
+        if (top.length > 0) placeXumou(state, general, top)
+        addLog(state, `【${getGeneralName(general)}】【蓄逆】改为将牌堆顶的${top.length}张牌蓄谋`)
         return
     }
     general.xuyingHealBypass = true

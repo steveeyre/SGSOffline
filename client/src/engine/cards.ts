@@ -226,6 +226,20 @@ export function isExTrickName(name: string | TrickCardName | undefined | null): 
     return !!name && EX_TRICK_NAMES.includes(name as TrickCardName)
 }
 
+/**
+ * 技能口径的「普通锦囊牌」：实体牌中的非延时、非 EX 锦囊（作者口径 7B）。
+ * EX 锦囊只作实体牌使用，不计入技能所指的「普通锦囊牌」：设伏牌名池、举策 / 抗明 / 取书等
+ * 以实体牌为输入的技能判定一律走本函数；核心用牌规则（合法目标、无懈可击窗口、铁索重铸等）
+ * 仍按卡牌自身的 category / trickType 判定，不受本函数影响。
+ */
+export function isSkillOrdinaryTrickCard(
+    card: { category?: CardCategory; trickType?: TrickType; name?: string | TrickCardName } | null | undefined,
+): boolean {
+    return !!card && card.category === CardCategory.TRICK
+        && card.trickType !== TrickType.DELAYED
+        && !isExTrickName(card.name)
+}
+
 /** 开关开启时追加的 12 张：宝物 5 + 毒 5 + EX 锦囊 2 */
 function buildEnhancementExtras(): Card[] {
     return [

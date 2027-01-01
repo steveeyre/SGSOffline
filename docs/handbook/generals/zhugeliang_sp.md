@@ -3,7 +3,7 @@ schema: 3
 id: zhugeliang_sp
 name: SP诸葛亮
 status: auto-draft
-sourceHash: ff74ecfb52a511c9c7581750d9552477a0d36abf33989ceddb6e36d7efdd710e
+sourceHash: a5be13719ab8f4f59b15497aec725e5b139ecbb03f10caaa3f3f5ae1b0b5b543
 guideCovers: ["定位与运行逻辑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑"]
 - 审校优先级：15（特殊/未分类流派；变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`ff74ecfb52a5`
+- 本文件源哈希：`a5be13719ab8`
 - 同族其他技能组（技能组不同，不合并）：[诸葛亮 / 界诸葛亮（zhugeliang）](../generals/zhugeliang&zhugeliang_jie.md)、[势诸葛亮（zhugeliang_shi）](../generals/zhugeliang_shi.md)
 
 - 体力/性别/势力：3 / male / shu

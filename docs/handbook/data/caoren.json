@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8bacb7f9b90f976b6826aaa3b45910414b105a8f35564a86bf18c41655dd36db",
+  "sourceHash": "edea00591c5e7612aabdfa169a3bd7f7b66eaa02c999e1a416630e885c3225b5",
   "group": {
     "id": "caoren",
     "name": "曹仁",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "0c884e6142590cea6c35d9b08f13bea31a11a264faef562e410c8222e1baaa16",
+      "sourceHash": "324e60c0a0f62faad73286f4afee35a7548ac65d9999da4e8c7ad73091127498",
       "general": {
         "id": "caoren",
         "name": "曹仁",
@@ -117,7 +117,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 16,
+        "implRefs": 15,
         "aiRefs": 2,
         "checkRefs": 12,
         "implFiles": [
@@ -158,15 +158,15 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
             "count": 1
           },
           {
             "file": "src/engine/position-roles.ts",
+            "count": 1
+          },
+          {
+            "file": "src/engine/turn-end-phase.ts",
             "count": 1
           }
         ],

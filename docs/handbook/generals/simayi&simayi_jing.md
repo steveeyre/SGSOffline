@@ -3,7 +3,7 @@ schema: 3
 id: simayi
 name: 司马懿 / 司马懿-竞
 status: auto-draft
-sourceHash: fbf084ddc4bd864e4a8d85e4b04d301a6bdccaea9ae1e8149f036786201468f8
+sourceHash: 1da85b43fd020e1ea9ec7c7f9e11a99b6bdbfdb35b33a50f2f124cde1131df8d
 guideCovers: ["形态差异","卖血安全线","转化优先级","发动时机"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线","转化优先级","发动时机"]
 - 审校优先级：13（变体（竞））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`fbf084ddc4bd`
+- 本文件源哈希：`1da85b43fd02`
 - 同族其他技能组（技能组不同，不合并）：[神司马懿（simayi_shen）](../generals/simayi_shen.md)、[闪司马懿（simayi_shan）](../generals/simayi_shan.md)、[SP司马懿（simayi_sp）](../generals/simayi_sp.md)
 
 ### 成员一览

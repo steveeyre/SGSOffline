@@ -21,6 +21,7 @@ import { askPickCard } from './skill-primitives'
 import { askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { engineDeps, isDamageCard } from './generals-shared'
 import { hasSkill, indexOfGeneral } from './base'
+import { drawAfterLoss } from './shangshi-timing'
 
 export const DONGYUAN_HEXU = 'dongyuan_hexu'
 export const DONGYUAN_ZEGUANG = 'dongyuan_zeguang'
@@ -106,11 +107,17 @@ function performZeguangRecast(
         recast.push(removed)
     }
     if (recast.length === 0) return
+    general.dongyuanZeguangCardId = cardId
+    const zeguangLog = `【${getGeneralName(general)}】【泽光】重铸${recast.map(cardFullName).join('、')}，摸{n}张牌`
+    if (drawAfterLoss(state, general, recast.length, {
+        mode: 'general',
+        log: zeguangLog,
+        after: (_s, _g, drawn) => { general.dongyuanZeguangRecastIds = drawn.map((c) => c.id) },
+    })) return
     const drawn = drawForGeneral(state, general, recast.length)
     general.hand.push(...drawn)
-    general.dongyuanZeguangCardId = cardId
     general.dongyuanZeguangRecastIds = drawn.map((c) => c.id)
-    addLog(state, `【${getGeneralName(general)}】【泽光】重铸${recast.map(cardFullName).join('、')}，摸${drawn.length}张牌`)
+    addLog(state, zeguangLog.replace('{n}', String(drawn.length)))
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DONGYUAN_ZEGUANG, ((state, general, pending, data) => {

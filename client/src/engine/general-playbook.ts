@@ -18,6 +18,7 @@ import { isSlashName } from './card-utils'
 import { getGeneralById } from './generals'
 import { isLordRole } from './lord-role'
 import { getCentralCards, kingdomOf } from './game-actions/base'
+import { aiHasWeapon } from './ai-equip'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -113,7 +114,7 @@ export function slashDamageBonus(
     }
     if (attacker.longhunBonus) add('龙魂')
     if (target) {
-        if (attacker.equip.weapon?.name === EquipmentCardName.GUDING_BLADE && target.hand.length === 0) {
+        if (aiHasWeapon(state, attacker, EquipmentCardName.GUDING_BLADE) && target.hand.length === 0) {
             add('古锦刀')
         }
         if ((attacker.liegongBonusTargets ?? []).includes(state.generals.indexOf(target))) add('烈弓')

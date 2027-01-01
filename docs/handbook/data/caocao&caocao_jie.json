@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f6bb69f4961bdf03f4f32f68afb856ac9ac994d855beea63e55537b9aa82e7ff",
+  "sourceHash": "3a218bacfe902dd7bb087e62f01ece3171cdc3f9dc4cf3287e0c431095d7451e",
   "group": {
     "id": "caocao",
     "name": "曹操 / 界曹操",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3790cc8003b0ab584c6e570a42f3afe6e48040f7f6570c82184f3d8f3e2026ce",
+      "sourceHash": "3414738eb3fc6aa6c5759be82ab2ab33bfd6ba59d8923b33fca617fdf1930468",
       "general": {
         "id": "caocao",
         "name": "曹操",
@@ -206,9 +206,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 22,
+        "implRefs": 21,
         "aiRefs": 2,
-        "checkRefs": 3103,
+        "checkRefs": 3124,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -216,7 +216,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 8
+            "count": 7
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -357,7 +357,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "4b073c2619e381d440109dcf7b7e80fe12583c07cb4401bf5bd2f93cff5b6286",
+      "sourceHash": "dd5caa9d4a0ecc48dd7ec7ede2ba24c6c3a6315a35351a8686aec0acefed88e3",
       "general": {
         "id": "caocao_jie",
         "name": "界曹操",
@@ -585,7 +585,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 8,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -618,7 +618,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-1.ts",
-                "count": 5
+                "count": 6
               },
               {
                 "file": "checks/engine/_variant-check.ts",
@@ -701,7 +701,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 14,
+        "implRefs": 13,
         "aiRefs": 2,
         "checkRefs": 29,
         "implFiles": [
@@ -711,7 +711,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 8
+            "count": 7
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -1403,7 +1403,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 5,
             "aiRefs": 2,
-            "checkRefs": 8,
+            "checkRefs": 9,
             "registered": false,
             "implFiles": [
               {
@@ -1436,7 +1436,7 @@
             "checkFiles": [
               {
                 "file": "checks/engine/_checks-skills-1.ts",
-                "count": 5
+                "count": 6
               },
               {
                 "file": "checks/engine/_variant-check.ts",

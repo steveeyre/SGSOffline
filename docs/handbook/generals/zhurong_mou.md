@@ -3,7 +3,7 @@ schema: 3
 id: zhurong_mou
 name: 谋祝融
 status: auto-draft
-sourceHash: 724783841b35f37fbb402cf559d2d1ad374b85b59bb7555a7bfb535f2d282494
+sourceHash: 0af9ab199d332daf057df3d4ff1de84271ff53c367cf22a4ab66b61dde1a87b9
 guideCovers: ["发动时机·刃掣","代价取舍·刃掣","转化优先级·牙镰"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·刃掣","代价取舍·刃掣","转化优先级·�
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`724783841b35`
+- 本文件源哈希：`0af9ab199d33`
 - 同族其他技能组（技能组不同，不合并）：[SP祝融（zhurong_sp）](../generals/zhurong_sp.md)、[界祝融（zhurong_jie）](../generals/zhurong_jie.md)
 
 - 体力/性别/势力：4 / female / qun

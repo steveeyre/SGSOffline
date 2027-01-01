@@ -3,7 +3,7 @@ schema: 3
 id: diaochan_sp
 name: SP貂蝉
 status: auto-draft
-sourceHash: ec1ad4e6a3404c5a71ed9a7b2a3743f9abe9bdd4eb266e3331549b5da4fff5e5
+sourceHash: f7d1db3618aeedb601da8f6706d6546353999ee6d1b237faf84f5ca681db9bf5
 guideCovers: ["定位与运行逻辑","卖血安全线·死志","补牌分配·死志"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","卖血安全线·死志","补牌分配·�
 - 审校优先级：7（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：10 条操作逻辑
-- 本文件源哈希：`ec1ad4e6a340`
+- 本文件源哈希：`f7d1db3618ae`
 - 同族其他技能组（技能组不同，不合并）：[貂蝉 / 界貂蝉（diaochan）](../generals/diaochan&diaochan_jie.md)、[神貂蝉（diaochan_shen）](../generals/diaochan_shen.md)
 
 - 体力/性别/势力：3 / female / qun

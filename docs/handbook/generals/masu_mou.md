@@ -3,7 +3,7 @@ schema: 3
 id: masu_mou
 name: 谋马谡
 status: auto-draft
-sourceHash: 6670dd524a7642cf05e541458f7820ad160b1201bccb6d026853de237ce9289b
+sourceHash: 8285fd4ef33198cd90de4c8dd78c24fe7cd84afe10f3cf30c359cc68d56aaa54
 guideCovers: ["转化优先级·呈策","补牌分配·呈策","使用时机·心战","转化优先级·心战"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·呈策","补牌分配·呈策","使用时机·�
 - 审校优先级：13（变体（谋）；长文本技能：呈策）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`6670dd524a76`
+- 本文件源哈希：`8285fd4ef331`
 - 同族其他技能组（技能组不同，不合并）：[界马谡（masu_jie）](../generals/masu_jie.md)
 
 - 体力/性别/势力：3 / male / shu

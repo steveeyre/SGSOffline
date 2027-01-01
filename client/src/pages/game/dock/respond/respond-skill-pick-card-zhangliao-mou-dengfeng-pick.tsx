@@ -2,6 +2,7 @@ import type { DockCtx } from '../context'
 import { type Card, ResponseType } from 'sgsoffline-shared'
 import { GENERAL_NAMES } from '../../display-parts'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
 
 const DENG_FENG_SLOT_TAG: Record<string, string> = {
@@ -37,10 +38,12 @@ export function RespondSkillPickCardZhangliaoMouDengfengPickBlock({ ctx: page }:
                     dock.handleRespond(undefined, { cardIds: dock.dengfengPicked.slice(0, max) })
                     dock.setDengfengPicked([])
                 }}>确认</button>
-            <button className="btn" onClick={() => {
-                dock.setDengfengPicked([])
-                dock.handleRespond(undefined, { action: 'decline' })
-            }}>放弃</button>
+            {contextCanDecline(dctx) && (
+                <button className="btn" onClick={() => {
+                    dock.setDengfengPicked([])
+                    dock.handleRespond(undefined, { action: 'decline' })
+                }}>放弃</button>
+            )}
             <CardPickPanel title={`登锋：选择【${targetName}】装备区里的牌`}
                 hint={`至多 ${max} 张 · 已选 ${dock.dengfengPicked.length}`}>
                 {choices.map((card: Card) => (

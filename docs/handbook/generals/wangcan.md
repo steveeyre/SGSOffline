@@ -3,7 +3,7 @@ schema: 3
 id: wangcan
 name: 王粲
 status: auto-draft
-sourceHash: f3b88a93dc19a01be3f16dee2f5f7569f67af9382ebce70a9318362e6b9b97a2
+sourceHash: 036eb8f6e31623f3a1136e80387c0a3ccec369b25ec351b86b40dc4e1978889d
 ---
 
 # 王粲（wangcan）
@@ -16,7 +16,7 @@ sourceHash: f3b88a93dc19a01be3f16dee2f5f7569f67af9382ebce70a9318362e6b9b97a2
 - 审校优先级：12
 - 需作者确认：6 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`f3b88a93dc19`
+- 本文件源哈希：`036eb8f6e316`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

@@ -3,7 +3,7 @@ schema: 3
 id: guozhao_shan
 name: 闪郭照
 status: auto-draft
-sourceHash: 10a188ddb61754e1012a67f1b74c75f8da211d62c0b162479648bb084c3183d6
+sourceHash: f7a4ffa7e4f070328ee7c44a48a1e2ba7da551a42b84f09abca2c462571f9378
 guideCovers: ["发动时机·尊位","补牌分配·尊位"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·尊位","补牌分配·尊位"]
 - 审校优先级：11（变体（闪））
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`10a188ddb617`
+- 本文件源哈希：`f7a4ffa7e4f0`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`

@@ -3,7 +3,7 @@ schema: 3
 id: liufeng_sp
 name: SP刘封
 status: auto-draft
-sourceHash: e78ffa49e97f32e9dd3f5e95c3083f2419420918b8e0415075b35c5724ff762c
+sourceHash: 2402530eb5e20da87c546848d5b22f451fb48b0f5bc8a487924b62c3f1f63bf6
 guideCovers: ["发动时机·怀兵"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·怀兵"]
 - 审校优先级：7（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：3 条操作逻辑
-- 本文件源哈希：`e78ffa49e97f`
+- 本文件源哈希：`2402530eb5e2`
 - 同族其他技能组（技能组不同，不合并）：[界刘封（liufeng_jie）](../generals/liufeng_jie.md)
 
 - 体力/性别/势力：4 / male / shu

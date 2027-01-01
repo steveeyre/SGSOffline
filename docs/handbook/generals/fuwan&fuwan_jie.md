@@ -3,7 +3,7 @@ schema: 3
 id: fuwan
 name: 伏完 / 界伏完
 status: auto-draft
-sourceHash: 2433bd3067a01d28592338da867189f9a6c145276bf8f6d6f5adb3533599e802
+sourceHash: 8b2fda1d9df5dbe815c7437106161108c3d9a3fc0cd01a23b28d2e50ca0ec5f7
 guideCovers: ["形态差异","卖血安全线·谋溃","代价取舍·谋溃"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","卖血安全线·谋溃","代价取舍·谋溃"]
 - 审校优先级：7（变体（界）；长文本技能：谋溃）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`2433bd3067a0`
+- 本文件源哈希：`8b2fda1d9df5`
 
 ### 成员一览
 

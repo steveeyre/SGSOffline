@@ -3,7 +3,7 @@ schema: 3
 id: wujing
 name: 吴景
 status: auto-draft
-sourceHash: e591c8b9e2b8eb019c2ede5efeef4ce201ac550c1421543f02be56111a659381
+sourceHash: ae849417a866553a11eb5ed6a7cea36119e04bbbda6a5335aa0e5c124f8434fd
 guideCovers: ["转化优先级·流兵"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·流兵"]
 - 审校优先级：9（无检查引用：流兵）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`e591c8b9e2b8`
+- 本文件源哈希：`ae849417a866`
 
 - 体力/性别/势力：4 / male / wu
 - 将池：`brawl`

@@ -3,7 +3,7 @@ schema: 3
 id: zhoufei_jie
 name: 界周妃
 status: auto-draft
-sourceHash: 32338f785c8c0e196e8a9e125f5ad40488f0757626aaebc23316eae391573b12
+sourceHash: c97aae088ec6df29a98611fd6b93a25846b6be3de92156d39354106143dd1e98
 guideCovers: ["代价取舍·良姻","补牌分配·良姻","卖血安全线·箜声"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·良姻","补牌分配·良姻","卖血安全线·�
 - 审校优先级：7（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`32338f785c8c`
+- 本文件源哈希：`c97aae088ec6`
 
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`

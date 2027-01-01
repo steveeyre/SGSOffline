@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f9952801e5da4add6ca09ef3276692b0d167b0555dd04b53f7037d34aa708075",
+  "sourceHash": "58c76d480be718668973c0303d8c0bcbc57f670a421bec3b2a72e86d6d0b6763",
   "group": {
     "id": "huatuo",
     "name": "华佗 / 界华佗",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "12001f392690d4e327f47e517168aed0b93aac40e1f8361b1a62d4cc092c763d",
+      "sourceHash": "18478e21b420c6a6720f79b14dff987c2def39fd49a9d705d650fda538d1b270",
       "general": {
         "id": "huatuo",
         "name": "华佗",
@@ -181,9 +181,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 33,
+        "implRefs": 32,
         "aiRefs": 3,
-        "checkRefs": 2910,
+        "checkRefs": 2931,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -287,7 +287,7 @@
           },
           {
             "file": "checks/engine/_checks-ai-strategy-ai.ts",
-            "count": 5
+            "count": 7
           },
           {
             "file": "checks/engine/_checks-ai-strategy-f.ts",
@@ -398,7 +398,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "49043acece769c3abba4e0bc7b8ab53cfc6391950a537e243d06bc3c671c19d5",
+      "sourceHash": "05926abe67103f1c0641925d9d3930bf2a74050187cf293145d288f222ade776",
       "general": {
         "id": "huatuo_jie",
         "name": "界华佗",
@@ -613,7 +613,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 25,
+        "implRefs": 24,
         "aiRefs": 1,
         "checkRefs": 20,
         "implFiles": [
@@ -639,7 +639,7 @@
           },
           {
             "file": "src/engine/position-roles.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/modes/Roguelike/roguelike-campaigns.ts",

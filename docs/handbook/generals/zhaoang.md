@@ -3,7 +3,7 @@ schema: 3
 id: zhaoang
 name: 赵昂
 status: auto-draft
-sourceHash: 3739f7dab4b0ed516f2c098179939c2aa6ebfabe11611f36fd990257e3cbb482
+sourceHash: 01b519c8d4d25f994e4e23710810b4640234f7afb350baa507fa1f4945561006
 ---
 
 # 赵昂（zhaoang）
@@ -16,7 +16,7 @@ sourceHash: 3739f7dab4b0ed516f2c098179939c2aa6ebfabe11611f36fd990257e3cbb482
 - 审校优先级：8（长文本技能：夙守）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`3739f7dab4b0`
+- 本文件源哈希：`01b519c8d4d2`
 
 - 体力/性别/势力：4 / male / wei
 - 将池：`brawl`

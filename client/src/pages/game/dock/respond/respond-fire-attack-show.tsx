@@ -2,6 +2,7 @@ import type { DockCtx } from '../context'
 import { Card, ResponseType } from 'sgsoffline-shared'
 import { cardNameOf, suitSymbol, valueName } from '../../../../engine/card-utils'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 /** 从 GamePage 的 action-dock 搬出。 火攻：目标展示手牌 → 使用者弃同花色牌（缺了这块，人类响应时没有任何按钮可点） */
 export function RespondFireAttackShowBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
@@ -34,7 +35,9 @@ export function RespondFireAttackShowBlock({ ctx: page }: { ctx: DockCtx }) {
                     onClick={() => { if (picked) dock.handleRespond(picked.id) }}>
                     弃牌造成伤害
                 </button>
-                <button className="btn" onClick={() => dock.handleRespond(undefined)}>取消</button>
+                {contextCanDecline(faCtx) && (
+                    <button className="btn" onClick={() => dock.handleRespond(undefined)}>取消</button>
+                )}
             </>
         )}
     </>

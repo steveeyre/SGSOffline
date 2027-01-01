@@ -3,7 +3,7 @@ schema: 3
 id: pangtong_jie
 name: 界庞统
 status: auto-draft
-sourceHash: 902ebdbc0ceb5c2562fb2596b622009dd14401689e029dc90cb9793bb2e316cc
+sourceHash: 7407c26c0ad9a1cb530bfd3539c64289244b341639e83e04e15da658cce36fb2
 guideCovers: ["使用时机·连环","使用时机·涅槃","补牌分配·涅槃"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·连环","使用时机·涅槃","补牌分配·涅�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`902ebdbc0ceb`
+- 本文件源哈希：`7407c26c0ad9`
 - 同族其他技能组（技能组不同，不合并）：[SP庞统（pangtong_sp）](../generals/pangtong_sp.md)、[神庞统（pangtong_shen）](../generals/pangtong_shen.md)、[谋庞统（pangtong_mou）](../generals/pangtong_mou.md)
 
 - 体力/性别/势力：3 / male / shu

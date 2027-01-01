@@ -3,6 +3,7 @@ import { type Card, ResponseType } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
 import { cardNameOf } from '../../../../engine/card-utils'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { GENERAL_NAMES } from '../../display-parts'
 import { CardPickBacks, CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
 
@@ -62,7 +63,7 @@ export function RespondSkillAreaPickBlock({ ctx: page }: { ctx: DockCtx }) {
                 <CardPickFace key={key} card={card} tag={tag}
                     onClick={() => emit.respond({ cardId: card.id })} />
             ))}
-            {(ctx.areaPickAllowDecline === true || ctx.skillId === 'zhugedan_shan_cuibing_pick') && (
+            {contextCanDecline(ctx) && (ctx.areaPickAllowDecline === true || ctx.skillId === 'zhugedan_shan_cuibing_pick') && (
                 <button className="btn" onClick={() => emit.respond({ action: 'decline' })}>放弃</button>
             )}
         </CardPickPanel>

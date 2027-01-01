@@ -3,7 +3,7 @@ schema: 3
 id: wangyuanji
 name: 王元姬
 status: auto-draft
-sourceHash: e5ebdf3dd464a68a48d040d6a8909446219888f817769d1bf59b75e0b322e035
+sourceHash: 7ecd3760cad262eab03195738078266f867916731f3db7a7c3aeb154f2af1dfc
 guideCovers: ["代价取舍·率俭","补牌分配·率俭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·率俭","补牌分配·率俭"]
 - 审校优先级：8（长文本技能：识预）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`e5ebdf3dd464`
+- 本文件源哈希：`7ecd3760cad2`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`

@@ -3,7 +3,7 @@ schema: 3
 id: zhurong_jie
 name: 界祝融
 status: auto-draft
-sourceHash: a867c7532cb97ce31049ed9c223a1b60312e4da095d21f9ee64cd62a6a639bbf
+sourceHash: 12bcb1c929d9fbecdc50eb9b38929f906dbcc0cd71b6389545adb667f189d140
 guideCovers: ["发动时机·长标"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·长标"]
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`a867c7532cb9`
+- 本文件源哈希：`12bcb1c929d9`
 - 同族其他技能组（技能组不同，不合并）：[SP祝融（zhurong_sp）](../generals/zhurong_sp.md)、[谋祝融（zhurong_mou）](../generals/zhurong_mou.md)
 
 - 体力/性别/势力：4 / female / shu

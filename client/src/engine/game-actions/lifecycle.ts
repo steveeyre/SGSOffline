@@ -23,7 +23,7 @@ export function initGameActions(): void {
     if (pending.length === 0) {
         throw new Error(
             'initGameActions 在 game-actions/index.ts 求值之前被调用：先 import 结算层再建局。'
-            + '原因与调用点见 docs/log/2026-12-09-index-wiring.md §12',
+            + '原因与调用点见 docs/archive/log/2026-12-09-index-wiring.md §12',
         )
     }
     inited = true

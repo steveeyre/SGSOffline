@@ -17,7 +17,7 @@ import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext, type SkillJudgeType } from '../pending-context'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../turn-manager'
 import { checkTiandu } from '../turn-judge-phase'
-import { cardCategoryLabel, aliveGeneralIndices, findCardAnywhere, hasSkill, hongyanSuit, lowValueCard, markCentralCard, recoverHp, virtualCardRegistry } from './base'
+import { cardCategoryLabel, aliveGeneralIndices, findCardAnywhere, hasCardInHandOrEquip, hasSkill, hongyanSuit, lowValueCard, markCentralCard, recoverHp, virtualCardRegistry } from './base'
 import { askLuoying, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { hasAnyCardInAreas } from './responses/shared'
@@ -35,7 +35,7 @@ export interface JudgeDeps {
      */
     afterDodgeCancelled: (state: GameState, general: GeneralInstance, ctx: any) => void
     maybeShize: (state: GameState, user: GeneralInstance | null | undefined) => void
-    slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean) => any
+    slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean, state?: GameState) => any
 }
 
 let deps: JudgeDeps
@@ -302,14 +302,13 @@ export function resolveSkillJudge(
             if (glRed) {
                 addLog(state, `【${name}】【刚烈】判定红色，对【${glTargetName}】造成1点伤害`)
                 dealDamage(state, judgingGeneral, glTarget, 1)
-            } else if (glTarget.hand.length > 0
-                || Object.values(glTarget.equip).some(Boolean)
-                || glTarget.judgeZone.length > 0) {
+            } else if (hasCardInHandOrEquip(glTarget)) {
                 state.pendingResponseQueue.unshift({
                     type: ResponseType.TRICK_TARGET_CARD_PICK,
                     targetGeneralIndex: state.generals.indexOf(judgingGeneral),
                     context: {
                         trickType: 'dismantle',
+                        noJudge: true,
                         targetIndex: glTargetIdx,
                         label: '刚烈',
                     },
@@ -340,7 +339,7 @@ export function resolveSkillJudge(
                         ?? virtualCardRegistry.get(extraContext.attackCardId as string))
                     : undefined
                 dealDamage(state, judgingGeneral, tieqiTarget, killDmg, extraContext.attackCardId as string,
-                    deps.slashDamageOpts(judgingGeneral, tieqiCard))
+                    deps.slashDamageOpts(judgingGeneral, tieqiCard, false, state))
             } else {
                 addLog(state, `【${name}】【铁骑】判定（${suitSymbol(judgeCard.suit)}${valueName(judgeCard.value)}）黑色，无效`)
             }
@@ -381,7 +380,7 @@ export function resolveSkillJudge(
                             ?? virtualCardRegistry.get(extraContext.attackCardId as string))
                         : undefined
                     dealDamage(state, judgingGeneral, tieqiTarget, killDmg, extraContext.attackCardId as string,
-                        deps.slashDamageOpts(judgingGeneral, tieqiCard))
+                        deps.slashDamageOpts(judgingGeneral, tieqiCard, false, state))
                 }
             }
             checkTiandu(state, judgingGeneral, judgeCard)

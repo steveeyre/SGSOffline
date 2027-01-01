@@ -3,7 +3,7 @@ schema: 3
 id: guyong
 name: 顾雍 / 界顾雍
 status: auto-draft
-sourceHash: bc6cbde9faee12896c6bfa7518640516269044e199c6a69f27ce51f889068d7d
+sourceHash: 0e53c38a7b3be73c98ea9129efe8976c0e02d1f13b05c06c381d769e3ce35cf5
 guideCovers: ["形态差异","发动时机·慎行","代价取舍·慎行","使用时机·秉壹","代价取舍·秉壹"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机·慎行","代价取舍·慎行","使�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`bc6cbde9faee`
+- 本文件源哈希：`0e53c38a7b3b`
 
 ### 成员一览
 

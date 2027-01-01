@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "f36e0860d6f390ddfa9bafca75cb9faaee15ca27b23fb33e119ba3caf5795b7e",
+  "sourceHash": "ee256b205e98afa3b04a9008bf03ef17809fff00608f9156a4275d2418d08a3b",
   "group": {
     "id": "sunquan",
     "name": "孙权 / 孙权-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b226872bca8574acbe152d85b93ccf560ce6372c75c7454d5f218e1eb234cf8a",
+      "sourceHash": "79596519b914f6a54a32246c102d66191b1b06c7bc108bfe28ee1cccc4057ea4",
       "general": {
         "id": "sunquan",
         "name": "孙权",
@@ -52,7 +52,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 5,
-            "checkRefs": 35,
+            "checkRefs": 37,
             "registered": false,
             "implFiles": [
               {
@@ -108,6 +108,10 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
               },
@@ -125,10 +129,6 @@
               },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
-                "count": 1
-              },
-              {
-                "file": "checks/engine/_checks-skills-3b.ts",
                 "count": 1
               }
             ]
@@ -186,7 +186,7 @@
       "generalRefs": {
         "implRefs": 40,
         "aiRefs": 3,
-        "checkRefs": 3343,
+        "checkRefs": 3367,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-play-tail.ts",
@@ -376,7 +376,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b973d098ac5f326daf98071a6e05063302477211070c1a6c9b4906692e1a4086",
+      "sourceHash": "2d4bfd6aa40b9049c3d2790261f4b5189dd5eb31018f5ba8e6c016d96fbeb893",
       "general": {
         "id": "sunquan_jing",
         "name": "孙权-竞",
@@ -412,7 +412,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 14,
             "aiRefs": 7,
-            "checkRefs": 45,
+            "checkRefs": 47,
             "registered": false,
             "implFiles": [
               {
@@ -480,15 +480,15 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
-                "count": 2
-              },
-              {
-                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               }
             ]
@@ -692,7 +692,7 @@
             "baseOnlyImplRefs": 10,
             "implRefs": 14,
             "aiRefs": 7,
-            "checkRefs": 45,
+            "checkRefs": 47,
             "registered": false,
             "implFiles": [
               {
@@ -760,15 +760,15 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-skills-2.ts",
                 "count": 2
               },
               {
                 "file": "checks/engine/_variant-text-data.ts",
-                "count": 2
-              },
-              {
-                "file": "checks/repo/_selectors-check.ts",
                 "count": 2
               }
             ]
@@ -794,7 +794,7 @@
             "baseOnlyImplRefs": 0,
             "implRefs": 10,
             "aiRefs": 5,
-            "checkRefs": 35,
+            "checkRefs": 37,
             "registered": false,
             "implFiles": [
               {
@@ -850,6 +850,10 @@
                 "count": 3
               },
               {
+                "file": "checks/engine/_checks-engine-rules.ts",
+                "count": 2
+              },
+              {
                 "file": "checks/engine/_checks-phase-limit-95.ts",
                 "count": 2
               },
@@ -867,10 +871,6 @@
               },
               {
                 "file": "checks/engine/_checks-skills-2.ts",
-                "count": 1
-              },
-              {
-                "file": "checks/engine/_checks-skills-3b.ts",
                 "count": 1
               }
             ]

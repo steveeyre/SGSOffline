@@ -1094,6 +1094,8 @@ export function runTurnStart(state: GameState): void {
         if (candidates.length > 0) {
             juediOptions.push({ action: 'give', label: '令一名角色获得所有“引兵”牌，然后其回复1点体力并摸等量的牌' })
         }
+        // 文本「你可以选择一项」：列出放弃项（方案 A：带 options 的窗口没有放弃项会被判强制窗）
+        juediOptions.push({ action: 'decline', label: '不发动' })
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: selfIdx,

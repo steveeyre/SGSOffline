@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "d5b136b5dd42ffea350cb40bb1a8d1d735e8e0c4ae50886ee46ff25409dc7d07",
+  "sourceHash": "cc272cec3a14791bc4a30b4ffba9388bcd704ce0d0508baf469a397c3b97eb23",
   "group": {
     "id": "yangzhi",
     "name": "杨芷",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "c7203e7b0e2f57078c2c2e0899740be304cd9513a00cc1ae8e56ade8422b4be6",
+      "sourceHash": "9e9dd75236e0e20148b52d16b64c2f22bfbec31b63d4d0e882072475a62c9965",
       "general": {
         "id": "yangzhi",
         "name": "杨芷",
@@ -109,9 +109,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 35,
+        "implRefs": 34,
         "aiRefs": 0,
-        "checkRefs": 13,
+        "checkRefs": 14,
         "implFiles": [
           {
             "file": "src/engine/game-actions/card-use.ts",
@@ -131,10 +131,6 @@
           },
           {
             "file": "src/engine/general-archetypes.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/general-meta.ts",
             "count": 1
           },
           {
@@ -166,6 +162,10 @@
         "checkFiles": [
           {
             "file": "checks/engine/ai-wiring-baseline.ts",
+            "count": 1
+          },
+          {
+            "file": "checks/engine/_checks-ex-tricks.ts",
             "count": 1
           },
           {

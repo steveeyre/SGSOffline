@@ -3,7 +3,7 @@
 > 状态：有效（描述当前实现；按文件与函数名定位，不写行号）
 > 上游：[ai-play-scoring.md](ai-play-scoring.md)（出牌评分）、[ai-opponent-model.md](ai-opponent-model.md)（手牌推断）、[ai-keep-tendency.md](ai-keep-tendency.md)（留牌）、[ai-taunt-vector.md](ai-taunt-vector.md)（威胁）
 > 下游：`client/src/engine/local-ai*.ts`、`ai-*.ts`
-> 写法约定：**只写文件与函数名，不写行号**。模块会被拆、行号必然失效；2026-12-05 那次拆分让 1,028 个行号指针一夜作废，原稿归档在 `docs/log/2026-12-05-ai-chain/`。
+> 写法约定：**只写文件与函数名，不写行号**。模块会被拆、行号必然失效，引用时只写文件与函数名。
 
 规则 AI（"梅理"）全部在浏览器内运行，只用公开信息与自己手牌。本文回答「一次决策从哪进、按什么顺序、改哪个函数」，不展开评分公式——公式在各篇口径文档里。
 
@@ -81,14 +81,7 @@
 
 改动后的验证顺序：`npm run check`（AI 断言在 `_checks-ai`）→ `check:selfplay:fast`（看 `hashAgg` 是否变化与失败数）→ 涉及强弱判断时再做 `check:swing` 成对 A/B。只调常数不改判据时，`hashAgg` 应当不变。
 
-## 9. 历史
-
-2026-12-05 曾按"逐行读代码"写过四篇走读（选将 / 集火与出牌 / 技能与手牌 / 全链路缺陷汇总），共 1,028 个行号引用，现已整体归档到 `docs/log/2026-12-05-ai-chain/`。那里的行号与 `docs/武将定位校验/` 路径都已失效，只在追溯当时结论时读。
-
----
-
 ## 相关文档
 
 - 出牌评分：[ai-play-scoring.md](ai-play-scoring.md)；对手手牌：[ai-opponent-model.md](ai-opponent-model.md)；留牌：[ai-keep-tendency.md](ai-keep-tendency.md)；威胁：[ai-taunt-vector.md](ai-taunt-vector.md)
 - 位置分来源：[data-position-score.md](data-position-score.md)（AI 选将只消费结果）
-- 2026-12-05 的逐行走读快照：[log/2026-12-05-ai-chain/](../log/2026-12-05-ai-chain/)

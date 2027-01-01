@@ -3,7 +3,7 @@ schema: 3
 id: dongzhuo
 name: 界董卓
 status: auto-draft
-sourceHash: 34a0972ba5c482e9999bbcc98fbe63ff68a3a71fe695223567d1b9c0ab7108a1
+sourceHash: aa0886e9f7cdfe350c79de272d9beafa34e2ed0537b771a69e3bc05cb0a7ceb7
 guideCovers: ["卖血安全线·崩坏"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·崩坏"]
 - 审校优先级：17（变体（界）；主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`34a0972ba5c4`
+- 本文件源哈希：`aa0886e9f7cd`
 
 - 体力/性别/势力：8 / male / qun
 - 将池：`brawl`

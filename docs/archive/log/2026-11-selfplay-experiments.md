@@ -1,7 +1,7 @@
 # 自对弈验证：实验记录（2026-11）
 
 > 状态：**已归档的快照流水**，只作追溯，不再维护。
-> 口径（命令、三层验证、失误分类、回归节奏）见 [design/test-selfplay.md](../design/test-selfplay.md)。
+> 口径（命令、三层验证、失误分类、回归节奏）见 [design/test-selfplay.md](../../design/test-selfplay.md)。
 > 文中的池规模、样本量与胜率都是**当时**的数值，将池已变化，不要按当前规模重算。
 
 ## 搜索式 AI 验证（阶段 A）

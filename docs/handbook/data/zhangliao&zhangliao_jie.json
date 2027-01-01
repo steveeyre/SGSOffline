@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "e51f0f487031cedcd74f195fccf6652d439d8db426573b5a105369f6e518ac81",
+  "sourceHash": "8060e16609d2519fb0dac9691784e3c065bd33a033476a8618be9a404af7b639",
   "group": {
     "id": "zhangliao",
     "name": "张辽 / 界张辽",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3b3e31244986423d7d115b8893b8af02b8f251ee6f04a8c41e9e39628e91d3c1",
+      "sourceHash": "fa4c21b9818a4c4053c105573a2d7de4ba8db5bedfcc952d553b66c54cab2305",
       "general": {
         "id": "zhangliao",
         "name": "张辽",
@@ -118,7 +118,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 43,
+        "implRefs": 42,
         "aiRefs": 3,
         "checkRefs": 71,
         "implFiles": [
@@ -156,7 +156,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 6
+            "count": 5
           },
           {
             "file": "src/engine/general-tags.ts",

@@ -16,8 +16,11 @@ import { armorIgnoredByHook } from './game-actions/damage-hooks'
 import { currentRound, hasWeimu, xianzhenIgnoresArmor } from './game-actions/base'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { focusMargin } from './ai-taunt'
-import { hasBaguaArmor, isBlackCard, isSlashCard } from './card-utils'
+import { isBlackCard, isSlashCard } from './card-utils'
 import { isLordRole } from './lord-role'
+import {
+    aiArmorName, aiHasArmor, aiHasBaguaArmor, aiHasWeapon, aiWeaponHolder, aiWeaponName,
+} from './ai-equip'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -107,7 +110,7 @@ export function doomedFlankInfo(
     const dodgeCards = targetGuess.known.filter(
         (c) => c.category === CardCategory.BASIC && c.name === BasicCardName.DODGE,
     ).length
-    const armor = target.equip.armor?.name
+    const armor = aiArmorName(state, target)
     const hitFactor = armor === EquipmentCardName.VINE ? 0
         : armor === EquipmentCardName.EIGHT_TRIGRAMS ? 0.5 : 1
     const trickRate = (meta.counts.duel + meta.counts.fire_attack
@@ -122,7 +125,7 @@ export function doomedFlankInfo(
         const reaches = getAttackRange(enemy, target, state.generals).inRange
         if (!reaches) continue
         const guess = guessHand(state, playerId, enemyIndex)
-        const crossbow = enemy.equip.weapon?.name === EquipmentCardName.CROSSBOW
+        const crossbow = aiHasWeapon(state, enemy, EquipmentCardName.CROSSBOW)
         const paoxiao = hasSkill(enemy, 'zhangfei_paoxiao')
         const unlimitedCap = state.skillLimitRule === 'limited' ? 5 : 99
         const slashCap = paoxiao ? unlimitedCap
@@ -240,12 +243,16 @@ export interface SlashPrediction {
 export function predictSlash(
     target: GeneralView,
     slash: Card,
-    opts: { damage?: number; ignoresArmor?: boolean; cannotDodge?: boolean; dodgeChance?: number } = {},
+    opts: {
+        damage?: number; ignoresArmor?: boolean; cannotDodge?: boolean; dodgeChance?: number
+        /** 传入 state 时按同裳共享后的生效防具估算（目标可能借伙伴的防具） */
+        state?: GameState
+    } = {},
 ): SlashPrediction {
     const damage = opts.damage ?? 1
     // dodgeChance 由记忆层给出：明牌里有闪就是 1，其余按剩余牌池密度估
     let dodge = opts.cannotDodge ? 0 : (opts.dodgeChance ?? atLeastOne(DODGE_RATE, target.hand.length))
-    const armor = target.equip.armor?.name
+    const armor = opts.state ? aiArmorName(opts.state, target) : target.equip.armor?.name
     if (!opts.ignoresArmor && !opts.cannotDodge) {
         if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(slash)) dodge = 1
         else if (armor === EquipmentCardName.VINE && slashNature(slash) === 'normal') dodge = 1
@@ -276,7 +283,7 @@ export function slashDamageAgainst(
     extra = 0,
 ): number {
     const bonus = slashDamageBonus(state, attacker, target, 'current')
-    const ignoresArmor = attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD
+    const ignoresArmor = aiHasWeapon(state, attacker, EquipmentCardName.QINGGANG_SWORD)
         || xianzhenIgnoresArmor(state, attacker as any, target as any)
         || armorIgnoredByHook(state, target as any)
     return effectiveDamage(target, {
@@ -483,12 +490,12 @@ function aoeAnswerChance(
     if (weijingReady(g, state)) return 1
     if (ally) {
         if (exactAoeAnswer(g, kind, state)) return 1
-        return kind === 'arrows' && hasBaguaArmor(g) ? 0.5 : 0
+        return kind === 'arrows' && aiHasBaguaArmor(state, g) ? 0.5 : 0
     }
     const guess = guessHand(state, playerId, index)
     let chance = guess.atLeastOne(kind === 'barbarians' ? 'slash' : 'dodge')
     chance = 1 - (1 - chance) * (1 - conversionAnswerChance(g, kind, guess))
-    if (kind === 'arrows' && hasBaguaArmor(g)) {
+    if (kind === 'arrows' && aiHasBaguaArmor(state, g)) {
         chance = 1 - (1 - chance) * 0.5
     }
     return Math.min(1, chance)
@@ -500,7 +507,7 @@ export function aoeImmune(
     kind: 'barbarians' | 'arrows',
     card: Card | undefined,
 ): boolean {
-    if (g.equip.armor?.name === EquipmentCardName.VINE) return true
+    if (aiHasArmor(state, g, EquipmentCardName.VINE)) return true
     if (kind === 'barbarians' && hasSkill(g, 'zhurong_juxiang')) return true
     if (card && isBlackCard(card) && hasWeimu(g)) return true
     if ((hasSkill(g, 'chengong_zhichi') || hasSkill(g, 'chengong_jie_zhichi'))
@@ -724,14 +731,15 @@ export function wineSlashFace(
 }
 
 /** 一次【杀】命中时，除掉血外还会带走的牌数（含技能带来的期望牌差） */
-function slashExtraLoss(attacker: GeneralView | undefined, target: GeneralView): number {
+function slashExtraLoss(state: GameState, attacker: GeneralView | undefined, target: GeneralView): number {
     if (!attacker) return 0
-    const weapon = attacker.equip.weapon?.name
+    // 同裳共享：攻击者可能借伙伴的寒冰剑 / 麒麟弓
+    const weapon = aiWeaponName(state, attacker)
     // 寒冰剑：弃 2 张牌且不造伤
     if (weapon === EquipmentCardName.ICE_SWORD) {
         return Math.min(2, target.hand.length + Object.values(target.equip).filter(Boolean).length)
     }
-    // 麒麟弓：拆坐骑
+    // 麒麟弓：拆坐骑（只能拆目标装备区里真实存在的坐骑，不拆同裳借来的）
     if (weapon === EquipmentCardName.KYLIN_BOW) {
         return (target.equip.plus_horse ? 1 : 0) + (target.equip.minus_horse ? 1 : 0)
     }
@@ -758,7 +766,7 @@ export function dodgeHoldValue(
     const attacker = attackerIndex >= 0 ? state.generals[attackerIndex] : undefined
     const current = slashDamageBonus(state, attacker, target, 'current')
     const currentDamage = 1 + current.amount
-    const extraCards = slashExtraLoss(attacker, target)
+    const extraCards = slashExtraLoss(state, attacker, target)
     const extraLoss = extraCards > 0
 
     // 之后那一刀：先确认对手**真的能**再打出一刀，再谈那一刀有多痛
@@ -768,7 +776,7 @@ export function dodgeHoldValue(
     let crossbowSignal = false
     if (attacker) {
         const guess = guessHand(state, playerId, attackerIndex)
-        const crossbow = attacker.equip.weapon?.name === EquipmentCardName.CROSSBOW
+        const crossbow = aiHasWeapon(state, attacker, EquipmentCardName.CROSSBOW)
         // 一回合一张杀是常态；要再出第二刀得有硬证据：诸葛连弩、咆哮，或明牌的【酒】
         const multiSlash = crossbow || hasSkill(attacker, 'zhangfei_paoxiao')
         const knownWine = guess.known.some((c) => c.name === BasicCardName.WINE)
@@ -786,8 +794,10 @@ export function dodgeHoldValue(
 
         // 本回合刚亮出的【诸葛连弩】是“后面还有连杀/酒杀”的信号：只要对方手牌还没被看穿
         // （或明牌里确实还有【杀】/【酒】），就按可能留有一刀来处理；知道只剩当前这一张杀时照常出闪。
-        const justEquippedCrossbow = crossbow && attacker.weaponEquipTurn !== undefined
-            && attacker.weaponEquipTurn === (state.turnSerial ?? 0)
+        // 刚亮出的连弩（自己的或同裳借伙伴的）都是“后面还有连杀/酒杀”的信号
+        const crossbowHolder = aiWeaponHolder(state, attacker)
+        const justEquippedCrossbow = crossbow && crossbowHolder?.weaponEquipTurn !== undefined
+            && crossbowHolder.weaponEquipTurn === (state.turnSerial ?? 0)
         const knowsNoFollowUp = guess.unknown === 0
             && !guess.known.some((c) => isSlashCard(c) || c.name === BasicCardName.WINE)
         crossbowSignal = justEquippedCrossbow && spare && !knowsNoFollowUp

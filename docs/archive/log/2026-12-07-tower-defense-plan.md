@@ -1,6 +1,6 @@
 # 塔防模式开发计划
 
-规则以 [mode-roguelike-tower-defense.md](../design/mode-roguelike-tower-defense.md) 为准，本文件只排开发顺序、落点与验收口径。
+规则以 [mode-roguelike-tower-defense.md](../../design/mode-roguelike-tower-defense.md) 为准，本文件只排开发顺序、落点与验收口径。
 
 ## 0. 前置阻塞
 

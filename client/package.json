@@ -14,6 +14,8 @@
         "check:plan": "node scripts/check-plan.mjs",
         "typecheck": "tsc --noEmit",
         "where": "node scripts/where.mjs",
+        "version:check": "node scripts/version.mjs check",
+        "version:bump": "node scripts/version.mjs bump",
         "check:skill-text": "node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts",
         "tags:gen": "node scripts/gen-general-tags.mjs",
         "handbook:gen": "node scripts/gen-general-handbook.mjs",

@@ -20,6 +20,7 @@ import { anranCardBlocked, checkTuntian, clearCentralMark, clearEquipSlot, clear
 import { shushangCandidates } from './rogue-skills'
 import { runDyingDeathInterceptHooks } from './dying-hooks'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou } from './damage'
+import { drawAfterLoss } from './shangshi-timing'
 import { triggerQingjian } from './xiahoudun-skills'
 import { handleDodgeSucceeded } from './dodge-response'
 import { pushPindianInitiatorPick } from './pindian'
@@ -251,7 +252,7 @@ export function handleConfirmDecline(
             // 放弃寒冰剑才结算伤害，必须按当前局面重算：询问里的 killDamage 只是占位
             // （发动时伤害被完全防止），酒 / 忠义 / 古锭刀 / 烈弓等加成都在 calcKillDamage 里。
             const killDamage = calcKillDamage(state, targetGeneral, iceTarget, isCtx.attackCard);
-            dealDamage(state, targetGeneral, iceTarget, killDamage, isCtx.attackCard?.id, slashDamageOpts(targetGeneral, isCtx.attackCard));
+            dealDamage(state, targetGeneral, iceTarget, killDamage, isCtx.attackCard?.id, slashDamageOpts(targetGeneral, isCtx.attackCard, false, state));
         }
     }
     if (ctx.skillId === "equip_kylin_bow" || ctx.skillId === "equip_kylin_bow_auto") {
@@ -260,7 +261,7 @@ export function handleConfirmDecline(
         if (kbTarget?.alive) {
             // 放弃麒麟弓也照常造成伤害；询问里的 killDamage 只是预览，结算时按当前局面重算
             const killDamage = calcKillDamage(state, targetGeneral, kbTarget, kbCtx.attackCard);
-            dealDamage(state, targetGeneral, kbTarget, killDamage, kbCtx.attackCard?.id, slashDamageOpts(targetGeneral, kbCtx.attackCard));
+            dealDamage(state, targetGeneral, kbTarget, killDamage, kbCtx.attackCard?.id, slashDamageOpts(targetGeneral, kbCtx.attackCard, false, state));
         }
     }
     if (ctx.skillId === "xuchu_jie_luoyi") {
@@ -496,12 +497,14 @@ export function respondTrickTargetCardPick(
     const autoSlot = slotOrder.find((s) => !!pickTarget.equip[s]
         && !(s === 'armor' && armorCancel) && !xiahuiBlocksPick(pickTarget.equip[s]))
     const rawAction = data.action as string | undefined
+    // 判定区的牌不属于该角色：文本写「弃置/获得其一张牌」的技能置 noJudge，不能拿判定区顶替
+    const judgePickable = ctx.noJudge !== true
     // 动作名合法还不够，该区域必须真的有牌可拿。只校验名字时，
     // AI 发出 hand（目标已空手）会落到下面的「目标没有手牌」错误分支，
     // 绕过这里的兜底；队列停在原地 → 放弃也非法 → 整次拆/顺被强制跳过。
     const actionHasCards = (a: string | undefined): boolean => {
         if (a === 'hand') return handPickable.length > 0
-        if (a === 'judge') return pickTarget.judgeZone.length > 0
+        if (a === 'judge') return judgePickable && pickTarget.judgeZone.length > 0
         return slotOrder.some((s) => s === a && !!pickTarget.equip[s]
             && !(s === 'armor' && armorCancel) && !xiahuiBlocksPick(pickTarget.equip[s]))
     }
@@ -510,13 +513,13 @@ export function respondTrickTargetCardPick(
         : actionHasCards(rawAction)
             ? rawAction as string
             : handPickable.length > 0 ? 'hand'
-                : autoSlot ?? (pickTarget.judgeZone.length > 0 ? 'judge' : '')
+                : autoSlot ?? (judgePickable && pickTarget.judgeZone.length > 0 ? 'judge' : '')
     const hasAnyCard = ctx.onlyHand === true
         ? handPickable.length > 0
         : handPickable.length > 0
             || Object.entries(pickTarget.equip).some(([slot, card]) => !!card
                 && !(slot === 'armor' && armorCancel) && !xiahuiBlocksPick(card))
-            || pickTarget.judgeZone.length > 0
+            || (judgePickable && pickTarget.judgeZone.length > 0)
     if (!hasAnyCard) {
         state.pendingResponseQueue.shift()
         return
@@ -687,7 +690,7 @@ export function respondTrickTargetCardPick(
                 addLog(state, `【${getGeneralName(jcUser)}】【鞬出】弃到非基本牌，【${targetName}】不能出【闪】`)
                 const killDmg = calcKillDamage(state, jcUser, pickTarget)
                 dealDamage(state, jcUser, pickTarget, killDmg, ctx.attackCardId,
-                    slashDamageOpts(jcUser, ctx.attackCard))
+                    slashDamageOpts(jcUser, ctx.attackCard, false, state))
             } else {
                 const slashId = ctx.attackCardId as string | undefined
                 const slashIdx = slashId ? state.discard.findIndex(c => c.id === slashId) : -1
@@ -705,9 +708,12 @@ export function respondTrickTargetCardPick(
         const qzUser = state.generals[ctx.wangji_qizhi_userIndex as number]
         if (qzUser) {
             qzUser.qizhiCount = (qzUser.qizhiCount ?? 0) + 1
-            const drawn = drawCards(state, 1)
-            pickTarget.hand.push(...drawn)
-            addLog(state, `【${getGeneralName(pickTarget)}】因【奇制】摸 ${drawn.length} 张牌`)
+            const qizhiLog = `【${getGeneralName(pickTarget)}】因【奇制】摸 {n} 张牌`
+            if (!drawAfterLoss(state, pickTarget, 1, { mode: 'raw', log: qizhiLog })) {
+                const drawn = drawCards(state, 1)
+                pickTarget.hand.push(...drawn)
+                addLog(state, `【${getGeneralName(pickTarget)}】因【奇制】摸 ${drawn.length} 张牌`)
+            }
         }
     }
     // 说盟（孙乾）：对方拆完牌后回到发起询问的那个阶段结束流程
@@ -1419,7 +1425,8 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
         }
         case 'steal': {
             if (target && target.alive) {
-                const totalCards = target.hand.length +
+                // 顺手牵羊是「获得其区域内的一张牌」：区域含判定区
+                const totalCards = target.hand.length + target.judgeZone.length +
                     Object.values(target.equip).filter(e => e != null).length
                 if (totalCards > 0) {
                     state.pendingResponseQueue.unshift({

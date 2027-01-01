@@ -203,6 +203,7 @@ registerDamageAftershock('afterDamageAliveAsk', 50, ({ state, target }) => {
             options: [
                 { action: 'flip', label: '翻面' },
                 { action: 'armor', label: '获得1点“护甲”' },
+                { action: 'decline', label: '不发动' },
             ],
         },
     })

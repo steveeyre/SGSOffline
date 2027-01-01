@@ -3,7 +3,7 @@ schema: 3
 id: pang_yu
 name: 庞淯
 status: auto-draft
-sourceHash: 9fcc065e1d010f183dd667e41c5ee142061bc4d268d6159711e683d328d66060
+sourceHash: 3e0654461888833a24bcb3ee193df4e08dd51b59e4c5db7454de8e5eeebcbc92
 ---
 
 # 庞淯（pang_yu）
@@ -16,7 +16,7 @@ sourceHash: 9fcc065e1d010f183dd667e41c5ee142061bc4d268d6159711e683d328d66060
 - 审校优先级：6
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`9fcc065e1d01`
+- 本文件源哈希：`3e0654461888`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

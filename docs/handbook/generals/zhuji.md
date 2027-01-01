@@ -3,7 +3,7 @@ schema: 3
 id: zhuji
 name: 朱绩
 status: auto-draft
-sourceHash: e243dc247b5a6450a753230e9f5dd4f3e36aa6bed95853b991e6829cafc33918
+sourceHash: 133098f103a1597735f891e18ca5a11b1e10a9c51680fe0d241abe8d5155e3b3
 guideCovers: ["使用时机·竭逐","转化优先级·竭逐","卖血安全线·还施"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·竭逐","转化优先级·竭逐","卖血安全线�
 - 审校优先级：12（长文本技能：竭逐；长文本技能：还施）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`e243dc247b5a`
+- 本文件源哈希：`133098f103a1`
 - 同族其他技能组（技能组不同，不合并）：[SP朱绩（zhuji_sp）](../generals/zhuji_sp.md)
 
 - 体力/性别/势力：4 / male / wu

@@ -2,6 +2,7 @@ import type { DockCtx } from '../context'
 import { Card, ResponseType } from 'sgsoffline-shared'
 import { GENERAL_NAMES } from '../../display-parts'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
 import { WatchHandGroup } from '../watch-hand-panel'
 const EQUIP_SLOT_LABEL: Record<'weapon' | 'armor' | 'plus_horse' | 'minus_horse', string> = {
@@ -149,7 +150,7 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
                 dock.setSelectedEquipSlots([])
             }}>确认</button>
         {/* 刺【杀】的弃牌、放逐的「弃X张」是牌面写死的代价（不是「可以」），没有放弃分支 */}
-        {pctx?.skillId !== 'stab_discard' && !pctx?.mandatory && (
+        {pctx?.skillId !== 'stab_discard' && contextCanDecline(pctx) && (
             <button className="btn"
                 onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
         )}

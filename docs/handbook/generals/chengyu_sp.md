@@ -3,7 +3,7 @@ schema: 3
 id: chengyu_sp
 name: SP程昱
 status: auto-draft
-sourceHash: 8382e6de1ba670572ebed16e29d91c5b784062dc9394cdb43b9b9544fc278f36
+sourceHash: 02462c967b40cfab74c034ba2d1c432fa43a13e52f771c31d1446d75045153ce
 guideCovers: ["卖血安全线·贲育","补牌分配·贲育"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·贲育","补牌分配·贲育"]
 - 审校优先级：9（变体（SP）；长文本技能：贲育）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`8382e6de1ba6`
+- 本文件源哈希：`02462c967b40`
 - 同族其他技能组（技能组不同，不合并）：[程昱（chengyu）](../generals/chengyu.md)
 
 - 体力/性别/势力：3 / male / wei

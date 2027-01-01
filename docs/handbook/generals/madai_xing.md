@@ -3,7 +3,7 @@ schema: 3
 id: madai_xing
 name: 星马岱
 status: auto-draft
-sourceHash: 6a4550bb75bf4d3755c238fd507d7a05d20cb35f1aa01e2196a9d82633206905
+sourceHash: 45a40e2099b1160f11e6093254f0b867a2a60573e70842dfdc82a435db97f9cb
 guideCovers: ["卖血安全线·隐锋","补牌分配·陇骁","使用时机·决仇","发动时机·决仇"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·隐锋","补牌分配·陇骁","使用时机·�
 - 审校优先级：10
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`6a4550bb75bf`
+- 本文件源哈希：`45a40e2099b1`
 
 - 体力/性别/势力：4 / male / shu
 - 将池：`brawl`

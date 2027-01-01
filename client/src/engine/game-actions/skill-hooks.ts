@@ -709,6 +709,7 @@ export function triggerMumu(state: GameState, general: GeneralInstance): void {
     if (hasEquipOnField) options.push({ action: 'discard', label: '弃置场上的一张装备牌' })
     if (hasArmor) options.push({ action: 'gainArmor', label: '获得场上的一张防具牌（本阶段不能使用或打出【杀】）' })
     if (options.length === 0) return
+    options.push({ action: 'decline', label: '不发动' })
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: selfIdx,

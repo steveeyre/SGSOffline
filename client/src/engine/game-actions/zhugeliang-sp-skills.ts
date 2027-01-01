@@ -58,6 +58,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName, isBlackCard, isSlashCard } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { registerHandCardGate } from './legal-gates'
 import { getGeneralById, getGeneralName, getMatchGeneralPool, getSkillDefById } from '../generals'
 import { skillPendingCtx } from '../pending-context'
@@ -1091,7 +1092,7 @@ export function maybeDangchenExtra(
     if (x <= 0 || ti === undefined) return false
     if (!targets.some(t => indexOfGeneral(state, t) === ti)) return false
     const isSlash = isSlashCard(card)
-    const isNormalTrick = card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    const isNormalTrick = isSkillOrdinaryTrickCard(card)
     if (!isSlash && !isNormalTrick) return false
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -1438,8 +1439,7 @@ registerSkillHandler('zhaoyun_shi_zhenyi', (state, general, data) => {
         ...state.deck.map(c => ({ c, from: 'deck' as const })),
         ...getDiscardPileCards(state).map(c => ({ c, from: 'discard' as const })),
     ].filter(({ c }) => (c.category === CardCategory.BASIC
-        || (c.category === CardCategory.TRICK && c.trickType !== TrickType.DELAYED
-            && !DELAYED_TRICK_NAMES.includes(c.name))) && !usedNames.has(c.name))
+        || (isSkillOrdinaryTrickCard(c) && !DELAYED_TRICK_NAMES.includes(c.name))) && !usedNames.has(c.name))
     if (cands.length === 0) return { error: '没有牌名不同的基本牌或普通锦囊牌可获取' }
     const detached = detachCardFromHandOrEquip(state, general, cardId)
     if ('error' in detached) return detached

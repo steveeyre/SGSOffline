@@ -26,7 +26,8 @@ export function RespondTrickTargetCardPickBlock({ ctx: page }: { ctx: DockCtx })
     if (equip?.armor) faces.push({ key: 'armor', card: equip.armor, tag: '防具' })
     if (equip?.plus_horse) faces.push({ key: 'plus_horse', card: equip.plus_horse, tag: '+1马' })
     if (equip?.minus_horse) faces.push({ key: 'minus_horse', card: equip.minus_horse, tag: '-1马' })
-    for (const jc of pickTarget?.judgeZone ?? []) {
+    // 判定区的牌不属于该角色：文本写「其一张牌」的技能（noJudge）不能选判定区
+    for (const jc of ctx.noJudge === true ? [] : (pickTarget?.judgeZone ?? [])) {
         faces.push({ key: `judge-${jc.id}`, card: jc, tag: `判定区·${judgeLabel(jc.name)}` })
     }
     return (

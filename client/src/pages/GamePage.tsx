@@ -414,6 +414,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             .filter((s) => !(activeGeneral.lostSkills ?? []).includes(s.id))
             // 主帅技只有主帅位能发动（激将），边锋位不给按钮
             .filter((s) => !(s.commanderOnly && activeGeneral.seatRole !== SeatRole.COMMANDER && activeGeneral.seatRole !== SeatRole.FOUR_LORD))
+            // 笔心（张芝）：洗墨③之后才变成「任意需要使用基本牌时」可主动发动
+            .filter((s) => s.id !== 'zhangzhi_bixin' || (activeGeneral.bixinStage ?? 0) >= 3)
         : []
     const isActionPhase = turnPhase === TurnPhase.ACTION
     const isDiscardPhase = turnPhase === TurnPhase.DISCARD

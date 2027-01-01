@@ -3,7 +3,7 @@ schema: 3
 id: zhangbao
 name: 张宝
 status: auto-draft
-sourceHash: 1ab4e2c6237a6cdb4cbf5392272ef444f0626fb23e3e5542303f5546339cfd8d
+sourceHash: b8bd78ca6eb91ee49bc3f546d7b372d17728a97f8dfeaad64ce333d1cfd45a4b
 ---
 
 # 张宝（zhangbao）
@@ -16,7 +16,7 @@ sourceHash: 1ab4e2c6237a6cdb4cbf5392272ef444f0626fb23e3e5542303f5546339cfd8d
 - 审校优先级：10（长文本技能：授符）
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`1ab4e2c6237a`
+- 本文件源哈希：`b8bd78ca6eb9`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

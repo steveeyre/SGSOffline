@@ -3,7 +3,7 @@ schema: 3
 id: wenyang_sp
 name: SP文鸯
 status: auto-draft
-sourceHash: 3aa169533a24516584428e6737787fb743436def1fc3e3f8229a4928f5e51443
+sourceHash: 54ac8011eab4b5e36d6ef9d1503b97413463484ceb94a5fbd7d65a0ccd37c6c1
 guideCovers: ["卖血安全线·覆阵","转化优先级·覆阵"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·覆阵","转化优先级·覆阵"]
 - 审校优先级：9（变体（SP）；长文本技能：覆阵）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`3aa169533a24`
+- 本文件源哈希：`54ac8011eab4`
 - 同族其他技能组（技能组不同，不合并）：[文鸯（wenyang）](../generals/wenyang.md)
 
 - 体力/性别/势力：4 / male / wei

@@ -3,7 +3,7 @@ schema: 3
 id: zhouyu_mou
 name: 谋周瑜
 status: auto-draft
-sourceHash: 4e072bfea90a56ebef2a36a4606071b5e79d17b092deadf2527bccabc6a95c30
+sourceHash: c5100b12e42628ec3ffbdb0ed43860b7342aba8232a965df0076c0b31fa64c18
 guideCovers: ["发动时机·醉锋","代价取舍·醉锋","补牌分配·顾曲"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·醉锋","代价取舍·醉锋","补牌分配·顾�
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`4e072bfea90a`
+- 本文件源哈希：`c5100b12e426`
 - 同族其他技能组（技能组不同，不合并）：[周瑜 / 界周瑜（zhouyu）](../generals/zhouyu&zhouyu_jie.md)、[闪周瑜（zhouyu_shan）](../generals/zhouyu_shan.md)
 
 - 体力/性别/势力：4 / male / wu

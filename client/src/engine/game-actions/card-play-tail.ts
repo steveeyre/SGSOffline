@@ -6,6 +6,7 @@ import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, Pe
 import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, isSlashCard, suitSymbol, valueName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import '../card-name-length'
 import { getGeneralById, getGeneralName, skillMatches } from '../generals'
 import '../position-score'
@@ -27,7 +28,7 @@ import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import { applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasCardInHandOrEquip, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
 import './damage'
@@ -37,6 +38,7 @@ import './duel-response'
 import { maybeTriggerLeiji } from './judge'
 import './dodge-response'
 import { registerAutoExecute } from './auto-execute'
+import { drawAfterLoss } from './shangshi-timing'
 import { handleUseCardImpl, initCardUse } from './card-use'
 import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeZhujunCuipo } from './wangyun-zu-skills'
 import { maybeChendengZhouxuanOnCard, maybeWenpinShouyu } from './huanjie-skills'
@@ -883,7 +885,7 @@ export function useCaseLiyanDuliang(a: SkillUseCaseArgs): { error: string } | vo
     const dlErr = checkOncePerTurn('liyan_duliang'); if (dlErr) return dlErr
     const dlTarget = targets.find(t => t !== general)
     if (!dlTarget) return { error: '请选择一名其他角色' }
-    if (!hasCardInArea(dlTarget)) return { error: '该角色没有可获得的牌' }
+    if (!hasCardInHandOrEquip(dlTarget)) return { error: '该角色没有可获得的牌' }
     markUsed('liyan_duliang')
     const dlGained = (cardIds[0]
         ? gainCardByIdFrom(state, general, dlTarget, cardIds[0])
@@ -1145,6 +1147,8 @@ export function useCaseZhoufangDuanfa(a: SkillUseCaseArgs): { error: string } | 
         if (di >= 0) general.hand.splice(di, 1)
         enterDiscardPile(state, c)
     }
+    const dfLog = `【${name}】发动【断发】，弃置${dfCards.length}张黑色牌，摸{n}张牌`
+    if (drawAfterLoss(state, general, dfCards.length, { mode: 'general', log: dfLog })) return
     const dfDrawn = drawForGeneral(state, general, dfCards.length)
     general.hand.push(...dfDrawn)
     addLog(state, `【${name}】发动【断发】，弃置${dfCards.length}张黑色牌，摸${dfDrawn.length}张牌`)
@@ -1327,6 +1331,11 @@ export function useCaseSimayiShenZhiheng(a: SkillUseCaseArgs): { error: string }
     }
     if (!spendRenjie(state, general)) return { error: '没有“忍”标记' }
     const jlExtra = general.hand.length === 0 ? 1 : 0
+    const jlLog = `【${name}】【极略·制衡】弃置${jlDiscarded.map(c => cardFullName(c)).join('、')}，摸 {n} 张牌${jlExtra > 0 ? '（弃光了手牌，额外摸1张）' : ''}`
+    if (drawAfterLoss(state, general, jlCount + jlExtra, { mode: 'raw', log: jlLog })) {
+        markUsed('simayi_shen_zhiheng')
+        return
+    }
     const jlDrawn = drawCards(state, jlCount + jlExtra)
     general.hand.push(...jlDrawn)
     markUsed('simayi_shen_zhiheng')
@@ -1360,6 +1369,8 @@ export function useCasePangtongLianhuan(a: SkillUseCaseArgs): { error: string } 
         const lhRecastIdx = general.hand.indexOf(lhCard)
         general.hand.splice(lhRecastIdx, 1)
         enterDiscardPile(state, lhCard)
+        const lhLog = `【${name}】发动【连环】，重铸${cardFullName(lhCard)}，摸{n}张牌`
+        if (drawAfterLoss(state, general, 1, { mode: 'raw', log: lhLog })) return
         const lhRecastDrawn = drawCards(state, 1)
         general.hand.push(...lhRecastDrawn)
         addLog(state, `【${name}】发动【连环】，重铸${cardFullName(lhCard)}，摸${lhRecastDrawn.length}张牌`)
@@ -1423,6 +1434,7 @@ export function moukuiOptions(target: GeneralInstance): { action: string; label:
     if (hasCard) {
         options.push({ action: 'moukui_discard', label: `弃置【${getGeneralName(target)}】的一张牌（此【杀】被抵消时其弃你一张牌）` })
     }
+    options.push({ action: 'decline', label: '不发动' })
     return options
 }
 
@@ -1440,6 +1452,7 @@ export function moukuiJingOptions(target: GeneralInstance): { action: string; la
         options.push({ action: 'moukui_jing_discard', label: `弃置【${getGeneralName(target)}】的一张牌（此牌未造成伤害则其摸一张牌）` })
         options.push({ action: 'moukui_jing_both', label: '背水：执行两项，若此牌未造成伤害你失去1点体力' })
     }
+    options.push({ action: 'decline', label: '不发动' })
     return options
 }
 
@@ -2226,7 +2239,7 @@ export function isCardUsableAsAttack(general: GeneralInstance, card: Card): bool
         && (general.weilinColor === 'red') === (card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND)) return true
     // 无谋（神吕布）：普通锦囊牌只能当【杀】使用或打出
     if (hasSkill(general, 'lvbu_shen_wumou')
-        && card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED) return true
+        && isSkillOrdinaryTrickCard(card)) return true
     // 竭勇（界关平）：最后一张红色手牌可当【杀】使用或打出
     if (jieyongLastRed(general, card)) return true
     return false
@@ -2388,6 +2401,7 @@ export function maybeJuewei(state: GameState, owner: GeneralInstance, card: Card
             options: [
                 { action: 'recast', label: '重铸一张装备牌，结算后再次使用此牌' },
                 { action: 'void', label: '弃置一张装备牌，令此牌无效' },
+                { action: 'decline', label: '不发动' },
             ],
             lujing_zu_juewei_cardId: card.id,
             lujing_zu_juewei_targetIndices: targets.filter(t => t !== owner).map(t => indexOfGeneral(state, t)),

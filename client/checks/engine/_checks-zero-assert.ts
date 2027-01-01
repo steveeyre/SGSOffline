@@ -840,7 +840,9 @@ console.log('[急辩：拼点时摸至多三张，每摸一张点数 -1]')
     pindianStart(s, jg, opp, 'check_jibian', '急辩校验')
     const ask = (s.pendingResponseQueue as any[]).find(p => p.context?.skillId === 'jianggan_mou_jibian') as any
     check('急辩：拼点开始时询问', !!ask, queue(s))
-    check('急辩：选项为摸 1~3 张', (ask?.context?.options ?? []).length === 3, ask?.context?.options?.length)
+    check('急辩：选项为摸 1~3 张',
+        (ask?.context?.options ?? []).filter((o: any) => o.action !== 'decline').length === 3,
+        ask?.context?.options?.length)
     const handBefore = jg.hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { action: '3' } as any)
     check('急辩：摸三张', jg.hand.length === handBefore + 3, handBefore + '->' + jg.hand.length)
@@ -1378,8 +1380,9 @@ console.log('[穆穆：出牌阶段开始时弃装备 / 获得防具]')
     triggerMumu(s, hm)
     const ask = findPending(s, 'sunluyu_mumu')
     check('穆穆：出牌阶段开始时询问', !!ask, queue(s))
-    check('穆穆：两个选项（弃装备 / 获得防具）', (ask?.context?.options ?? []).length === 2,
-        ask?.context?.options?.length)
+    check('穆穆：两个选项（弃装备 / 获得防具）',
+        (ask?.context?.options ?? []).filter((o: any) => o.action !== 'decline').length === 2,
+        ask?.context?.options)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'discard' } as any)
     check('穆穆：选弃置后进入选角色',
         (s.pendingResponseQueue as any[]).some(p => p.type === ResponseType.SKILL_CHOOSE_TARGET
@@ -1403,8 +1406,9 @@ console.log('[穆穆：出牌阶段开始时弃装备 / 获得防具]')
     triggerMumu(s, hm)
     const ask4 = findPending(s, 'sunluyu_mumu')
     check('穆穆：场上只有武器、没有防具时不给「获得防具」这一项',
-        (ask4?.context?.options ?? []).length === 1
-            && (ask4?.context?.options ?? [])[0]?.action === 'discard', ask4?.context?.options)
+        (ask4?.context?.options ?? []).filter((o: any) => o.action !== 'decline').length === 1
+            && (ask4?.context?.options ?? []).find((o: any) => o.action !== 'decline')?.action === 'discard',
+        ask4?.context?.options)
 }
 {
     const s = build(['sunluyu', 'liubei', 'zhangfei'], [], 8169)
@@ -1416,7 +1420,8 @@ console.log('[穆穆：出牌阶段开始时弃装备 / 获得防具]')
         { equipSlot: EquipSlot.ARMOR })
     triggerMumu(s, hm)
     const ask3 = findPending(s, 'sunluyu_mumu')
-    check('穆穆：只有一件防具时两项都成立（防具本身也是装备牌）', (ask3?.context?.options ?? []).length === 2,
+    check('穆穆：只有一件防具时两项都成立（防具本身也是装备牌）',
+        (ask3?.context?.options ?? []).filter((o: any) => o.action !== 'decline').length === 2,
         ask3?.context?.options)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'gainArmor' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 2 } as any)

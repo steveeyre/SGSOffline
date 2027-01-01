@@ -3,7 +3,7 @@ schema: 3
 id: duanwei
 name: 段煨
 status: auto-draft
-sourceHash: 4fdd971439e94279988b3e306c91b336d9ad94c913316cea0d31edc360ce0836
+sourceHash: 95011bd556048df7e8778d497d1fd2904117f61087b9819121c31cfd3fa7d52e
 ---
 
 # 段煨（duanwei）
@@ -16,7 +16,7 @@ sourceHash: 4fdd971439e94279988b3e306c91b336d9ad94c913316cea0d31edc360ce0836
 - 审校优先级：2
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`4fdd971439e9`
+- 本文件源哈希：`95011bd55604`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

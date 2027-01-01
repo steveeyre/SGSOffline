@@ -29,7 +29,7 @@ import { askCaofangJingjuResponsePick } from './caofang-jingju-response'
 import { huangzhongXingShidiBlocksResponse } from './xing-dongyun-huangzhong-zhangrang-skills'
 import { tryYangzhiWanyiDodge } from './liuling-yuanhuan-fuqian-yangzhi-skills'
 import { consumeYingyingRecastCard, yingyingRecastCardUsable } from './wangbi-skills'
-import { effectiveArmorOf, noteTongshangArmorEffect } from './tongshang-utils'
+import { effectiveArmorOf, noteTongshangArmorEffect, noteTongshangSharedEffect, weaponEffectOf } from './tongshang-utils'
 import { applyYingyingDodge } from './zhangni-skills'
 
 /** 闪响应用到的 index.ts 私有函数 */
@@ -48,7 +48,7 @@ export interface DodgeResponseDeps {
     noteSlashTargetResolved: (state: GameState, card: Card | undefined) => void
     /** 刺【杀】没被抵消时的结算（无手牌可弃 / 弃牌失败共用一份） */
     applyStabSlashHit: (state: GameState, target: GeneralInstance, attackerIdx: number | undefined, card: Card | undefined) => void
-    slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean) => any
+    slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean, state?: GameState) => any
     startXiaofanResponse: (state: GameState, general: GeneralInstance, pending: PendingResponse, kind: 'dodge' | 'slash' | 'peach') => { error: string } | void
     triggerChongzhen: (state: GameState, owner: GeneralInstance, card: Card, opponentIndex: number) => void
 }
@@ -76,7 +76,7 @@ export function dodgeDeclineWeight(
     const attackerIndex = ctx.attackerGeneralIndex ?? -1
     const attacker = attackerIndex >= 0 ? state.generals[attackerIndex] : null
     const multiSlash = !!attacker && (
-        attacker.equip.weapon?.name === EquipmentCardName.CROSSBOW
+        !!weaponEffectOf(state, attacker, EquipmentCardName.CROSSBOW)
         || hasSkill(attacker, 'zhangfei_paoxiao')
         || hasSkill(attacker, 'zhangfei_mou_paoxiao'))
     if (multiSlash && target.hp >= 2) return 0.35
@@ -490,7 +490,7 @@ export function handleDodgeResponse(
         // 无前（神吕布）：该角色的防具牌失效
         if (armorDisabledByWuqian(state, targetGeneral)) return { error: '【无前】：防具牌失效，无法使用八卦阵' }
         // 青釭剑无视防具
-        if (attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD) return { error: '青釭剑无视防具，无法使用八卦阵' }
+        if (weaponEffectOf(state, attacker, EquipmentCardName.QINGGANG_SWORD)) return { error: '青釭剑无视防具，无法使用八卦阵' }
         // 陷阵（界高顺）：拼点赢后对其使用牌无视防具
         if (xianzhenIgnoresArmor(state, attacker, targetGeneral)) {
             return { error: '【陷阵】无视防具，无法使用八卦阵' }
@@ -638,7 +638,8 @@ function maybeKylinBowAfterDamage(
 ): void {
     if (state.weaponEnhance !== true) return
     if (!attacker?.alive) return
-    if (attacker.equip.weapon?.name !== EquipmentCardName.KYLIN_BOW) return
+    const kbWeapon = weaponEffectOf(state, attacker, EquipmentCardName.KYLIN_BOW)
+    if (!kbWeapon) return
     // 伤害被防止（藤甲 / 智迟等）时没有「造成伤害后」
     if (target.hp >= hpBefore) return
     if (!target.alive) return
@@ -653,6 +654,7 @@ function maybeKylinBowAfterDamage(
             return attacker.hand.some((c) => c.suit === equipCard.suit)
         })
     if (slots.length === 0) return
+    noteTongshangSharedEffect(state, attacker, kbWeapon.shared)
     state.pendingResponseQueue.push({
         type: ResponseType.EQUIP_KYLIN_BOW_CHOICE,
         targetGeneralIndex: state.generals.indexOf(attacker),
@@ -710,12 +712,13 @@ function handleDodgeFailed(
     }
 
     // 寒冰剑：弃目标2牌不造伤
-    if (attacker?.equip.weapon?.name === EquipmentCardName.ICE_SWORD
-        && !skillUseBlocked(state, attacker, 'weapon:ice_sword')) {
+    const iceWeapon = attacker ? weaponEffectOf(state, attacker, EquipmentCardName.ICE_SWORD) : undefined
+    if (iceWeapon && attacker && !skillUseBlocked(state, attacker, 'weapon:ice_sword')) {
         const targetTotalCards = targetGeneral.hand.length +
             Object.values(targetGeneral.equip).filter(e => e != null).length
         if (targetTotalCards > 0) {
             consumeSkillUse(state, attacker, 'weapon:ice_sword')
+            noteTongshangSharedEffect(state, attacker, iceWeapon.shared)
             state.pendingResponseQueue.shift()
             // 只做预览：放弃寒冰剑时的真实伤害在结算时重算，避免消耗一次性加成
             const killDamage = deps.calcKillDamage(state, attacker, targetGeneral, ctx.attackCard, true)
@@ -737,13 +740,14 @@ function handleDodgeFailed(
 
     // 麒麟弓：标准版在命中前弃目标坐骑；加强版改为「造成伤害后弃1张手牌、拆其同花色装备」，
     // 由 maybeKylinBowAfterDamage 在伤害结算之后询问，这里不再询问（见该函数）
-    if (state.weaponEnhance !== true
-        && attacker?.equip.weapon?.name === EquipmentCardName.KYLIN_BOW
+    const kbStd = attacker ? weaponEffectOf(state, attacker, EquipmentCardName.KYLIN_BOW) : undefined
+    if (state.weaponEnhance !== true && kbStd && attacker
         && !skillUseBlocked(state, attacker, 'weapon:kylin_bow')) {
         const hasPlus = !!targetGeneral.equip.plus_horse
         const hasMinus = !!targetGeneral.equip.minus_horse
         if (hasPlus || hasMinus) {
             consumeSkillUse(state, attacker, 'weapon:kylin_bow')
+            noteTongshangSharedEffect(state, attacker, kbStd.shared)
             state.pendingResponseQueue.shift()
             // 只做预览：真正伤害在弃马 / 放弃后结算时重算，避免询问期就消耗一次性加成
             const killDamage = deps.calcKillDamage(state, attacker, targetGeneral, ctx.attackCard, true)
@@ -789,7 +793,7 @@ function handleDodgeFailed(
     state.pendingResponseQueue.shift()
     // 忠勇：先入队，随后 dealDamage 的濒死/伤害技能会排在它前面
     deps.maybeZhongyong(state, ctx.attackerGeneralIndex, state.generals.indexOf(targetGeneral), ctx)
-    dealDamage(state, attacker, targetGeneral, killDamage, ctx.attackCard?.id, deps.slashDamageOpts(attacker, ctx.attackCard, state.weaponEnhance === true))
+    dealDamage(state, attacker, targetGeneral, killDamage, ctx.attackCard?.id, deps.slashDamageOpts(attacker, ctx.attackCard, state.weaponEnhance === true, state))
     // 麒麟弓（加强）：造成伤害后，可弃1张手牌拆其同花色装备
     maybeKylinBowAfterDamage(state, attacker, targetGeneral, ctx.attackCard, mingceHpBefore)
     // 明策②（界陈宫）：此【杀】造成伤害后，陈宫与使用者各摸一张

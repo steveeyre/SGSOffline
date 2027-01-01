@@ -3,7 +3,7 @@ schema: 3
 id: zhuzhi_jie
 name: 界朱治
 status: auto-draft
-sourceHash: dec0517ab1013ca0e9f11f38764348b570f6f24bb2c419142b376bab7af995da
+sourceHash: 24410ad0119e35e08cfef2d7e8203b99fc993a6e63d4430e179e6d799462046a
 guideCovers: ["发动时机·安国","补牌分配·安国"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·安国","补牌分配·安国"]
 - 审校优先级：9（变体（界）；长文本技能：安国）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`dec0517ab101`
+- 本文件源哈希：`24410ad0119e`
 - 同族其他技能组（技能组不同，不合并）：[SP朱治（zhuzhi_sp）](../generals/zhuzhi_sp.md)
 
 - 体力/性别/势力：4 / male / wu

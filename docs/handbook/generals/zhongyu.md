@@ -3,7 +3,7 @@ schema: 3
 id: zhongyu
 name: 钟毓
 status: auto-draft
-sourceHash: 63d588003c4f1720a4d83ab70644aedc3e0c71175e65624d25e91f362ed52627
+sourceHash: 88720e5cd94969809a1b0b60aaa3027f53fcd8bb591eb351c979d681c14e24ae
 guideCovers: ["补牌分配·智对","发动时机·捷思","代价取舍·捷思"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·智对","发动时机·捷思","代价取舍·捷�
 - 审校优先级：9（无检查引用：捷思）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`63d588003c4f`
+- 本文件源哈希：`88720e5cd949`
 - 同族其他技能组（技能组不同，不合并）：[族钟毓（zhongyu_zu）](../generals/zhongyu_zu.md)
 
 - 体力/性别/势力：3 / male / wei

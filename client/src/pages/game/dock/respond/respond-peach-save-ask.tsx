@@ -154,6 +154,24 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
                 攒和（整手交换手牌，满三次视为使用桃）
             </button>
         )}
+        {!!responder && generalIdHasSkill(responder.generalId, 'zhangzhi_bixin')
+            && (responder.bixinStage ?? 0) >= 3 && (() => {
+                const bxCounts = responder.bixinDeclaredCounts ?? {}
+                const bxCats: Array<[string, string]> = [['basic', '基本牌'], ['trick', '锦囊牌'], ['equipment', '装备牌']]
+                const bxOpen = bxCats.filter(([key]) => (bxCounts[key] ?? 0) < 3)
+                if (bxOpen.length === 0) return null
+                return (
+                    <>
+                        {bxOpen.map(([key, label]) => (
+                            <button key={`bixin-${key}`} className="btn btn-skill"
+                                {...hintProps(dock, `笔心：声明${label}并摸1张，把该类别手牌当【桃】使用`)}
+                                onClick={() => dock.handleRespond(undefined, { action: 'bixin', bixinCategory: key } as never)}>
+                                笔心（{label}当桃）
+                            </button>
+                        ))}
+                    </>
+                )
+            })()}
         {!!responder && generalIdHasSkill(responder.generalId, 'zhaoyun_shen_longhun') && (() => {
                 const hand = responder.hand ?? []
                 const sel = dock.selectedCardIds

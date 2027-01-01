@@ -3,7 +3,7 @@ schema: 3
 id: dengai
 name: 界邓艾
 status: auto-draft
-sourceHash: 1a3d01cf19e8c2a44b8454c243cc7777d7a1bfe95332a1719099cd9ddddefe0f
+sourceHash: 870b315547037687e3c72c7358bb57bc9cdd0b0b8a44faccfe9edafd12a94f27
 guideCovers: ["代价取舍·屯田"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·屯田"]
 - 审校优先级：12（变体（界）；无检查引用：凿险）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：11 条操作逻辑
-- 本文件源哈希：`1a3d01cf19e8`
+- 本文件源哈希：`870b31554703`
 - 同族其他技能组（技能组不同，不合并）：[闪邓艾（dengai_shan）](../generals/dengai_shan.md)、[SP邓艾（dengai_sp）](../generals/dengai_sp.md)
 
 - 体力/性别/势力：4 / male / wei

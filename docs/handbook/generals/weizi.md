@@ -3,7 +3,7 @@ schema: 3
 id: weizi
 name: 卫兹
 status: auto-draft
-sourceHash: 705346e3647ac5331e4a24f254531fa4e289d9a39a07b658d4fc855528c2e7e8
+sourceHash: c710d9cf8560f4234b8010e3956e5edf104ce0dc78ebea1a10f5daad59c2f46a
 guideCovers: ["给牌目标·援资","发动时机·援资","卖血安全线·烈节","代价取舍·烈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·援资","发动时机·援资","卖血安全线·�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`705346e3647a`
+- 本文件源哈希：`c710d9cf8560`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

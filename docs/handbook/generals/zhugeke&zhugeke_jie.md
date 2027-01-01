@@ -3,7 +3,7 @@ schema: 3
 id: zhugeke
 name: 诸葛恪 / 界诸葛恪
 status: auto-draft
-sourceHash: 73b29b204e7fc6b3cf589f6f4b468b04eb548f78b17923907eaadfccfb8b4f1c
+sourceHash: 3ae367b6edbe5ceac2bd6d7c40803e873674735651d009072df0ac07409f44b8
 guideCovers: ["形态差异","补牌分配·傲才","卖血安全线·黩武","发动时机·黩武"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","补牌分配·傲才","卖血安全线·黩武","�
 - 审校优先级：9（变体（界）；长文本技能：黩武）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：13 条操作逻辑
-- 本文件源哈希：`73b29b204e7f`
+- 本文件源哈希：`3ae367b6edbe`
 
 ### 成员一览
 

@@ -3,7 +3,7 @@ schema: 3
 id: zhangzhaozhanghong_jie
 name: 界张昭张纮
 status: auto-draft
-sourceHash: fd2bd95e52c43432a4c24379a74059ad4742ed605bbb1c0e42e380035972dfa9
+sourceHash: 013fe108f32fa24749dafefa3eba05f2c770c1100f839563f8dc0ef4cb394647
 guideCovers: ["发动时机·直谏","补牌分配·直谏","给牌目标·固政","使用时机·固政"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·直谏","补牌分配·直谏","给牌目标·固�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`fd2bd95e52c4`
+- 本文件源哈希：`013fe108f32f`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`

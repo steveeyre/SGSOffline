@@ -3,7 +3,7 @@ schema: 3
 id: caoren
 name: 曹仁
 status: auto-draft
-sourceHash: 8bacb7f9b90f976b6826aaa3b45910414b105a8f35564a86bf18c41655dd36db
+sourceHash: edea00591c5e7612aabdfa169a3bd7f7b66eaa02c999e1a416630e885c3225b5
 guideCovers: ["发动时机·佯北","代价取舍·佯北","卖血安全线·阴锋","使用时机·阴锋"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·佯北","代价取舍·佯北","卖血安全线·�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`8bacb7f9b90f`
+- 本文件源哈希：`edea00591c5e`
 - 同族其他技能组（技能组不同，不合并）：[SP曹仁（caoren_sp）](../generals/caoren_sp.md)、[谋曹仁（caoren_mou）](../generals/caoren_mou.md)
 
 - 体力/性别/势力：4 / male / wei

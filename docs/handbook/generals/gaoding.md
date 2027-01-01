@@ -3,7 +3,7 @@ schema: 3
 id: gaoding
 name: 高定
 status: auto-draft
-sourceHash: aa986495f76f01d7f3a8f0eab713f8fbd2f36c152f70c25f5e3ec76f54d3a365
+sourceHash: 7ab02698a925a59428b4cedb9ceba5d272a8282d8f2ecaa03d33cac2990e1859
 ---
 
 # 高定（gaoding）
@@ -16,7 +16,7 @@ sourceHash: aa986495f76f01d7f3a8f0eab713f8fbd2f36c152f70c25f5e3ec76f54d3a365
 - 审校优先级：6
 - 需作者确认：4 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`aa986495f76f`
+- 本文件源哈希：`7ab02698a925`
 
 - 体力/性别/势力：4 / male / qun
 - 将池：`brawl`

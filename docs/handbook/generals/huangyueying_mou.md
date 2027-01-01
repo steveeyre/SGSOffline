@@ -3,7 +3,7 @@ schema: 3
 id: huangyueying_mou
 name: 谋黄月英
 status: auto-draft
-sourceHash: 050190069d03451973eb9ac032c4545675da227de60a35c0464e3989f5f6cc64
+sourceHash: d3c4d3f2d519cecb95803c6b7373195f0277f03c240e8d127ab290d75ca8d4cd
 guideCovers: ["卖血安全线·理贤"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·理贤"]
 - 审校优先级：11（变体（谋）；长文本技能：并才）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`050190069d03`
+- 本文件源哈希：`d3c4d3f2d519`
 - 同族其他技能组（技能组不同，不合并）：[黄月英 / 界黄月英（huangyueying）](../generals/huangyueying&huangyueying_jie.md)
 
 - 体力/性别/势力：3 / female / shu

@@ -79,7 +79,7 @@ export function maybeXiaanEnd(state: GameState, general: GeneralInstance): void 
             skillId: XIAAN,
             skillName: '狷狭',
             description: '选择一名其他角色，视为依次使用至多三张牌名各不相同的仅指定唯一目标的普通锦囊牌',
-            options: [{ action: 'xiaan', label: '选择一名其他角色并开始视为使用普通锦囊' }],
+            options: [{ action: 'xiaan', label: '选择一名其他角色并开始视为使用普通锦囊' }, { action: 'decline', label: '不发动' }],
             yangyi_xiaan_cands: cands,
         },
     })
@@ -206,7 +206,7 @@ export function maybeXiaanDebtEnd(state: GameState, general: GeneralInstance): v
             skillId: `${XIAAN}_slash`,
             skillName: '狷狭',
             description: `你可以视为对【${getGeneralName(owner)}】使用${debt}张【杀】`,
-            options: [{ action: 'xiaan_slash', label: `视为对【${getGeneralName(owner)}】使用${debt}张【杀】` }],
+            options: [{ action: 'xiaan_slash', label: `视为对【${getGeneralName(owner)}】使用${debt}张【杀】` }, { action: 'decline', label: '不发动' }],
             yangyi_xiaan_slashCount: debt,
             yangyi_xiaan_ownerIndex: ownerIdx,
         },
@@ -306,7 +306,7 @@ function queueDingcuo(state: GameState, general: GeneralInstance): void {
             skillId: DINGCUO,
             skillName: '定措',
             description: '摸两张牌，然后若这两张牌颜色不同，弃置一张手牌',
-            options: [{ action: 'dingcuo', label: '摸两张牌（颜色不同再弃一张手牌）' }],
+            options: [{ action: 'dingcuo', label: '摸两张牌（颜色不同再弃一张手牌）' }, { action: 'decline', label: '不发动' }],
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【定措】`)

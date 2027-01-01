@@ -3,7 +3,7 @@ schema: 3
 id: xunyu_sp
 name: SP荀彧
 status: auto-draft
-sourceHash: dd4b19a0c21f29ecca3d3a28690535d32d714cd01fb437b0db60156c0aa4c4b4
+sourceHash: df4b495de6c936195cdd10003641cce8d21eefa097f96e436114a8339c94b93f
 guideCovers: ["发动时机·迴策","卖血安全线·异合","补牌分配·异合","使用时机·赍志"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·迴策","卖血安全线·异合","补牌分配·�
 - 审校优先级：15（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`dd4b19a0c21f`
+- 本文件源哈希：`df4b495de6c9`
 - 同族其他技能组（技能组不同，不合并）：[界荀彧（xunyu）](../generals/xunyu.md)、[族荀彧（xunyu_zu）](../generals/xunyu_zu.md)
 
 - 体力/性别/势力：3 / male / qun

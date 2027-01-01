@@ -2772,6 +2772,132 @@ console.log('[伤逝：失去手牌的通用检测]')
         { hand: zch.hand.map((c: any) => c.id), log: s.log.map((l: any) => l.text) })
 }
 
+{
+    // 重铸铁索连环：先失去手牌询问伤逝，伤逝结算后再摸重铸的那一张，不能先摸牌把伤逝时机吞掉
+    const s = build(['zhangchunhua_jie', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 623)
+    const zch = s.generals[3]
+    zch.maxHp = 4
+    zch.hp = 2
+    zch.hand = [
+        card('rc-ss', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 11, CardCategory.TRICK, { trickType: 'instant' }),
+        card('rc-keep', BasicCardName.DODGE, CardSuit.HEART, 5),
+    ]
+    s.deck = [
+        card('rc-d1', BasicCardName.PEACH, CardSuit.CLUB, 6),
+        card('rc-d2', BasicCardName.PEACH, CardSuit.DIAMOND, 7),
+    ]
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'rc-ss', targetIndices: [], extra: { recast: true } })
+    check('重铸：失去手牌后先询问伤逝', !!findPending(s, 'zhangchunhua_shangshi'), queue(s))
+    check('重铸：伤逝结算前不先摸重铸牌', zch.hand.length === 1 && zch.hand[0].id === 'rc-keep',
+        zch.hand.map((c: any) => c.id))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('重铸：伤逝先摸至已损失体力值', zch.hand.length === 2,
+        zch.hand.map((c: any) => c.id))
+    processAutoExecutePending(s)
+    check('重铸：伤逝结算后再摸重铸牌', zch.hand.length === 3
+        && zch.hand.some((c: any) => c.id === 'rc-d1')
+        && zch.hand.some((c: any) => c.id === 'rc-d2'),
+        zch.hand.map((c: any) => c.id))
+    const ssLog = s.log.findIndex((l: any) => l.text.includes('发动【伤逝】'))
+    const recastDrawLog = s.log.findIndex((l: any) => l.text.includes('摸了 1 张牌'))
+    check('重铸：日志顺序为先伤逝后重铸摸牌', ssLog >= 0 && recastDrawLog > ssLog,
+        s.log.map((l: any) => l.text))
+}
+
+{
+    // 重铸铁索连环：拒绝伤逝时重铸摸牌照常接续
+    const s = build(['zhangchunhua_jie', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 624)
+    const zch = s.generals[3]
+    zch.maxHp = 4
+    zch.hp = 2
+    zch.hand = [
+        card('rd-ss', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 12, CardCategory.TRICK, { trickType: 'instant' }),
+        card('rd-keep', BasicCardName.DODGE, CardSuit.HEART, 6),
+    ]
+    s.deck = [
+        card('rd-d1', BasicCardName.PEACH, CardSuit.CLUB, 8),
+        card('rd-d2', BasicCardName.PEACH, CardSuit.DIAMOND, 9),
+    ]
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'rd-ss', targetIndices: [], extra: { recast: true } })
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    processAutoExecutePending(s)
+    check('重铸：拒绝伤逝后仍摸重铸牌', zch.hand.length === 2
+        && zch.hand.some((c: any) => c.id === 'rd-d1'),
+        zch.hand.map((c: any) => c.id))
+}
+
+{
+    // 制衡：先弃牌，伤逝（手牌数小于已损失体力）应早于制衡的等量摸牌
+    const s = build(['zhangchunhua_jie', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 625)
+    const zch = s.generals[3]
+    zch.acquiredSkills.push('sunquan_zhiheng')
+    zch.maxHp = 4
+    zch.hp = 2
+    zch.hand = [
+        card('zh-throw', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+        card('zh-keep', BasicCardName.DODGE, CardSuit.HEART, 4),
+    ]
+    s.deck = [
+        card('zh-d1', BasicCardName.PEACH, CardSuit.CLUB, 5),
+        card('zh-d2', BasicCardName.PEACH, CardSuit.DIAMOND, 6),
+        card('zh-d3', BasicCardName.PEACH, CardSuit.HEART, 7),
+    ]
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunquan_zhiheng', cardIds: ['zh-throw'] } as any)
+    check('制衡：弃牌后先询问伤逝', !!findPending(s, 'zhangchunhua_shangshi'), queue(s))
+    check('制衡：伤逝结算前不先摸制衡牌', zch.hand.length === 1 && zch.hand[0].id === 'zh-keep',
+        zch.hand.map((c: any) => c.id))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('制衡：伤逝先补至已损失体力', zch.hand.length === 2,
+        zch.hand.map((c: any) => c.id))
+    processAutoExecutePending(s)
+    check('制衡：伤逝后再摸制衡牌', zch.hand.length === 3
+        && zch.hand.some((c: any) => c.id === 'zh-d1')
+        && zch.hand.some((c: any) => c.id === 'zh-d2'),
+        zch.hand.map((c: any) => c.id))
+}
+
+{
+    // 苦肉：失去体力使已损失体力增加，伤逝应早于苦肉摸两张
+    const s = build(['zhangchunhua_jie', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 626)
+    const zch = s.generals[3]
+    zch.acquiredSkills.push('huanggai_kurou')
+    zch.maxHp = 4
+    zch.hp = 2
+    zch.hand = [
+        card('kr-a', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('kr-b', BasicCardName.DODGE, CardSuit.HEART, 9),
+    ]
+    s.deck = [
+        card('kr-d1', BasicCardName.PEACH, CardSuit.CLUB, 10),
+        card('kr-d2', BasicCardName.PEACH, CardSuit.DIAMOND, 11),
+        card('kr-d3', BasicCardName.PEACH, CardSuit.HEART, 12),
+    ]
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'huanggai_kurou' } as any)
+    check('苦肉：失去体力后先询问伤逝', !!findPending(s, 'zhangchunhua_shangshi'), queue(s))
+    check('苦肉：伤逝结算前不先摸苦肉牌', zch.hand.length === 2 && zch.hp === 1,
+        { hand: zch.hand.map((c: any) => c.id), hp: zch.hp })
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('苦肉：伤逝先补至新的已损失体力', zch.hand.length === 3,
+        zch.hand.map((c: any) => c.id))
+    processAutoExecutePending(s)
+    check('苦肉：伤逝后再摸苦肉的2张牌', zch.hand.length === 5
+        && zch.hand.some((c: any) => c.id === 'kr-d2')
+        && zch.hand.some((c: any) => c.id === 'kr-d3'),
+        zch.hand.map((c: any) => c.id))
+}
+
 console.log('[技能发动统计：括号明细日志]')
 {
     const s = build(['dingfeng', 'zhangchunhua_jie', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 621)

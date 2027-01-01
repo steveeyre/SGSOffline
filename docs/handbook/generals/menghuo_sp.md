@@ -3,7 +3,7 @@ schema: 3
 id: menghuo_sp
 name: SP孟获
 status: auto-draft
-sourceHash: a06a1a61cba5d93c34a7fecd17b3ef0f072d8d790d72d0e7f1520089918781b6
+sourceHash: 9e3f7caafb37e483be042f70a5527da386129f5bf1971c3aed240e09e7ef47cf
 guideCovers: ["发动时机·蛮王","代价取舍·蛮王"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·蛮王","代价取舍·蛮王"]
 - 审校优先级：5（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`a06a1a61cba5`
+- 本文件源哈希：`9e3f7caafb37`
 - 同族其他技能组（技能组不同，不合并）：[孟获（menghuo）](../generals/menghuo.md)、[谋孟获（menghuo_mou）](../generals/menghuo_mou.md)、[界孟获（menghuo_jie）](../generals/menghuo_jie.md)
 
 - 体力/性别/势力：4 / male / qun

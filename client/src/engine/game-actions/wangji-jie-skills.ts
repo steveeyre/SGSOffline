@@ -23,7 +23,8 @@ import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { registerSkillOption, registerSkillResponse } from '../skill-registry'
-import { clearCentralMark, detachCardFromHandOrEquip, getCentralCards, hasCardInArea, hasSkill, indexOfGeneral, markCentralCard } from './base'
+import { clearCentralMark, detachCardFromHandOrEquip, getCentralCards, hasCardInHandOrEquip, hasSkill, indexOfGeneral, markCentralCard } from './base'
+import { drawAfterLoss } from './shangshi-timing'
 
 let useVirtualSlashImpl: (
     state: GameState, source: GeneralInstance, targetIndex: number,
@@ -121,10 +122,15 @@ export function triggerQizhiJie(
 ): void {
     if (!user.alive || !hasSkill(user, 'wangji_jie_qizhi')) return
     if (targets.length === 0) return
+    // 发动者本人也要弃一张；若自己就是唯一的非目标角色，还要再弃一张（“你”与“非目标角色”各一次）
+    if (!hasCardInHandOrEquip(user)) return
     const selfIdx = indexOfGeneral(state, user)
+    const areaCardCount = (g: GeneralInstance) => g.hand.length
+        + Object.values(g.equip).filter((c): c is Card => !!c).length
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g, i }) => g.alive && i !== selfIdx && !targets.includes(g))
+        .filter(({ g }) => g.alive && !targets.includes(g)
+            && (g !== user || areaCardCount(g) >= 2))
         .map(({ i }) => i)
     if (candidates.length === 0) return
     state.pendingResponseQueue.unshift({
@@ -145,6 +151,8 @@ function finishQizhiJie(state: GameState, general: GeneralInstance, partnerIdx: 
     const partner = state.generals[partnerIdx]
     for (const g of [general, partner]) {
         if (!g?.alive) continue
+        // 双方先各弃一张再各摸一张：弃牌后先给伤逝等时机询问，摸牌排在后面
+        if (drawAfterLoss(state, g, 1, { mode: 'raw' })) continue
         const drawn = drawCards(state, 1)
         g.hand.push(...drawn)
     }
@@ -159,7 +167,7 @@ function askDiscardOne(
     description: string,
     extra: Record<string, unknown>,
 ): boolean {
-    if (!hasCardInArea(general)) return false
+    if (!hasCardInHandOrEquip(general)) return false
     const ids = [
         ...general.hand.map((c) => c.id),
         ...Object.values(general.equip).filter((c): c is Card => !!c).map((c) => c.id),
@@ -179,10 +187,14 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangji_jie_qizhi', (
     const rawIdx = typeof data.targetIndex === 'number'
         ? data.targetIndex
         : Array.isArray(data.targetIndices) ? data.targetIndices[0] : undefined
+    const candidates = ((pendingCtx(pending).wangji_qizhi_jieCandidates as number[] | undefined) ?? [])
     const partner = rawIdx === undefined ? undefined : state.generals[rawIdx]
-    if (!partner?.alive || partner === general) return { error: '请选择一名非目标角色' }
+    // 非目标角色可以是使用者自己（此时“你”与“非目标角色”各弃一张、各摸一张）
+    if (rawIdx === undefined || !candidates.includes(rawIdx) || !partner?.alive) {
+        return { error: '请选择一名非目标角色' }
+    }
     state.pendingResponseQueue.shift()
-    const partnerIdx = rawIdx!
+    const partnerIdx = rawIdx
     const selfIdx = indexOfGeneral(state, general)
     general.wangji_jie_qizhi_partner = partnerIdx
     // 自己先弃；自己没有牌时直接轮到对方

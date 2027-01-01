@@ -3,7 +3,7 @@ schema: 3
 id: xunyou
 name: 荀攸 / 界荀攸
 status: auto-draft
-sourceHash: 4cc3f5f3368e313b4ac5ef00a3ffeff9b714f39428838755e3e5dcffe7c23f24
+sourceHash: c6b85ce091e66291eedcac25076967d4791083cabc14cbffe9dd0c97a7a74cca
 guideCovers: ["形态差异","发动时机","卖血安全线","代价取舍"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","发动时机","卖血安全线","代价取舍"]
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`4cc3f5f3368e`
+- 本文件源哈希：`c6b85ce091e6`
 - 同族其他技能组（技能组不同，不合并）：[族荀攸（xunyou_zu）](../generals/xunyou_zu.md)
 
 ### 成员一览

@@ -3,7 +3,7 @@ schema: 3
 id: caozhen_sp
 name: SP曹真
 status: auto-draft
-sourceHash: bcd69926281a6d62bf1ce0bdc15b155270735ea49979fb01dfb47d353b1928e5
+sourceHash: dff5ec37a931a44876c67a68ee33d757b5ad41a550042f8cff786779fb8926eb
 ---
 
 # SP曹真（caozhen_sp）
@@ -16,7 +16,7 @@ sourceHash: bcd69926281a6d62bf1ce0bdc15b155270735ea49979fb01dfb47d353b1928e5
 - 审校优先级：9（变体（SP）；长文本技能：司敌）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`bcd69926281a`
+- 本文件源哈希：`dff5ec37a931`
 - 同族其他技能组（技能组不同，不合并）：[曹真（caozhen）](../generals/caozhen.md)、[势曹真（caozhen_shi）](../generals/caozhen_shi.md)
 
 - 体力/性别/势力：4 / male / wei

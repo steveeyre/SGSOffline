@@ -3,7 +3,7 @@ schema: 3
 id: zhangfei_mou
 name: 谋张飞
 status: auto-draft
-sourceHash: f3626dbeeee0f0f5590ffc92b78b95a5330afa75fc89752f291fcb9314e5dc1a
+sourceHash: 7cd691b3f56fd6598b7198d186f4f4c6d23362e11f985167457e36255992d12f
 guideCovers: ["转化优先级·协击"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·协击"]
 - 审校优先级：9（变体（谋））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`f3626dbeeee0`
+- 本文件源哈希：`7cd691b3f56f`
 - 同族其他技能组（技能组不同，不合并）：[张飞 / 界张飞（zhangfei）](../generals/zhangfei&zhangfei_jie.md)、[SP张飞（zhangfei_sp）](../generals/zhangfei_sp.md)
 
 - 体力/性别/势力：4 / male / shu

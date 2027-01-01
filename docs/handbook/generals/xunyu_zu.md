@@ -3,7 +3,7 @@ schema: 3
 id: xunyu_zu
 name: 族荀彧
 status: auto-draft
-sourceHash: c996db0ba530fb491c7ddba29443009314860f97d2b247f491f75416d57507b5
+sourceHash: a7c934d5b6e2b3b1fede6581d93e0bd2145b1f8b69b36503496a2ec65166ed1b
 guideCovers: ["代价取舍·定安","补牌分配·定安","给牌目标·抚宁","卖血安全线·抚宁","卖血安全线·蹈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·定安","补牌分配·定安","给牌目标·抚�
 - 审校优先级：15（变体（族）；长文本技能：定安）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`c996db0ba530`
+- 本文件源哈希：`a7c934d5b6e2`
 - 同族其他技能组（技能组不同，不合并）：[界荀彧（xunyu）](../generals/xunyu.md)、[SP荀彧（xunyu_sp）](../generals/xunyu_sp.md)
 
 - 体力/性别/势力：3 / male / wei

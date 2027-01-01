@@ -3,7 +3,7 @@ schema: 3
 id: xunchen_zu
 name: 族荀谌
 status: auto-draft
-sourceHash: 19b3411b512f772753c8f4cdb453952c343b9e5e247f92ac6a603448686e0f7f
+sourceHash: 8a296dc242c4112e81b934560d00d8f7f2f08b0f6bb685519292ccc29b93b65d
 guideCovers: ["给牌目标·三恇","使用时机·三恇","卖血安全线·蹈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·三恇","使用时机·三恇","卖血安全线·�
 - 审校优先级：14（变体（族）；无检查引用：卑势）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`19b3411b512f`
+- 本文件源哈希：`8a296dc242c4`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

@@ -3,7 +3,7 @@ schema: 3
 id: sunxiu_jie
 name: 界孙休
 status: auto-draft
-sourceHash: d6ebfc369bb2603d1cc340cde88cfb4db6674b8bc2beb8b6c7116c5773e80123
+sourceHash: 9353212667619a8ebc8e56c4f761abb5a436194fd2cf5afd9761958ab4509721
 guideCovers: ["卖血安全线·宴诛","发动时机·宴诛","判定与控顶·兴学","补牌分配·兴学","转化优先级·诏缚"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·宴诛","发动时机·宴诛","判定与控顶�
 - 审校优先级：19（变体（界）；长文本技能：宴诛；主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`d6ebfc369bb2`
+- 本文件源哈希：`935321266761`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`

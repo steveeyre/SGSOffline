@@ -2,6 +2,7 @@ import type { DockCtx } from '../context'
 import { type Card, ResponseType } from 'sgsoffline-shared'
 import { GENERAL_NAMES } from '../../display-parts'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { contextCanDecline } from '../../../../engine/ask-policy'
 import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
 
 const HUANSHI_SLOT_TAG: Record<string, string> = {
@@ -13,6 +14,8 @@ export function RespondJudgeInterveneBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
     if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.JUDGE_INTERVENE)) return null
     const responderView = dock.gameState.generals[dock.pendingResponse.targetGeneralIndex]
+    const ivCtx = pendingCtx(dock.pendingResponse)
+    const canDecline = contextCanDecline(ivCtx)
     const zhugejin_huanshi_ownerIndex = pendingCtx(dock.pendingResponse).zhugejin_huanshi_ownerIndex as number | undefined
     const huanshiOwner = zhugejin_huanshi_ownerIndex !== undefined
         ? dock.gameState.generals[zhugejin_huanshi_ownerIndex] : undefined
@@ -28,7 +31,9 @@ export function RespondJudgeInterveneBlock({ ctx: page }: { ctx: DockCtx }) {
                 </span>
                 <button className="btn btn-skill"
                     onClick={() => dock.handleRespond(undefined, { action: 'activate' })}>发动</button>
-                <button className="btn" onClick={() => dock.handleRespond(undefined)}>不发动</button>
+                {canDecline && (
+                    <button className="btn" onClick={() => dock.handleRespond(undefined)}>不发动</button>
+                )}
             </>
         )
     }
@@ -60,7 +65,9 @@ export function RespondJudgeInterveneBlock({ ctx: page }: { ctx: DockCtx }) {
                 <button className="btn btn-skill" disabled={dock.selectedCardIds.length === 0}
                     onClick={() => dock.handleRespond(dock.selectedCardIds[0])}>替换判定牌</button>
             )}
-            <button className="btn" onClick={() => dock.handleRespond(undefined)}>放弃</button>
+            {canDecline && (
+                <button className="btn" onClick={() => dock.handleRespond(undefined)}>放弃</button>
+            )}
         </>
     )
 }

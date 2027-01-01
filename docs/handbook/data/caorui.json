@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "75653bf26e2f4c7ba6079b6cdd8a01cbcce1fe835bad67b11cef6f316c494dc8",
+  "sourceHash": "175074a11a49d068bf21cc05250a1a590028f2e578512fe417ba26cfa60e9299",
   "group": {
     "id": "caorui",
     "name": "界曹叡",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1ec21c38097290961c85d3d46116a8f7ab172633087199964f93090ee74918cb",
+      "sourceHash": "f2962077eb7d6e9d5b602b928b4d552d531f1b7aa357451c3a68d8e1e6151f97",
       "general": {
         "id": "caorui",
         "name": "界曹叡",
@@ -233,7 +233,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 18,
+        "implRefs": 17,
         "aiRefs": 2,
         "checkRefs": 15,
         "implFiles": [
@@ -247,7 +247,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 9
+            "count": 8
           },
           {
             "file": "src/engine/general-tags.ts",

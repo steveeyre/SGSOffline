@@ -3,7 +3,7 @@ schema: 3
 id: dongbai
 name: 董白
 status: auto-draft
-sourceHash: f05c9ea66396aa677e384a6fdfdf1d3a5f4e6acbb3efa435b7ff25e1d9184107
+sourceHash: 532a983a64c70823ca50ec9e6867587e87d4e1c3371329b94a274c16f5960cc0
 guideCovers: ["给牌目标·连诛","发动时机·连诛","代价取舍·黠慧"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·连诛","发动时机·连诛","代价取舍·黠�
 - 审校优先级：15（长文本技能：连诛；无检查引用：黠慧；长文本技能：黠慧）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`f05c9ea66396`
+- 本文件源哈希：`532a983a64c7`
 
 - 体力/性别/势力：3 / female / qun
 - 将池：`brawl`

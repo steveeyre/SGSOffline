@@ -3,7 +3,7 @@ schema: 3
 id: chenzhi
 name: 陈祗
 status: auto-draft
-sourceHash: 67466ad07d8137d50c52532bbecbf472b388781167a3e0d008647294d79a3179
+sourceHash: 094520da5e206fbe761fc423d085a22d0f5fb09273582ad6e8ae52f8478e60bd
 guideCovers: ["卖血安全线·仇隙","转化优先级·仇隙"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·仇隙","转化优先级·仇隙"]
 - 审校优先级：8（长文本技能：仇隙）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`67466ad07d81`
+- 本文件源哈希：`094520da5e20`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`

@@ -165,12 +165,7 @@ function discardAllZoneCards(state: GameState, target: GeneralInstance): number 
         enterDiscardPile(state, detached)
         moved += 1
     }
-    // 判定区（区域包含判定区）
-    while ((target.judgeZone?.length ?? 0) > 0) {
-        const card = target.judgeZone.shift()!
-        enterDiscardPile(state, card)
-        moved += 1
-    }
+    // 判定区的牌不属于该角色：「弃置其所有牌」只含手牌 + 装备区（判定区牌不归其所有）
     return moved
 }
 

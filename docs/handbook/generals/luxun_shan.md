@@ -3,7 +3,7 @@ schema: 3
 id: luxun_shan
 name: 闪陆逊
 status: auto-draft
-sourceHash: 7b3e7eeaec9c878a3a15dabae98ac93b176e37be677981d5af34ca3355617e25
+sourceHash: 2b948ea49896605245f4917dc7b33074a2213a5fc3f30b24a3a91a61605c9cea
 guideCovers: ["转化优先级·诱进","发动时机·诱进","发动时机·待劳","补牌分配·待劳","卖血安全线·逐北"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·诱进","发动时机·诱进","发动时机·�
 - 审校优先级：14（变体（闪）；无检查引用：逐北）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`7b3e7eeaec9c`
+- 本文件源哈希：`2b948ea49896`
 - 同族其他技能组（技能组不同，不合并）：[陆逊 / 界陆逊（luxun）](../generals/luxun&luxun_jie.md)、[谋陆逊（luxun_mou）](../generals/luxun_mou.md)、[SP陆逊（luxun_sp）](../generals/luxun_sp.md)
 
 - 体力/性别/势力：3 / male / wu

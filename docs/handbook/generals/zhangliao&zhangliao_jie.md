@@ -3,7 +3,7 @@ schema: 3
 id: zhangliao
 name: 张辽 / 界张辽
 status: auto-draft
-sourceHash: e51f0f487031cedcd74f195fccf6652d439d8db426573b5a105369f6e518ac81
+sourceHash: 8060e16609d2519fb0dac9691784e3c065bd33a033476a8618be9a404af7b639
 guideCovers: ["形态差异","代价取舍"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","代价取舍"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`e51f0f487031`
+- 本文件源哈希：`8060e16609d2`
 - 同族其他技能组（技能组不同，不合并）：[谋张辽（zhangliao_mou）](../generals/zhangliao_mou.md)、[闪张辽（zhangliao_shan）](../generals/zhangliao_shan.md)、[神张辽（zhangliao_shen）](../generals/zhangliao_shen.md)
 
 ### 成员一览

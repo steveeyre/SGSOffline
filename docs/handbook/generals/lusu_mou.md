@@ -3,7 +3,7 @@ schema: 3
 id: lusu_mou
 name: 谋鲁肃
 status: auto-draft
-sourceHash: 91cb79915f195dab618b26843412034d2d6ed3a1d4f1973c87029fa0989a118e
+sourceHash: cc3718646886c6f21b5b8c274ad42002b6c0264521bdd2d3d8015e472c95540e
 guideCovers: ["定位与运行逻辑","使用时机·独断","补牌分配·独断","卖血安全线·英略","发动时机·英略","卖血安全线·盟势"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["定位与运行逻辑","使用时机·独断","补牌分配·独�
 - 审校优先级：17（变体（谋）；长文本技能：盟势）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：22 条操作逻辑
-- 本文件源哈希：`91cb79915f19`
+- 本文件源哈希：`cc3718646886`
 - 同族其他技能组（技能组不同，不合并）：[界鲁肃（lusu_jie）](../generals/lusu_jie.md)、[SP鲁肃（lusu_sp）](../generals/lusu_sp.md)、[神鲁肃（lusu_shen）](../generals/lusu_shen.md)
 
 - 体力/性别/势力：3 / male / wu

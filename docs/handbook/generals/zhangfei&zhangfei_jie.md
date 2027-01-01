@@ -3,7 +3,7 @@ schema: 3
 id: zhangfei
 name: 张飞 / 界张飞
 status: auto-draft
-sourceHash: 48ab57a7edcfe02ab6904a5ad0b59c609a320b57a0f70a1c68d402171dcc2208
+sourceHash: 5b196c9eff54e8d8a0916f897ff2b1dbd78051a3f803006fab6be5b00ebbeb55
 guideCovers: ["形态差异","使用时机·替身"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","使用时机·替身"]
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`48ab57a7edcf`
+- 本文件源哈希：`5b196c9eff54`
 - 同族其他技能组（技能组不同，不合并）：[谋张飞（zhangfei_mou）](../generals/zhangfei_mou.md)、[SP张飞（zhangfei_sp）](../generals/zhangfei_sp.md)
 
 ### 成员一览

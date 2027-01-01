@@ -110,10 +110,12 @@ export function handleReferenceVariantConfirm(
     payload.action = use ? 'use' : (opts.includes('discard') ? 'discard' : 'decline')
     return true
   }
-  // SP司马懿【蓄逆】①：回复体力改为摸蓄谋牌堆顶两张——血线危险时保命，安全时优先拿牌
+  // SP司马懿【蓄逆】①：回复体力时改为将牌堆顶两张牌蓄谋（不回复体力）——
+  // 血线安全（体力≥3）时优先把牌堆顶两张变蓄谋牌（无体力损失顾虑，判定阶段可用）；
+  // 体力≤2 时保命为主，照常回复体力
   if (sid === 'simayi_sp_xuying_heal') {
-    const pile = (self as any).xumouCards?.length ?? 0
-    if (self.alive && pile > 0 && self.hp >= 2 && opts.includes('xumou')) payload.action = 'xumou'
+    const safe = self.alive && self.hp >= 3
+    if (safe && opts.includes('xumou')) payload.action = 'xumou'
     else if (opts.includes('decline')) payload.action = 'decline'
     return true
   }

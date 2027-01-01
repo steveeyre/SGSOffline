@@ -15,6 +15,7 @@ import { wanshaSpConvertsCard } from '../game-actions/jiaxu-sp-skills'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
 import { pickShengmoResponseCard, shengmoCanPrintBasic } from '../game-actions/shengmo-utils'
 import { armorIgnoredByHook } from '../game-actions/damage-hooks'
+import { aiArmorCard, aiHasBaguaArmor, aiHasWeapon } from '../ai-equip'
 import { huangzhongXingShidiBlocksResponse } from '../game-actions/xing-dongyun-huangzhong-zhangrang-skills'
 import type { PendingContext } from '../pending-context'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
@@ -75,9 +76,10 @@ export function respondDodgeOrAoe(
             return
         }
     }
-    const armor = state.generals[targetIndex]?.equip.armor
+    const armorTarget = state.generals[targetIndex]
+    const armor = aiArmorCard(state, armorTarget)
     const attacker = (ctx.attackerGeneralIndex ?? -1) >= 0 ? state.generals[ctx.attackerGeneralIndex ?? -1] : undefined
-    const qinggang = attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD
+    const qinggang = aiHasWeapon(state, attacker, EquipmentCardName.QINGGANG_SWORD)
     // 陷阵（界高顺）拼点赢后本回合对其用牌无视防具：八卦阵同样不能判，候选层就得跟着不提
     // 无前（神吕布）等技能把防具整张作废时同理——统一走 damage-hooks 的防具失效钩子（seed 6038/6152 的拒绝动作）
     const armorIgnored = qinggang || xianzhenIgnoresArmor(state, attacker, state.generals[targetIndex])
@@ -86,9 +88,7 @@ export function respondDodgeOrAoe(
     // 八卦阵不消耗手牌，照样可以先判（作者口径 2026-12-04）
     const fendiLimited = fendiDodgeLimit(state, targetIndex, (ctx.attackCard as Card | undefined)?.id)
     // 八卦阵不消耗手牌：先判定，失败后仍可再出【闪】，没有理由先用闪
-    const hasBagua = armor
-        ? armor.name === EquipmentCardName.EIGHT_TRIGRAMS
-        : knowsSkill(state.generals[targetIndex], 'wolong_bazhen')
+    const hasBagua = aiHasBaguaArmor(state, armorTarget)
     // 八卦阵记账：八阵「本次需求是否已经判过」——多闪需求判红后再判一次是允许的
     const baguaAlreadyJudged = !!ctx.eightTrigramsUsed
         && (ctx.eightTrigramsJudgedFor ?? -1) === (ctx.dodgesReceived ?? 0)

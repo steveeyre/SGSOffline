@@ -3,7 +3,7 @@ schema: 3
 id: zhangrang_mou
 name: 谋张让
 status: auto-draft
-sourceHash: a86a9b0f32ac5470fce6c330e122259f2a5c4b0b63aaf4aab4cef6b338f4d7ca
+sourceHash: 91d1341415661b72096b3664a28133769e3905ffa32a2b5c2a5f105f359485cb
 ---
 
 # 谋张让（zhangrang_mou）
@@ -16,7 +16,7 @@ sourceHash: a86a9b0f32ac5470fce6c330e122259f2a5c4b0b63aaf4aab4cef6b338f4d7ca
 - 审校优先级：11（变体（谋））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`a86a9b0f32ac`
+- 本文件源哈希：`91d134141566`
 - 同族其他技能组（技能组不同，不合并）：[张让（zhangrang）](../generals/zhangrang.md)
 
 - 体力/性别/势力：3 / male / qun

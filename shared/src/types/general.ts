@@ -2789,12 +2789,18 @@ export interface GeneralCommonMarks {
     /** 啸咏（族钟琰）：本回合记录所属回合序号（用于跨回合清空上面的字数表） */
     xiaoyongTurn?: number
 
-    /** 笔心（张芝）：洗墨的修改进度 0→3，决定触发时机与摸牌数 */
+    /** 笔心（张芝）：洗墨的修改进度 0→3，决定触发时机、摸牌数与每种类别可声明次数 */
     zhangzhi_bixin_stage?: number
-    /** 笔心：本局已声明过的类别 */
+    /** 笔心：每种类别整局已声明次数（键为类别字符串；上限 stage<3 为 1，stage>=3 为 3） */
+    bixinDeclaredCounts?: Record<string, number>
+    /** @deprecated 旧逐轮声明记录（只保留类型兼容历史快照，逻辑已改用 bixinDeclaredCounts） */
     bixinDeclared?: string[]
-    /** 笔心：本轮（大回合）已声明过的类别 */
+    /** @deprecated 同上 */
     bixinRound?: number
+    /** 笔心：本轮（大回合）已使用过的基本牌牌名（「你本轮使用过的基本牌除外」） */
+    bixinUsedBasics?: string[]
+    /** 笔心：bixinUsedBasics 所属的轮次号（roundSerial） */
+    bixinUsedBasicsRound?: number
     /** 笔心：暂存抽到的类别与等待使用的基本牌 */
     zhangzhi_bixin_category?: string
     zhangzhi_bixin_cardIds?: string[]

@@ -25,12 +25,14 @@ import { chizhangBlocksCard, handCardGateReason, xiaojueRestrictsCard, xiahuiLoc
 import { zhaoyunMouLongdanCan, zhaoyunMouLongdanInput, zhaoyunMouLongdanOutput } from './game-actions/zhaoyun-mou-skills'
 import { armorIgnoredByHook } from './game-actions/damage-hooks'
 import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/jiaxu-sp-skills'
-import { hasRole, rolesOf, synergyWeight } from './general-meta'
+import { synergyWeight } from './general-meta'
+import { archetypeOf, type ArchetypeCategory } from './general-archetypes'
 import { positionScore, type TagSlot } from './position-score'
 import { enemyRankScore, equipmentScore, type Tempo } from './ai-policy'
 import { tauntPresetOf, tauntScore, tauntVector } from './ai-taunt'
 import { isBlackCard, canPlayAsNegate, canLiuxieZhuitingNegateCard, isDodgeCard, isSlashCard } from './card-utils'
 import { damageSeverity } from './ai-damage'
+import { aiArmorCard, aiHasArmor, aiHasHorse, aiHasWeapon } from './ai-equip'
 import { chainSplashValue, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
 import { guessHand, handDodgeChance } from './ai-memory'
 import { controlsGeneral, getAttackRange } from './game-state'
@@ -90,19 +92,26 @@ export function denialBonus(generalId: string, rivalPicked: GeneralDefinition[])
     return Math.min(10, Math.round(best * 1.2))
 }
 
+/** 流派大类 → 抓将阵容的两侧：输出侧（菜刀/直伤/牌差/特殊）与辅守侧（辅助/回复/防御） */
+const isDamageSide = (category: ArchetypeCategory | undefined): boolean =>
+    category === '菜刀' || category === '直伤' || category === '牌差' || category === '特殊'
+const isSupportSide = (category: ArchetypeCategory | undefined): boolean =>
+    category === '辅助' || category === '回复' || category === '防御'
+
 /**
- * 阵容缺口：主帅（辅助/盾）一席、边锋（输出/核心）两席，
- * 缺哪个位置就补哪个位置，凑齐后同定位继续堆叠边际收益递减。
+ * 阵容缺口：主帅（辅守侧）一席、边锋（输出侧）两席，
+ * 缺哪个位置就补哪个位置，凑齐后同流派继续堆叠边际收益递减。
  */
 export function compositionBonus(generalId: string, myPicked: GeneralDefinition[]): number {
     if (myPicked.length === 0) return 0
-    const owned = myPicked.map((g) => rolesOf(g.id))
-    const damageCount = owned.filter((roles) => roles.includes('damage') || roles.includes('core')).length
-    const supportCount = owned.filter((roles) => roles.includes('support') || roles.includes('tank')).length
-    const canDamage = hasRole(generalId, 'damage') || hasRole(generalId, 'core')
-    const canSupport = hasRole(generalId, 'support') || hasRole(generalId, 'tank')
+    const owned = myPicked.map((g) => archetypeOf(g.id)?.category)
+    const damageCount = owned.filter(isDamageSide).length
+    const supportCount = owned.filter(isSupportSide).length
+    const category = archetypeOf(generalId)?.category
+    const canDamage = isDamageSide(category)
+    const canSupport = isSupportSide(category)
     const bonus = Math.max(damageCount < 2 && canDamage ? 14 : 0, supportCount < 1 && canSupport ? 14 : 0)
-    const overlap = rolesOf(generalId).filter((role) => owned.some((roles) => roles.includes(role))).length
+    const overlap = category !== undefined && owned.includes(category) ? 1 : 0
     return bonus - overlap * 3
 }
 
@@ -156,7 +165,7 @@ export function enemyTargetScore(state: GameState, g: GeneralView): number {
 export function slashTargetValue(
     state: GameState, g: GeneralView, slash?: Card, damage = 1, ignoresArmor = false,
 ): number {
-    if (slash && !ignoresArmor && g.equip.armor?.name === EquipmentCardName.NIOH_SHIELD
+    if (slash && !ignoresArmor && aiHasArmor(state, g, EquipmentCardName.NIOH_SHIELD)
         && isBlackCard(slash)) return -100
     let score = enemyTargetScore(state, g)
     if (g.hand.length === 0) score += 35
@@ -165,7 +174,7 @@ export function slashTargetValue(
     // 价值高于继续压一个血还厚的目标
     if (g.hp <= damage) score += isLordRole(g.seatRole) ? 70 : 50
     else if (g.hp === 2) score += 10
-    if (g.equip.armor?.name === EquipmentCardName.EIGHT_TRIGRAMS) score -= 5
+    if (aiHasArmor(state, g, EquipmentCardName.EIGHT_TRIGRAMS)) score -= 5
     if (g.hp > damage) {
         // 卖血将的“这一下未必是损失”模型（原 appetite 分支）从没有 A/B 证据，已删除；
         // 仍按 backfire 口径扣分
@@ -319,8 +328,8 @@ export function weaponValueForGeneral(
         enemyFire: false,
         aoeHeavy: false,
         needFire: false,
-        targetArmor: foes.some((x) => !!x.equip.armor),
-        targetHorse: foes.some((x) => !!(x.equip.plus_horse || x.equip.minus_horse)),
+        targetArmor: foes.some((x) => !!aiArmorCard(state, x)),
+        targetHorse: foes.some((x) => aiHasHorse(state, x, 'plus') || aiHasHorse(state, x, 'minus')),
         targetBare: foes.some((x) => x.hand.length === 0),
         targetOppositeGender: foes.some((x) =>
             getGeneralById(x.generalId)?.gender !== getGeneralById(g.generalId)?.gender),
@@ -567,7 +576,7 @@ export function armorIgnoredAgainst(
     target: GeneralView | undefined,
 ): boolean {
     if (!attacker || !target) return false
-    if (attacker.equip?.weapon?.name === EquipmentCardName.QINGGANG_SWORD) return true
+    if (aiHasWeapon(state, attacker, EquipmentCardName.QINGGANG_SWORD)) return true
     if (xianzhenIgnoresArmor(state, attacker as any, target as any)) return true
     if (armorIgnoredByHook(state, target as any)) return true
     return false
@@ -1051,6 +1060,7 @@ function wineKeepCost(
             const wineDamage = slashDamageAgainst(state, asker, foe, slash, 1)
             if (foe.hp <= normalDamage || foe.hp > wineDamage) continue
             const hit = predictSlash(foe, slash, {
+                state,
                 damage: wineDamage,
                 ignoresArmor: armorIgnoredAgainst(state, asker, foe),
                 dodgeChance,
@@ -1475,7 +1485,7 @@ export function pickFankuiTransferCardId(
     if (pool.length === 0) return undefined
     const hasDodge = self.hand.some(isDodgeCard)
     const hasWine = self.hand.some((c) => c.name === BasicCardName.WINE)
-    const hasCrossbow = self.equip.weapon?.name === EquipmentCardName.CROSSBOW
+    const hasCrossbow = aiHasWeapon(state, self, EquipmentCardName.CROSSBOW)
         || self.hand.some((c) => c.name === EquipmentCardName.CROSSBOW)
     const slashCount = self.hand.filter(isSlashCard).length
     const score = (card: Card): number => {
@@ -1592,7 +1602,7 @@ function ganglieDeclineWorth(
     state: GameState, self: GeneralView, source: GeneralView, variant: 'basic' | 'jing',
 ): boolean {
     if (self.hp <= 1) return false
-    if (self.hp === 2 && self.equip.armor?.name !== EquipmentCardName.SILVER_LION) return false
+    if (self.hp === 2 && !aiHasArmor(state, self, EquipmentCardName.SILVER_LION)) return false
     const deck = state.deck
     if (deck.length === 0) return false
     if (variant === 'basic') {
@@ -1618,7 +1628,7 @@ export function intentionalDamageDecline(
     if (!self?.alive || self.hp <= 1) return false
     const source = sourceIndex >= 0 ? state.generals[sourceIndex] : undefined
     if (!source?.alive || source.faction === self.faction) return false
-    const safe = self.hp >= 2 && (self.hp > 2 || self.equip.armor?.name === EquipmentCardName.SILVER_LION)
+    const safe = self.hp >= 2 && (self.hp > 2 || aiHasArmor(state, self, EquipmentCardName.SILVER_LION))
     if (!safe) return false
     if (knowsSkill(self, 'caocao_jianxiong') || knowsSkill(self, 'caocao_jie_jianxiong')) {
         if (card && keepValue(card, self) >= 74) return true
@@ -1675,4 +1685,26 @@ export function chooseDongxuYangMove(
         }
     }
     return best ? { cardId: best.cardId, targetIndex: best.targetIndex } : null
+}
+
+/**
+ * 单牌置顶类技能的「下家」判定：当前角色（selfIndex）之后按座次的下一个存活角色。
+ * 牌堆顶的牌通常由下家摸到，所以置顶类取舍按「下家是队友给好牌、下家是敌人给废牌」走。
+ * 只有自己存活时返回自己。
+ */
+export function nextDrawerIndex(state: GameState, selfIndex: number): number {
+    const n = state.generals.length
+    for (let step = 1; step <= n; step++) {
+        const j = ((selfIndex + step) % n + n) % n
+        if (state.generals[j]?.alive) return j
+    }
+    return selfIndex
+}
+
+/** 牌堆顶的牌是否会落到「自己或队友」手里（单牌置顶类 AI 的取舍开关） */
+export function deckTopGoesToFriend(state: GameState, selfIndex: number, playerId: string): boolean {
+    const j = nextDrawerIndex(state, selfIndex)
+    const g = state.generals[j]
+    if (!g || j === selfIndex) return true
+    return !isEnemy(state, g, playerId)
 }

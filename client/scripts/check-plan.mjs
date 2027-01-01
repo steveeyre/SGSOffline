@@ -120,12 +120,15 @@ const changedCheckFiles = []
 for (const f of files) {
     if (f.startsWith('client/src/') || f.startsWith('client/checks/') || f.startsWith('shared/src/')) needTypecheck = true
 
-    if (f === 'CHANGELOG.md') addEntry('checks/repo/_ledger-recurrence-check.ts')
+    if (f === 'CHANGELOG.md' || f === 'README.md' || f === 'package.json'
+        || f === 'client/package.json' || f === 'shared/package.json' || f === 'package-lock.json') {
+        addEntry('checks/repo/_version-check.ts')
+    }
     if (f === 'AGENTS.md' || f === 'README.md' || f === 'CLAUDE.md' || f === '.github/copilot-instructions.md'
         || f === 'package.json' || f === 'client/package.json' || f === '.github/workflows/ci.yml') {
         addMany(['checks/repo/_doc-links-check.ts', 'checks/repo/_ai-onboarding-check.ts'])
     }
-    if (f === 'docs/README.md' || f.startsWith('docs/design/') || f.startsWith('docs/log/')) {
+    if (f === 'docs/README.md' || f.startsWith('docs/design/')) {
         addEntry('checks/repo/_doc-links-check.ts')
     }
     if (f === 'docs/design/arch-trigger-model.md') addEntry('checks/repo/_skill-map-check.ts')

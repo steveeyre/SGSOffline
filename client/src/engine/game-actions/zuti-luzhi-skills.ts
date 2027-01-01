@@ -104,11 +104,11 @@ function discardPoolOf(state: GameState, target: GeneralInstance): Card[] {
     const canDiscard = (c: Card) => !xiahuiLocksCard(target, c) && !jileiLocksCard(target, c)
     const hand = luansuoBlocksHandDiscard(state) ? [] : target.hand.filter(canDiscard)
     const equips = Object.values(target.equip ?? {}).filter((c): c is Card => !!c && canDiscard(c))
-    const judge = target.judgeZone.filter(canDiscard)
-    return [...hand, ...equips, ...judge]
+    // 判定区的牌不属于该角色：「弃置其至多两张牌」只含手牌 + 装备区
+    return [...hand, ...equips]
 }
 
-function detachFromTarget(state: GameState, target: GeneralInstance, id: string): { card: Card; from: 'hand' | 'equip' | 'judge' } | undefined {
+function detachFromTarget(state: GameState, target: GeneralInstance, id: string): { card: Card; from: 'hand' | 'equip' } | undefined {
     const handIdx = target.hand.findIndex(c => c.id === id)
     if (handIdx >= 0) return { card: target.hand.splice(handIdx, 1)[0], from: 'hand' }
     for (const slot of Object.values(EquipSlot)) {
@@ -119,8 +119,6 @@ function detachFromTarget(state: GameState, target: GeneralInstance, id: string)
         triggerNishou(state, target, equip)
         return { card: equip, from: 'equip' }
     }
-    const judgeIdx = target.judgeZone.findIndex(c => c.id === id)
-    if (judgeIdx >= 0) return { card: target.judgeZone.splice(judgeIdx, 1)[0], from: 'judge' }
     return undefined
 }
 
@@ -222,7 +220,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, LUZHI_LU_KEJIAN, (state, gen
         return
     }
     const pool = new Map(discardPoolOf(state, target).map(c => [c.id, c]))
-    if (ids.some(id => !pool.has(id))) return { error: '只能弃置目标区域内的牌' }
+    if (ids.some(id => !pool.has(id))) return { error: '只能弃置目标手牌或装备区的牌' }
     state.pendingResponseQueue.shift()
     const moved: Card[] = []
     for (const id of ids) {

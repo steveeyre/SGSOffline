@@ -3,7 +3,7 @@ schema: 3
 id: zuoci_jie
 name: 界左慈
 status: auto-draft
-sourceHash: ed7f74d68b849e6db17adcb0901fd8ad0338a06994fae01f9ccaa7e51877da12
+sourceHash: 1950989e570618db9979e726855955af7dad407718de2d5e8c0913fe9773abfa
 ---
 
 # 界左慈（zuoci_jie）
@@ -16,7 +16,7 @@ sourceHash: ed7f74d68b849e6db17adcb0901fd8ad0338a06994fae01f9ccaa7e51877da12
 - 审校优先级：11（变体（界））
 - 需作者确认：3 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`ed7f74d68b84`
+- 本文件源哈希：`1950989e5706`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

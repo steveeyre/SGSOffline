@@ -536,6 +536,43 @@ console.log('[竞版调整：界伏完 / 界刘封 / 界貂蝉 / 张郃-竞]')
 }
 
 {
+    // 离魂（界貂蝉）：获得手牌的那名角色在出牌阶段内阵亡 → 阶段结束时无处交还，
+    // 手牌必须留在自己手里（旧实现走「静默弃置最不值钱的 lihunDebt 张」兜底，整副手牌会凭空消失）
+    const s = build(['diaochan_jie', 'sunquan', 'huatuo'], ['zhangfei', 'guojia', 'zhenji'], 943)
+    s.turnSerial = 1
+    const dc = s.generals[3]
+    const zf = s.generals[0]
+    dc.acquiredSkills = ['diaochan_jie_lihun']
+    dc.hand = [
+        card('lhx1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('lhx2', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+    ]
+    zf.hand = [
+        card('lhx_a', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('lhx_b', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+    ]
+    zf.hp = 2
+    const r = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'diaochan_jie_lihun', cardIds: ['lhx1'], targetIndices: [0] } as any)
+    check('离魂(阵亡)：可以发动', !(r && 'error' in r), r)
+    // 目标在出牌阶段内阵亡
+    zf.alive = false
+    zf.hp = 0
+    s.pendingResponseQueue = []
+    const discardBefore = s.discard.length
+    enterDiscardPhaseOrSkip(s, dc)
+    const dcIds = dc.hand.map(c => c.id).sort()
+    check('离魂(阵亡)：阶段结束时不再询问交还', !findPending(s, 'diaochan_jie_lihun_return'), queue(s))
+    check('离魂(阵亡)：手牌不因无处交还而消失',
+        dcIds.length === 3 && ['lhx2', 'lhx_a', 'lhx_b'].every(id => dcIds.includes(id)), dcIds.join(','))
+    check('离魂(阵亡)：不会把牌静默丢进弃牌堆',
+        !s.discard.slice(discardBefore).some(c => ['lhx2', 'lhx_a', 'lhx_b'].includes(c.id)),
+        s.discard.slice(discardBefore).map(c => c.id).join(','))
+    check('离魂(阵亡)：清空记录', dc.lihunTargetIndex === undefined && dc.lihunDebt === undefined,
+        `${dc.lihunTargetIndex}/${dc.lihunDebt}`)
+}
+
+{
     // 张郃-竞：游戏开始时额外摸两张
     const st = createLocalMatch(Faction.WARM, 950)
     st.phase = GamePhase.DEPLOY
@@ -659,7 +696,8 @@ console.log('[竞版调整：界伏完 / 界刘封 / 界貂蝉 / 张郃-竞]')
     check('谋溃（伏完）：使用【杀】后询问', !!mkPrompt, queue(s))
     const mkOpts = (pendingCtx(mkPrompt).options ?? []) as { action: string }[]
     check('谋溃（伏完）：只能选摸一或弃一',
-        !mkOpts.some((o) => o.action === 'moukui_both') && mkOpts.length === 2,
+        !mkOpts.some((o) => o.action === 'moukui_both')
+        && mkOpts.filter((o) => o.action !== 'decline').length === 2,
         mkOpts.map((o) => o.action))
     const fwHandBefore = fw.hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'moukui_draw' } as any)

@@ -3,7 +3,7 @@
  *
  * 原在 `index.ts` 与它的 `registerSkillHandler` 相邻。
  *
- * 归位方式见 docs/log/2026-12-09-index-wiring.md §17。
+ * 归位方式见 docs/archive/log/2026-12-09-index-wiring.md §17。
  */
 import { cardFullName } from '../card-utils'
 import { ensureDeck } from '../deck'

@@ -3,7 +3,7 @@ schema: 3
 id: wuguotai_jie
 name: 界吴国太
 status: auto-draft
-sourceHash: 7e7ddaaf29469f554646a7acd58f874761d14db8036374d02b69b35f2f05acb2
+sourceHash: 2ba75efa30e5c25d051a0267c50163b93d812368c4213241a0c330d5199d8f56
 guideCovers: ["发动时机·甘露","代价取舍·甘露","代价取舍·补益","补牌分配·补益"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["发动时机·甘露","代价取舍·甘露","代价取舍·补�
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`7e7ddaaf2946`
+- 本文件源哈希：`2ba75efa30e5`
 
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "90f9c8f3c6a3e1a9c2fc82663fec56e492440c8bfa3471ccaf070378a37709c0",
+  "sourceHash": "fa8ebec543925410f28814be3a0f33afda637d15be7b2557fcfe72627310b3ff",
   "group": {
     "id": "wenpin",
     "name": "文聘 / 文聘-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "5fea7be62bae815a789b98ff69a6048dbca4dc90a7c919fe861abf3a3c2de3c9",
+      "sourceHash": "8e283017b4c06b8a84f6939b5422f63f28b28cad49b8e4d7096d36483e434c6c",
       "general": {
         "id": "wenpin",
         "name": "文聘",
@@ -85,7 +85,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 31,
+        "implRefs": 29,
         "aiRefs": 2,
         "checkRefs": 37,
         "implFiles": [
@@ -118,16 +118,12 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
             "count": 1
           },
           {
             "file": "src/engine/position-roles.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/position-score.ts",
@@ -229,7 +225,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "24f8e971cb0dd311421756144d27cb415d149ad235d2552b0d10c810bfea61bd",
+      "sourceHash": "7553911a95dd56a19d8ab4021d0fbf137bab6eeabf85c4db18dc470b232a9693",
       "general": {
         "id": "wenpin_jing",
         "name": "文聘-竞",
@@ -352,7 +348,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 6,
+        "implRefs": 4,
         "aiRefs": 2,
         "checkRefs": 17,
         "implFiles": [
@@ -361,16 +357,12 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
-            "count": 1
-          },
-          {
             "file": "src/engine/general-tags.ts",
             "count": 1
           },
           {
             "file": "src/engine/position-roles.ts",
-            "count": 2
+            "count": 1
           },
           {
             "file": "src/engine/position-score.ts",

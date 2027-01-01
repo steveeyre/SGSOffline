@@ -3,7 +3,7 @@ schema: 3
 id: huaxiong_jie
 name: 界华雄
 status: auto-draft
-sourceHash: 140f3d786f2c062755347dff5dd7f6dc684100a617fa32ed47c176b7af533637
+sourceHash: f817e34932448f92e208de5b34145c55241542664c391faaed4f3e0273741067
 guideCovers: ["卖血安全线·耀武","补牌分配·耀武","转化优先级·势斩","发动时机·势斩"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·耀武","补牌分配·耀武","转化优先级�
 - 审校优先级：12（变体（界）；无检查引用：耀武）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`140f3d786f2c`
+- 本文件源哈希：`f817e3493244`
 
 - 体力/性别/势力：6 / male / qun
 - 将池：`brawl`

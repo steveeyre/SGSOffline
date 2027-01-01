@@ -3,7 +3,7 @@ schema: 3
 id: ganning_sp
 name: SP甘宁
 status: auto-draft
-sourceHash: 94be12df96ce3e35a58906c54715469e20e0f8f3f095c61c3f21705722739089
+sourceHash: 713b03a8290e1ac9f2b3b7e211dd9715f6621a90557c60f824415b312af5ad56
 guideCovers: ["使用时机·奇袭","发动时机·奇袭"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·奇袭","发动时机·奇袭"]
 - 审校优先级：9（变体（SP））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：5 条操作逻辑
-- 本文件源哈希：`94be12df96ce`
+- 本文件源哈希：`713b03a8290e`
 - 同族其他技能组（技能组不同，不合并）：[甘宁（ganning）](../generals/ganning.md)、[界甘宁（ganning_jie）](../generals/ganning_jie.md)、[神甘宁（ganning_shen）](../generals/ganning_shen.md)
 
 - 体力/性别/势力：4 / male / wu

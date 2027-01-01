@@ -2892,9 +2892,9 @@ export const confirmSunquanShenDianli: ResponseHandler = (state, general, pendin
 // ─────────────────────────────────────────────────────────────
 
 export function yingtuHasAnyCard(general: GeneralInstance): boolean {
+    // 判定区的牌不属于该角色：营图的「获得其一张牌」只算手牌 + 装备区
     return general.hand.length > 0
         || Object.values(general.equip).some(c => !!c)
-        || general.judgeZone.length > 0
 }
 
 export const confirmYingtu: ResponseHandler = (state, general, pending, data) => {
@@ -2910,6 +2910,7 @@ export const confirmYingtu: ResponseHandler = (state, general, pending, data) =>
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: 'chengui_yingtu', label: '营图', trickType: 'steal',
+            noJudge: true,
             targetIndex: gainerIdx,
             chengui_yingtu_recipientIndex: recipientIdx,
         },

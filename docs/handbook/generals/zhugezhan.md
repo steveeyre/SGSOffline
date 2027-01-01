@@ -3,7 +3,7 @@ schema: 3
 id: zhugezhan
 name: 诸葛瞻
 status: auto-draft
-sourceHash: 9a863d819ba2d74835281359b12e647daf72d6a4e49ee9e54bc3f2c47bca016e
+sourceHash: e8c07191425541a1939f95e8717bfe1e88ee6783873bccd7a03c3bc6c7226361
 guideCovers: ["卖血安全线·罪论","代价取舍·罪论"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·罪论","代价取舍·罪论"]
 - 审校优先级：9（长文本技能：罪论；无检查引用：父荫）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：12 条操作逻辑
-- 本文件源哈希：`9a863d819ba2`
+- 本文件源哈希：`e8c071914255`
 - 同族其他技能组（技能组不同，不合并）：[族诸葛瞻（zhugezhan_zu）](../generals/zhugezhan_zu.md)
 
 - 体力/性别/势力：3 / male / shu

@@ -14,7 +14,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
-import { hasCardInArea, hasSkill, indexOfGeneral } from './base'
+import { hasCardInHandOrEquip, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 
 const JUEQING = 'zhangchunhua_jueqing'
@@ -30,8 +30,8 @@ registerDamageAftershock('afterDamageSettled', 35, ({ state, attacker, target, a
     if (owners.length === 0) return
     const owner = owners[0]
     if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === JUEQING)) return
-    // 两侧都没牌可弃时没有可结算的内容
-    if (!hasCardInArea(attacker) && !hasCardInArea(target)) return
+    // 两侧都没牌可弃时没有可结算的内容（只算手牌与装备区：判定区的牌不属于该角色）
+    if (!hasCardInHandOrEquip(attacker) && !hasCardInHandOrEquip(target)) return
     const targets = attacker === target ? [attacker] : [attacker, target]
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -43,7 +43,7 @@ registerDamageAftershock('afterDamageSettled', 35, ({ state, attacker, target, a
             zhangchunhua_jueqing_sourceIndex: indexOfGeneral(state, attacker),
             zhangchunhua_jueqing_victimIndex: indexOfGeneral(state, target),
             zhangchunhua_jueqing_targetIndices: targets.map((g) => indexOfGeneral(state, g)),
-            options: [{ action: 'confirm', label: '弃置伤害来源和受伤害角色各一张牌' }],
+            options: [{ action: 'confirm', label: '弃置伤害来源和受伤害角色各一张牌' }, { action: 'decline', label: '不发动' }],
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【绝情】`)
@@ -57,7 +57,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JUEQING, (state, gene
     const idxList = (ctx.zhangchunhua_jueqing_targetIndices ?? [])
         .filter((idx) => {
             const target = state.generals[idx]
-            return !!target?.alive && hasCardInArea(target)
+            return !!target?.alive && hasCardInHandOrEquip(target)
         })
     if (idxList.length === 0) {
         addLog(state, `【${getGeneralName(general)}】【绝情】无可弃置的牌`)
@@ -72,6 +72,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JUEQING, (state, gene
                 skillId: JUEQING,
                 skillName: '绝情',
                 trickType: 'dismantle',
+                noJudge: true,
                 targetIndex: idx,
                 label: '绝情',
                 description: `选择弃置【${getGeneralName(state.generals[idx])}】的一张牌`,

@@ -3,7 +3,7 @@ schema: 3
 id: caomao_sp
 name: SP曹髦
 status: auto-draft
-sourceHash: f4cc035f7c46a5cd638f1820130f0a24d7ed3371e621e7e5ed1ec4bf0d91328d
+sourceHash: 10f7be84cb07b73a34d429a54a19055aef4477af2ff0cfe9b0db09e19fe58951
 guideCovers: ["补牌分配·助势"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·助势"]
 - 审校优先级：19（变体（SP）；长文本技能：潜龙；主公技模式差异）
 - 需作者确认：2 项进阶操作 / 定位疑点（见下）
 - 攻略内化：2 条操作逻辑
-- 本文件源哈希：`f4cc035f7c46`
+- 本文件源哈希：`10f7be84cb07`
 - 同族其他技能组（技能组不同，不合并）：[曹髦（caomao）](../generals/caomao.md)
 
 - 体力/性别/势力：3 / male / wei

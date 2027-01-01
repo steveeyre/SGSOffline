@@ -5,7 +5,7 @@
  * 归属由 syncWangjiJieDiscardOwners 用手牌 + 装备区快照差集补到 Card 上。
  */
 import { BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName } from 'sgsoffline-shared'
-import { handleRespond, handleUseCard } from '../../src/engine/game-actions'
+import { handleNegateRespond, handleRespond, handleUseCard } from '../../src/engine/game-actions'
 import {
     maybeWangjiJieJinquEnd, syncWangjiJieDiscardOwners,
 } from '../../src/engine/game-actions/wangji-jie-skills'
@@ -20,14 +20,15 @@ console.log('[界王基：奇制 / 进趋]')
 const deckOf = (n: number, tag = 'wj') => Array.from({ length: n }, (_, i) =>
     card(`${tag}${i}`, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 2))
 
-// ── ①：奇制在指定目标后询问，候选是非目标的其他角色
+// ── ①：奇制在指定目标后询问，候选是非目标角色（使用者自己未被此牌指定时也可选）
 {
     const s: any = build(['wangji_jie'], ['caocao', 'liubei'])
     const wj = s.generals[2]
     s.deck = deckOf(20)
     s.turnSerial = 1
     const slash = card('wj_slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
-    wj.hand = [slash, card('wj1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    wj.hand = [slash, card('wj1', BasicCardName.DODGE, CardSuit.HEART, 2), card('wj1b', BasicCardName.DODGE, CardSuit.HEART, 6)]
+    s.generals[0].hand = [card('cc0', BasicCardName.DODGE, CardSuit.CLUB, 4)]
     s.generals[1].hand = [card('lb1', BasicCardName.DODGE, CardSuit.HEART, 3)]
 
     const use: any = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'wj_slash', targetIndices: [1] } as any)
@@ -36,7 +37,87 @@ const deckOf = (n: number, tag = 'wj') => Array.from({ length: n }, (_, i) =>
     check('奇制：指定目标后询问', !!ask,
         s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId))
     const cands = pendingCtx(ask!).wangji_qizhi_jieCandidates as number[]
-    check('奇制：候选排除目标与使用者', !cands.includes(1) && !cands.includes(2), cands)
+    check('奇制：候选含非目标的使用者、排除目标', cands.includes(2) && !cands.includes(1), cands)
+}
+
+// ── ①b：两名其他角色都是目标时（如【铁索连环】锁两人），使用者自己是唯一的非目标角色，仍应询问
+{
+    const s: any = build(['wangji_jie'], ['caocao', 'liubei'])
+    const wj = s.generals[2]
+    s.deck = deckOf(20)
+    s.turnSerial = 1
+    wj.hand = [
+        card('wj_chain', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 11, CardCategory.TRICK, { trickType: 'instant' }),
+        card('wjc1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('wjc2', BasicCardName.DODGE, CardSuit.HEART, 3),
+    ]
+    s.generals[0].hand = [card('cc_chain1', BasicCardName.DODGE, CardSuit.CLUB, 4)]
+    s.generals[1].hand = [card('lb_chain1', BasicCardName.DODGE, CardSuit.HEART, 5)]
+
+    const use: any = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'wj_chain', targetIndices: [0, 1] } as any)
+    check('奇制：铁索连环锁两名其他角色被接受', !use?.error, use?.error)
+    // 铁索连环先走无懈窗口；无懈放弃后结算横置，再轮到“指定目标后”的奇制询问
+    handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 2 } as any)
+    const ask = findPending(s, 'wangji_jie_qizhi')
+    check('奇制：两名其他角色均为目标时仍询问（自己是非目标角色）', !!ask,
+        s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId))
+    if (ask) {
+        const cands = pendingCtx(ask).wangji_qizhi_jieCandidates as number[]
+        check('奇制：候选只剩使用者自己', cands.length === 1 && cands[0] === 2, cands)
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [2] } as any)
+        check('奇制：自选后进入第一次弃牌', !!findPending(s, 'wangji_jie_qizhi_pick'),
+            s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId))
+        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['wjc1'] } as any)
+        check('奇制：自选后进入第二次弃牌', !!findPending(s, 'wangji_jie_qizhi_opp'),
+            s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId))
+        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['wjc2'] } as any)
+        check('奇制：自选两次弃牌后各摸一张（共摸两张）',
+            wj.hand.length === 2 && s.discard.some((c: any) => c.id === 'wjc1')
+            && s.discard.some((c: any) => c.id === 'wjc2'),
+            `hand=${wj.hand.length} discard=${s.discard.map((c: any) => c.id).join('|')}`)
+    }
+}
+
+// ── ①c：原版王基【奇制】的“不是此牌目标的一名角色”同样包含未被指定的使用者自己
+{
+    const s: any = build(['wangji'], ['caocao', 'liubei'])
+    const wj = s.generals[2]
+    s.deck = deckOf(20)
+    s.turnSerial = 1
+    wj.hand = [
+        card('wj_old_slash', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('wj_old_keep', BasicCardName.DODGE, CardSuit.HEART, 6),
+    ]
+    s.generals[0].hand = [card('cc_old1', BasicCardName.DODGE, CardSuit.CLUB, 4)]
+    s.generals[1].hand = [card('lb_old1', BasicCardName.DODGE, CardSuit.HEART, 5)]
+
+    const use: any = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'wj_old_slash', targetIndices: [1] } as any)
+    check('旧版奇制：使用【杀】被接受', !use?.error, use?.error)
+    const ask = findPending(s, 'wangji_qizhi')
+    check('旧版奇制：指定目标后询问', !!ask,
+        s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId))
+    if (ask) {
+        const cands = pendingCtx(ask).wangji_qizhi_candidates as number[]
+        check('旧版奇制：候选含未成为目标的使用者', cands.includes(2) && !cands.includes(1), cands)
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const pick = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_QIZHI_TARGET)
+        check('旧版奇制：确认后进入选目标', !!pick,
+            s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId ?? p.type))
+        if (pick) {
+            const pickCands = pendingCtx(pick).candidateIndices as number[]
+            check('旧版奇制：选目标候选含自己', pickCands.includes(2), pickCands)
+            handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 2 } as any)
+            const pickCard = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.TRICK_TARGET_CARD_PICK)
+            check('旧版奇制：选自己后进入拆自己牌', !!pickCard && pendingCtx(pickCard).targetIndex === 2,
+                s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId ?? p.type))
+            if (pickCard) {
+                handleRespond(s, HUMAN_PLAYER_ID, { action: 'hand', cardId: 'wj_old_keep' } as any)
+                check('旧版奇制：弃自己一张再摸一张',
+                    wj.hand.length === 1 && s.discard.some((c: any) => c.id === 'wj_old_keep'),
+                    `hand=${wj.hand.map((c: any) => c.id).join('|')} discard=${s.discard.map((c: any) => c.id).join('|')}`)
+            }
+        }
+    }
 }
 
 // ── ②：确认后双方依次弃置一张牌，然后各摸一张牌

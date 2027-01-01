@@ -3,7 +3,7 @@ schema: 3
 id: xiahouhui
 name: 夏侯徽
 status: auto-draft
-sourceHash: 3a3c8b0c98a214e6bcff4699179efc0215b9748b0070bd232c65ea68e0625e8b
+sourceHash: eccfe291e97c869e0a6a19ba854f4475b2123b40e4bfcc2db71b7365cf635fb1
 ---
 
 # 夏侯徽（xiahouhui）
@@ -16,7 +16,7 @@ sourceHash: 3a3c8b0c98a214e6bcff4699179efc0215b9748b0070bd232c65ea68e0625e8b
 - 审校优先级：10
 - 需作者确认：5 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`3a3c8b0c98a2`
+- 本文件源哈希：`eccfe291e97c`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`

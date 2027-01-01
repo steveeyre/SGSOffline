@@ -3,7 +3,7 @@ schema: 3
 id: fazheng_jie
 name: 界法正
 status: auto-draft
-sourceHash: 69a63d077574f0e19d34e5bf4ff907335f61fb75cefec89df6ca08c9e8e0901b
+sourceHash: 43a25fb52e990ee77e4f8cfd19a9c1d80b6856a72215f8847e31e6a3126f463b
 guideCovers: ["给牌目标·眩惑","给牌目标·恩怨","卖血安全线·恩怨","转化优先级·眩惑"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["给牌目标·眩惑","给牌目标·恩怨","卖血安全线·�
 - 审校优先级：11（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`69a63d077574`
+- 本文件源哈希：`43a25fb52e99`
 
 - 体力/性别/势力：3 / male / shu
 - 将池：`brawl`

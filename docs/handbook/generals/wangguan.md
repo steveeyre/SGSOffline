@@ -3,7 +3,7 @@ schema: 3
 id: wangguan
 name: 王瓘
 status: auto-draft
-sourceHash: 2444246b27fede5f2b8870302c0f8b9547f0ae73490dc223e646b618c7ae4326
+sourceHash: 8c369609dd77472d7c40c317a00835920f813e73ac2f99c595e1dc269f2339d5
 guideCovers: ["卖血安全线·失路","转化优先级·失路"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·失路","转化优先级·失路"]
 - 审校优先级：9（无检查引用：失路）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`2444246b27fe`
+- 本文件源哈希：`8c369609dd77`
 
 - 体力/性别/势力：3 / male / wei
 - 将池：`brawl`

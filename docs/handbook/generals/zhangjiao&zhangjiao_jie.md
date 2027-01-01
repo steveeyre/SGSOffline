@@ -3,7 +3,7 @@ schema: 3
 id: zhangjiao
 name: 张角 / 界张角
 status: auto-draft
-sourceHash: 6908f3d5eae8e33c6ae405b01557bd94897bff707948d101c2119dc006b9bac7
+sourceHash: 2f90f569b14b278614709c516ca11299c26f4fc9f73a892bf7ab5bfb4e72a2f4
 guideCovers: ["形态差异","补牌分配·鬼道","给牌目标·黄天"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","补牌分配·鬼道","给牌目标·黄天"]
 - 审校优先级：21（变体（界）；长文本技能：雷击；主公技模式差异）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`6908f3d5eae8`
+- 本文件源哈希：`2f90f569b14b`
 - 同族其他技能组（技能组不同，不合并）：[闪张角（zhangjiao_shan）](../generals/zhangjiao_shan.md)
 
 ### 成员一览

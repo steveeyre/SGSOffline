@@ -1223,7 +1223,8 @@ console.log('[族吴苋 / 族荀采 / 族荀谌]')
     ]
     other.hand = [card('lst1', BasicCardName.ATTACK, CardSuit.CLUB, 5)]
     const lsUse = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xuncai_zu_lieshi' } as any)
-    const lsOptions = (pendingCtx(findPending(s, 'xuncai_zu_lieshi')).options as any[] ?? []).map(o => o.action)
+    const lsOptions = (pendingCtx(findPending(s, 'xuncai_zu_lieshi')).options as any[] ?? [])
+        .map(o => o.action).filter((a: string) => a !== 'decline')
     check('烈誓：提供三项选择',
         !(lsUse as any)?.error && lsOptions.length === 3, `${JSON.stringify(lsUse)} ${lsOptions}`)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'lieshi_dodge' } as any)
@@ -1381,7 +1382,7 @@ console.log('[族吴苋 / 族荀采 / 族荀谌]')
         const ownDodge = ownOpts.find(o => o.action === 'lieshi_dodge')
         const ownSlash = ownOpts.find(o => o.action === 'lieshi_slash')
         check('烈誓：自己手里没有【杀】时「弃置所有【杀】」仍列出但置灰',
-            ownOpts.length === 3 && !!ownDodge && !ownDodge.disabled
+            ownOpts.filter(o => o.action !== 'decline').length === 3 && !!ownDodge && !ownDodge.disabled
             && !!ownSlash?.disabled && !!ownSlash?.disabledReason,
             ownOpts.map(o => `${o.action}${o.disabled ? '(灰)' : ''}`))
     }

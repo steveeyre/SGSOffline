@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "fbf084ddc4bd864e4a8d85e4b04d301a6bdccaea9ae1e8149f036786201468f8",
+  "sourceHash": "1da85b43fd020e1ea9ec7c7f9e11a99b6bdbfdb35b33a50f2f124cde1131df8d",
   "group": {
     "id": "simayi",
     "name": "司马懿 / 司马懿-竞",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "455df0123bffd7ce3da16b4e7fee73d93d61962e9764b8dd844f51f7691fdc6e",
+      "sourceHash": "5a34af2f657b17c2fa7b2df33d7deb0d8af579a16eff91bdff62edd433a03c28",
       "general": {
         "id": "simayi",
         "name": "司马懿",
@@ -182,7 +182,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 30,
+        "implRefs": 28,
         "aiRefs": 2,
         "checkRefs": 67,
         "implFiles": [
@@ -220,7 +220,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 8
+            "count": 7
           },
           {
             "file": "src/engine/general-tags.ts",
@@ -231,7 +231,7 @@
             "count": 1
           },
           {
-            "file": "src/engine/position-roles.ts",
+            "file": "src/engine/turn-end-phase.ts",
             "count": 1
           }
         ],
@@ -353,7 +353,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "3cbdb5fca5ed02dea4cff72b301df056b85397ea31e2bc78ab14c71be9f496d5",
+      "sourceHash": "f27952e6e9da2e19b3dbaa126ad9a983d8e1b2d34ebe0e53f37760c12cb4d7c3",
       "general": {
         "id": "simayi_jing",
         "name": "司马懿-竞",
@@ -533,7 +533,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 12,
+        "implRefs": 11,
         "aiRefs": 2,
         "checkRefs": 11,
         "implFiles": [
@@ -543,7 +543,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 4
+            "count": 3
           },
           {
             "file": "src/engine/general-tags.ts",

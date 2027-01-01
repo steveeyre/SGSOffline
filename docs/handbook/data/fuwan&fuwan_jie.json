@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "2433bd3067a01d28592338da867189f9a6c145276bf8f6d6f5adb3533599e802",
+  "sourceHash": "8b2fda1d9df5dbe815c7437106161108c3d9a3fc0cd01a23b28d2e50ca0ec5f7",
   "group": {
     "id": "fuwan",
     "name": "伏完 / 界伏完",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "e911c29649676bb394def3657833167581e313c6588e61e6ccad445ab7380bdb",
+      "sourceHash": "ba9031ccd5edf22542639f8b052a68944238f2c55d2586a99b513e6b17a9ab9c",
       "general": {
         "id": "fuwan",
         "name": "伏完",
@@ -115,7 +115,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 8,
+        "implRefs": 7,
         "aiRefs": 1,
         "checkRefs": 4,
         "implFiles": [
@@ -125,7 +125,7 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 6
+            "count": 5
           },
           {
             "file": "src/engine/general-tags.ts",

@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "10962e58353da39a6564d794f7f6f1cc870c5950f88294c7cd97ccab83074e04",
+  "sourceHash": "922483c3257564c3a685f572c075b0711cca7d8f6ccb464ceebc953ada349a33",
   "group": {
     "id": "diaochan",
     "name": "貂蝉 / 界貂蝉",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "b845e9ed792c528c78df4e6182f7b61baa7b35904067d10fcca5bddd4179e5e7",
+      "sourceHash": "eab32401f891585e8eed103693da8e3e74749afd38df3fcf64502f3777fe792b",
       "general": {
         "id": "diaochan",
         "name": "貂蝉",
@@ -172,7 +172,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 19,
+        "implRefs": 17,
         "aiRefs": 2,
         "checkRefs": 54,
         "implFiles": [
@@ -190,14 +190,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 6
+            "count": 5
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           },
           {
@@ -345,7 +341,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "d9ff25ce272eac6268a664c790427426f5af254163e96ddaf519e51192b045b8",
+      "sourceHash": "01e7499b5933c3615146b0f65885e3baca02bb1d2e30d8c7f47085424a16695d",
       "general": {
         "id": "diaochan_jie",
         "name": "界貂蝉",
@@ -499,9 +495,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 7,
+        "implRefs": 6,
         "aiRefs": 1,
-        "checkRefs": 11,
+        "checkRefs": 12,
         "implFiles": [
           {
             "file": "src/engine/general-archetypes.ts",
@@ -513,10 +509,6 @@
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           },
           {
@@ -549,7 +541,7 @@
           },
           {
             "file": "checks/engine/_checks-skills-2b.ts",
-            "count": 6
+            "count": 7
           },
           {
             "file": "checks/modes/_checks-oddity.ts",

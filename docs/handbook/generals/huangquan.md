@@ -3,7 +3,7 @@ schema: 3
 id: huangquan
 name: 黄权
 status: auto-draft
-sourceHash: 1b0f6e1637a48276fe889e971ccc7dcb14c43ed6fd61e465bd704cf6dd9c5236
+sourceHash: 09facd9e318e936e2e7713948fd5c2d7298a72d4bb2dd347d5293e74af195b19
 guideCovers: ["补牌分配·点虎","发动时机·谏计","补牌分配·谏计"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·点虎","发动时机·谏计","补牌分配·谏�
 - 审校优先级：11（无检查引用：点虎）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`1b0f6e1637a4`
+- 本文件源哈希：`09facd9e318e`
 - 同族其他技能组（技能组不同，不合并）：[谋黄权（huangquan_mou）](../generals/huangquan_mou.md)
 
 - 体力/性别/势力：3 / male / shu

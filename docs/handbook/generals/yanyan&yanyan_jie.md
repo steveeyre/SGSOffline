@@ -3,7 +3,7 @@ schema: 3
 id: yanyan
 name: 严颜 / 界严颜
 status: auto-draft
-sourceHash: 2da3527d2d7d99a0372c144e1b30e006d264ef0d6fdb3b982a407ad1984bec5d
+sourceHash: a576caa19850170003c6398b3195d87e26ca2e695a3ce48eb084db821157692a
 guideCovers: ["形态差异","补牌分配·拒战"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异","补牌分配·拒战"]
 - 审校优先级：5（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`2da3527d2d7d`
+- 本文件源哈希：`a576caa19850`
 
 ### 成员一览
 

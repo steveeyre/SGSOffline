@@ -3,7 +3,7 @@ schema: 3
 id: xuncai_zu
 name: 族荀采
 status: auto-draft
-sourceHash: 0322b4dfed63270b8bb35ad3176b7d71a396611457f26b4bc7bd8e678b52bd01
+sourceHash: 8574558e694d42aab8334ddb8d442dbb5d8608773a9f04f3a684d8c65ec256d7
 guideCovers: ["卖血安全线·烈誓","发动时机·烈誓","补牌分配·点盏","补牌分配·还阴","卖血安全线·蹈节"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·烈誓","发动时机·烈誓","补牌分配·�
 - 审校优先级：20（变体（族）；无检查引用：还阴）
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：8 条操作逻辑
-- 本文件源哈希：`0322b4dfed63`
+- 本文件源哈希：`8574558e694d`
 
 - 体力/性别/势力：3 / female / wei
 - 将池：`brawl`

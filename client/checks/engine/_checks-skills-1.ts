@@ -1054,8 +1054,13 @@ console.log('[述志]')
     ]
     s.generals[3].hand = [card('sz6', BasicCardName.DODGE, CardSuit.CLUB, 3)]
     triggerShuzhiChoose(s)
-    handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
-    check('述志不可放弃，放弃时默认保留奸雄', cc.shuzhiLimited === 'caocao_jie_jianxiong', cc.shuzhiLimited)
+    const szRefused = handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any) as any
+    check('述志不可放弃：强制窗收到放弃被引擎拒绝、询问保留',
+        !!szRefused?.error && String(szRefused.error).includes('必须作出选择')
+        && !!findPending(s, 'caocao_jie_shuzhi') && cc.shuzhiLimited === undefined,
+        `${JSON.stringify(szRefused)} | limited=${cc.shuzhiLimited} | ${queue(s)}`)
+    handleRespond(s, AI_PLAYER_ID, { action: 'jianxiong' } as any)
+    check('述志改选奸雄可正常结算', cc.shuzhiLimited === 'caocao_jie_jianxiong', cc.shuzhiLimited)
 }
 
 {

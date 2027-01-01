@@ -3,7 +3,7 @@ schema: 3
 id: yanjun
 name: 严峻
 status: auto-draft
-sourceHash: 7cb36a34e2c4faeb506b94f125bc2eaae8af851f4a78440d74d299ff535f9efa
+sourceHash: 56878f56ec40a0d21dab120e96001090b4b8bdf05d8acbc7575fa3dfba75df73
 ---
 
 # 严峻（yanjun）
@@ -16,7 +16,7 @@ sourceHash: 7cb36a34e2c4faeb506b94f125bc2eaae8af851f4a78440d74d299ff535f9efa
 - 审校优先级：4
 - 需作者确认：1 项进阶操作 / 定位疑点（见下）
 - 攻略内化：暂无（待批次检索）
-- 本文件源哈希：`7cb36a34e2c4`
+- 本文件源哈希：`56878f56ec40`
 
 - 体力/性别/势力：3 / male / wu
 - 将池：`brawl`

@@ -179,6 +179,6 @@ node .batch/review2-stats4.mjs       # 出处式命名文件数、源码/检查�
 
 ## 相关文档
 
-- [2026-12-08-onboarding-review.md](2026-12-08-onboarding-review.md) — 第一轮体检与 P0/P1/P2 落地
-- [2026-12-10-context-shared.md](2026-12-10-context-shared.md) — P2⑧–P2⑪ 实施记录（`index.ts`、`context` 前缀化、定位链、`GamePage` 拆分、操作坞注册表）
-- [../design/arch-overview.md](../design/arch-overview.md) — 当前架构地图
+- [2026-12-08-onboarding-review.md](./2026-12-08-onboarding-review.md) — 第一轮体检与 P0/P1/P2 落地
+- [2026-12-10-context-shared.md](./2026-12-10-context-shared.md) — P2⑧–P2⑪ 实施记录（`index.ts`、`context` 前缀化、定位链、`GamePage` 拆分、操作坞注册表）
+- [../design/arch-overview.md](../../design/arch-overview.md) — 当前架构地图

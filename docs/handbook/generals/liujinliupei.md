@@ -3,7 +3,7 @@ schema: 3
 id: liujinliupei
 name: 刘衿刘佩
 status: auto-draft
-sourceHash: 3ce684a1df9f85eac496159ad8afef12b189239dfab01e8a65500cdd2d8ee4c9
+sourceHash: 93c717c587b2546816fa986c3cb29ddd0d3c39188007d90b1277a2f62e03963d
 guideCovers: ["补牌分配·契心","使用时机·纠思","转化优先级·纠思"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["补牌分配·契心","使用时机·纠思","转化优先级·�
 - 审校优先级：8
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`3ce684a1df9f`
+- 本文件源哈希：`93c717c587b2`
 
 - 体力/性别/势力：3 / female / wu
 - 将池：`brawl`

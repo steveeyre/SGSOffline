@@ -1,6 +1,6 @@
 ---
 created: 2026-1220-1812-17
-modified: 2026-1230-1056-13
+modified: 2027-0101-1203-31
 ---
 # 三国杀单机版
 **版本 1.0.0** ｜ 纯前端单机对战 ｜ 无需注册、无需联网
@@ -10,6 +10,9 @@ modified: 2026-1230-1056-13
 > 参与开发或让智能体接手：先读 [AGENTS.md](AGENTS.md) 与 [docs/design/arch-ai-operations.md](docs/design/arch-ai-operations.md)；用 `npm run where -- <武将/技能/关键词>` 快速定位定义、实现、断言与手册。
 
 ---
+
+## 版本与发布
+版本号遵循 [语义化版本 2.0.0](https://semver.org/lang/zh-CN/)（`MAJOR.MINOR.PATCH`），当前为 **1.0.0**。每次提交都按改动类型递增版本并更新 [CHANGELOG.md](./CHANGELOG.md)：不兼容改动升 MAJOR，新增功能升 MINOR，修复与打磨升 PATCH；版本口径与命令见 [docs/design/arch-versioning.md](docs/design/arch-versioning.md)。1.0 之前的开发记录已归档至 [docs/archive/](docs/archive/README.md)。
 
 ## 游戏模式
 | 模式 | 阵营 | 说明 |
@@ -73,7 +76,8 @@ npm run build:standalone  # 生成根目录的离线单文件 SGSOffline.html
 npm run typecheck            # 类型检查
 npm run where -- <关键词>     # 定位武将/技能的定义、实现、断言与手册
 npm run check:plan           # 只打印：按改动文件规划受影响检查
-npm run check                # 引擎规则、技能分片、仓库文档/资源契约
+npm run check                # 引擎规则、技能分片、仓库文档/资源契约（含版本一致性）
+npm run version:check        # 版本号一致性检查
 npm run check:selfplay:fast  # 20 局快速自对弈（搜索关闭）
 npm run check:regression     # 6 个固定局面回归（完整搜索，约 10 分钟，逐局面打印耗时）
 ```
@@ -108,7 +112,7 @@ SGSOffline/
 │       ├── store/             Zustand 状态
 │       └── actions.ts         页面操作 → 本地引擎的派发层
 ├── shared/                    引擎与页面共用的类型定义
-├── docs/                      开发文档：design（口径）、log（实施记录）、reports（快照，不入库）
+├── docs/                      开发文档：design（口径）、archive（历史归档）、handbook（自动生成手册）、reports（快照，不入库）
 │   ├── general-tags/          generals-tags.xlsx（手工维护的位置评分数据）
 │   ├── ui-assets/             UI 素材与动效调研
 │   └── general-voices/        武将语音台词对照
@@ -125,7 +129,7 @@ SGSOffline/
 - **对局日志**：保存在浏览器 localStorage，可通过大厅的导出按钮下载
 
 ## 已知限制
-- 对局 AI 全部由规则引擎实现，不接入本地大模型；`client/scripts/audit/` 下的复盘流水线只做统计与成对 A/B，不含模型调用（原 Ollama 假设生成链已于 2026-12-09 移除）
+- 对局 AI 全部由规则引擎实现，不接入本地大模型；`client/scripts/audit/` 下的复盘流水线只做统计与成对 A/B，不含模型调用
 - `npm run check:regression` 是完整搜索，单局面 0.6–2.7 分钟、六个局面合计约 10 分钟，且整份跑完才给结论——它不是卡住，别按“无输出”就杀掉
 - `docs/design/` 下的文档描述当前结构（入口见 [docs/README.md](docs/README.md)），具体计数以 `docs/reports/` 的快照为准
 

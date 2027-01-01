@@ -11,6 +11,7 @@ import { addFx, addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralName, getSkillDefById } from '../generals'
 import { randomInt } from '../rng'
 import { cardFullName, isSlashName } from '../card-utils'
+import { isSkillOrdinaryTrickCard } from '../cards'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerCardStateSyncHook } from './card-state-sync-hooks'
@@ -894,7 +895,7 @@ function execShizunRedirect(state: GameState, owner: GeneralInstance, ctx: Recor
 registerCardUsedHook((state, user, card, targets) => {
     if (card.zhujiSpShizunAsked || card.zhujiSpShizunExtraDone) return
     const isBasic = card.category === CardCategory.BASIC
-    const isNormalTrick = card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+    const isNormalTrick = isSkillOrdinaryTrickCard(card)
     if (!isBasic && !isNormalTrick) return
     let targetIdxs = (targets ?? []).map(t => indexOfGeneral(state, t)).filter(i => i >= 0)
     if (targetIdxs.length === 0 && card.resolvedTargetIndices) targetIdxs = [...card.resolvedTargetIndices]

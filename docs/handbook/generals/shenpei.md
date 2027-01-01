@@ -3,7 +3,7 @@ schema: 3
 id: shenpei
 name: 审配
 status: auto-draft
-sourceHash: 8c22c70c4f6b08feb35769c36da9b0f602a12111afd37f93eba2ab05cb968814
+sourceHash: d4113984d0fdb3c561ef2ca3c8c98efc3d583b5e3a7be87f23479b89a19a24ae
 guideCovers: ["卖血安全线·刚直","转化优先级·刚直","卖血安全线·备战","发动时机·备战"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["卖血安全线·刚直","转化优先级·刚直","卖血安全�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：7 条操作逻辑
-- 本文件源哈希：`8c22c70c4f6b`
+- 本文件源哈希：`d4113984d0fd`
 
 - 体力/性别/势力：3 / male / qun
 - 将池：`brawl`

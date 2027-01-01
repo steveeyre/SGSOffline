@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "8ab1c1f2cc6d985bbe0e30f739e6a7ac1f7a1adc92a739219067f606b625b1f4",
+  "sourceHash": "fbbd23fc82a6f898c44a60badd464f87af2528142927392aaf0abb7483484459",
   "group": {
     "id": "huanjie",
     "name": "桓阶",
@@ -15,7 +15,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "a557580a5a034873c83d824d36a5398f2c2c56ca05d5ded350d42245219a2cd0",
+      "sourceHash": "3ff24e2227b30ee884c0650a35f23eff55a059214684145ec14b8a3ab9762c8e",
       "general": {
         "id": "huanjie",
         "name": "桓阶",
@@ -133,7 +133,7 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 16,
+        "implRefs": 15,
         "aiRefs": 1,
         "checkRefs": 14,
         "implFiles": [
@@ -178,11 +178,11 @@
             "count": 1
           },
           {
-            "file": "src/engine/general-meta.ts",
+            "file": "src/engine/general-tags.ts",
             "count": 1
           },
           {
-            "file": "src/engine/general-tags.ts",
+            "file": "src/engine/turn-action-phase.ts",
             "count": 1
           }
         ],

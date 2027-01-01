@@ -595,6 +595,7 @@ export function triggerChongzhen(
                     ? [{ action: 'steal', label: `获得【${getGeneralName(opponent)}】一张手牌` }]
                     : []),
                 { action: 'damage', label: `对【${getGeneralName(opponent)}】造成1点伤害` },
+                { action: 'decline', label: '不发动' },
             ],
             zhaoyun_sp_chongzhen_opponentIndex: opponentIndex,
         },
@@ -625,6 +626,8 @@ export function triggerGoude(state: GameState, ending: GeneralInstance): void {
         const options = GOUDE_ITEMS.filter(item => (mask & item.bit) === 0)
             .map(item => ({ action: String(item.bit), label: item.label }))
         if (options.length === 0) continue
+        // 文本「可以」：列出放弃项（方案 A：带 options 的窗口没有放弃项会被判强制窗）
+        options.push({ action: 'decline', label: '不发动' })
         if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'mengda_goude')) continue
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -1614,6 +1617,7 @@ function maybeZelie(state: GameState): void {
                             label: `令【${getGeneralName(t)}】下次弃牌后额外弃一张`,
                         },
                     ]))
+                options.push({ action: 'decline', label: '不发动' })
                 state.pendingResponseQueue.push({
                     type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                     targetGeneralIndex: state.generals.indexOf(owner),
@@ -1689,6 +1693,7 @@ function maybeQuhuo(state: GameState): void {
             .filter(({ t }) => t.alive && sameClan(t, g))
             .map(({ i }) => ({ action: `quhuo_${i}`, label: `令【${getGeneralName(state.generals[i])}】回复1点体力` }))
         if (options.length === 0) continue
+        options.push({ action: 'decline', label: '不发动' })
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(g),

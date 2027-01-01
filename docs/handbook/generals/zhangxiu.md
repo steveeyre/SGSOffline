@@ -3,7 +3,7 @@ schema: 3
 id: zhangxiu
 name: 张绣
 status: auto-draft
-sourceHash: 872cee0e78145900ec90794bd73e3182c2a42337260c499794235af978b887bc
+sourceHash: e1099333b4d41601807cb0cf39f0c5587bd4231a87d5b2a49b4b5d6a7b9d5c0e
 guideCovers: ["使用时机·雄乱","发动时机·雄乱","给牌目标·从谏"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["使用时机·雄乱","发动时机·雄乱","给牌目标·从�
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`872cee0e7814`
+- 本文件源哈希：`e1099333b4d4`
 - 同族其他技能组（技能组不同，不合并）：[谋张绣（zhangxiu_mou）](../generals/zhangxiu_mou.md)
 
 - 体力/性别/势力：4 / male / qun

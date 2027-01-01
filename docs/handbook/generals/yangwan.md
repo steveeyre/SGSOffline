@@ -3,7 +3,7 @@ schema: 3
 id: yangwan
 name: 杨婉
 status: auto-draft
-sourceHash: f0214baf6753ea24f391d52deea014d6a101b5ce957b8506f5b595f02375ebd5
+sourceHash: 84416057f24137d31fbf4a93ac8b3aedf151196fab8bfdd6cd8a43644322f362
 guideCovers: ["代价取舍·追还"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["代价取舍·追还"]
 - 审校优先级：6
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：4 条操作逻辑
-- 本文件源哈希：`f0214baf6753`
+- 本文件源哈希：`84416057f241`
 - 同族其他技能组（技能组不同，不合并）：[谋杨婉（yangwan_mou）](../generals/yangwan_mou.md)
 
 - 体力/性别/势力：3 / female / qun

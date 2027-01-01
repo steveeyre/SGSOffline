@@ -3,7 +3,7 @@ schema: 3
 id: zhenji
 name: 甄姬 / 界甄姬
 status: auto-draft
-sourceHash: bba4a1ba652b2c13bcab0ca23013755e33d56b615056c0d874a83aa2893cbc1f
+sourceHash: 023a01e026c182e68ffdf77b30664b23e7c83511d0b329a6a5c1d9a235b62e41
 guideCovers: ["形态差异"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["形态差异"]
 - 审校优先级：9（变体（界））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：6 条操作逻辑
-- 本文件源哈希：`bba4a1ba652b`
+- 本文件源哈希：`023a01e026c1`
 - 同族其他技能组（技能组不同，不合并）：[闪甄姬（zhenji_shan）](../generals/zhenji_shan.md)
 
 ### 成员一览

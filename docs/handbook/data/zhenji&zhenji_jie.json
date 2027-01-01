@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "generatedBy": "client/scripts/gen-general-handbook.mjs",
-  "sourceHash": "bba4a1ba652b2c13bcab0ca23013755e33d56b615056c0d874a83aa2893cbc1f",
+  "sourceHash": "023a01e026c182e68ffdf77b30664b23e7c83511d0b329a6a5c1d9a235b62e41",
   "group": {
     "id": "zhenji",
     "name": "甄姬 / 界甄姬",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "generatedBy": "client/scripts/gen-general-handbook.mjs",
-      "sourceHash": "1d7437ad4ec5743469b30d240259c3ee330e614f404186627f6292be55c4b6f7",
+      "sourceHash": "976203f52e9a07f9258289843ad9ebf98651f285a5edd3b8207039d11f363665",
       "general": {
         "id": "zhenji",
         "name": "甄姬",
@@ -173,9 +173,9 @@
         }
       ],
       "generalRefs": {
-        "implRefs": 9,
+        "implRefs": 7,
         "aiRefs": 2,
-        "checkRefs": 2974,
+        "checkRefs": 2998,
         "implFiles": [
           {
             "file": "src/engine/game-actions/respond-tail.ts",
@@ -191,14 +191,10 @@
           },
           {
             "file": "src/engine/general-meta.ts",
-            "count": 4
+            "count": 3
           },
           {
             "file": "src/engine/general-tags.ts",
-            "count": 1
-          },
-          {
-            "file": "src/engine/position-roles.ts",
             "count": 1
           }
         ],

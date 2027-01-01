@@ -504,6 +504,10 @@
 .general-panel:has(.general-acted-badge) .general-marks:not(.general-marks-given),
 .general-panel:has(.general-active-badge) .general-marks:not(.general-marks-given) { right: 46px; }
 
+/* 主视角座位卡（hideIdentity）：行动角标已让到右上、右下角归体力勾玉，
+   标记栏不必再为行动角标让右；勾玉 z-index 高于标记栏，标记多到爬到右下时也不会盖住勾玉 */
+.general-panel:has(.general-hp-corner) .general-marks:not(.general-marks-given) { right: 2px; }
+
 /* ── 别人挂上来的标记（武烈的「烈」、关羽「忠义」交出的牌）──
    这类标记不属于这个武将：它是对手/队友放上来的，会消耗、会转移。
    跟左下角"自己攒的"分开，靠两条同时生效：位置（竖挂在立绘右沿、竖直成列，
@@ -589,10 +593,23 @@
     display: block;
 }
 
-.view-face span:not(.kingdom-seal-fallback) {
+/* 无立绘时的占位字。只认这一个占位 span：以前写成 `.view-face span:not(...)`，
+   会把挂在立绘上的标记（翻面 / 自标记 / 【酒】）一起套成 20px 金色大字，整张立绘被字盖住 */
+.view-face > .view-face-fallback {
     font-family: var(--font-body);
     font-size: var(--text-20);
     color: var(--gold-400);
+}
+
+/* 主视角卡翻面：立绘压暗，状态标记（↻翻面）靠右下，左下留给转换技阴阳徽章 */
+.view-face.flipped img:not(.kingdom-seal) {
+    filter: saturate(0.55) brightness(0.72);
+}
+.view-face .general-marks.general-marks-main {
+    left: auto;
+    right: 2px;
+    bottom: 2px;
+    justify-content: flex-end;
 }
 
 /* 主视角卡也有转换技：阴 / 阳徽章贴在立绘左下，与场上武将卡同一素材 */

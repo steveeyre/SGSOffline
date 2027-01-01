@@ -44,7 +44,7 @@ import { setRejectedActionsMuted } from './game-actions/respond'
 import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
 import { slashMaxTargets } from './game-actions/card-play'
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
-import { hasRole, rolesOf, synergyWeight } from './general-meta'
+import { synergyWeight } from './general-meta'
 import { bestDeployment, pickValue, positionScore, rankDeployments } from './position-score'
 import { DECK_META_TONGSHUAI161, deckMetaOf, expectedSlashes, type DeckMeta } from './deck-meta'
 import {
@@ -123,6 +123,7 @@ import {
     rankEnemies,
     slashTargetValue,
     takeAoeDamageByChoice,
+    deckTopGoesToFriend,
     initAiRespondHelpers,
 } from './ai-respond-helpers'
 import type { GeneralView } from './ai-respond-helpers'
@@ -147,6 +148,7 @@ import { xiangfuItemOf, xiangfuItemWanted, xiangfuItemUsable, fanceQuoteScore } 
 import { fanceCandleFieldCard } from './game-actions/changxi-skills'
 
 import { offerExtendedSkillCandidates } from './ai-play-skill-offers'
+import { aiArmorCard, aiArmorName, aiHasArmor, aiHasHorse, aiHasWeapon, aiWeaponCard, aiWeaponName } from './ai-equip'
 
 export type PlayOption = {
     key: string
@@ -280,7 +282,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     const onceUsed = (skillId: string) =>
         active.skillsUsedThisTurn.some((id) => skillBaseId(id) === skillBaseId(skillId))
     const limitedUsed = (skillId: string) => active.usedLimitedSkills.includes(skillId)
-    const unlimitedSlashes = knowsSkill(active, 'zhangfei_paoxiao') || active.equip.weapon?.name === EquipmentCardName.CROSSBOW
+    const unlimitedSlashes = knowsSkill(active, 'zhangfei_paoxiao') || aiHasWeapon(state, active, EquipmentCardName.CROSSBOW)
     // 出牌决策表：基础分 + 动态修正分（数值见 ai-policy.ts）。
     // 每个候选标注它属于哪条计划，由计划总分决定先走哪条线；
     // 执行成功后 aiAct 会重新进入本函数，用最新状态重新评分。
@@ -536,13 +538,16 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 { kind: 'card', cardId: peach.id, targetIndices: [] })
         }
     }
-    // 活墨（钟繇）：手里没有桃时，黑色非基本牌当桃救急
+    // 活墨（钟繇）：手里没有桃时，黑色非基本牌当桃救急。
+    // 活墨会把这张黑色牌置于牌堆顶（由下家摸到）：下家是己方给价值最高的，下家是敌人给最没用的
     if (active.hp < active.maxHp && knowsSkill(active, 'zhongyao_huomo')
         && !(active.basicUsedThisTurn ?? []).includes(BasicCardName.PEACH)) {
+        const hmActiveIdx = state.generals.indexOf(active)
+        const hmToFriend = hmActiveIdx >= 0 && deckTopGoesToFriend(state, hmActiveIdx, playerId)
         const blackForPeach = hand
             .filter((c) => c.category !== CardCategory.BASIC &&
                 (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB))
-            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+            .sort((a, b) => hmToFriend ? keepValue(b) - keepValue(a) : keepValue(a) - keepValue(b))[0]
         if (blackForPeach && active.hp <= 1 && !peaches) {
             offer('huomo_peach', BASE_SCORE.peach - 12, ['defense'],
                 () => use(blackForPeach, [self], { huomo: 'peach' }), undefined,
@@ -698,7 +703,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                     && !zhichiImmuneNow(state, index)
                     && getAttackRange(active, g, state.generals).inRange)
                 .map(({ index, g }) => {
-                    const isVine = g.equip.armor?.name === EquipmentCardName.VINE
+                    const isVine = aiHasArmor(state, g, EquipmentCardName.VINE)
                     const damage = slashDamageAgainst(state, active, g, conduitSlash)
                     // 必须能伤到队友且队友吃得下这一下（不能把队友打进濒死）
                     if (damage <= 0 || g.hp <= damage) return undefined
@@ -1368,7 +1373,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         const marks = active.fanxinBaoNu ?? 0
         // 无前只令防具失效，不拆武器/坐骑；优先对有防具的核心目标使用，其次才考虑斩杀目标。
         const wqArmored = enemies
-            .filter(({ g }) => !!g.equip.armor)
+            .filter(({ g }) => !!aiArmorCard(state, g))
             .sort((a, b) => enemyTargetScore(state, b.g) - enemyTargetScore(state, a.g)
                 || a.g.hp - b.g.hp)
         const wqLethal = enemies.filter(({ g }) => g.alive && g.hp <= 1)
@@ -1382,7 +1387,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         const wqFoe = wqArmored[0] ?? wqLethal[0] ?? (marks >= 8 ? enemies[0] : undefined)
         if (wqFoe && (!savingForShenfen || wqArmored.length > 0 || wqLethal.length > 0)) {
             // 防具目标有【杀】可跟时略压过普通杀，保证“先开无前再出杀”的破防顺序。
-            const wqArmorBoost = wqFoe.g.equip.armor && slashesInHand.length > 0 ? 14 : 0
+            const wqArmorBoost = aiArmorCard(state, wqFoe.g) && slashesInHand.length > 0 ? 14 : 0
             offer('skill:wuqian', 44 + wqArmorBoost + terms(wqFoe.g, { defense: 0.3 }), ['burst'],
                 () => useSkill('lvbu_shen_wuqian', [wqFoe.index]),
                 skillAction('lvbu_shen_wuqian', [wqFoe.index]))
@@ -1636,7 +1641,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             }
             if (count === 0) return 0
             const multi = knowsSkill(g, 'zhangfei_paoxiao')
-                || g.equip.weapon?.name === EquipmentCardName.CROSSBOW
+                || aiHasWeapon(state, g, EquipmentCardName.CROSSBOW)
             return multi ? Math.min(2, count) : 1
         }
         const zyCandidates = allies
@@ -1946,7 +1951,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 || (b.g.maxHp - b.g.hp) - (a.g.maxHp - a.g.hp)
                 || a.g.hp - b.g.hp || a.index - b.index)[0]
         const enemyHasGuding = enemies.some(({ g }) => g.alive
-            && g.equip.weapon?.name === EquipmentCardName.GUDING_BLADE)
+            && aiHasWeapon(state, g, EquipmentCardName.GUDING_BLADE))
         const paid = pickJieyinPayment(hand, (c) => keepValue(c, active), {
             enemyHasGuding,
             selfHp: active.hp,
@@ -2736,7 +2741,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                     foe.alive && foe.hp <= 1 && getAttackRange(g, foe, state.generals).inRange).length
                 const defenses = g.hand.filter((c) =>
                     c.name === BasicCardName.DODGE || c.name === BasicCardName.PEACH).length
-                const sustain = (g.hp / Math.max(1, g.maxHp)) * 6 + defenses * 2 + (g.equip.weapon ? 2 : 0)
+                const sustain = (g.hp / Math.max(1, g.maxHp)) * 6 + defenses * 2 + (aiWeaponCard(state, g) ? 2 : 0)
                 return { g, index, score: lethalReach * 12 + reach * 5 + sustain }
             })
             .sort((a, b) => b.score - a.score || a.index - b.index)[0]
@@ -2797,7 +2802,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             g.hand.filter((c) => isSlashCard(c) || c.name === TrickCardName.DUEL
                 || c.name === TrickCardName.FIRE_ATTACK || c.name === TrickCardName.BARBARIANS
                 || c.name === TrickCardName.ARROWS).length * 10
-            + (g.equip.weapon ? 5 : 0)
+            + (aiWeaponCard(state, g) ? 5 : 0)
         const jjNeed = (g: GeneralInstance): number =>
             (g.maxHp - g.hp) * 8 + (g.hp <= 2 ? 14 : 0) + (g.hand.length <= 2 ? 3 : 0)
         const jjEnemy = enemies
@@ -2849,8 +2854,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             enemyFire,
             aoeHeavy,
             needFire,
-            targetArmor: enemies.some(({ g }) => !!g.equip.armor),
-            targetHorse: enemies.some(({ g }) => !!(g.equip.plus_horse || g.equip.minus_horse)),
+            targetArmor: enemies.some(({ g }) => !!aiArmorCard(state, g)),
+            targetHorse: enemies.some(({ g }) => aiHasHorse(state, g, 'plus') || aiHasHorse(state, g, 'minus')),
             targetBare: enemies.some(({ g }) => g.hand.length === 0),
             targetOppositeGender: enemies.some(({ g }) =>
                 getGeneralById(g.generalId)?.gender !== getGeneralById(active.generalId)?.gender),
@@ -2862,7 +2867,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     const slashQuotaLeft = () => Math.max(0, slashQuota(state, active) - state.attackUsedThisTurn)
     const crossbowExtraSlashes = (card: Card): number => {
         if (card.name !== EquipmentCardName.CROSSBOW) return 0
-        if (active.equip.weapon?.name === EquipmentCardName.CROSSBOW) return 0
+        // 自己已装连弩，或同裳伙伴的连弩已生效时，再装一张不会多出杀次数
+        if (aiHasWeapon(state, active, EquipmentCardName.CROSSBOW)) return 0
         if (slashesInHand.length === 0) return 0
         return Math.max(0, slashesInHand.length - slashQuotaLeft())
     }
@@ -2901,7 +2907,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         })
     }
     const canUseSlashOn = (slash: Card, target: GeneralView): boolean => {
-        const armor = target.equip.armor?.name
+        const armor = aiArmorName(state, target)
         if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(slash)) return false
         if (armor === EquipmentCardName.VINE && slashNature(slash) === 'normal') return false
         return true
@@ -2933,13 +2939,13 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             return Math.max(...inRange.flatMap((foe) =>
                 slashesInHand.map((slash) => slashTargetValue(state, foe, slash,
                     slashDamageAgainst(state, g, foe, slash),
-                    g.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD))))
+                    (g === active ? aiWeaponName(state, active) : g.equip.weapon?.name) === EquipmentCardName.QINGGANG_SWORD))))
         }
         const beforeBest = bestTargetValue(active, state.generals)
         const afterBest = bestTargetValue(equipped, simulated.generals)
         // 空武器位、原来够不到（或只能摸到几乎不值得杀）的目标，装完能稳定杀到高价值目标才先装；
         // 已有武器时不换装抢节奏，留给出杀/锦囊。
-        if (!active.equip.weapon && beforeBest < 15 && afterBest >= 30) return true
+        if (!aiWeaponCard(state, active) && beforeBest < 15 && afterBest >= 30) return true
         return slashesInHand.some((slash) => {
             const capBefore = slashMaxTargets(state, active, slash)
             const capAfter = slashMaxTargets(simulated, equipped, slash)
@@ -2950,9 +2956,10 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 考题32：手里只剩一张【杀】时，先装备【诸葛连弩】作为“后面还有酒杀/连杀”的信号，
     // 诱使可能握着【闪】的目标留住闪硬吃这一刀。至少还要留两张其它手牌，信号才可信。
     const CROSSBOW_SIGNAL_BOOST = 50
-    const crossbowSignal = (card: Card): boolean =>
+        const crossbowSignal = (card: Card): boolean =>
         card.name === EquipmentCardName.CROSSBOW
         && !active.equip.weapon
+        && !aiHasWeapon(state, active, EquipmentCardName.CROSSBOW)
         && slashesInHand.length === 1
         && canAttack
         && hand.length >= 4
@@ -2995,7 +3002,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         // 提前把高范围武器顶上去会让本回合“第 R 张牌”失去 R 张摸牌（只剩新范围的触发点）。
         const jiliHoldWeapon = slot === EquipSlot.WEAPON
             && knowsSkill(active, 'shamoke_jili')
-            && (active.cardsUsedTurnCount ?? 0) < Math.max(1, Number(active.equip.weapon?.attackRange ?? 1))
+            && (active.cardsUsedTurnCount ?? 0) < Math.max(1, Number(aiWeaponCard(state, active)?.attackRange ?? 1))
             && hand.some((c) => c.id !== card.id
                 && !(c.category === CardCategory.EQUIPMENT && c.equipSlot === EquipSlot.WEAPON)
                 && cardUseInfo(state, playerId, c.id).usable)

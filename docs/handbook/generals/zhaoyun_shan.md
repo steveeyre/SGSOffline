@@ -3,7 +3,7 @@ schema: 3
 id: zhaoyun_shan
 name: 闪赵云
 status: auto-draft
-sourceHash: efdb4197662f88eb71ad77ead630a342689746ac453a9dcc249602d0bb41452e
+sourceHash: 6c4b9d5dacef65f915eb2363be6e2b1549d22133a6dab95ba97cd8f91834b096
 guideCovers: ["转化优先级·龙临","代价取舍·龙临","卖血安全线·镇胆","补牌分配·镇胆"]
 ---
 
@@ -17,7 +17,7 @@ guideCovers: ["转化优先级·龙临","代价取舍·龙临","卖血安全线�
 - 审校优先级：9（变体（闪））
 - 需作者确认：无必须确认项（基础口径已内化；复盘发现未覆盖的进阶操作可直接写入本卡「攻略整理」小节，并在 frontmatter 的 `guideCovers` 登记覆盖项）
 - 攻略内化：9 条操作逻辑
-- 本文件源哈希：`efdb4197662f`
+- 本文件源哈希：`6c4b9d5dacef`
 - 同族其他技能组（技能组不同，不合并）：[赵云-竞 / SP赵云（zhaoyun_jing）](../generals/zhaoyun_jing&zhaoyun_sp.md)、[赵云（zhaoyun）](../generals/zhaoyun.md)、[谋赵云（zhaoyun_mou）](../generals/zhaoyun_mou.md)、[势赵云（zhaoyun_shi）](../generals/zhaoyun_shi.md)、[界赵云（zhaoyun_jie）](../generals/zhaoyun_jie.md)、[神赵云（zhaoyun_shen）](../generals/zhaoyun_shen.md)
 
 - 体力/性别/势力：4 / male / shu
